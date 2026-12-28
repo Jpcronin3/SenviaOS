@@ -18,6 +18,14 @@ apply_profile() {
     prof="$1"
     rot="${2:-normal}"
     case "$prof" in
+        oled-128x64|128x64)
+            RES="128x64"; DPI="96"; TOP_H="12"; DOCK_H="0"; ICON_SZ="16"; WIN_SCALE="1" ;;
+        qqvga-160x128|160x128)
+            RES="160x128"; DPI="96"; TOP_H="14"; DOCK_H="20"; ICON_SZ="16"; WIN_SCALE="1" ;;
+        qvga-320x240|320x240)
+            RES="320x240"; DPI="96"; TOP_H="18"; DOCK_H="28"; ICON_SZ="24"; WIN_SCALE="1" ;;
+        hvga-480x320|480x320)
+            RES="480x320"; DPI="96"; TOP_H="22"; DOCK_H="32"; ICON_SZ="24"; WIN_SCALE="1" ;;
         480p-touch|800x480)
             RES="800x480"; DPI="96"; TOP_H="26"; DOCK_H="38"; ICON_SZ="32"; WIN_SCALE="1" ;;
         720p|1280x720)
@@ -29,7 +37,7 @@ apply_profile() {
         4k|2160p|3840x2160)
             RES="3840x2160"; DPI="168"; TOP_H="44"; DOCK_H="64"; ICON_SZ="56"; WIN_SCALE="2" ;;
         *)
-            echo "Unknown display profile: $prof (use: 480p-touch|720p|1080p|1440p|4k|auto)" >&2
+            echo "Unknown display profile: $prof (use: oled-128x64|qqvga-160x128|qvga-320x240|hvga-480x320|480p-touch|720p|1080p|1440p|4k|auto)" >&2
             exit 1 ;;
     esac
 
@@ -67,6 +75,10 @@ detect_auto_profile() {
             1920)      echo "1080p" ;;
             1280|1366) echo "720p" ;;
             800|1024)  echo "480p-touch" ;;
+            480)       echo "hvga-480x320" ;;
+            320)       echo "qvga-320x240" ;;
+            160)       echo "qqvga-160x128" ;;
+            128)       echo "oled-128x64" ;;
             *)         echo "1080p" ;;
         esac
     else
@@ -78,12 +90,16 @@ cmd="${1:-status}"
 case "$cmd" in
     list)
         echo "Available SenviaOS Display Profiles:"
-        echo "  480p-touch  (800x480   @ 96 DPI  — RPi 7\" DSI Touchscreen)"
-        echo "  720p        (1280x720  @ 96 DPI  — HD)"
-        echo "  1080p       (1920x1080 @ 96 DPI  — Full HD default)"
-        echo "  1440p       (2560x1440 @ 120 DPI — QHD)"
-        echo "  4k          (3840x2160 @ 168 DPI — 4K UHD HiDPI 2x)"
-        echo "  auto        (Detects active EDID/xrandr display mode)"
+        echo "  oled-128x64   (128x64    @ 1-bit   — SSD1306 I2C/SPI Arduino OLED, 1024 B)"
+        echo "  qqvga-160x128 (160x128   @ RGB565  — ST7735 Mini SPI TFT)"
+        echo "  qvga-320x240  (320x240   @ RGB565  — ILI9341 QVGA SPI TFT)"
+        echo "  hvga-480x320  (480x320   @ RGB565  — ILI9488 HVGA TFT)"
+        echo "  480p-touch    (800x480   @ 96 DPI  — RPi 7\" DSI Touchscreen)"
+        echo "  720p          (1280x720  @ 96 DPI  — HD)"
+        echo "  1080p         (1920x1080 @ 96 DPI  — Full HD default)"
+        echo "  1440p         (2560x1440 @ 120 DPI — QHD)"
+        echo "  4k            (3840x2160 @ 168 DPI — 4K UHD HiDPI 2x)"
+        echo "  auto          (Detects active EDID/xrandr display mode)"
         ;;
     set)
         prof="${2:-auto}"
@@ -96,10 +112,10 @@ case "$cmd" in
         ;;
     status)
         echo "SenviaOS Display Controller: auto-detected=$(detect_auto_profile)"
-        echo "Supported Wallpapers: 800x480, 1280x720, 1920x1080, 2560x1440, 3840x2160"
+        echo "Supported Wallpapers: 128x64, 160x128, 320x240, 480x320, 800x480, 1280x720, 1920x1080, 2560x1440, 3840x2160"
         ;;
     *)
-        echo "Usage: senvia-display-ctl {list|status|auto [rotate]|set <480p-touch|720p|1080p|1440p|4k|auto> [normal|left|right|inverted]}" >&2
+        echo "Usage: senvia-display-ctl {list|status|auto [rotate]|set <oled-128x64|qqvga-160x128|qvga-320x240|hvga-480x320|480p-touch|720p|1080p|1440p|4k|auto> [normal|left|right|inverted]}" >&2
         exit 1
         ;;
 esac

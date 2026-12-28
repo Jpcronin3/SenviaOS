@@ -130,7 +130,7 @@ class SenviaSimAndLibraryUpgradesTest {
                 assertTrue("Work $id englishBody blank", loc.englishBody.isNotBlank())
             }
         }
-        assertEquals("r6_kepler_alkhwarizmi_alhazen_euler_fourier", GroveCanonicalLibraryExpansion.EXPANSION_META_REV)
+        assertEquals("r7_ethics_psych_aesop_talos_vanloon_glass_chem_backyard", GroveCanonicalLibraryExpansion.EXPANSION_META_REV)
     }
 
     @Test
@@ -821,5 +821,152 @@ class SenviaSimAndLibraryUpgradesTest {
         } finally {
             mgr.activateBuiltinSynth(null)
         }
+    }
+
+    @Test
+    fun sub480pDisplaysAndNonAssumingCellRobotSelfDiscovery() {
+        val robot = com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot
+        val profiles = com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.EmbeddedDisplayProfile.values()
+        assertEquals("Must expose 9 sub-480p embedded/Arduino display profiles", 9, profiles.size)
+        assertTrue(profiles.all { it.widthPx <= 480 && it.heightPx <= 320 })
+
+        val pages = robot.renderExpressiveOled128x64Pages(
+            com.senvia.workspace.audio.SentiaAsciiExpressionProtocol.AsciiExpressionState.CURIOUS,
+            "SENVIA CELLBOT",
+            "SAFE:NO-ASSUME",
+        )
+        assertEquals("SSD1306 128x64 GDDRAM must be exactly 1024 bytes", 1024, pages.size)
+        assertTrue("SSD1306 frame must contain lit pixels", pages.any { it != 0.toByte() })
+
+        val header = robot.exportSsd1306ProgmemHeader("test_face", pages)
+        assertTrue("PROGMEM header must declare uint8_t test_face[1024]", header.contains("test_face[1024]"))
+
+        val ino = robot.generateSafeArduinoReflexFirmwareIno(
+            com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.CellPhoneRobotManifest(),
+        )
+        assertTrue("Arduino reflex sketch must boot pins high-Z INPUT", ino.contains("pinMode(reservedPins[i], INPUT)"))
+        assertTrue("Arduino reflex sketch must enforce 250ms deadman watchdog", ino.contains("DEADMAN_MS = 250UL"))
+        assertTrue("Arduino reflex sketch must guard bumper & cliff E-stop", ino.contains("PIN_CLIFF_SENSE"))
+
+        val triad = robot.evaluateEpistemicSelfDiscovery(null, null)
+        assertEquals(
+            "Unverified robot actuation must abstain",
+            com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.EpistemicCertaintyTier.UNDETERMINED_ABSTAIN,
+            triad.actuationStatusTier,
+        )
+        assertTrue("Must explicitly list refused assumptions", triad.refusedAssumptions.size >= 2)
+        assertTrue("Who Am I must contain verified host facts", triad.whoAmI.isNotEmpty())
+        assertTrue("Where Am I must abstain on unverified physical pose", triad.whereAmI.any { it.tier == com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.EpistemicCertaintyTier.UNDETERMINED_ABSTAIN })
+    }
+
+    @Test
+    fun foundationalLibraryPredicateTimelinesAndCompositeContexts() {
+        val lib = com.senvia.workspace.grove.GroveCanonicalLibraryExpansion
+        val requiredIds = listOf(
+            "fable.aesop_canon",
+            "oral.talos_and_world_traditions",
+            "phil.ethics_fundamentals",
+            "psych.principles_cognition",
+            "hist.story_of_mankind_vanloon",
+            "mat.five_thousand_years_glass",
+            "chem.short_history_chemistry",
+            "eco.in_your_own_backyard",
+        )
+        val present = lib.EXPANDED_WORKS.map { it.workId }.toSet()
+        for (id in requiredIds) {
+            assertTrue("Missing foundational work seed: $id", id in present)
+        }
+        assertEquals(72, com.senvia.workspace.grove.GroveFirstPrinciplesEncyclopedia.FOUNDATIONAL_AXIOMS.size)
+        val pgSlugs = com.senvia.workspace.grove.GrovePublicDomainFullWorkCatalog.WORKS.map { it.slug }.toSet()
+        assertTrue("aesop_fables_pg21" in pgSlugs && "van_loon_story_of_mankind_pg754" in pgSlugs && "boyle_sceptical_chymist_pg22914" in pgSlugs)
+
+        val tl = com.senvia.workspace.grove.GrovePredicateTimelinesAndFoundations
+        assertTrue("Must have >= 24 predicate timeline entries", tl.PREDICATE_TIMELINES.size >= 24)
+        for (e in tl.PREDICATE_TIMELINES) {
+            assertTrue("Timeline entry ${e.id} must be cross-referenced with >=2 witnesses and an independent non-OER source", e.isProperlyCrossReferenced())
+        }
+        val talos = tl.COMPOSITE_CONCEPTS.firstOrNull { it.conceptId == "talos_talus" }
+        assertTrue("talos_talus composite concept must exist", talos != null)
+        assertTrue("talos_talus must span >= 3 contexts", talos!!.frames.size >= 3)
+        assertTrue("Timeline query for 'glass' must return hits", tl.queryPredicateTimelines("glass").size >= 4)
+        assertTrue("Timeline query for 'aesop' must return hits", tl.queryPredicateTimelines("aesop").isNotEmpty())
+    }
+
+    @Test
+    fun cab01AuditsUpdatedCadDrawingsLatheAndDigitizerPipeline() {
+        val vesselProfile = listOf(
+            0f to -0.78f,
+            0.28f to -0.76f,
+            0.42f to -0.45f,
+            0.40f to -0.08f,
+            0.18f to 0.25f,
+            0.14f to 0.55f,
+            0.22f to 0.72f,
+            0f to 0.72f,
+        )
+        val mesh = SenviaCadSketchAndLatheStudio.buildLatheMesh("Glass_Alembic", vesselProfile, radialSegments = 24, smoothIterations = 1)
+        val bridge = com.senvia.workspace.cad.SenviaCadCab01PipelineBridge
+        val latheAudit = bridge.auditMeshAndDrawings(
+            context = null,
+            mesh = mesh,
+            scaleMeters = 0.28f,
+            shellFill01 = 0.24f,
+            origin = com.senvia.workspace.cad.SenviaCadCab01PipelineBridge.CadDrawingOrigin.SKETCH_LATHE_EXTRUDE_SWEEP,
+        )
+        assertTrue("CAB-01 SI gates must pass for lathed alembic", latheAudit.cab01Passed)
+        assertTrue("Lathed alembic must report positive 4-view mm dimensions", latheAudit.frontMmXY.first > 50 && latheAudit.frontMmXY.second > 100)
+        assertTrue("Lathe blueprint title block must contain CAB-01 header", latheAudit.formatBlueprintTitleBlock().contains("CAB-01 ISO DRAWING"))
+
+        val digitAudit = bridge.auditMeshAndDrawings(
+            context = null,
+            mesh = mesh,
+            scaleMeters = 0.28f,
+            shellFill01 = 0.24f,
+            origin = com.senvia.workspace.cad.SenviaCadCab01PipelineBridge.CadDrawingOrigin.RASTER_DIGITIZED_CONTOUR,
+        )
+        assertTrue(
+            "Raster digitized contour must carry higher measurement uncertainty than analytic lathe",
+            digitAudit.uncertainty.uMeasurement > latheAudit.uncertainty.uMeasurement,
+        )
+        assertTrue("Raster digitized contour must emit scale-confirmation warning", digitAudit.warnings.any { it.contains("unverified", ignoreCase = true) })
+    }
+
+    @Test
+    fun sentiaInstructableBackendAndCreativeSynthesisTools() {
+        val pipe = com.senvia.workspace.webui.SentiaEngineeringToolPipeline
+        val directive = pipe.toolCallingSystemPromptDirective()
+        val requiredTools = listOf(
+            "system_navigate_or_command",
+            "epistemic_self_discover",
+            "library_query_predicate_timeline",
+            "cad_sketch_profile_to_3d",
+            "cad_audit_active_drawing",
+            "creative_compose_expression",
+        )
+        for (t in requiredTools) {
+            assertTrue("System directive must instruct Sentia on tool '$t'", directive.contains(t))
+        }
+        val promptBlock = com.senvia.workspace.webui.SentiaNavigableBackendAndCreativity.buildInstructableBackendPromptBlock(
+            object : android.content.ContextWrapper(null) { override fun getApplicationContext() = this },
+        )
+        assertTrue("Prompt block must include CREATIVE_SYNTHESIS label rule", promptBlock.contains("CREATIVE_SYNTHESIS"))
+        assertTrue("Prompt block must include UNDETERMINED_ABSTAIN rule", promptBlock.contains("UNDETERMINED_ABSTAIN"))
+
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        assertTrue("QuickNav must expose 'timelines' and 'robot'", "timelines" in routes && "robot" in routes)
+
+        assertTrue("shouldInjectEngineeringTools must trigger on 'Who am I'", pipe.shouldInjectEngineeringTools("Who am I and what could I do safely?"))
+        assertTrue("shouldInjectEngineeringTools must trigger on 'Talos'", pipe.shouldInjectEngineeringTools("Tell me the Talos predicate timeline"))
+
+        // Verify source-level registration in SentiaEngineeringToolsAndDispatch.kt & SentiaNavigableBackendAndCreativity.kt
+        // (org.json.JSONObject is stubbed on host JVM tests; live JSON execution is verified on device via ADB.)
+        val dispatchSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaEngineeringToolsAndDispatch.kt").readText()
+        val creativeSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
+        for (t in requiredTools) {
+            assertTrue("executeToolCall must dispatch '$t'", dispatchSrc.contains("\"$t\" ->"))
+            assertTrue("appendNewToolSchemas must declare '$t'", creativeSrc.contains(".put(\"name\", \"$t\")"))
+        }
+        val digest = com.senvia.workspace.grove.GrovePredicateTimelinesAndFoundations.formatCompactDigest("talos")
+        assertTrue("Talos digest must include predicate timeline & composite frame", digest.contains("Talos") && digest.contains("COMPOSITE CONTEXT FRAMES"))
     }
 }

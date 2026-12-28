@@ -17,7 +17,7 @@ import java.util.Locale
 object GroveCanonicalLibraryExpansion {
 
     const val EXPANSION_META_KEY = "locus_library_expansion_rev"
-    const val EXPANSION_META_REV = "r6_kepler_alkhwarizmi_alhazen_euler_fourier"
+    const val EXPANSION_META_REV = "r7_ethics_psych_aesop_talos_vanloon_glass_chem_backyard"
 
     data class ExpandedLocusSeed(
         val locusSuffix: String,
@@ -957,6 +957,274 @@ object GroveCanonicalLibraryExpansion {
                 ),
             ),
         ),
+        // =====================================================================
+        // VII. ETHICS, PSYCHOLOGY, HISTORY, TALOS, ORAL TRADITIONS, AESOP,
+        //      GLASS, CHEMISTRY & BACKYARD NATURALISM (r7 FOUNDATIONS)
+        // =====================================================================
+        ExpandedWorkSeed(
+            workId = "fable.aesop_canon",
+            domainCode = "ETHICS",
+            formCode = "FABLE",
+            canonicalTitle = "Aesop's Fables — Practical Ethics, Signal Trust & Proportionality",
+            author = "Aesopic Tradition (Gutenberg #21 / Townsend Trans. PD)",
+            origLang = "grc",
+            eraYear = -580,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Public Domain classical canon cross-referenced with Gutenberg #21 (Townsend 1867).",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "crow_pitcher", "The Crow and the Pitcher (Patience & Displacement)", "FABLE", "eng", "aesop_pd",
+                    "A thirsty crow found a pitcher with water resting too low for its beak. Dropping small pebbles one by one into the vessel, the crow steadily raised the surface until it could drink in safety.",
+                    "Ethical & Physical Synthesis: Incremental patient effort + Archimedean displacement (V_displaced = V_pebble -> h = V / A_cross). Corvids demonstrate multi-step affordance reasoning observable in one's own backyard.",
+                ),
+                ExpandedLocusSeed(
+                    "cry_wolf", "The Boy Who Cried Wolf (Signal Trust & Epistemic Calibration)", "FABLE", "eng", "aesop_pd",
+                    "A shepherd boy repeatedly called wolf for amusement. When a wolf truly arrived, the villagers had learned to discount the alarm and did not come.",
+                    "Psychological & Engineering Synthesis: High false-alarm rates cause habituation and shift listener thresholds. Honest systems mark uncertainty as UNCERTAIN instead of fabricating confident alarms.",
+                ),
+                ExpandedLocusSeed(
+                    "oak_reed", "The Oak and the Reed (Compliance Over Rigidity)", "FABLE", "eng", "aesop_pd",
+                    "The rigid oak mocked the bending reeds until a gale uprooted the oak while the flexible reeds bowed and sprang upright when calm returned.",
+                    "Structural & Emotional Synthesis: Controlled compliance and damping survive sudden gusts better than brittle rigidity — in riparian wetlands, mobile robotics, and human resilience.",
+                ),
+                ExpandedLocusSeed(
+                    "wind_sun", "The North Wind and the Sun (Persuasion Over Force)", "FABLE", "eng", "aesop_pd",
+                    "The harder the North Wind blew, the tighter the traveler clutched his cloak; gentle steady warmth from the Sun moved him to set it aside freely.",
+                    "Ethical Stewardship: Coercion breeds resistance; respectful clarity and warmth invite cooperation.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "oral.talos_and_world_traditions",
+            domainCode = "ETHICS",
+            formCode = "ORAL",
+            canonicalTitle = "Talos & World Oral Traditions (Argonautica, Griot Memory & CARE)",
+            author = "World Oral Lineages & Classical Myth (Public Domain)",
+            origLang = "grc",
+            eraYear = -260,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Public Domain Argonautica tradition; non-proprietary respect notes honoring living oral custodians per CARE Principles.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "talos_crete", "Talos, Bronze Guardian of Crete (Argonautica IV)", "MYTH", "eng", "oral_pd",
+                    "Forged of bronze by Hephaestus to circle Crete thrice daily, Talos hurled boulders at approaching ships without pausing to discern friend from stranger. His entire vitality hung on a single ankle-pin sealing his ichor.",
+                    "Composite Caution: Talos endures as humanity's oldest fable of embodied automation lacking empathy or epistemic restraint. Strength requires clear stop conditions (E-stop), non-assuming perception, and humility.",
+                ),
+                ExpandedLocusSeed(
+                    "griot_memory", "Griot, Bardic & Indigenous Oral Continuity", "TRADITION", "eng", "care_notes",
+                    "Across Africa, the Americas, Oceania, Europe, and Asia, skilled oral historians preserved seasonal calendars, watershed lore, genealogy, and ethical law across centuries through rhythmic structure and community verification.",
+                    "Attribution Covenant: Oral knowledge is not ownerless raw data. Preserve, Attribute, Ask, Return — distinguish respectful public references from knowledge rightly held inside community protocol.",
+                ),
+                ExpandedLocusSeed(
+                    "interdependence", "Panchatantra & Ecological Reciprocity Tales", "FABLE", "eng", "oral_pd",
+                    "Traditional fable cycles teach that cleverness divorced from loyalty or stewardship turns destructive, while small creatures cooperating undo snares stronger than any single one of them.",
+                    "Systems Lesson: Resilient communities and multi-node ecosystems thrive on mutual aid, honest signaling, and shared boundaries.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "phil.ethics_fundamentals",
+            domainCode = "ETHICS",
+            formCode = "TREATISE",
+            canonicalTitle = "Foundations of Ethics — Phronesis, Restraint & Non-Assuming Action",
+            author = "Aristotle, Epictetus, Marcus Aurelius & Senvia Stewardship Notes",
+            origLang = "grc",
+            eraYear = -340,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Derived from Public Domain Greek/Roman ethics (Gutenberg #8438) + Senvia non-assuming covenant.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "phronesis", "Practical Wisdom (Phronesis) & Proportion", "AXIOM", "eng", "ethics_pd",
+                    "Aristotle placed phronesis — discerning the fitting action within real circumstance — between recklessness and paralysis. Rules without context harm; context without conscience drifts.",
+                    "Engineering Meaning: Every safety margin and recommendation must weigh real context, uncertainty, and consequences rather than blindly optimizing one metric.",
+                ),
+                ExpandedLocusSeed(
+                    "stoic_control", "Epictetus & Marcus Aurelius — Epistemic Boundaries", "AXIOM", "eng", "ethics_pd",
+                    "Distinguish clearly between what lies within verified control and what remains external or uncertain. Act diligently on the former; suspend hasty judgment on the latter.",
+                    "Maps directly onto CAB-01 and passive robotics: report UNDETERMINED_ABSTAIN when evidence is incomplete.",
+                ),
+                ExpandedLocusSeed(
+                    "non_assuming", "The Non-Assuming Robotics & AI Covenant", "AXIOM", "eng", "senvia_ethics",
+                    "If we are not certain, we cannot make assumptions. Never toggle unmapped hardware pins blindly, never overwrite contradictory direct observations, and never present creative synthesis as verified fact.",
+                    "Nocere Ne. Offendere Ne. — Build to assist, verify before asserting, and keep human agency sovereign.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "psych.principles_cognition",
+            domainCode = "PSYCH",
+            formCode = "TREATISE",
+            canonicalTitle = "Foundations of Psychology — Attention, Habit, Affordances & Calibration",
+            author = "William James (1890 PD), J.J. Gibson & Epistemic Calibration Studies",
+            origLang = "eng",
+            eraYear = 1890,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "William James Principles of Psychology (PD, Gutenberg #57628) + modern OER-cross-referenced summaries.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "james_attention", "Selective Attention & Habit Formation (William James)", "CHAPTER", "eng", "james_1890_pd",
+                    "My experience is what I agree to attend to. Repeated actions etch pathways in nervous tissue, turning conscious effort into effortless habit for good or ill.",
+                    "Practical Reflection: Quiet interfaces and gentle curiosity cultivate steadier thinking than shrill notification spam.",
+                ),
+                ExpandedLocusSeed(
+                    "affordances", "Ecological Affordances (J.J. Gibson)", "CONCEPT", "eng", "psych_synthesis",
+                    "An organism perceives its environment directly in terms of what actions its own body can safely support — a branch affords perching for a wren, not for a deer.",
+                    "Robot Link: Before attempting an action, ask 'Who am I, Where am I, and What can my verified body actually do safely?'",
+                ),
+                ExpandedLocusSeed(
+                    "calibration", "Epistemic Calibration & Humility Under Uncertainty", "CONCEPT", "eng", "psych_synthesis",
+                    "Human and machine minds systematically overestimate certainty on unfamiliar problems. Checking base rates, seeking independent witnesses, and tracking error feedback restore calibration.",
+                    "Cross-referenced with Aesop's Boy Who Cried Wolf and CAB-01 UncertaintyVector5D thresholds.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "hist.story_of_mankind_vanloon",
+            domainCode = "HISTORY",
+            formCode = "HISTORY",
+            canonicalTitle = "The Story of Mankind — Shared Memory, Craft & Conscience",
+            author = "Hendrik Willem van Loon (1921 Public Domain)",
+            origLang = "eng",
+            eraYear = 1921,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Public Domain 1921 edition (Project Gutenberg #754).",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "tools", "From Flaked Stone to Kiln & Script", "CHAPTER", "eng", "vanloon_1921_pd",
+                    "Human history climbs slowly: speech preserves memory, stone and fire reshape shelter, writing bridges generations so each apprentice begins farther ahead than the last.",
+                    "Reminds builders that every digital tool rests on millennia of humble unnamed craftspeople.",
+                ),
+                ExpandedLocusSeed(
+                    "greece", "Civic Curiosity & Questioning in Ancient Greece", "CHAPTER", "eng", "vanloon_1921_pd",
+                    "Small cities along stony coasts asked not only 'how?' but 'why?' — blending theater, geometry, ethics, and fables into public conversation.",
+                    "Cross-referenced with Talos, Aesop, Euclid, and Aristotle.",
+                ),
+                ExpandedLocusSeed(
+                    "print_conscience", "Print Networks & Cross-Checked Knowledge", "CHAPTER", "eng", "vanloon_1921_pd",
+                    "When books became reproducible across workshops, errors could be spotted by readers hundreds of miles apart — turning private rumors into inspectable public evidence.",
+                    "Mirrors SenviaOS's requirement to cross-reference OpenLibre summaries against primary witnesses.",
+                ),
+                ExpandedLocusSeed(
+                    "shared_future", "Tolerance, Empathy & Planetary Stewardship", "CHAPTER", "eng", "vanloon_1921_pd",
+                    "Van Loon closed his history with a simple plea: curiosity without tolerance destroys, while learning joined to kindness lets diverse peoples dwell in peace on a small world.",
+                    "Aligns directly with SenviaOS's Generative Intelligence as Stewardship covenant.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "mat.five_thousand_years_glass",
+            domainCode = "MATERIALS",
+            formCode = "HISTORY",
+            canonicalTitle = "Five Millennia of Glass — From Core-Formed Beads to Fiber Optics",
+            author = "Rogers & Beard Inspired Lineage + Public Domain Optical/Chemical Sources",
+            origLang = "eng",
+            eraYear = 1937,
+            licenseTag = "SYNTHESIS-PD-REF",
+            licenseNotes = "Original historical-technical synthesis honoring 5000 Years of Glass (1937) and cross-referenced with LibreTexts Silicates + Ibn al-Haytham PD optics.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "core_forming", "Soda-Lime-Silica Vitrification (~3000 BCE)", "SECTION", "eng", "glass_synthesis",
+                    "Silica sand (SiO2) melts near 1700 C; adding natron/plant-ash soda (Na2CO3) lowers flux temperature while lime (CaO) prevents water solubility — creating luminous glazes and core-formed vessels.",
+                    "Early kilns united geology, fire control, and color chemistry (cobalt, copper, iron oxides).",
+                ),
+                ExpandedLocusSeed(
+                    "blowpipe", "The Roman Blowpipe & Everyday Daylight", "SECTION", "eng", "glass_synthesis",
+                    "Gathering molten glass on a hollow iron tube and inflating it by breath multiplied vessel output dramatically, democratizing storage jars, flasks, and cast architectural window panes.",
+                    "Transformed architecture, sanitation, and food preservation across Afro-Eurasia.",
+                ),
+                ExpandedLocusSeed(
+                    "cristallo", "Venetian Cristallo & Clear Chemistry Vessels", "SECTION", "eng", "glass_synthesis",
+                    "By purifying quartz pebbles and balancing iron tints with manganese dioxide, Renaissance glassmakers forged water-clear cristallo for spectacles, mirrors, and clear reaction flasks.",
+                    "Clarity let chemists watch gases, color changes, and precipitates inside sealed glass.",
+                ),
+                ExpandedLocusSeed(
+                    "lenses", "Microscopes, Telescopes & Transparent Proof", "SECTION", "eng", "glass_synthesis",
+                    "Precision-ground convex and concave lenses connected the pond droplet under Hooke's microscope to the moons circling Jupiter — proving small craft reshapes cosmic understanding.",
+                    "Cross-referenced with Ibn al-Haytham's Book of Optics and backyard pond-water study.",
+                ),
+                ExpandedLocusSeed(
+                    "borosilicate", "Borosilicate Labware & Achromatic Optics", "SECTION", "eng", "glass_synthesis",
+                    "Otto Schott and Ernst Abbe paired crown and flint glasses to tame chromatic aberration and added boron trioxide (B2O3) so boiling flasks survived rapid heating and cooling.",
+                    "Foundational to modern chemistry, photography, and astronomical imaging.",
+                ),
+                ExpandedLocusSeed(
+                    "fiber", "Ultra-Pure Silica & Optical Fiber Lightguides", "SECTION", "eng", "glass_synthesis",
+                    "Total internal reflection inside purified fused-silica fibers (< 0.2 dB/km attenuation at 1550 nm) now carries humanity's messages beneath oceans as pulses of light.",
+                    "Five millennia from fire-spun beads to global photonics.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "chem.short_history_chemistry",
+            domainCode = "CHEM",
+            formCode = "HISTORY",
+            canonicalTitle = "A Short History of Chemistry — Apparatus, Mass Conservation & Periodic Order",
+            author = "Historical Lineage (Partington/Asimov Inspired) + Boyle, Lavoisier & Mendeleev PD",
+            origLang = "eng",
+            eraYear = 1789,
+            licenseTag = "SYNTHESIS-PD-REF",
+            licenseNotes = "Original historical summary anchored to Boyle (Gutenberg #22914), Lavoisier, Dalton, and Mendeleev public-domain principles.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "kiln_salts", "Kilns, Metallurgy & Practical Salts", "SECTION", "eng", "chem_synthesis",
+                    "Before atoms had names, smiths, dyers, glassmakers, and potters mastered reduction, fermentation, soap saponification, and salt crystallization through careful craft memory.",
+                    "Empirical recipes preserved real stoichiometric ratios long before symbolic formulas.",
+                ),
+                ExpandedLocusSeed(
+                    "alembic", "Glass Alembics & Distillation (Jabir & al-Razi)", "SECTION", "eng", "chem_synthesis",
+                    "Systematic heating, condensation, filtration, and sublimation turned alchemical workshops into early quantitative laboratories with reproducible acids, alcohols, and purified salts.",
+                    "Glassware and chemistry co-evolved: transparent vessels enabled repeatable observation.",
+                ),
+                ExpandedLocusSeed(
+                    "boyle", "Robert Boyle — The Sceptical Chymist (1661)", "SECTION", "eng", "chem_synthesis",
+                    "Boyle challenged inherited dogma with air-pump experiments and insisted elements must be proven by laboratory decomposition rather than assumed from ancient rhetoric.",
+                    "Direct ancestor of scientific skepticism and independent cross-referencing.",
+                ),
+                ExpandedLocusSeed(
+                    "lavoisier", "Antoine & Marie-Anne Lavoisier — Conservation of Mass", "SECTION", "eng", "chem_synthesis",
+                    "Weighing sealed vessels before and after combustion revealed oxygen combination rather than mystical phlogiston loss: matter changes form while total mass balances (m_in = m_out).",
+                    "Same conservation discipline enforced by SenviaOS CAB-01 checks.",
+                ),
+                ExpandedLocusSeed(
+                    "dalton_mendeleev", "Dalton's Ratios & Mendeleev's Honest Gaps", "SECTION", "eng", "chem_synthesis",
+                    "Dalton explained constant composition with whole-number atomic weights. Mendeleev arranged elements by periodic behavior and left empty spaces where evidence was missing — later filled by Ga, Sc, and Ge.",
+                    "Marking an empty slot as UNKNOWN is stronger science than inventing fake entries.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "eco.in_your_own_backyard",
+            domainCode = "ECOLOGY",
+            formCode = "FIELD_GUIDE",
+            canonicalTitle = "In Your Own Backyard & Field Naturalist Craft",
+            author = "Gilbert White (1789 PD), Anna Botsford Comstock (1911 PD) & Ranger Rick Spirit",
+            origLang = "eng",
+            eraYear = 1911,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Grounded in Public Domain nature-study tradition; honors the joyful curiosity of In Your Own Backyard and Ranger Rick without reproducing copyrighted issues.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "close_observation", "Wonders Within Ten Steps of the Door", "FIELD_NOTE", "eng", "backyard_pd",
+                    "Like Gilbert White's parish notebook, ten quiet minutes beside a mossy fence post reveal orb-weaver engineering, mason-bee mud cells, ant pheromone trails, and shifting wind scents.",
+                    "Naturalism needs curiosity and patience before expensive gear.",
+                ),
+                ExpandedLocusSeed(
+                    "comstock", "Handbook of Nature-Study — Sketch, Ask & Wait", "FIELD_NOTE", "eng", "backyard_pd",
+                    "Anna Botsford Comstock encouraged learners to draw a leaf or track before naming it. Drawing forces honest observation of veins, symmetry, and wear — distinguishing what you see from what you guess.",
+                    "Connects directly to CAD Sketchpad observation and Sanctuary Grove sketching.",
+                ),
+                ExpandedLocusSeed(
+                    "watershed_talus", "Talus Scree, Puddles & Backyard Watersheds", "FIELD_NOTE", "eng", "backyard_pd",
+                    "Every roof downspout, mossy stone, and damp talus pocket is a miniature watershed. Turn a stone gently to discover cool shelter for sowbugs and beetles, then lower it back exactly as found.",
+                    "Pairs geological talus microhabitats with gentle leave-no-trace stewardship.",
+                ),
+                ExpandedLocusSeed(
+                    "micro_pond", "A Drop of Pond Water & Night-Sky Stewardship", "FIELD_NOTE", "eng", "backyard_pd",
+                    "Through a simple glass lens, a spoonful of ditch water teems with diatoms and daphnia; looking upward after dusk, unshielded outdoor glare hides the Milky Way shared by migrating birds and humans alike.",
+                    "Links Five Millennia of Glass directly to backyard ecology and dark-sky care.",
+                ),
+            ),
+        ),
     )
 
     val EXPANDED_LEMMAS: List<ExpandedLemmaSeed> = listOf(
@@ -1219,6 +1487,12 @@ object GrovePublicDomainFullWorkCatalog {
         PublicWorkDownload("bible_asv_1901", "Holy Bible — American Standard Version (1901, Complete UTF-8)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/10/pg10.txt", "Complete unabridged English public-domain Scripture text (Old & New Testaments)."),
         PublicWorkDownload("shannon_1948", "Claude E. Shannon — A Mathematical Theory of Communication (1948)", "Bell System Tech. J. / Public Ref.", "Public Reference", "pdf", "https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf", "Full classic 1948 paper establishing information entropy and channel capacity."),
         PublicWorkDownload("hippocrates_corpus", "Hippocrates — Aphorisms & Airs, Waters, Places (Adams Trans.)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/3883/pg3883.txt", "Complete classical Greek medical aphorisms and environmental medicine."),
+        PublicWorkDownload("aesop_fables_pg21", "Aesop's Fables (Townsend Trans., Complete Gutenberg #21)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/21/pg21.txt", "Full public-domain collection of Aesop's ethical fables."),
+        PublicWorkDownload("van_loon_story_of_mankind_pg754", "Hendrik Willem van Loon — The Story of Mankind (1921)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/754/pg754.txt", "Complete 1921 Newbery-winning world history emphasizing empathy and shared craft."),
+        PublicWorkDownload("william_james_psychology_pg57628", "William James — The Principles of Psychology, Vol. 1 (1890)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/57628/pg57628.txt", "Foundational public-domain treatise on attention, habit, and cognition."),
+        PublicWorkDownload("boyle_sceptical_chymist_pg22914", "Robert Boyle — The Sceptical Chymist (1661)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/22914/pg22914.txt", "Classic founding text of experimental skepticism in chemistry."),
+        PublicWorkDownload("aristotle_nicomachean_ethics_pg8438", "Aristotle — The Nicomachean Ethics (Chase/Peters PD)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/8438/pg8438.txt", "Complete treatise on practical wisdom (phronesis), virtue, and civic ethics."),
+        PublicWorkDownload("comstock_handbook_nature_study", "Anna Botsford Comstock — Handbook of Nature-Study (1911)", "Internet Archive / Public Domain", "Public Domain", "txt", "https://archive.org/download/handbookofnature00coms/handbookofnature00coms_djvu.txt", "Field-naturalist classic inspiring backyard curiosity and careful sketching."),
     )
 
     fun localFileFor(context: android.content.Context, work: PublicWorkDownload): java.io.File {

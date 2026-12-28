@@ -124,7 +124,10 @@ object SentiaBrainConfig {
 
     fun ensureIntroScriptSeeded(context: Context): File {
         val f = introScriptFile(context)
-        if (!f.isFile || f.length() < 16L) {
+        val shouldUpgradeDefault = f.isFile && runCatching {
+            f.readText(StandardCharsets.UTF_8).startsWith("# Sentia Cognitive Core — Introduction & Boot Script (v1.7.4)")
+        }.getOrDefault(false)
+        if (!f.isFile || f.length() < 16L || shouldUpgradeDefault) {
             runCatching {
                 f.parentFile?.mkdirs()
                 f.writeText(defaultIntroTemplate(context), StandardCharsets.UTF_8)
@@ -182,7 +185,9 @@ object SentiaBrainConfig {
             .replace("{{EAR_MODE}}", earMode)
             .replace("{{GUARD_RULES}}", guardCount.toString())
             .replace("{{LANGUAGE}}", SenviaLocaleManager.activeLanguageSpec(appCtx).let { "${it.nativeName} (${it.bcp47Tag})" })
-            .trim() + "\n\n" + com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap(appCtx)
+            .trim() + "\n\n" +
+            com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap(appCtx) + "\n\n" +
+            SentiaNavigableBackendAndCreativity.buildInstructableBackendPromptBlock(appCtx)
     }
 
     private val DEGENERATE_NULL_ONLY_REGEX = Regex(

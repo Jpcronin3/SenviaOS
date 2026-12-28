@@ -54,6 +54,7 @@ object SenviaQuickNavAndAdbStream {
     val CANONICAL_ROUTES: List<Pair<String, String>> = listOf(
         "home" to "Home Canopy Shell",
         "grove" to "Sanctuary Grove 3D World",
+        "timelines" to "Grove Predicate Timelines & Contexts",
         "cad" to "Wavefront .OBJ CAD Studio",
         "cad_sketch" to "CAD 2D→3D Lathe/Extrude/Sweep",
         "cad_paint" to "Corel/Adobe Paint & Texture Suite",
@@ -67,6 +68,7 @@ object SenviaQuickNavAndAdbStream {
         "reef" to "Underwater Reef & Submersible",
         "cluster" to "Compute Cluster Mesh (:8105)",
         "nas" to "Cluster Topology, NetBIOS & NAS",
+        "robot" to "Sub-480p Displays & Cell Phone Robot",
         "sentia" to "Sentia AI WebUI & RAG",
         "files" to "Senvia Files Manager",
         "guard" to "Guard Firewall & Audit",
@@ -91,6 +93,7 @@ object SenviaQuickNavAndAdbStream {
     }
 
     fun handleIncomingIntent(activity: Activity, intent: Intent?): Boolean {
+        com.senvia.workspace.webui.SentiaNavigableBackendAndCreativity.registerActiveActivity(activity)
         if (intent == null) return false
         val route = intent.getStringExtra(EXTRA_NAV)?.trim()?.lowercase(Locale.US).orEmpty()
         val cmd = intent.getStringExtra(EXTRA_CMD)?.trim()?.lowercase(Locale.US).orEmpty()
@@ -167,6 +170,24 @@ object SenviaQuickNavAndAdbStream {
                 setTelemetryStreamEnabled(context, false)
                 "stream=OFF"
             }
+            cmd == "whoami_report" -> {
+                com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot
+                    .evaluateEpistemicSelfDiscovery(context, null).summaryText
+            }
+            cmd == "cab01_cad_demo" -> {
+                com.senvia.workspace.webui.SentiaNavigableBackendAndCreativity
+                    .toolCadSketchProfileTo3d(
+                        context,
+                        JSONObject().put("title", "Glass_Alembic_Demo").put("preset_profile", "glass_alembic").put("scale_meters", 0.28),
+                    ).optString("summary")
+            }
+            cmd == "creative_midi_demo" -> {
+                com.senvia.workspace.webui.SentiaNavigableBackendAndCreativity
+                    .toolCreativeComposeExpression(
+                        context,
+                        JSONObject().put("medium", "midi_motif").put("theme", "backyard morning dew").put("mood", "contemplative").put("play_now", true),
+                    ).optString("summary")
+            }
             cmd == "dump_state" -> emitAdbTelemetryFrame(context, "dump_state")
             else -> "unknown_cmd:$cmd"
         }
@@ -181,6 +202,16 @@ object SenviaQuickNavAndAdbStream {
         when (route) {
             "home" -> SenviaNavigation.switchToTab(activity, SenviaHomeActivity::class.java)
             "grove" -> SenviaNavigation.switchToTab(activity, SenviaGroveActivity::class.java)
+            "timelines" -> {
+                val i = Intent(activity, SenviaGroveActivity::class.java).apply {
+                    putExtra("q", "timelines:")
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                activity.startActivity(i)
+            }
+            "robot" -> {
+                com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.showEmbeddedAndCellRobotDialog(activity, tf)
+            }
             "audio" -> SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
             "midi_walkthrough" -> {
                 EngineEarMastersWalkthrough.applyWalkthroughStage(2, activity, startPlayback = true)

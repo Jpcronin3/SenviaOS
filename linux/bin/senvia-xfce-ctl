@@ -118,7 +118,7 @@ case "$cmd" in
         echo "=== SenviaOS XFCE4 Desktop Overlay Status ==="
         echo "Window Manager : $(cat /etc/windowmanager 2>/dev/null || echo 'startxfce4 (staged)')"
         echo "Themes (7)     : SenviaOS-Canopy, HotPink, DarkRed, NaturalGreens, AfterDusk, RetroAmber, RetroGreen"
-        echo "Resolutions    : 480p-touch, 720p, 1080p, 1440p, 4k (HiDPI)"
+        echo "Resolutions    : oled-128x64, qqvga-160x128, qvga-320x240, hvga-480x320, 480p-touch, 720p, 1080p, 1440p, 4k (HiDPI)"
         echo "All 12 Modules : :8095 PID | :8096 Hub | :8097 Grove | :8098 VDJ | :8099 Sentia | :8100 Sims | :8101 OBD | :8102 Guard | :8103 Files/CAD | :8104 Media+Themes | :8105 Cluster"
         ;;
     *)

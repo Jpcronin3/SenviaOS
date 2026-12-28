@@ -2140,6 +2140,9 @@ class SenviaWebUiActivity : Activity() {
                 rebuildWhatIsThisPane()
             }
         })
+        actRow.addView(miniActionPill("🤖 Who/Where/What (Robot)", accent = true) {
+            com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.showEmbeddedAndCellRobotDialog(this, tf)
+        })
         val actScroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
             addView(actRow)

@@ -139,10 +139,12 @@ def main() -> None:
 
         assert (stage / "etc/windowmanager").read_text(encoding="utf-8").strip() == "startxfce4"
 
-        # Exact IHDR dimension verification for ALL 5 wallpaper resolutions
-        for ew, eh in ((800, 480), (1280, 720), (1920, 1080), (2560, 1440), (3840, 2160)):
+        # Exact IHDR dimension verification for ALL 9 wallpaper resolutions (128x64 OLED .. 4K UHD) + SSD1306 frame
+        for ew, eh in ((128, 64), (160, 128), (320, 240), (480, 320), (800, 480), (1280, 720), (1920, 1080), (2560, 1440), (3840, 2160)):
             wp = stage / f"usr/share/backgrounds/senvia/senvia_wallpaper_{ew}x{eh}.png"
             assert read_png_dimensions(wp) == (ew, eh), f"Wrong dimensions for {wp}"
+        gddram = stage / "usr/share/backgrounds/senvia/senvia_oled_128x64.gddram"
+        assert gddram.is_file() and gddram.stat().st_size == 1024, f"Missing/invalid 1024B SSD1306 frame: {gddram}"
 
         # Exact IHDR dimension verification for ALL 7 hicolor icon sizes
         for sz in (16, 24, 32, 48, 64, 128, 256):

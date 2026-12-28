@@ -24,6 +24,10 @@ import zlib
 from pathlib import Path
 
 WALLPAPER_RESOLUTIONS = (
+    (128, 64),
+    (160, 128),
+    (320, 240),
+    (480, 320),
     (800, 480),
     (1280, 720),
     (1920, 1080),
@@ -278,11 +282,26 @@ def generate_full_resolution_wallpapers(bg_dir: Path) -> None:
     bg_dir.mkdir(parents=True, exist_ok=True)
     master_w, master_h = 480, 270
 
-    # Full 5-resolution set for default Canopy Cyan
+    # Full 9-resolution set (128x64 OLED .. 4K UHD) for default Canopy Cyan
     canopy_master = _render_master_wallpaper_grid(SENVIA_THEMES[0], master_w, master_h)
     for w, h in WALLPAPER_RESOLUTIONS:
         rows = _scale_rgba_rows_fast(canopy_master, master_w, master_h, w, h)
         write_png_rgba(bg_dir / f"senvia_wallpaper_{w}x{h}.png", w, h, rows)
+    # 1-bit SSD1306 vertical-page GDDRAM frame (8 pages x 128 cols = 1024 bytes) for Arduino/MCU displays
+    oled_pages = bytearray(1024)
+    for x in range(128):
+        oled_pages[x] |= 0x01
+        oled_pages[7 * 128 + x] |= 0x80
+    for y in range(64):
+        oled_pages[(y >> 3) * 128 + 0] |= (1 << (y & 7))
+        oled_pages[(y >> 3) * 128 + 127] |= (1 << (y & 7))
+    for ex0, ex1 in ((28, 44), (84, 100)):
+        for y in range(18, 32):
+            for x in range(ex0, ex1 + 1):
+                oled_pages[(y >> 3) * 128 + x] |= (1 << (y & 7))
+    for x in range(52, 76):
+        oled_pages[(46 >> 3) * 128 + x] |= (1 << (46 & 7))
+    (bg_dir / "senvia_oled_128x64.gddram").write_bytes(bytes(oled_pages))
     shutil.copy2(bg_dir / "senvia_wallpaper_1920x1080.png", bg_dir / "senvia_desktop_wallpaper.png")
     shutil.copy2(bg_dir / "senvia_wallpaper_1920x1080.png", bg_dir / "senvia_wallpaper_canopy_cyan.png")
 

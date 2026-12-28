@@ -966,10 +966,12 @@ object SenviaCorelAdobeRasterVectorTextureStudio {
                 val bmp = artView.renderExportBitmap()
                 val title = "Digitized_${dm.name.lowercase(Locale.US).take(12)}"
                 val mesh = CadGeometricDigitizer.digitizeArtworkTo3dMesh(title, doc, dm)
+                SenviaCadCab01PipelineBridge.lastDrawingOrigin = SenviaCadCab01PipelineBridge.CadDrawingOrigin.RASTER_DIGITIZED_CONTOUR
+                val audit = SenviaCadCab01PipelineBridge.auditMeshAndDrawings(activity, mesh, origin = SenviaCadCab01PipelineBridge.CadDrawingOrigin.RASTER_DIGITIZED_CONTOUR, hasCustomTexture = true)
                 exportTexturedObjAndMtl(activity, mesh, bmp, title)
                 onTextureAndMeshReady(mesh, bmp, title)
                 dlg?.dismiss()
-                Toast.makeText(activity, "Digitized ${dm.label} → V=${mesh.vertexCount}/F=${mesh.triangleCount} + .MTL PNG!", Toast.LENGTH_LONG).show()
+                Toast.makeText(activity, "Digitized ${dm.label} | ${audit.formatCompactBadge()}", Toast.LENGTH_LONG).show()
             })
         }
         col.addView(HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false; addView(actRow) })

@@ -49,5 +49,18 @@ CLUSTER MESH (:8105) & ADB STREAM
   - ADB:   ./tools/senvia_adb_ctl.sh stream  (logcat -s SENVIA_STREAM:I)
            Reports midi_underruns, midi_pack, eq_ascii, wave_ascii, lantern.
 
+SUB-480P, CELL PHONE ROBOT & TIMELINES
+  - Robot/Sub-480p (QuickNav: robot | /whoami): 9 MCU displays (16x2..480x320),
+    1024 B SSD1306 .h face & safe high-Z Arduino reflex .ino (250ms deadman).
+  - Never assumes unverified hardware pins or location (UNDETERMINED_ABSTAIN).
+  - Grove [Timelines] (QuickNav: timelines | /timeline <q>): Cross-referenced
+    Ethics, Psych, History, Talos, Aesop, Glass, Chemistry & Backyard Ecology
+    with composite context frames & paired OpenLibre + primary witnesses.
+
+CAD CAB-01 & SENTIA CREATIVITY
+  - CAD [CAB-01] chip audits watertightness, 4-View mm bounds, 3G FoS & 7-D SI.
+  - Sentia tools/slash: /whoami, /timeline, /cab01 cad, /create <midi|cad|fable|oled>.
+    Creative artifacts are explicitly tagged CREATIVE_SYNTHESIS.
+
 FULL DOCS
   docs/USER_GUIDE_AND_INSTRUCTIONS.md | docs/ARCHITECTURE_AND_ROADMAP.md

@@ -299,6 +299,7 @@ object SentiaEngineeringToolPipeline {
                             .put("domain", "string optional")
                             .put("limit", "integer (6..80, default 36)")),
                 )
+                SentiaNavigableBackendAndCreativity.appendNewToolSchemas(this)
             },
         )
     }
@@ -321,8 +322,15 @@ object SentiaEngineeringToolPipeline {
             "engineering_design_refine_loop(brief,max_iterations), " +
             "ascii_render_scene(object,projection,render,rotation,animation,color,state), " +
             "object_inspect_adapt(query,action,value), " +
-            "quadrivium_grow_structure(depth,angleDeg,phi,phaseDeg,exportObj,publishGlyphstream). " +
+            "quadrivium_grow_structure(depth,angleDeg,phi,phaseDeg,exportObj,publishGlyphstream), " +
+            "system_navigate_or_command(route,cmd), " +
+            "epistemic_self_discover(include_arduino_ino), " +
+            "library_query_predicate_timeline(query,domain), " +
+            "cad_sketch_profile_to_3d(title,mode,preset_profile,material_id,scale_meters), " +
+            "cad_audit_active_drawing(scale_meters), " +
+            "creative_compose_expression(medium,theme,mood,tempo_bpm,play_now). " +
             "Every equation/load/PID/burn must satisfy 7-D SI dimensional homogeneity (AXIOM_NSB_18800). " +
+            "Label creative outputs CREATIVE_SYNTHESIS, never invent unverified hardware facts, and cross-reference OpenLibre OER with primary witnesses. " +
             com.senvia.workspace.audio.SentiaAsciiExpressionProtocol.systemPromptDirective()
 
     fun shouldInjectEngineeringTools(promptText: String): Boolean {
@@ -336,6 +344,10 @@ object SentiaEngineeringToolPipeline {
             "quadrivium", "shunya", "eka", "phi", "phyllotaxis", "branch",
             "grove", "artifact", "scroll", "axiom", "pin", "unpin", "directory", "index", "lookup",
             "recall", "user state", "at home", "squirrel", "fox", "wildlife",
+            "who am i", "where am i", "what could i do", "robot", "arduino", "oled", "128x64",
+            "sub-480", "timeline", "predicate", "talos", "aesop", "fable", "ethics", "psychology",
+            "glass", "chemistry", "backyard", "ranger rick", "compose", "create", "sketch", "lathe",
+            "navigate", "open ",
         )
         return triggers.any { it in p }
     }
@@ -466,9 +478,15 @@ object SentiaEngineeringToolPipeline {
                     .put("objPath", objPath)
                     .put("summary", summary)
             }
+            "system_navigate_or_command" -> SentiaNavigableBackendAndCreativity.toolSystemNavigateOrCommand(appCtx, args)
+            "epistemic_self_discover" -> SentiaNavigableBackendAndCreativity.toolEpistemicSelfDiscover(appCtx, args)
+            "library_query_predicate_timeline" -> SentiaNavigableBackendAndCreativity.toolLibraryQueryPredicateTimeline(args)
+            "cad_sketch_profile_to_3d" -> SentiaNavigableBackendAndCreativity.toolCadSketchProfileTo3d(appCtx, args)
+            "cad_audit_active_drawing" -> SentiaNavigableBackendAndCreativity.toolCadAuditActiveDrawing(appCtx, args)
+            "creative_compose_expression" -> SentiaNavigableBackendAndCreativity.toolCreativeComposeExpression(appCtx, args)
             else -> JSONObject()
                 .put("ok", false)
-                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure")
+                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression")
         }
     }
 
@@ -1771,6 +1789,26 @@ object SentiaEngineeringToolPipeline {
             low.startsWith("/design ") -> {
                 val brief = trimmed.substring(8).trim()
                 runDesignTestRefineLoop(context, brief, maxIterations = 3).formatHumanSummary()
+            }
+            low == "/whoami" || low == "/whoami_robot" -> {
+                SentiaNavigableBackendAndCreativity.toolEpistemicSelfDiscover(context, JSONObject()).optString("summary")
+            }
+            low.startsWith("/timeline") -> {
+                val q = trimmed.substringAfter("/timeline", "").trim()
+                SentiaNavigableBackendAndCreativity.toolLibraryQueryPredicateTimeline(JSONObject().put("query", q)).optString("summary")
+            }
+            low.startsWith("/create ") -> {
+                val rest = trimmed.substring(8).trim()
+                val med = rest.substringBefore(' ').lowercase(Locale.US)
+                val theme = rest.substringAfter(' ', "morning light over a mossy talus garden").trim()
+                val medium = when (med) { "cad", "sculpture" -> "cad_sculpture"; "fable", "ascii" -> "ascii_fable"; "oled", "face" -> "oled_128x64_face"; else -> "midi_motif" }
+                SentiaNavigableBackendAndCreativity.toolCreativeComposeExpression(
+                    context,
+                    JSONObject().put("medium", medium).put("theme", theme).put("play_now", medium == "midi_motif"),
+                ).optString("summary")
+            }
+            low == "/cab01 cad" -> {
+                SentiaNavigableBackendAndCreativity.toolCadAuditActiveDrawing(context, JSONObject()).optString("summary")
             }
             low.startsWith("/cab01 ") -> {
                 val eq = trimmed.substring(7).trim()

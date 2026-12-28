@@ -130,7 +130,27 @@ Key JSON fields on `SENVIA_STREAM`: `midi_underruns`, `midi_pack`, `midi_rms_dbf
 
 ---
 
-## 10. Troubleshooting & Known Limits
+## 10. Sub-480p Embedded / Arduino Displays & Cell Phone Robot Epistemics
+- **9 Sub-480p Display Profiles:** Below `800×480`, SenviaOS supports `16×2` & `20×4` HD44780 LCDs, `84×48` PCD8544 SPI, `128×32` & `128×64` SSD1306 I²C/SPI OLED (`1,024`-byte vertical-page GDDRAM `.h` export), `160×128` ST7735 QQVGA, `240×240` ST7789 IPS, `320×240` ILI9341 QVGA, and `480×320` ILI9488 HVGA (mirrored in `linux/bin/senvia-display-ctl` and `generate_senvia_xfce_assets.py`).
+- **Non-Assuming Self-Discovery (`Who Am I / Where Am I / What Could I Do`):** Open QuickNav → **`robot`**, tap **`🤖 Who/Where/What (Robot)`** inside Sentia's `What?` tab, or run `/whoami` / `cmd whoami_report`. Passive inspection checks device specs, memory, battery, sensor descriptors, and USB MCU VID/PIDs without toggling unmapped pins blindly. Unverified actuation returns **`UNDETERMINED_ABSTAIN`** with explicit `refusedAssumptions`.
+- **Safe Arduino Reflex Spine Export:** Generates `senvia_cellbot_reflex_spine.ino` (all actuation pins boot high-Z `INPUT`, `250 ms` deadman timeout, `< 2 ms` bumper/cliff E-stop) and `senvia_oled_128x64_face.h` under `Hardware/CellPhoneRobot/`.
+
+---
+
+## 11. Foundational Library, Predicate Timelines & Composite Contexts
+- **New `r7` Foundational Works:** Adds Aesop's Fables, Talos & World Oral Traditions, Foundations of Ethics (*phronesis*, Stoic restraint, non-assuming covenant), Foundations of Psychology (William James, Gibsonian affordances, calibration), Hendrik Willem van Loon's *The Story of Mankind* (1921 PD), *Five Millennia of Glass*, *A Short History of Chemistry*, and *In Your Own Backyard & Field Naturalist Craft* — plus 6 Project Gutenberg / Internet Archive full-work links.
+- **Cross-Referenced Predicate Timelines (`⏳ Timelines` tab / QuickNav `timelines`):** Every OpenLibre / LibreTexts OER entry is paired with at least one independent primary public-domain, historical monograph, or field-observation witness (`XREF ✓`).
+- **Composite Framing Under Contexts:** Inspect concepts such as **Talos / Talus** (Crete bronze automaton myth ↔ talus scree geology ↔ astragalus ankle joint ↔ safe robotics), **Silica Glass & Lens**, **The Boy Who Cried Wolf**, and **The Crow & the Pitcher** across multiple simultaneous contexts.
+
+---
+
+## 12. CAB-01 ↔ CAD Drawings Pipeline & Sentia Instructable/Creative Backend
+- **CAD Studio `🛡 CAB-01` Audit:** Tap `🛡 CAB-01` on the CAD viewpoint strip (or automatically upon building from **Sketch/Lathe** or **Paint/Digitizer**) to check watertightness, open boundary edges, Monge 4-View orthographic mm bounds, CoM stability, 3G handling FoS, `GroveCab01Gate` 7-D SI homogeneity (`m = rho * vol`, `p = f / area`, `p = rho * g * h`), and `UncertaintyVector5D` (elevating `uMeasurement` on raster-digitized contours until physical scale is confirmed). Audits log to `.jan/LEDGER.csv` and `PROVENANCE.md`.
+- **Sentia Instructable Tools & Creative Synthesis:** Sentia understands `system_navigate_or_command`, `epistemic_self_discover`, `library_query_predicate_timeline`, `cad_sketch_profile_to_3d`, `cad_audit_active_drawing`, and `creative_compose_expression` (`midi_motif`, `cad_sculpture`, `ascii_fable`, `oled_128x64_face`), plus slash shortcuts `/whoami`, `/timeline <q>`, `/cab01 cad`, and `/create <midi|cad|fable|oled> <theme>`. Creative outputs are always labeled `CREATIVE_SYNTHESIS`.
+
+---
+
+## 13. Troubleshooting & Known Limits
 - **MIDI crackle after updating:** Verify `pack` / `midi_underruns` via `SENVIA_STREAM`; ensure no background battery-saver app restricts CPU frequency on `senvia-midi-dsp`. Tap **`■ Silence`** or switch to **`Built-in Fast-LUT Synth`**.
 - **Linux ISOs vs. Proven Boot:** ISO-9660 images are checked for size & `CD001` signature; hardware/QEMU boot verification is tracked as a priority roadmap item in [`docs/ARCHITECTURE_AND_ROADMAP.md`](ARCHITECTURE_AND_ROADMAP.md).
 - **SF2 Download Fails Offline:** Use **Bake & Activate Offline Studio Pack** or copy a `.sf2` file into `/sdcard/Download/`.

@@ -293,6 +293,9 @@ object SenviaCadMastersAndViewpoints {
 
         row.addView(chip("🎓 Masters", 0xFFFACC15.toInt(), active = true) { onOpenMasters() })
         row.addView(chip("🎨 Paint & Texture", 0xFF34D399.toInt(), active = true) { onOpenPaintStudio() })
+        row.addView(chip("🛡 CAB-01", 0xFFF97316.toInt(), active = true) {
+            SenviaCadCab01PipelineBridge.showCab01CadAuditDialog(activity, tf, cadCanvas)
+        })
         row.addView(chip("Iso NE", SenviaUiChrome.PRIMARY_CYAN) { snapView(0.78f, 0.52f) })
         row.addView(chip("Iso SW", SenviaUiChrome.PRIMARY_CYAN) { snapView(-2.36f, 0.52f) })
         row.addView(chip("Front", SenviaUiChrome.BORDER_TEAL) { snapView(0.0f, 0.0f) })

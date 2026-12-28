@@ -2964,6 +2964,7 @@ object SenviaWavefrontObjCadStudioOverlay {
                     SenviaCadMastersAndViewpoints.showMastersOfCadDialog(activity, tf) { stage, mesh ->
                         pushUndoSnapshot()
                         activePreset = null
+                        SenviaCadCab01PipelineBridge.lastDrawingOrigin = SenviaCadCab01PipelineBridge.CadDrawingOrigin.MASTERS_BLUEPRINT_STAGE
                         cadCanvas.mesh = mesh
                         cadCanvas.renderMode = stage.recommendedMode
                         cadCanvas.setStandardCameraView(stage.recommendedYaw, stage.recommendedPitch, 1.0f)
@@ -2976,6 +2977,7 @@ object SenviaWavefrontObjCadStudioOverlay {
                         if (maybeMesh != null) {
                             pushUndoSnapshot()
                             activePreset = null
+                            SenviaCadCab01PipelineBridge.lastDrawingOrigin = SenviaCadCab01PipelineBridge.CadDrawingOrigin.RASTER_DIGITIZED_CONTOUR
                             cadCanvas.mesh = maybeMesh
                         }
                         cadCanvas.renderMode = CadRenderMode.LIT_PHONG_SOLID

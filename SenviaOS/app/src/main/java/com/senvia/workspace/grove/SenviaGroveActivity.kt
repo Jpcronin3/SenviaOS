@@ -62,6 +62,8 @@ class SenviaGroveActivity : Activity() {
     private var showSavedJungleDiorama: Boolean = false
     private var dictionaryModeActive: Boolean = false
     private var translateModeActive: Boolean = false
+    private var timelinesModeActive: Boolean = false
+    private var selectedTimelineDomain: GrovePredicateTimelinesAndFoundations.ContextFrameDomain? = null
     private var rootScaffoldRef: LinearLayout? = null
     private var navBarViewRef: View? = null
     private var actionScrollRef: View? = null
@@ -239,6 +241,14 @@ class SenviaGroveActivity : Activity() {
             encyclopediaModeActive = false
             engTablesModeActive = false
             dictionaryModeActive = false
+            heritageModeActive = false
+        } else if (q.startsWith("timelines:", ignoreCase = true)) {
+            timelinesModeActive = true
+            locusLibraryModeActive = false
+            encyclopediaModeActive = false
+            engTablesModeActive = false
+            dictionaryModeActive = false
+            translateModeActive = false
             heritageModeActive = false
         } else if (q.startsWith("locus:", ignoreCase = true)) {
             locusLibraryModeActive = true
@@ -490,6 +500,7 @@ class SenviaGroveActivity : Activity() {
         dictionaryModeActive = mode == "DICTIONARY"
         translateModeActive = mode == "TRANSLATE"
         heritageModeActive = mode == "HERITAGE"
+        timelinesModeActive = mode == "TIMELINES"
         if (mode == "AXIOMS") {
             activeTypeFilter = GroveObjectType.AXIOM
             axiomsPageIndex = 0
@@ -503,7 +514,7 @@ class SenviaGroveActivity : Activity() {
         val hub = primaryHubRowRef ?: return
         hub.removeAllViews()
         val tf = SenviaPreferences.activeTypeface(this)
-        val objMode = !locusLibraryModeActive && !encyclopediaModeActive && !engTablesModeActive && !dictionaryModeActive && !translateModeActive && !heritageModeActive
+        val objMode = !locusLibraryModeActive && !encyclopediaModeActive && !engTablesModeActive && !dictionaryModeActive && !translateModeActive && !heritageModeActive && !timelinesModeActive
 
         fun hubTab(title: String, selected: Boolean, accentCol: Int, onClick: () -> Unit): Button =
             Button(this).apply {
@@ -557,6 +568,9 @@ class SenviaGroveActivity : Activity() {
         })
         row2.addView(hubTab("Translate", translateModeActive, SenviaUiChrome.ACCENT_GOLD) {
             activateGroveHubMode("TRANSLATE")
+        })
+        row2.addView(hubTab("⏳ Timelines", timelinesModeActive, SenviaUiChrome.ACCENT_GOLD) {
+            activateGroveHubMode("TIMELINES")
         })
         hub.addView(row2)
     }
@@ -612,6 +626,7 @@ class SenviaGroveActivity : Activity() {
                 dictionaryModeActive -> "Lookup any word for Phonetic Spelling (/IPA/ • [Respelling]), morphology & gloss..."
                 translateModeActive -> "Search Library to load a passage into Offline Translate Studio..."
                 heritageModeActive -> "Search 23 Unabridged POTOS Heritage Documents & Scripts..."
+                timelinesModeActive -> "Search Predicate Timelines & Composite Contexts (Talos, Glass, Chemistry, Aesop, Backyard)..."
                 else -> "Search all 18,000 Axioms (MATH/MECH/FLUID/THERM/EMAG/QREL), Scrolls & Documents..."
             }
             searchBoxRef.visibility = if (translateModeActive) View.GONE else View.VISIBLE
@@ -626,6 +641,16 @@ class SenviaGroveActivity : Activity() {
         statusHeader.text = "LIBRARY ${SenviaAppVersion.bannerTag(this)} • $workTotal WORKS ($nodeTotal LOCI) • 18,000 AXIOMS • ${GroveEngineeringAndMaterialsTables.ENTRIES.size} ENG TABLES • DICT ($lemmaTotal) • DB=${st.objectCount ?: 0}" +
             (diagNote?.let { "\n$it" } ?: "")
 
+        if (timelinesModeActive) {
+            GrovePredicateTimelinesAndFoundations.renderTimelinesAndCompositeSection(
+                activity = this,
+                container = listColumn,
+                query = currentSearch,
+                selectedDomain = selectedTimelineDomain,
+                onSelectDomain = { dom -> selectedTimelineDomain = dom; refreshContent() },
+            )
+            return
+        }
         if (locusLibraryModeActive) {
             renderCanonicalLocusLibrarySection()
             return

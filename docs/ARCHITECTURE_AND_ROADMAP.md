@@ -45,7 +45,10 @@ SenviaOS-v1.7.8/
 | **SoundFont2 (`.sf2`) Pack Manager** | Verified (unit + device) | Pure-Kotlin RIFF `sfbk` parser, offline studio baker, HTTPS download (`VintageDreamsWaves-v2.sf2`, `TimGM6mb.sf2`); `.sf3` Vorbis not yet supported |
 | **Sanctuary Grove 9-Biome World & Lantern** | Interactive / On-Device | Real-time S³ glome sky, fuel-backed lantern state machine, tap-to-walk, boat → reef transition |
 | **Shared Render Core & 5 Simulators** | Interactive / On-Device | Unified frustum/palette/sky, 2-DOF sun-tracking solar arrays, Flight de-icer & left-docked throttle |
-| **CAD Sketch/Lathe, Paint & Masters** | Implemented / Evolving | Freehand → RDP/Chaikin → 3D mesh, raster/vector layers, 6-stage Masters guide, `.OBJ`/`.MTL` export |
+| **CAD Sketch/Lathe, Paint & Masters** | Verified (unit + device) | Freehand → RDP/Chaikin → 3D mesh, raster/vector layers, 6-stage Masters guide, `.OBJ`/`.MTL` export, live `CAB-01` 7-D SI & 4-View mm audit (`SenviaCadCab01PipelineBridge`) |
+| **Sub-480p Displays & Cell-Phone Robot** | Verified (unit + device) | 9 profiles (`16×2` LCD to `480×320` HVGA), 1,024 B SSD1306 GDDRAM + `.ino` high-Z deadman reflex spine, passive `UNDETERMINED_ABSTAIN` self-discovery (`SenviaEmbeddedDisplaysAndCellRobot`) |
+| **Predicate Timelines & `r7` Foundations** | Verified (unit + device) | 27+ cross-referenced timeline entries, 8 composite context frames (`talos_talus`, etc.), 8 new foundational works (Aesop, Talos, Ethics, Psych, van Loon, Glass, Chemistry, Backyard) + PG downloads |
+| **Sentia Instructable & Creative Backend** | Verified (unit + device) | 17 tools including `system_navigate_or_command`, `epistemic_self_discover`, `library_query_predicate_timeline`, `cad_sketch_profile_to_3d`, `cad_audit_active_drawing`, `creative_compose_expression` |
 | **Cluster Mesh (`:8105`), NBNS & NAS** | Self-Tested (LAN prototype) | Python/C11 self-test passes; deterministic IP & 16 MB confined NAS; lacks mTLS/per-node auth tokens |
 | **Linux 4-Distro ISO Builder (`linux/`)** | ISO Mastered (Boot Unproven) | Verifies ISO-9660 size & `CD001` signature; **end-to-end QEMU & bare-metal boot NOT yet proven** |
 | **Sentia AI / Phase 0 Router** | Implemented / Local-First | Persistent WebUI sessions + RAG QuickNav map; external LLM/llama.cpp weights downloaded separately |

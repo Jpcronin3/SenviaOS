@@ -606,11 +606,13 @@ object SenviaCadSketchAndLatheStudio {
                     Toast.makeText(activity, "Draw a profile or contour first.", Toast.LENGTH_SHORT).show()
                 } else {
                     val saved = runCatching { saveObjToCadStorage(activity, built) }.getOrNull()
+                    SenviaCadCab01PipelineBridge.lastDrawingOrigin = SenviaCadCab01PipelineBridge.CadDrawingOrigin.SKETCH_LATHE_EXTRUDE_SWEEP
+                    val audit = SenviaCadCab01PipelineBridge.auditMeshAndDrawings(activity, built, origin = SenviaCadCab01PipelineBridge.CadDrawingOrigin.SKETCH_LATHE_EXTRUDE_SWEEP)
                     onApplyMesh(built, false)
                     Toast.makeText(
                         activity,
-                        "✓ Built ${built.title} (${built.triangleCount} tris)" + (saved?.let { " → ${it.name}" } ?: ""),
-                        Toast.LENGTH_SHORT,
+                        "✓ Built ${built.title} | ${audit.formatCompactBadge()}" + (saved?.let { " → ${it.name}" } ?: ""),
+                        Toast.LENGTH_LONG,
                     ).show()
                 }
             }

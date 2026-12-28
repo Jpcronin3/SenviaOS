@@ -362,6 +362,35 @@ class SenviaOsShellHandler(BaseHTTPRequestHandler):
         self._write_json({"error": "unknown endpoint"}, code=404)
 
 
+def epistemic_self_discovery() -> dict:
+    """Passive Who Am I / Where Am I / What Could I Do check without probing hardware pins blindly."""
+    import os
+    import platform
+    return {
+        "who_am_i": {
+            "identity": f"SenviaOS v{SENVIA_VERSION} Linux Shell",
+            "arch": platform.machine() or "unknown",
+            "cores": os.cpu_count() or 1,
+            "certainty": "VERIFIED_PASSIVE",
+        },
+        "where_am_i": {
+            "physical_pose": "UNKNOWN (no active pose/cliff telemetry)",
+            "display_ladder": ["128x64", "160x128", "320x240", "480x320", "800x480", "1280x720", "1920x1080", "2560x1440", "3840x2160"],
+            "certainty": "UNDETERMINED_ABSTAIN",
+        },
+        "what_could_i_do": [
+            "passive_telemetry",
+            "sub_480p_oled_render",
+            "offline_library_and_predicate_timelines",
+            "cab01_verification",
+        ],
+        "assumptions_refused": [
+            "No blind GPIO/PWM pin toggling without verified hardware manifest",
+            "No open-loop actuation without deadman watchdog and cliff E-stop",
+        ],
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="SenviaOS Multi-Arch Mariner Sovereign Desktop Shell")
     ap.add_argument("--host", default="0.0.0.0")
@@ -376,10 +405,15 @@ def main() -> None:
         assert snap["profile"]["version"] == SENVIA_VERSION
         assert len(snap["cpu_cores"]) >= 1
         assert "\u28ff" in snap["healthy_heart_braille"] or len(snap["healthy_heart_braille"]) > 40
+        triad = epistemic_self_discovery()
+        assert triad["where_am_i"]["certainty"] == "UNDETERMINED_ABSTAIN"
+        assert "128x64" in triad["where_am_i"]["display_ladder"]
+        assert len(triad["assumptions_refused"]) >= 2
         print("SENVIA_OS_SHELL_SELF_TEST_OK", json.dumps({
             "target": snap["profile"]["target_id"],
             "cores": len(snap["cpu_cores"]),
             "ascii_state": snap["ascii_state"],
+            "epistemic_abstain": triad["where_am_i"]["certainty"],
         }))
         return
 

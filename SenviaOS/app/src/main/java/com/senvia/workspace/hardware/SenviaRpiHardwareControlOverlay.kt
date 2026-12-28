@@ -911,6 +911,9 @@ object SenviaRpiHardwareControlOverlay {
                 Toast.makeText(activity, SenviaRpiControlEngine.lastBridgeStatus, Toast.LENGTH_SHORT).show()
             },
         )
+        topRow.addView(pill("📟 Sub-480p & Cell-Robot", SenviaUiChrome.ACCENT_GOLD) {
+            SenviaEmbeddedDisplaysAndCellRobot.showEmbeddedAndCellRobotDialog(activity, tf)
+        })
         topRow.addView(pill("🧭 Limits & Catalog", SenviaUiChrome.PRIMARY_CYAN) {
             dismissStudio()
             SenviaHardwareCatalogOverlay.open(activity)
