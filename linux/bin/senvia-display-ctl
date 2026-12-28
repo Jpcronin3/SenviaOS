@@ -86,6 +86,41 @@ detect_auto_profile() {
     fi
 }
 
+apply_kelvin() {
+    kelvin="${1:-4200}"
+    case "$kelvin" in
+        ''|*[!0-9]*)
+            echo "Invalid Kelvin value: $kelvin (expected integer 2200..6500)" >&2
+            exit 1 ;;
+    esac
+    if [ "$kelvin" -lt 2200 ]; then kelvin=2200; fi
+    if [ "$kelvin" -gt 6500 ]; then kelvin=6500; fi
+
+    SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+    HUB_PY="$SCRIPT_DIR/../potos_biometric_hub.py"
+    if command -v python3 >/dev/null 2>&1 && [ -f "$HUB_PY" ]; then
+        GAMMA="$(python3 "$HUB_PY" --gamma "$kelvin")"
+    else
+        GAMMA="$(awk -v k="$kelvin" 'BEGIN {
+            t = k / 100.0;
+            r = 1.0;
+            g = (99.4708 * log(t) - 161.1196) / 255.0;
+            b = (t <= 19.0) ? 0.15 : (138.5177 * log(t - 10.0) - 305.0448) / 255.0;
+            if (g < 0.15) g = 0.15; if (g > 1.0) g = 1.0;
+            if (b < 0.15) b = 0.15; if (b > 1.0) b = 1.0;
+            printf "%.3f:%.3f:%.3f\n", r, g, b;
+        }')"
+    fi
+
+    if [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null 2>&1; then
+        OUT="$(xrandr --query | awk '/ connected/{print $1; exit}')"
+        if [ -n "$OUT" ]; then
+            xrandr --output "$OUT" --gamma "$GAMMA" 2>/dev/null || true
+        fi
+    fi
+    echo "[DISPLAY] Applied Kelvin=${kelvin}K gamma=${GAMMA}"
+}
+
 cmd="${1:-status}"
 case "$cmd" in
     list)
@@ -110,12 +145,15 @@ case "$cmd" in
     auto)
         apply_profile "$(detect_auto_profile)" "${2:-normal}"
         ;;
+    kelvin)
+        apply_kelvin "${2:-4200}"
+        ;;
     status)
         echo "SenviaOS Display Controller: auto-detected=$(detect_auto_profile)"
         echo "Supported Wallpapers: 128x64, 160x128, 320x240, 480x320, 800x480, 1280x720, 1920x1080, 2560x1440, 3840x2160"
         ;;
     *)
-        echo "Usage: senvia-display-ctl {list|status|auto [rotate]|set <oled-128x64|qqvga-160x128|qvga-320x240|hvga-480x320|480p-touch|720p|1080p|1440p|4k|auto> [normal|left|right|inverted]}" >&2
+        echo "Usage: senvia-display-ctl {list|status|auto [rotate]|kelvin <2200..6500>|set <oled-128x64|qqvga-160x128|qvga-320x240|hvga-480x320|480p-touch|720p|1080p|1440p|4k|auto> [normal|left|right|inverted]}" >&2
         exit 1
         ;;
 esac

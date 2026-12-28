@@ -61,7 +61,6 @@ object PotosBiometricEngine {
     private const val KEY_BOOT_SYNC_ENABLED = "potos_boot_sync_enabled"
     private const val KEY_ADAPTIVE_LIGHT = "potos_adaptive_light_enabled"
     private const val KEY_HARMONIC_SOUND = "potos_harmonic_sound_enabled"
-    private const val KEY_MANUAL_TARGET_BPM = "potos_manual_target_bpm"
 
     const val HONEST_BASELINE_BPM = 64.0f
     const val BOOT_INITIAL_SYSTEM_BPM = 72.0f
@@ -218,12 +217,27 @@ object PotosBiometricEngine {
     val entrainer = PotosKuramotoHeartEntrainer()
     @Volatile var activeSource: PotosSignalSource = PotosSignalSource.RESTING_COHERENCE_CADENCE
         private set
+    @Volatile var activeProvenance: PotosDataProvenance = PotosDataProvenance.SIMULATED_OR_PREDEFINED
+        private set
+    @Volatile var activeSqi01: Float = 0f
+        private set
+    @Volatile var activeHrvRmssdMs: Float = 0f
+        private set
     @Volatile var lastLiveHrSensorBpm: Float = 0f
         private set
     @Volatile var lastLiveHrTimestampMs: Long = 0L
         private set
+    @Volatile var lastPpgBpm: Float = 0f
+        private set
+    @Volatile var lastPpgTimestampMs: Long = 0L
+        private set
+    @Volatile var lastBleBpm: Float = 0f
+        private set
+    @Volatile var lastBleTimestampMs: Long = 0L
+        private set
     @Volatile var lastMicroBcgBpm: Float = 0f
         private set
+    @Volatile private var legacyScrubbed = false
     @Volatile var coldBootCeremonyPlayedThisProcess: Boolean = false
     @Volatile var currentBootProgress01: Float = 1.0f
         private set
@@ -397,19 +411,72 @@ object PotosBiometricEngine {
         sensorAttached = false
     }
 
+    fun zeroizeVolatileState() {
+        lastLiveHrSensorBpm = 0f
+        lastLiveHrTimestampMs = 0L
+        lastPpgBpm = 0f
+        lastPpgTimestampMs = 0L
+        lastBleBpm = 0f
+        lastBleTimestampMs = 0L
+        lastMicroBcgBpm = 0f
+        lastBcgEstimate = 0f
+        lastBcgPeakMs = 0L
+        bcgWindow.fill(0f)
+        bcgIdx = 0
+        activeSqi01 = 0f
+        activeHrvRmssdMs = 0f
+        activeSource = PotosSignalSource.RESTING_COHERENCE_CADENCE
+        activeProvenance = PotosDataProvenance.SIMULATED_OR_PREDEFINED
+        entrainer.resetForBoot(HONEST_BASELINE_BPM)
+    }
+
+    fun ingestValidatedPpgEvaluation(ev: PpgEvaluation) {
+        activeSqi01 = ev.sqi01
+        if (ev.accepted && ev.bpm != null && ev.bpm in 38f..185f) {
+            lastPpgBpm = ev.bpm
+            lastPpgTimestampMs = System.currentTimeMillis()
+            activeHrvRmssdMs = ev.hrvRmssdMs ?: 0f
+            activeProvenance = PotosDataProvenance.MEASURED_VALIDATED
+            entrainer.targetUserBpm = ev.bpm
+            activeSource = PotosSignalSource.HARDWARE_HEART_SENSOR
+        } else if (ev.fingerDetected) {
+            activeProvenance = PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN
+        }
+    }
+
+    fun ingestValidatedBleHrm(reading: BleHrmReading) {
+        activeSqi01 = reading.sqi01
+        if (reading.provenance == PotosDataProvenance.MEASURED_VALIDATED && reading.heartRateBpm in 30..220) {
+            lastBleBpm = reading.heartRateBpm.toFloat()
+            lastBleTimestampMs = System.currentTimeMillis()
+            activeHrvRmssdMs = reading.hrvRmssdMs ?: 0f
+            activeProvenance = PotosDataProvenance.MEASURED_VALIDATED
+            entrainer.targetUserBpm = lastBleBpm
+            activeSource = PotosSignalSource.HARDWARE_HEART_SENSOR
+        } else {
+            activeProvenance = PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN
+        }
+    }
+
     fun setSimulatedOrTappedBpm(context: Context, bpm: Float, markAsTactile: Boolean = true) {
         val clamped = bpm.coerceIn(38f, 165f)
         entrainer.targetUserBpm = clamped
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putFloat(KEY_MANUAL_TARGET_BPM, clamped).apply()
-        activeSource = if (markAsTactile && consentMode(context) != PotosConsentMode.ABSTAIN_BASELINE_ONLY) {
-            PotosSignalSource.TACTILE_PULSE_TAP
+        if (markAsTactile && consentMode(context) != PotosConsentMode.ABSTAIN_BASELINE_ONLY) {
+            activeSource = PotosSignalSource.TACTILE_PULSE_TAP
+            activeProvenance = PotosDataProvenance.USER_TACTILE_OR_DECLARED
+            activeSqi01 = 0.72f
         } else {
-            PotosSignalSource.RESTING_COHERENCE_CADENCE
+            activeSource = PotosSignalSource.RESTING_COHERENCE_CADENCE
+            activeProvenance = PotosDataProvenance.SIMULATED_OR_PREDEFINED
+            activeSqi01 = 0f
         }
     }
 
     fun tickRuntime(context: Context, bootProgressOverride: Float? = null) {
+        if (!legacyScrubbed) {
+            legacyScrubbed = true
+            runCatching { PotosPrivacyAndRetentionGuard.scrubLegacyBiometricPrefs(context) }
+        }
         val now = SystemClock.uptimeMillis()
         val dt = if (lastEngineTickMs == 0L) 0.05f else ((now - lastEngineTickMs).coerceIn(10L, 250L)) / 1000f
         lastEngineTickMs = now
@@ -419,19 +486,46 @@ object PotosBiometricEngine {
         activeSource = when {
             mode == PotosConsentMode.ABSTAIN_BASELINE_ONLY -> {
                 entrainer.targetUserBpm = HONEST_BASELINE_BPM
+                activeProvenance = PotosDataProvenance.SIMULATED_OR_PREDEFINED
+                activeSqi01 = 0f
+                activeHrvRmssdMs = 0f
                 PotosSignalSource.RESTING_COHERENCE_CADENCE
+            }
+            mode.allowsSensors && lastBleBpm in 30f..220f && (wallNow - lastBleTimestampMs) < 15_000L -> {
+                entrainer.targetUserBpm = lastBleBpm
+                activeProvenance = PotosDataProvenance.MEASURED_VALIDATED
+                PotosSignalSource.HARDWARE_HEART_SENSOR
+            }
+            mode.allowsSensors && lastPpgBpm in 38f..185f && (wallNow - lastPpgTimestampMs) < 15_000L -> {
+                entrainer.targetUserBpm = lastPpgBpm
+                activeProvenance = PotosDataProvenance.MEASURED_VALIDATED
+                PotosSignalSource.HARDWARE_HEART_SENSOR
             }
             mode.allowsSensors && lastLiveHrSensorBpm in 38f..185f && (wallNow - lastLiveHrTimestampMs) < 15_000L -> {
                 entrainer.targetUserBpm = lastLiveHrSensorBpm
+                activeProvenance = PotosDataProvenance.MEASURED_VALIDATED
+                activeSqi01 = 0.88f
                 PotosSignalSource.HARDWARE_HEART_SENSOR
+            }
+            mode.allowsSensors && PotosPpgSignalValidator.sessionActive -> {
+                activeProvenance = PotosPpgSignalValidator.lastEvaluation.provenance
+                activeSqi01 = PotosPpgSignalValidator.lastEvaluation.sqi01
+                PotosSignalSource.RESTING_COHERENCE_CADENCE
             }
             mode.allowsSensors && lastMicroBcgBpm in 48f..125f -> {
                 entrainer.targetUserBpm = lastMicroBcgBpm
+                activeProvenance = PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN
+                activeSqi01 = 0.42f
                 PotosSignalSource.ACCEL_MICRO_BCG
             }
-            activeSource == PotosSignalSource.TACTILE_PULSE_TAP -> PotosSignalSource.TACTILE_PULSE_TAP
+            activeSource == PotosSignalSource.TACTILE_PULSE_TAP -> {
+                activeProvenance = PotosDataProvenance.USER_TACTILE_OR_DECLARED
+                PotosSignalSource.TACTILE_PULSE_TAP
+            }
             else -> {
                 entrainer.targetUserBpm = HONEST_BASELINE_BPM
+                activeProvenance = PotosDataProvenance.SIMULATED_OR_PREDEFINED
+                activeSqi01 = 0f
                 PotosSignalSource.RESTING_COHERENCE_CADENCE
             }
         }
@@ -489,6 +583,10 @@ object PotosBiometricEngine {
             "\"progress\":${String.format(Locale.US, "%.2f", currentBootProgress01)}," +
             "\"consent\":\"${mode.wire}\"," +
             "\"source\":\"${src.name}\"," +
+            "\"provenance\":\"${activeProvenance.wire}\"," +
+            "\"sqi\":${String.format(Locale.US, "%.2f", activeSqi01)}," +
+            "\"hrvRmssdMs\":${String.format(Locale.US, "%.1f", activeHrvRmssdMs)}," +
+            "\"ppgActive\":${PotosPpgSignalValidator.sessionActive}," +
             "\"isLiveBiometric\":${src.isLiveBiometric}," +
             "\"systemBpm\":${String.format(Locale.US, "%.1f", entrainer.systemBpm)}," +
             "\"targetBpm\":${String.format(Locale.US, "%.1f", entrainer.targetUserBpm)}," +
@@ -516,6 +614,7 @@ object PotosBiometricVisorOverlay {
     fun closeIfOpen(activity: Activity): Boolean {
         val root = activity.window?.decorView?.findViewById<ViewGroup>(android.R.id.content) ?: return false
         val existing = root.findViewWithTag<View>(OVERLAY_TAG) ?: return false
+        PotosPpgSignalValidator.stopFingerPpgSession()
         PotosBiometricEngine.detachLocalSensors()
         root.removeView(existing)
         return true
@@ -677,9 +776,15 @@ object PotosBiometricVisorOverlay {
                 )
                 txtP.textSize = 10.5f * d; txtP.color = light.tintArgb
                 canvas.drawText("STAGE: ${stage.label}  •  ${src.label}", cx, cy + maxR + 38f * d, txtP)
+                txtP.textSize = 9.0f * d; txtP.color = if (PotosBiometricEngine.activeProvenance == PotosDataProvenance.MEASURED_VALIDATED) 0xFF34D399.toInt() else 0xFF94A3B8.toInt()
+                val hrvTxt = if (PotosBiometricEngine.activeHrvRmssdMs > 0f) String.format(Locale.US, "  •  HRV %.0fms", PotosBiometricEngine.activeHrvRmssdMs) else ""
+                canvas.drawText(
+                    String.format(Locale.US, "PROV: %s  •  SQI %d%%%s", PotosBiometricEngine.activeProvenance.label, (PotosBiometricEngine.activeSqi01 * 100f).roundToInt(), hrvTxt),
+                    cx, cy + maxR + 51f * d, txtP,
+                )
 
                 // Shimmering 6-component glyph arc below the heart
-                val glyphRowY = cy + maxR + 74f * d
+                val glyphRowY = cy + maxR + 86f * d
                 val gxPad = 14f * d
                 val gw = ((w - gxPad * 2f) / PotosBiometricEngine.VISOR_GLYPHS.size).coerceAtLeast(38f * d)
                 for ((idx, g) in PotosBiometricEngine.VISOR_GLYPHS.withIndex()) {
@@ -838,6 +943,42 @@ object PotosBiometricVisorOverlay {
             syncToggleLabels()
             r2.addView(consentBtn); r2.addView(lightBtn); r2.addView(soundBtn)
             col.addView(r2)
+
+            val r3 = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, (5f * d).roundToInt(), 0, 0)
+            }
+            val ppgBtn = makeBtn("", 0xFF38BDF8.toInt()) {}
+            val zeroizeBtn = makeBtn("🧹 Zeroize", 0xFFFB7185.toInt()) {
+                PotosPrivacyAndRetentionGuard.zeroizeAllBiometricState(activity)
+                syncToggleLabels()
+                ppgBtn.text = "📷 Finger PPG"
+                Toast.makeText(activity, "All RAM biometric buffers zeroized & consent set to Abstain.", Toast.LENGTH_SHORT).show()
+            }
+            fun syncPpgLabel() {
+                ppgBtn.text = if (PotosPpgSignalValidator.sessionActive) "■ Stop PPG" else "📷 Finger PPG"
+            }
+            ppgBtn.setOnClickListener {
+                if (PotosPpgSignalValidator.sessionActive) {
+                    PotosPpgSignalValidator.stopFingerPpgSession()
+                    Toast.makeText(activity, "Finger PPG stopped (RAM cleared).", Toast.LENGTH_SHORT).show()
+                } else {
+                    if (!PotosBiometricEngine.consentMode(activity).allowsSensors) {
+                        PotosBiometricEngine.setConsentMode(activity, PotosBiometricEngine.PotosConsentMode.CONSENTED_LOCAL_SENSORS)
+                        syncToggleLabels()
+                    }
+                    PotosPpgSignalValidator.startOptInFingerPpgSession(activity, useTorch = true) { msg ->
+                        mainHandler.post {
+                            syncPpgLabel()
+                            Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+                syncPpgLabel()
+            }
+            syncPpgLabel()
+            r3.addView(ppgBtn); r3.addView(zeroizeBtn)
+            col.addView(r3)
         }
 
         root.addView(col)
@@ -855,7 +996,18 @@ object PotosBiometricVisorOverlay {
                 PotosBiometricEngine.tickRuntime(activity, bootProgressOverride = bootProgress)
                 val mode = PotosBiometricEngine.consentMode(activity)
                 val src = PotosBiometricEngine.activeSource
-                statusTv.text = "Consent: ${mode.label}  •  Input: ${src.label}  •  Coherence: ${(PotosBiometricEngine.entrainer.phaseCoherence01 * 100f).roundToInt()}%"
+                val prov = PotosBiometricEngine.activeProvenance
+                val sqiPct = (PotosBiometricEngine.activeSqi01 * 100f).roundToInt()
+                statusTv.text = "Consent: ${mode.label} • ${prov.wire} (SQI $sqiPct%) • Sync ${(PotosBiometricEngine.entrainer.phaseCoherence01 * 100f).roundToInt()}%"
+                visorCanvas.contentDescription = String.format(
+                    Locale.US,
+                    "POTOS Invocation Visor. System heart %.0f BPM, target %.0f BPM, provenance %s, signal quality %d percent, coherence %d percent.",
+                    PotosBiometricEngine.entrainer.systemBpm,
+                    PotosBiometricEngine.entrainer.targetUserBpm,
+                    prov.label,
+                    sqiPct,
+                    (PotosBiometricEngine.entrainer.phaseCoherence01 * 100f).roundToInt(),
+                )
                 visorCanvas.invalidate()
                 if (isColdBootAutoClose && elapsed >= PotosBiometricEngine.COLD_BOOT_CEREMONY_MS) {
                     closeIfOpen(activity)

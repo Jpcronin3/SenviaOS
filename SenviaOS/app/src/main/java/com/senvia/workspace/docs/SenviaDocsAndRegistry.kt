@@ -257,6 +257,7 @@ object SenviaDocsAndRegistry {
         "HERITAGE COVENANT" to DOC_ASSET_HERITAGE_COVENANT,
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,
         "MAN(7) POTOS BIOMETRICS" to "docs/man/potos_biometrics.7.txt",
+        "POTOS GAP REGISTRY" to "docs/man/potos_gap_registry.7.txt",
         "CREDITS" to DOC_ASSET_CREDITS,
         "MAN(8) GUARD" to "docs/man/guard.8.txt",
         "MAN(1) EAR/MIDI" to "docs/man/engine_ear.1.txt",

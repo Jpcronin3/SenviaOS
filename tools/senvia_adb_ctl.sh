@@ -77,10 +77,12 @@ case "$action" in
     sub="${2:-status}"
     arg="${3:-}"
     case "$sub" in
-      status|boot|visor) run_json_cmd "potos_${sub}" 1.0 ;;
+      status|boot|visor|audit|zeroize|ppg_start|ppg_stop) run_json_cmd "potos_${sub}" 1.0 ;;
       tap_bpm) run_json_cmd "potos_tap_bpm:${arg:-64}" 1.0 ;;
       consent) run_json_cmd "potos_consent:${arg:-tactile_cadence_only}" 1.0 ;;
-      *) echo "Usage: $0 potos {status|boot|visor|tap_bpm <bpm>|consent <mode>}" >&2; exit 1 ;;
+      style) run_json_cmd "potos_style:${arg:-neutral_balanced}" 1.0 ;;
+      audio_sync) run_json_cmd "potos_audio_sync:${arg:-off}" 1.0 ;;
+      *) echo "Usage: $0 potos {status|boot|visor|audit|zeroize|ppg_start|ppg_stop|tap_bpm <bpm>|consent <mode>|style <id>|audio_sync <on|off>}" >&2; exit 1 ;;
     esac
     ;;
   lang)

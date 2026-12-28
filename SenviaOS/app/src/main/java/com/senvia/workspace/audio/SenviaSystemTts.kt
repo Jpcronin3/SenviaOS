@@ -529,7 +529,9 @@ object SenviaSystemTts {
         }
 
         engine.setPitch(effectivePitch)
-        engine.setSpeechRate(SenviaPreferences.ttsCadenceSpeed(context))
+        val effRate = (SenviaPreferences.ttsCadenceSpeed(context) * PotosHumanCoordinationHub.effectiveTtsRateMultiplier(context))
+            .coerceIn(0.65f, 1.80f)
+        engine.setSpeechRate(effRate)
         val engTag = if (boundEnginePkg == GOOGLE_TTS_PACKAGE) "Google TTS" else "System TTS"
         val voiceLabel = chosenVoice?.name?.substringAfterLast('-')?.take(14) ?: activeSpec.bcp47Tag
         activeVoiceSummary = "$engTag • ${activeSpec.bcp47Tag} • $genderWanted ($voiceLabel • ${"%.2f".format(Locale.US, effectivePitch)}x pitch)"

@@ -2351,4 +2351,139 @@ class SenviaSimAndLibraryUpgradesTest {
         assertEquals("סנביה", i18n.adaptUiBrandTokens("Senvia", "he"))
         assertEquals("סנטיה", i18n.adaptUiBrandTokens("Sentia", "he"))
     }
+
+    @Test
+    fun potosPpgValidatorBleHrsParserAndZeroRetentionPrivacyTest() {
+        val ppg = com.senvia.workspace.audio.PotosPpgSignalValidator
+        ppg.resetBuffers()
+        // 1. Ambient / non-finger frame rejected honestly as MEASURED_LOW_SQI_ABSTAIN
+        val noFinger = ppg.ingestRgbMeanSample(80f, 75f, 72f, 1000L)
+        assertFalse(noFinger.accepted)
+        assertFalse(noFinger.fingerDetected)
+        assertEquals(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN, noFinger.provenance)
+        org.junit.Assert.assertNull(noFinger.bpm)
+
+        // 2. Clean 1.15 Hz (69 BPM) red-dominant PPG series over 6s @ 20 Hz -> accepted with SQI >= 0.65 & HRV RMSSD
+        ppg.resetBuffers()
+        var lastEval: com.senvia.workspace.audio.PpgEvaluation? = null
+        for (i in 0 until 120) {
+            val tMs = 1000L + i * 50L
+            val tSec = i * 0.05
+            val red = (178.0 + 9.5 * kotlin.math.sin(2.0 * Math.PI * 1.15 * tSec) + 2.0 * kotlin.math.sin(4.0 * Math.PI * 1.15 * tSec - 0.6)).toFloat()
+            lastEval = ppg.ingestRgbMeanSample(red, 36f, 22f, tMs)
+        }
+        org.junit.Assert.assertNotNull(lastEval)
+        assertTrue("Clean 69 BPM PPG should be accepted: $lastEval", lastEval!!.accepted)
+        assertEquals(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_VALIDATED, lastEval.provenance)
+        assertTrue("Expected SQI >= 0.65 (got ${lastEval.sqi01})", lastEval.sqi01 >= 0.65f)
+        assertTrue("Expected BPM near 69 (got ${lastEval.bpm})", kotlin.math.abs((lastEval.bpm ?: 0f) - 69f) < 6f)
+        org.junit.Assert.assertNotNull("Expected HRV RMSSD", lastEval.hrvRmssdMs)
+
+        // 3. Noisy erratic red series -> rejected honestly (LOW SQI ABSTAIN, bpm = null)
+        ppg.resetBuffers()
+        var noisyEval: com.senvia.workspace.audio.PpgEvaluation? = null
+        for (i in 0 until 120) {
+            val tMs = 1000L + i * 50L
+            val spike = if (i in setOf(10, 19, 44, 52, 79, 88, 108)) 38f else -4f
+            noisyEval = ppg.ingestRgbMeanSample(170f + spike, 32f, 20f, tMs)
+        }
+        assertFalse("Erratic noisy PPG must abstain: $noisyEval", noisyEval!!.accepted)
+        assertEquals(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN, noisyEval.provenance)
+        org.junit.Assert.assertNull(noisyEval.bpm)
+        ppg.resetBuffers()
+
+        // 4. BLE GATT 0x2A37 parser: UINT8 HR + contact detected + energy expended + 2 RR intervals (1/1024s)
+        val rr1 = 870 // ~849.6 ms
+        val rr2 = 890 // ~869.1 ms
+        val pktValid = byteArrayOf(
+            0x1E.toByte(), // bit1-2=11 contact ok, bit3=1 energy, bit4=1 RR
+            70.toByte(),
+            0x34.toByte(), 0x01.toByte(), // energy skipped (308 kJ)
+            (rr1 and 0xFF).toByte(), ((rr1 shr 8) and 0xFF).toByte(),
+            (rr2 and 0xFF).toByte(), ((rr2 shr 8) and 0xFF).toByte(),
+        )
+        val bleOk = com.senvia.workspace.audio.PotosBleHrsParser.parseBleHrmPacket(pktValid)
+        org.junit.Assert.assertNotNull(bleOk)
+        assertEquals(70, bleOk!!.heartRateBpm)
+        assertTrue(bleOk.sensorContactSupported && bleOk.sensorContactDetected)
+        assertEquals(308, bleOk.energyExpendedKj)
+        assertEquals(2, bleOk.rrIntervalsMs.size)
+        org.junit.Assert.assertNotNull(bleOk.hrvRmssdMs)
+        assertEquals(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_VALIDATED, bleOk.provenance)
+
+        // Contact supported but NOT detected -> must abstain
+        val pktNoContact = byteArrayOf(0x04.toByte(), 72.toByte())
+        val bleBad = com.senvia.workspace.audio.PotosBleHrsParser.parseBleHrmPacket(pktNoContact)
+        org.junit.Assert.assertNotNull(bleBad)
+        assertEquals(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN, bleBad!!.provenance)
+
+        // 5. Zero-retention privacy guard catches legacy key & biometric dump files
+        val priv = com.senvia.workspace.audio.PotosPrivacyAndRetentionGuard
+        val badAudit = priv.auditZeroRetentionKeysAndFiles(
+            prefKeys = setOf("potos_consent_mode", "potos_manual_target_bpm"),
+            fileNames = listOf("ok.json", "ppg_session_01.csv"),
+        )
+        assertFalse(badAudit.compliant)
+        assertTrue(badAudit.legacyKeyPresent)
+        assertTrue("ppg_session_01.csv" in badAudit.persistedBiometricFiles)
+        val cleanAudit = priv.auditZeroRetentionKeysAndFiles(
+            prefKeys = setOf("potos_consent_mode", "potos_comm_style", "potos_adaptive_light_enabled"),
+            fileNames = listOf("senvia_custom_pages.json"),
+        )
+        assertTrue("Clean prefs/files must pass zero-retention audit: $cleanAudit", cleanAudit.compliant)
+
+        // Verify source no longer writes KEY_MANUAL_TARGET_BPM
+        val visorSrc = java.io.File("src/main/java/com/senvia/workspace/audio/PotosBiometricBootAndVisor.kt").readText()
+        assertFalse("PotosBiometricBootAndVisor must not contain KEY_MANUAL_TARGET_BPM", visorSrc.contains("KEY_MANUAL_TARGET_BPM"))
+        val sensorSrc = java.io.File("src/main/java/com/senvia/workspace/audio/PotosSensorValidationAndPrivacy.kt").readText()
+        assertFalse("PotosSensorValidationAndPrivacy must not import org.json", sensorSrc.contains("import org.json."))
+    }
+
+    @Test
+    fun potosFourSpokeCoordinationHubAndGapRegistryTest() {
+        val hub = com.senvia.workspace.audio.PotosHumanCoordinationHub
+        try {
+            // 1. Lux normalization & staleness guard
+            hub.injectLuxForTest(-1f)
+            org.junit.Assert.assertNull(hub.measuredLux01OrNull())
+            hub.injectLuxForTest(250f, System.currentTimeMillis())
+            val lNorm = hub.measuredLux01OrNull()
+            org.junit.Assert.assertNotNull(lNorm)
+            assertTrue("250 lux should normalize inside (0.4, 0.9): $lNorm", lNorm!! in 0.4f..0.9f)
+            hub.injectLuxForTest(250f, System.currentTimeMillis() - 60_000L)
+            org.junit.Assert.assertNull("Stale lux > 30s must return null", hub.measuredLux01OrNull())
+
+            // 2. TTS rate multiplier clamped strictly to [0.90, 1.04] and calms on validated elevated HR
+            assertEquals(1.00f, hub.computeTtsRateMultiplier(com.senvia.workspace.audio.PotosHumanCoordinationHub.PotosCommunicationStyle.NEUTRAL_BALANCED, com.senvia.workspace.audio.PotosDataProvenance.SIMULATED_OR_PREDEFINED, 64f), 0.001f)
+            assertEquals(0.90f, hub.computeTtsRateMultiplier(com.senvia.workspace.audio.PotosHumanCoordinationHub.PotosCommunicationStyle.CALM_LOW_STIMULATION, com.senvia.workspace.audio.PotosDataProvenance.SIMULATED_OR_PREDEFINED, 64f), 0.001f)
+            assertEquals(0.94f, hub.computeTtsRateMultiplier(com.senvia.workspace.audio.PotosHumanCoordinationHub.PotosCommunicationStyle.CONCISE_ANALYTICAL, com.senvia.workspace.audio.PotosDataProvenance.MEASURED_VALIDATED, 108f), 0.001f)
+            assertEquals(1.04f, hub.computeTtsRateMultiplier(com.senvia.workspace.audio.PotosHumanCoordinationHub.PotosCommunicationStyle.CONCISE_ANALYTICAL, com.senvia.workspace.audio.PotosDataProvenance.SIMULATED_OR_PREDEFINED, 108f), 0.001f)
+
+            // 3. Audio BPM lock refuses low-SQI signals
+            org.junit.Assert.assertNull(com.senvia.workspace.audio.SenviaMasterBeatClock.syncMasterBpmToValidatedPotosHeart(82f, 0.45f))
+            val prevBpm = com.senvia.workspace.audio.EngineEarMidiEngine.bpm
+            try {
+                val synced = com.senvia.workspace.audio.SenviaMasterBeatClock.syncMasterBpmToValidatedPotosHeart(78f, 0.88f)
+                assertEquals(78f, synced ?: 0f, 0.1f)
+            } finally {
+                com.senvia.workspace.audio.SenviaMasterBeatClock.syncMidiAndAvToBpm(prevBpm.toFloat())
+            }
+
+            // 4. Triad JSON carries provenance fields
+            val snapJson = com.senvia.workspace.audio.SentiaTriadStateSpaceEngine.captureSnapshot(null, 0.2f).toJson()
+            assertTrue("Triad env JSON must emit luxProvenance", snapJson.contains("\"luxProvenance\":"))
+            assertTrue("Triad sys JSON must emit heartProvenance", snapJson.contains("\"heartProvenance\":"))
+
+            // 5. Pure Kotlin & Gap Registry docs registered
+            val hubSrc = java.io.File("src/main/java/com/senvia/workspace/audio/PotosHumanCoordinationHub.kt").readText()
+            assertFalse("PotosHumanCoordinationHub must not import org.json", hubSrc.contains("import org.json."))
+            val docsSrc = java.io.File("src/main/java/com/senvia/workspace/docs/SenviaDocsAndRegistry.kt").readText()
+            assertTrue("SenviaDocsAndRegistry must list potos_gap_registry.7.txt", docsSrc.contains("docs/man/potos_gap_registry.7.txt"))
+            assertTrue("potos_gap_registry.7.txt must exist", java.io.File("src/main/assets/docs/man/potos_gap_registry.7.txt").isFile)
+            val rootDir = java.io.File("..").let { if (java.io.File(it, "docs").isDirectory) it else java.io.File("../..") }
+            assertTrue("docs/POTOS_TO_SENVIAOS_GAP_REGISTRY.md must exist", java.io.File(rootDir, "docs/POTOS_TO_SENVIAOS_GAP_REGISTRY.md").isFile)
+        } finally {
+            hub.injectLuxForTest(-1f)
+        }
+    }
 }

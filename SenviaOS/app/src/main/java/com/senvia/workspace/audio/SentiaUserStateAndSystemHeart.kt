@@ -963,6 +963,9 @@ object SentiaUserMemoryAndCareEngine {
         sb.appendLine("- User State: ${uState.occupation.shortTag} | Focus=${uState.attentionLocus.label} | Need=${uState.inferredNeed.cueText} | $carePosture")
         sb.appendLine("- Environmental State: Room[$realEnv] | Sanctuary[$groveEnv]")
         sb.appendLine("- System State: Battery=$battStr | $ramStr | Ctx=${ctxTokens} tok | Mic=${if (earLive) "LIVE" else "standby"}")
+        runCatching {
+            sb.appendLine(PotosHumanCoordinationHub.buildSentiaBiometricAndStyleDirective(appCtx))
+        }
 
         // 4) Persistent User Memory
         val memLimit = if (ctxTokens >= 6144) 8 else 5
@@ -1683,6 +1686,7 @@ object SentiaPanoramicSystemHeart {
             override fun onViewAttachedToWindow(v: View) {
                 if (!SentiaMindSharedBus.coreSuspended) {
                     SentiaMindSharedBus.attachMotionTelemetry(ctx)
+                    PotosHumanCoordinationHub.attachAmbientLightSensor(ctx)
                 }
                 v.removeCallbacks(ticker)
                 v.post(ticker)
@@ -1690,6 +1694,7 @@ object SentiaPanoramicSystemHeart {
             override fun onViewDetachedFromWindow(v: View) {
                 v.removeCallbacks(ticker)
                 SentiaMindSharedBus.detachMotionTelemetry()
+                PotosHumanCoordinationHub.detachAmbientLightSensor()
             }
         })
         tileView.setOnClickListener {

@@ -25,8 +25,10 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import senvia_os_shell as os_shell
+import potos_biometric_hub as potos_hub
 
 USER_STATES = ("ACTIVE", "FOCUSED", "RESTING", "MEDIA", "FIELD_OPS")
+_HUD_OSCILLATOR = potos_hub.PotosKuramotoOscillator(system_bpm=72.0, target_user_bpm=potos_hub.HONEST_BASELINE_BPM)
 
 
 def calendar_sanctuary_season(day_of_year: int | None = None) -> str:
@@ -43,13 +45,22 @@ def calendar_sanctuary_season(day_of_year: int | None = None) -> str:
 def build_hud_state(user_state: str = "ACTIVE") -> dict:
     snap = os_shell.collect_system_snapshot(8095)
     now = datetime.datetime.now()
+    st = user_state if user_state in USER_STATES else "ACTIVE"
+    _HUD_OSCILLATOR.step(0.12)
+    is_night = now.hour >= 22 or now.hour <= 5
+    kelvin = potos_hub.evaluate_light_kelvin(_HUD_OSCILLATOR.system_bpm, st, is_night)
+    heart_scale = 0.94 + 0.14 * _HUD_OSCILLATOR.systole_pulse01
     return {
         "version": os_shell.SENVIA_VERSION,
         "time_str": now.strftime("%H:%M:%S"),
         "date_str": now.strftime("%A, %b %d"),
         "season": calendar_sanctuary_season(now.timetuple().tm_yday),
-        "user_state": user_state if user_state in USER_STATES else "ACTIVE",
-        "heart_braille": os_shell.render_braille_heart(14, 7, 1.0),
+        "user_state": st,
+        "heart_braille": os_shell.render_braille_heart(14, 7, heart_scale),
+        "potos_provenance": potos_hub.PROVENANCE_SIMULATED_OR_PREDEFINED,
+        "potos_bpm": round(_HUD_OSCILLATOR.system_bpm, 1),
+        "potos_coherence": round(_HUD_OSCILLATOR.phase_coherence01, 2),
+        "potos_kelvin": kelvin,
         "cpu_core_count": len(snap["cpu_cores"]),
         "thermal_c": snap["thermal_c"],
         "memory": snap["memory"],
@@ -116,12 +127,17 @@ def run_tk_lock_screen() -> None:
 
     def tick() -> None:
         now = datetime.datetime.now()
-        scale = 1.0 + 0.06 * (1 if (phase[0] % 2 == 0) else -1)
-        phase[0] += 1
+        pulse = _HUD_OSCILLATOR.step(0.18)
+        scale = 0.94 + 0.14 * pulse
         clock_lbl.config(text=now.strftime("%H:%M"))
-        meta_lbl.config(text=f"{now.strftime('%A, %b %d')}  •  {calendar_sanctuary_season()}")
+        meta_lbl.config(
+            text=(
+                f"{now.strftime('%A, %b %d')}  •  {calendar_sanctuary_season()}  •  "
+                f"{_HUD_OSCILLATOR.system_bpm:.0f} BPM ({potos_hub.PROVENANCE_SIMULATED_OR_PREDEFINED})"
+            )
+        )
         heart_lbl.config(text=os_shell.render_braille_heart(16, 8, scale))
-        root.after(900, tick)
+        root.after(180, tick)
 
     tick()
     root.mainloop()
@@ -217,8 +233,8 @@ def run_tk_hud() -> None:
     def refresh_tile() -> None:
         st = USER_STATES[state_idx[0]]
         hud = build_hud_state(st)
-        sc = 1.0 + (0.04 if (pulse_tick[0] % 2 == 0) else -0.04)
-        pulse_tick[0] += 1
+        pulse = _HUD_OSCILLATOR.step(0.20)
+        sc = 0.94 + 0.12 * pulse
         heart_lbl.config(text=os_shell.render_braille_heart(14, 7, sc))
         mem = hud["memory"]
         th = f"{hud['thermal_c']}°C" if hud["thermal_c"] is not None else "n/a"
@@ -226,6 +242,7 @@ def run_tk_hud() -> None:
             text=(
                 f"{hud['date_str']}  {hud['time_str']}  •  {hud['season']}\n"
                 f"Target: {hud['target_id']}  •  Cores: {hud['cpu_core_count']}  •  Temp: {th}\n"
+                f"POTOS: {hud['potos_bpm']:.0f} BPM • {hud['potos_kelvin']}K • {hud['potos_provenance']}\n"
                 f"RAM: {mem['used_mb']}/{mem['total_mb']} MB  •  Disk Free: {hud['disk_root_gb']['free']} GB  •  SFS: {hud['sfs_count']}"
             )
         )
@@ -253,7 +270,9 @@ def main() -> None:
         assert "Spring" in calendar_sanctuary_season(110)
         assert "Summer" in calendar_sanctuary_season(200)
         assert "Autumn" in calendar_sanctuary_season(300)
-        print("SENVIA_XFCE_HUD_SELF_TEST_OK", json.dumps({"target": hud["target_id"], "season": hud["season"]}))
+        assert hud["potos_provenance"] == potos_hub.PROVENANCE_SIMULATED_OR_PREDEFINED
+        assert 2200 <= hud["potos_kelvin"] <= 6500
+        print("SENVIA_XFCE_HUD_SELF_TEST_OK", json.dumps({"target": hud["target_id"], "season": hud["season"], "kelvin": hud["potos_kelvin"]}))
         return
 
     if args.cli or not os.environ.get("DISPLAY"):

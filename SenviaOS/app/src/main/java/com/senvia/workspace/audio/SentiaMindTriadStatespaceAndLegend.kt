@@ -47,6 +47,7 @@ data class EnvStateSpaceVector(
     val biomeId: String,
     val latDeg: Float,
     val lonDeg: Float,
+    val luxProvenance: String = "SIMULATED_OR_PREDEFINED",
 ) {
     fun toFloatArray6(): FloatArray = floatArrayOf(
         lux01.coerceIn(0f, 1f),
@@ -80,7 +81,8 @@ data class EnvStateSpaceVector(
         append("\"focusEntity\":${SentiaTriadStateSpaceEngine.jsonStr(focusEntity)},")
         append("\"biomeId\":${SentiaTriadStateSpaceEngine.jsonStr(biomeId)},")
         append("\"latDeg\":${SentiaTriadStateSpaceEngine.fmt(latDeg)},")
-        append("\"lonDeg\":${SentiaTriadStateSpaceEngine.fmt(lonDeg)}")
+        append("\"lonDeg\":${SentiaTriadStateSpaceEngine.fmt(lonDeg)},")
+        append("\"luxProvenance\":${SentiaTriadStateSpaceEngine.jsonStr(luxProvenance)}")
         append("}")
     }
 }
@@ -146,6 +148,7 @@ data class SystemStateSpaceVector(
     val ecoTier: String,
     val llmCtxK: Int,
     val heartBpm: Int,
+    val heartProvenance: String = "SIMULATED_OR_PREDEFINED",
 ) {
     fun toFloatArray6(): FloatArray = floatArrayOf(
         battery01.coerceIn(0f, 1f),
@@ -179,7 +182,8 @@ data class SystemStateSpaceVector(
         append("\"ramSfsAllocatedKb\":$ramSfsAllocatedKb,")
         append("\"ecoTier\":${SentiaTriadStateSpaceEngine.jsonStr(ecoTier)},")
         append("\"llmCtxK\":$llmCtxK,")
-        append("\"heartBpm\":$heartBpm")
+        append("\"heartBpm\":$heartBpm,")
+        append("\"heartProvenance\":${SentiaTriadStateSpaceEngine.jsonStr(heartProvenance)}")
         append("}")
     }
 }
@@ -547,12 +551,14 @@ object SentiaTriadStateSpaceEngine {
         val biome = runCatching { SenviaNoaaBiomeAndWorldManager.activeBiome }.getOrNull()
         val earSnap = EngineEarBridge.latest
 
-        val envLux = envOv?.lux01 ?: when (effectiveSkyState(m)) {
+        val realLux01 = if (envOv == null && context != null) PotosHumanCoordinationHub.measuredLux01OrNull() else null
+        val envLux = envOv?.lux01 ?: realLux01 ?: when (effectiveSkyState(m)) {
             SentiaSituationalMind.SkyWeatherState.SUNNY_DAY -> 0.80f
             SentiaSituationalMind.SkyWeatherState.OVERCAST -> 0.45f
             SentiaSituationalMind.SkyWeatherState.RAINING -> 0.30f
             SentiaSituationalMind.SkyWeatherState.CLEAR_NIGHT -> 0.14f
         }
+        val luxProv = if (realLux01 != null) PotosDataProvenance.MEASURED_VALIDATED.wire else PotosDataProvenance.SIMULATED_OR_PREDEFINED.wire
         val envAcoust = envOv?.acousticRms01 ?: (earSnap.rmsPermille / 1000f).coerceIn(0f, 1f)
         val envAvCorr = envOv?.avCorr01 ?: if (effectiveSpoof(m) == SentiaSituationalMind.SpoofVerdict.REAL_PRESENCE) 0.82f else 0.42f
         val envOptFlow = envOv?.optFlow01 ?: (EngineEarOpticalConfirm.latestResult.flowMagQ16.toFloat() / 65536f).coerceIn(0f, 1f)
@@ -578,6 +584,7 @@ object SentiaTriadStateSpaceEngine {
             biomeId = biome?.id ?: "PNW_FOREST",
             latDeg = biome?.latitudeDeg ?: 48.7519f,
             lonDeg = biome?.longitudeDeg ?: -122.4787f,
+            luxProvenance = luxProv,
         )
 
         val attCopy = FloatArray(10) { i -> u.attentionWeights.getOrElse(i) { 0f }.coerceIn(0f, 1f) }
@@ -605,9 +612,20 @@ object SentiaTriadStateSpaceEngine {
         val ramSfsKb = ramSfsBytes / 1024L
         val ramFreeRatio = (sys.availRamMb.toFloat() / sys.totalRamMb.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
         val computeHead = (if (sys.llmBusy) 0.25f else 0.88f) * (0.4f + 0.6f * ramFreeRatio)
-        val bpm = if (activeHeartBpmOverride > 0) activeHeartBpmOverride else (sys.state.beatHz * 60f).roundToInt()
+        val potosProv = PotosBiometricEngine.activeProvenance
+        val usePotosHeart = activeHeartBpmOverride <= 0 && context != null && potosProv != PotosDataProvenance.SIMULATED_OR_PREDEFINED
+        val bpm = when {
+            activeHeartBpmOverride > 0 -> activeHeartBpmOverride
+            usePotosHeart -> PotosBiometricEngine.entrainer.systemBpm.roundToInt()
+            else -> (sys.state.beatHz * 60f).roundToInt()
+        }
+        val heartProv = when {
+            activeHeartBpmOverride > 0 -> PotosDataProvenance.SIMULATED_OR_PREDEFINED.wire
+            usePotosHeart -> potosProv.wire
+            else -> PotosDataProvenance.SIMULATED_OR_PREDEFINED.wire
+        }
         val sinP = max(0f, sin(animPhase01 * 2f * Math.PI.toFloat()))
-        val pulse = sinP * sinP * sinP * sinP * sinP * sinP
+        val pulse = if (usePotosHeart) PotosBiometricEngine.entrainer.systolePulse01.coerceIn(0f, 1f) else (sinP * sinP * sinP * sinP * sinP * sinP)
         val ecoTierLabel = activeUserEcoTierOverride ?: if (context != null) {
             runCatching { SenviaAdaptiveFormFactorAndEcoGovernor.currentDeviceTier(context).name }.getOrDefault("BALANCED")
         } else "BALANCED"
@@ -626,6 +644,7 @@ object SentiaTriadStateSpaceEngine {
             ecoTier = ecoTierLabel,
             llmCtxK = sys.ctxK,
             heartBpm = bpm,
+            heartProvenance = heartProv,
         )
 
         val coherence = computeTriadCoherence01(envVec, userVec, sysVec)

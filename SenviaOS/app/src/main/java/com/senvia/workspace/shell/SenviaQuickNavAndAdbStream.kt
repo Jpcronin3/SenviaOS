@@ -567,6 +567,29 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.audio.PotosBiometricEngine.setConsentMode(context, mode)
                 com.senvia.workspace.audio.PotosBiometricEngine.statusJsonString(context)
             }
+            cmd == "potos_audit" -> {
+                com.senvia.workspace.audio.PotosHumanCoordinationHub.attachAmbientLightSensor(context)
+                com.senvia.workspace.audio.PotosHumanCoordinationHub.buildLiveGapAuditJson(context)
+            }
+            cmd == "potos_zeroize" -> com.senvia.workspace.audio.PotosPrivacyAndRetentionGuard.zeroizeAllBiometricState(context)
+            cmd == "potos_ppg_start" -> {
+                val ok = com.senvia.workspace.audio.PotosPpgSignalValidator.startOptInFingerPpgSession(context, useTorch = true)
+                "{\"event\":\"potos_ppg_start\",\"started\":$ok,\"active\":${com.senvia.workspace.audio.PotosPpgSignalValidator.sessionActive}}"
+            }
+            cmd == "potos_ppg_stop" -> {
+                com.senvia.workspace.audio.PotosPpgSignalValidator.stopFingerPpgSession()
+                "{\"event\":\"potos_ppg_stop\",\"active\":false}"
+            }
+            cmd.startsWith("potos_style:") -> {
+                val style = com.senvia.workspace.audio.PotosHumanCoordinationHub.PotosCommunicationStyle.fromId(cmd.removePrefix("potos_style:"))
+                com.senvia.workspace.audio.PotosHumanCoordinationHub.setCommunicationStyle(context, style)
+                "{\"event\":\"potos_style\",\"style\":\"${style.id}\",\"ttsRateMult\":${style.ttsRateMultiplier}}"
+            }
+            cmd.startsWith("potos_audio_sync:") -> {
+                val on = cmd.removePrefix("potos_audio_sync:").trim() in setOf("on", "true", "1")
+                com.senvia.workspace.audio.PotosHumanCoordinationHub.setAdaptiveAudioSyncEnabled(context, on)
+                "{\"event\":\"potos_audio_sync\",\"enabled\":$on}"
+            }
             cmd == "lang_status" -> {
                 val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
                 val lex = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.lexiconFor(spec.code)

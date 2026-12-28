@@ -86,10 +86,14 @@ The following storage paths were inspected locally on the development workstatio
 ## 6. Controls & CLI / ADB Hooks
 
 - **In-App:** Tap **Config → Language & Voice / Canopy → POTOS Biometric Visor**, or open via **QuickNav → `potos_visor`**.
+- **Gap Registry & Cross-Platform Matrix:** See [POTOS_TO_SENVIAOS_GAP_REGISTRY.md](file:///Users/Admin/SenviaOS-v1.7.8/docs/POTOS_TO_SENVIAOS_GAP_REGISTRY.md) and in-app manual `POTOS GAP REGISTRY` (`docs/man/potos_gap_registry.7.txt`) for the full verified `[VERIFIED]` / `[PARTIAL]` / `[MISSING]` / `[REQUIRES_HARDWARE_TESTING]` audit, zero-retention privacy guard (`PotosPrivacyAndRetentionGuard`), Camera2 Finger-PPG & BLE `0x2A37` parser (`PotosSensorValidationAndPrivacy.kt`), 4-spoke `PotosHumanCoordinationHub.kt`, and Linux parity (`linux/potos_biometric_hub.py`).
 - **ADB Zero-Screenshot & Timelapse:**
   - `./tools/senvia_adb_ctl.sh potos status`
+  - `./tools/senvia_adb_ctl.sh potos audit`
+  - `./tools/senvia_adb_ctl.sh potos zeroize`
   - `./tools/senvia_adb_ctl.sh potos boot`
   - `./tools/senvia_adb_ctl.sh potos visor`
   - `./tools/senvia_adb_ctl.sh potos tap_bpm 62`
   - `./tools/senvia_adb_ctl.sh potos consent abstain_baseline_only`
+  - `./tools/senvia_adb_ctl.sh potos style calm_low_stimulation`
   - `./tools/senvia_adb_ctl.sh timelapse 6 220 /tmp/potos_tl potos_visor`

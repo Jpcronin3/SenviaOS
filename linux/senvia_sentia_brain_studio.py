@@ -19,6 +19,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import senvia_glyphstream_bus as glyphstream
+import potos_biometric_hub as potos_hub
 
 ASCII_LEXICON = {
     "READY":     ("READY [*]",     "  .---.\n  | * |\n  '---'"),
@@ -46,6 +47,8 @@ class SentiaMindState:
     def __init__(self) -> None:
         self.user_state = "ACTIVE"
         self.ascii_state = "READY"
+        self.comm_style = "neutral_balanced"
+        self.potos_provenance = potos_hub.PROVENANCE_SIMULATED_OR_PREDEFINED
         self.pinned_ids: list[str] = ["sanctuary:steward-tea", "mariner:sfs-overlay"]
         self.active_domain: str = "ALL"
         self.tea_temp_c: float = 78.5
@@ -99,9 +102,10 @@ class SentiaMindState:
         # Try local llama-server (:8080) or Ollama (:11434) with pinned/filtered Grove context injected!
         ctx_items = self.recall_artifacts(prompt, self.active_domain)[:4]
         ctx_block = "\n".join(f"[{a['id']}] {a['title']}: {a['summary']}" for a in ctx_items)
+        potos_dir = potos_hub.build_sentia_directive(self.comm_style, self.potos_provenance, None)
         sys_msg = (
             f"You are Sentia in SenviaOS Mariner Linux. UserState={self.user_state}. "
-            f"TeaTemp={tea_c:.1f}C.\nActive Context:\n{ctx_block}"
+            f"TeaTemp={tea_c:.1f}C. {potos_dir}\nActive Context:\n{ctx_block}"
         )
         for url, payload in (
             ("http://127.0.0.1:8080/v1/chat/completions", {
@@ -249,6 +253,8 @@ class SentiaHandler(BaseHTTPRequestHandler):
                 "tea_temp_c": MIND.current_tea_temp_c(),
                 "ascii_tag": tag,
                 "ascii_art": art,
+                "potos_provenance": MIND.potos_provenance,
+                "potos_style": MIND.comm_style,
                 "pinned_ids": MIND.pinned_ids,
                 "artifacts": MIND.recall_artifacts("", dom),
             })
@@ -295,7 +301,8 @@ def main() -> None:
         assert "quadrivium:shunya-eka-phi-pi" in pins
         math_arts = m.recall_artifacts("", "MATH")
         assert any(a["id"] == "euclid:I.Post.1" for a in math_arts)
-        print("SENVIA_SENTIA_BRAIN_SELF_TEST_OK", json.dumps({"tea_c": m.current_tea_temp_c(), "pinned": len(pins)}))
+        assert "BASELINE_ABSTAIN" in potos_hub.build_sentia_directive(m.comm_style, m.potos_provenance, None)
+        print("SENVIA_SENTIA_BRAIN_SELF_TEST_OK", json.dumps({"tea_c": m.current_tea_temp_c(), "pinned": len(pins), "potos": m.potos_provenance}))
         return
 
     srv = ThreadingHTTPServer((args.host, args.port), SentiaHandler)

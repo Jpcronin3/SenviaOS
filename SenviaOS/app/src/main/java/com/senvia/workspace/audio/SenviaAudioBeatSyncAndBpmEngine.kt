@@ -107,6 +107,13 @@ object SenviaMasterBeatClock {
         EngineEarVdjController.onUiStateChangedListener?.invoke()
     }
 
+    /** Opt-in heart-to-tempo lock: strictly refuses unvalidated or low-SQI signals (`sqi01 < 0.65f`). */
+    fun syncMasterBpmToValidatedPotosHeart(bpm: Float, sqi01: Float): Float? {
+        if (sqi01 < PotosPpgSignalValidator.MIN_ACCEPT_SQI || bpm !in 55f..210f) return null
+        val applied = syncMidiAndAvToBpm(bpm).toFloat()
+        return applied
+    }
+
     fun formatAvRateHud(bpm: Int = EngineEarMidiEngine.bpm): String {
         return if (avBeatSyncEnabled) {
             val ms = avBeatDivision.periodMs(bpm).roundToInt()
