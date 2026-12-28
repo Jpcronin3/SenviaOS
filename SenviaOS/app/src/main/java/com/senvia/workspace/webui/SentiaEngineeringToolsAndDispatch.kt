@@ -334,7 +334,8 @@ object SentiaEngineeringToolPipeline {
             "circuit_design_and_callout(template_id,inject_fault), " +
             "masters_academy_guide(pillar_num), " +
             "composite_image_to_cab_cad_workflow(image_path_or_preset,layout_mode,material_id,envelope_mm,emboss_mm,explode01), " +
-            "stylus_studio_compose_document(exercise_id,title,substrate). " +
+            "stylus_studio_compose_document(exercise_id,title,substrate), " +
+            "integrated_core_verify_or_ingest(action,target_dir). " +
             "Every equation/load/PID/burn must satisfy 7-D SI dimensional homogeneity (AXIOM_NSB_18800). " +
             "Label creative outputs CREATIVE_SYNTHESIS, never invent unverified hardware facts, and cross-reference OpenLibre OER with primary witnesses. " +
             com.senvia.workspace.audio.SentiaAsciiExpressionProtocol.systemPromptDirective()
@@ -498,9 +499,10 @@ object SentiaEngineeringToolPipeline {
             "masters_academy_guide" -> SentiaNavigableBackendAndCreativity.toolMastersAcademyGuide(args)
             "composite_image_to_cab_cad_workflow" -> SentiaNavigableBackendAndCreativity.toolCompositeImageToCabCadWorkflow(appCtx, args)
             "stylus_studio_compose_document" -> SentiaNavigableBackendAndCreativity.toolStylusStudioComposeDocument(appCtx, args)
+            "integrated_core_verify_or_ingest" -> SentiaNavigableBackendAndCreativity.toolIntegratedCoreVerifyOrIngest(appCtx, args)
             else -> JSONObject()
                 .put("ok", false)
-                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide, composite_image_to_cab_cad_workflow, stylus_studio_compose_document")
+                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide, composite_image_to_cab_cad_workflow, stylus_studio_compose_document, integrated_core_verify_or_ingest")
         }
     }
 

@@ -1,0 +1,8 @@
+# SenviaOS Direct Unprivileged Fault Test Assembly
+# Attempts to write to a protected memory slot (address 132) while the program's
+# Cyan privilege level is set to a low user-level (10), triggering an instant SEGFAULT.
+
+INIT_USER 0 255 0
+LOAD_CTX 10 128 50
+LOAD_CTX 0xFF 99 132    # attempt directly writing 99 to protected address 132
+RET_DAEMON 0 0 0

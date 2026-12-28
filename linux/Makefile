@@ -13,7 +13,8 @@ C11_BINS := \
 	$(BUILD_DIR)/senvia_glyphstream_ledger \
 	$(BUILD_DIR)/senvia_theme_engine \
 	$(BUILD_DIR)/senvia_media_player_dsp \
-	$(BUILD_DIR)/senvia_cluster_scheduler
+	$(BUILD_DIR)/senvia_cluster_scheduler \
+	$(BUILD_DIR)/senvia_tvm_shinbashira
 
 .PHONY: all test os-rpi os-l64-601 os-lhpup-503 os-macmini os-all os-verify isos release-zip sd-list sd-poll sd-stage-rpi sd-stage-601 sd-stage-503 sd-stage-macmini oss-poll oss-fetch-rpi oss-fetch-601 oss-fetch-503 clean
 
@@ -35,6 +36,9 @@ test: $(C11_BINS)
 	./$(BUILD_DIR)/senvia_theme_engine --self-test
 	./$(BUILD_DIR)/senvia_media_player_dsp --self-test
 	./$(BUILD_DIR)/senvia_cluster_scheduler --self-test
+	./$(BUILD_DIR)/senvia_tvm_shinbashira --self-test
+	(cd core_packages/visual_compiler && python3 tvmtestsuite.py)
+	python3 core_packages/physical_compute/spectrum_manager.py verify --config core_packages/senvia_config.json
 	python3 senvia_rpi_server.py --self-test
 	python3 senvia_os_shell.py --self-test
 	python3 senvia_media_player.py --self-test

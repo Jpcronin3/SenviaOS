@@ -5,6 +5,7 @@ add_library(senviapty SHARED
     senvia_pty.c
     senvia_audio_dsp.c
     senvia_vdj_mpeg_codec.c
+    senvia_tvm_shinbashira.c
 )
 target_compile_options(senviapty PRIVATE -std=c11 -Wall -Wextra -Werror -O2)
 # 16 KB memory page alignment required by Android 15 (16KB kernels) and Android 16 (API 36)

@@ -1,0 +1,8 @@
+# SenviaOS Memory Protection Fault Test Assembly
+# This file attempts to write to a protected memory space while operating
+# with insufficient Cyan (low privilege context level), provoking a SEGFAULT.
+
+INIT_USER 0 255 0
+LOAD_CTX 10 128 50
+LOAD_CTX 0xFF 99 132
+RET_DAEMON 0 0 0

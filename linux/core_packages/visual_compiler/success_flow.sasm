@@ -1,0 +1,15 @@
+# SenviaOS Success Flow Test Assembly
+# Demonstrates a full 3-iteration loop, spatial peaking, and writing to an
+# unprotected memory slot (address 50). This should run gracefully to completion.
+
+INIT_USER 0 255 0
+LOAD_CTX 150 128 50
+LOAD_CTX 0xFF 3 32      # write loop counter = 3 to address 32
+BIND_ADDR 2 3 0         # set initial pointer (2,3)
+READ_PEAK 0 0 0         # moves pointer to (3,4) peak
+READ_FULL 0 0 50        # reads cell (3,4) and crystallizes Green to address 50 (unprotected)
+CALC_FPU 0 0 0          # scales regula
+SMOOTH 0 0 0            # smooths cell green
+MEM_LOOP 32 4 0         # checks counter at address 32, decrements and loops to index 4 if > 0
+TX_OUT 0 0 0            # prints final state
+RET_DAEMON 0 0 0        # exits to daemon

@@ -53,6 +53,7 @@ def main() -> None:
         "senvia_theme_engine",
         "senvia_media_player_dsp",
         "senvia_cluster_scheduler",
+        "senvia_tvm_shinbashira",
     )
     for eng in c11_engines:
         b = RPI_DIR / "build" / eng
@@ -222,6 +223,15 @@ def main() -> None:
     print("=== [7/7] Boot Image Tools (FAT16/32 + El Torito + PE32+ Verifier) Self-Test ===")
     bt_out = run([sys.executable, str(BUILDER_DIR / "senvia_boot_image_tools.py"), "--self-test"])
     print(" ", bt_out.splitlines()[-1])
+    for req_rel in (
+        "proto/boot/boot_stage1.asm",
+        "proto/kernel/kernel.c",
+        "core_packages/visual_compiler/senvia_compile.py",
+        "core_packages/physical_compute/spectrum_manager.py",
+    ):
+        rp = RPI_DIR / req_rel
+        assert rp.is_file(), f"Missing integrated core package asset: {rp}"
+    print("  Integrated core packages (proto + visual_compiler + physical_compute): OK")
     print("\nALL 10 SENVIAOS MODULES + FULL 480P-4K RESOLUTION SET + BOOT IMAGE TOOLS PASSED!")
 
 

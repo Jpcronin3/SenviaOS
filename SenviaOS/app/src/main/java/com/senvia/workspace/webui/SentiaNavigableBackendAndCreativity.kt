@@ -59,6 +59,7 @@ object SentiaNavigableBackendAndCreativity {
         appendLine("10. Masters of Arts & Sciences, Engineering & Design: Call `masters_academy_guide(pillar_num)` to browse all 7 discipline pillars linking classics directly to live studios.")
         appendLine("11. Composite Image → Textures/CAD/CAB: Call `composite_image_to_cab_cad_workflow(image_path_or_preset,layout_mode,material_id,envelope_mm,emboss_mm,explode01)` to convert Solid Diffusion/CGI/local images into 4-layer textures, watertight embossed CAD meshes, and CAB-01 multi-part assemblies.")
         appendLine("12. Senvia Stylus Studio (SSD-001): Call `stylus_studio_compose_document(exercise_id,title,substrate)` to generate portable `.senvia-ink.json` + `.svg` technical diagrams, geometry studies, or calligraphic broadsheets without altering user raw ink files.")
+        appendLine("13. Integrated Core Packages & Keep/Drive Classifier: Call `integrated_core_verify_or_ingest(action,target_dir)` (`verify` or `keep_scan`) to audit TVM/VISA, Shinbashira Kuramoto damper, TLA+ allocator, SNV_SFS extents, SpectralALU, and offline Keep/Drive exports (refusing superseded binaries and UNDETERMINED_ABSTAIN notes).")
     }.trim()
 
     fun appendNewToolSchemas(arr: JSONArray) {
@@ -160,6 +161,14 @@ object SentiaNavigableBackendAndCreativity {
                     .put("exercise_id", "euclidean_perpendicular_bisector|golden_ratio_fibonacci_spiral|reed_qalam_flax_manuscript|woodblock_movable_type_broadsheet")
                     .put("title", "string optional")
                     .put("substrate", "ark_dark|flax_rag|nile_papyrus|mulberry_xuan optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "integrated_core_verify_or_ingest")
+                .put("description", "Verify SenviaOS integrated core subsystems (TVM/VISA, Shinbashira Kuramoto damper, TLA+ allocator, SNV_SFS extents, SpectralALU) or classify offline Google Keep/Drive exports.")
+                .put("parameters", JSONObject()
+                    .put("action", "verify|keep_scan")
+                    .put("target_dir", "string optional local directory path")),
         )
     }
 
@@ -595,5 +604,22 @@ object SentiaNavigableBackendAndCreativity {
             .put("entities", sess.totalEntityCount())
             .put("inkPath", inkF?.absolutePath ?: "")
             .put("svgPath", svgF?.absolutePath ?: "")
+    }
+
+    fun toolIntegratedCoreVerifyOrIngest(context: Context, args: JSONObject): JSONObject {
+        val action = args.optString("action", "verify").trim().lowercase(Locale.US)
+        val targetDir = args.optString("target_dir", "").trim()
+        val rawJson = if (action == "keep_scan") {
+            val dirs = if (targetDir.isNotBlank()) listOf(java.io.File(targetDir))
+            else com.senvia.workspace.core.SenviaIntegratedCorePackages.defaultKeepScanDirs(context)
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.SenviaKeepAndDrivePackageIngestor.scanReportJson(dirs)
+        } else {
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.runAllAudits(includeJni = true).toJsonString()
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "integrated_core_verify_or_ingest")
+            .put("action", action)
+            .put("report", rawJson)
     }
 }

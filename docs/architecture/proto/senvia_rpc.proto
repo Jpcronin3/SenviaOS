@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package senvia.rpc;
+
+// Compressed context to minimize gRPC payload size while maintaining state.
+message CompressedContext {
+  string summary = 1;         // 1-3 sentence gist
+  string embedding_ref = 2;   // Reference to vector store blob
+  int32 context_tokens_estimate = 3; 
+}
+
+message Request {
+  string request_id = 1;
+  string client_id = 2;
+  string user_id = 3;
+  string timestamp_utc = 4;
+  string task_type = 5;       // {quick_answer, synthesis, plan, audit, verify}
+  int32 latency_budget_ms = 6;
+  double required_confidence = 7;
+  CompressedContext compressed_context = 8;
+  repeated string payload_refs = 9;
+  string response_format = 10;
+  int32 max_response_tokens = 11;
+  string safety_profile = 12;
+  string provenance_hint = 13;
+}
+
+message Output {
+  string format = 1;
+  string content_ref = 2;     // Pointer to response blob
+  string short_summary = 3;
+}
+
+message Provenance {
+  repeated string sources = 1;
+  string decision_path = 2;   // Metadata on why Pro or Flash was chosen
+}
+
+message Response {
+  string request_id = 1;
+  string model_id = 2;        // Identifies Flash or Pro
+  string response_timestamp_utc = 3;
+  string status = 4;          // {ok, partial, timeout, error}
+  double confidence = 5;
+  int32 token_count = 6;
+  Output output = 7;
+  repeated string explanations = 8;
+  Provenance provenance = 9;
+}
+
+service FlashPro {
+  // Evaluates routing and executes the appropriate model path.
+  rpc Evaluate(Request) returns (Response);
+}

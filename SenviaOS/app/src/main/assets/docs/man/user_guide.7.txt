@@ -88,6 +88,9 @@ ABSTAIN ORIENTATION, CAB ASSEMBLIES, CIRCUIT LAB & MASTERS
     trace width, ERC/DFM faults, callouts (1..8), BOM/CPL/PNG & 3D PCB.
   - Masters Academy (QuickNav: masters | /masters): 7 pillars +
     MAN(7) ARTS, SCIENCES & ENG (docs/man/masters_arts_sciences.7.txt).
+  - Core VM & Keep (QuickNav: core_packages | senvia-core): TVM/VISA sandbox,
+    Shinbashira damper, TLA+ allocator, SNV_SFS (0x534E56AA), SpectralALU &
+    Keep/Drive applicability classifier (docs/man/shinbashira_core.7.txt).
 
 FULL DOCS
   docs/USER_GUIDE_AND_INSTRUCTIONS.md | docs/ARCHITECTURE_AND_ROADMAP.md

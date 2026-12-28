@@ -298,6 +298,9 @@ class SenviaAppsActivity : Activity() {
         studiosRow.addView(studioChip("✒ Stylus Studio", SenviaUiChrome.ACCENT_GOLD) {
             com.senvia.workspace.stylus.SenviaStylusStudioOverlay.open(this)
         })
+        studiosRow.addView(studioChip("⚙ Core VM & Keep", SenviaUiChrome.PRIMARY_CYAN) {
+            com.senvia.workspace.core.SenviaCorePackagesOverlay.open(this)
+        })
         studiosRow.addView(studioChip("🛰 ISS Space Sim", SenviaUiChrome.ACCENT_GOLD) {
             SenviaSimulatorsStudioOverlay.open(this, SenviaSimulatorsStudioOverlay.TAB_SPACE_ISS)
         })

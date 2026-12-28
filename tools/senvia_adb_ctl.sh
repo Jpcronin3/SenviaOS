@@ -13,6 +13,7 @@ set -euo pipefail
 #   ./tools/senvia_adb_ctl.sh cab {status|design <archetype[:explode]>|refine <mode>}
 #   ./tools/senvia_adb_ctl.sh circuit {status|load <templateId>|solve|export}
 #   ./tools/senvia_adb_ctl.sh masters {status|pillar <1..7>}
+#   ./tools/senvia_adb_ctl.sh core {verify|keep_scan}
 
 PKG="com.senvia.workspace"
 ACT="${PKG}/.shell.SenviaHomeActivity"
@@ -66,13 +67,21 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
     ;;
   img_model)
     run_json_cmd "img_model:${2:-indian_temple_lotus_frieze:planar_frieze}" 2.0
     ;;
   stylus_demo)
     run_json_cmd "stylus_demo:${2:-reed_qalam_flax_manuscript}" 1.5
+    ;;
+  core)
+    sub="${2:-verify}"
+    case "$sub" in
+      verify) run_json_cmd "core_verify_all" 1.6 ;;
+      keep_scan) run_json_cmd "keep_scan" 1.4 ;;
+      *) echo "Usage: $0 core {verify|keep_scan}" >&2; exit 1 ;;
+    esac
     ;;
   craft)
     sub="${2:-status}"

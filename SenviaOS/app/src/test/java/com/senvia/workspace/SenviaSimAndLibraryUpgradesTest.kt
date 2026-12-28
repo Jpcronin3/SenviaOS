@@ -1702,6 +1702,19 @@ class SenviaSimAndLibraryUpgradesTest {
             "SenviaOS/app/src/main/java/com/senvia/workspace/stylus/SenviaStylusStudioOverlay.kt",
             "linux/senvia_stylus_studio.py",
             "docs/architecture/STYLUS_STUDIO_PLAN.md",
+            "docs/architecture/INTEGRATED_CORE_PACKAGES_AUDIT.md",
+            "docs/architecture/SHINBASHIRA_KERNEL_SPEC.md",
+            "docs/architecture/tla_spec/SenviaAllocator.tla",
+            "docs/architecture/proto/senvia_rpc.proto",
+            "linux/src/senvia_tvm_shinbashira.c",
+            "linux/proto/boot/boot_stage1.asm",
+            "linux/proto/kernel/kernel.c",
+            "linux/core_packages/visual_compiler/senvia_compile.py",
+            "linux/core_packages/physical_compute/spectrum_manager.py",
+            "linux/core_packages/senvia_config.json",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaCorePackagesOverlay.kt",
+            "SenviaOS/app/src/main/assets/docs/man/shinbashira_core.7.txt",
         )) {
             assertTrue("Documented file missing on disk: $relPath", java.io.File(repoRoot, relPath).isFile)
         }
@@ -1909,5 +1922,80 @@ class SenviaSimAndLibraryUpgradesTest {
             com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.carriedWoodLogs = prevWood
             com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium.resetAllForTests()
         }
+    }
+
+    @Test
+    fun integratedCorePackagesTvmShinbashiraTlaSpectralAndKeepAudit() {
+        val core = com.senvia.workspace.core.SenviaIntegratedCorePackages
+        val bundle = core.runAllAudits(includeJni = false)
+        assertTrue("TVM/VISA sandbox failed: ${bundle.tvm}", bundle.tvm.ok)
+        assertEquals(1, bundle.tvm.snvaAcc)
+        assertEquals(1, bundle.tvm.snvaMem7)
+        assertEquals(1000, bundle.tvm.timeoutSteps)
+        assertTrue(bundle.tvm.protectionFaultCaught)
+        assertTrue(bundle.tvm.privilegeDropFaultCaught)
+        assertTrue(bundle.tvm.directUnprivFaultCaught)
+
+        assertTrue("Shinbashira failed: ${bundle.shinbashira}", bundle.shinbashira.ok)
+        assertTrue("Jitter reduction must exceed 2.5x (${bundle.shinbashira.jitterReductionRatio})", bundle.shinbashira.jitterReductionRatio > 2.5)
+        assertEquals(4, bundle.shinbashira.npuJobsCompleted)
+        assertEquals(3, bundle.shinbashira.bloomKept)
+        assertEquals(3, bundle.shinbashira.bloomPruned)
+
+        assertTrue("TLA+ allocator failed: ${bundle.tla}", bundle.tla.ok)
+        assertTrue(bundle.tla.tornWriteDetectedPreRecovery)
+        assertTrue(bundle.tla.durableInvariantOk)
+
+        assertTrue("SNV_SFS failed: ${bundle.snvSfs}", bundle.snvSfs.ok)
+        assertEquals("0x534E56AA", bundle.snvSfs.magicHex)
+        assertEquals("0xA3F1C9B7", bundle.snvSfs.seedHex)
+        assertTrue(bundle.snvSfs.tamperDetected)
+
+        assertTrue("SpectralALU failed: ${bundle.spectral}", bundle.spectral.ok)
+        assertEquals(8, bundle.spectral.laneCount)
+        assertTrue(bundle.spectral.replayParityOk)
+        assertTrue("Kneser-Ney coherence must be positive", bundle.spectral.kneserNeyCoherence > 0.01)
+
+        // Pure-Kotlin core invariant (no org.json / android imports)
+        val coreSrc = java.io.File("src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt").readText()
+        assertFalse("Pure-Kotlin core must not import org.json", coreSrc.contains("import org.json."))
+
+        // Keep & Drive applicability classifier
+        val ing = com.senvia.workspace.core.SenviaIntegratedCorePackages.SenviaKeepAndDrivePackageIngestor
+        assertEquals(
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.SUPERSEDED_LEGACY_BINARY,
+            ing.classifyItem("SenviaShell-v1.7.4-universal.apk", sizeBytes = 121_000_000L).verdict,
+        )
+        assertEquals(
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.NON_APPLICABLE_FOREIGN_ENGINE,
+            ing.classifyItem("JitterCollector.cs", textSnippet = "class JitterCollector : MonoBehaviour").verdict,
+        )
+        assertEquals(
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.APPLICABLE_CORE_MODULE,
+            ing.classifyItem("shinbashira_notes.md", textSnippet = "Shinbashira Kuramoto SWSR ring and SNV_SFS").verdict,
+        )
+        assertEquals(
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.KEEP_STYLUS_OR_GROVE_SCROLL,
+            ing.classifyItem("keep_export.json", textSnippet = "Senvia Stylus Studio SSD-001 flax parchment").verdict,
+        )
+        assertEquals(
+            com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.UNDETERMINED_ABSTAIN,
+            ing.classifyItem("grocery_list.txt", textSnippet = "milk eggs carrots").verdict,
+        )
+
+        val (kTitle, kBody) = ing.extractKeepNoteText(
+            """{"title":"Stylus Spec","textContent":"SSD-001 pressure curve\\nline 2"}""",
+            "Stylus_Spec.json",
+        )
+        assertEquals("Stylus Spec", kTitle)
+        assertTrue(kBody.contains("SSD-001 pressure curve"))
+
+        // QuickNav route + Sentia tool + linux/core_packages version sync
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        assertTrue("QuickNav must include core_packages", "core_packages" in routes)
+        val sentiaSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
+        assertTrue("Sentia must expose integrated_core_verify_or_ingest", sentiaSrc.contains(".put(\"name\", \"integrated_core_verify_or_ingest\")"))
+        val cfgJson = java.io.File("../linux/core_packages/senvia_config.json").let { if (it.isFile) it else java.io.File("../../linux/core_packages/senvia_config.json") }.readText()
+        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.3", cfgJson.contains("\"version\": \"1.8.3\""))
     }
 }

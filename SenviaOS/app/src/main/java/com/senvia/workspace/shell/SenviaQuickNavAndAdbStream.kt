@@ -63,6 +63,7 @@ object SenviaQuickNavAndAdbStream {
         "cab_designer" to "CAB Multi-Level Generative Assembly Designer",
         "img_modeling" to "🖼 Img→CAB/CAD",
         "stylus" to "✒ Senvia Stylus Studio (SSD-001)",
+        "core_packages" to "⚙ Core VM, Shinbashira & Keep",
         "circuit_lab" to "Circuit Design & Manufacturing Callout Lab",
         "masters" to "Masters of Arts & Sciences, Eng & Design",
         "field_guides" to "Field Guides & Handbooks (6 Vols)",
@@ -418,6 +419,10 @@ object SenviaQuickNavAndAdbStream {
                     .put("inkFile", inkF?.absolutePath ?: "").put("svgFile", svgF?.absolutePath ?: "")
                     .toString()
             }
+            cmd == "core_verify_all" -> com.senvia.workspace.core.SenviaIntegratedCorePackages.runAllAudits(includeJni = true).toJsonString()
+            cmd == "keep_scan" -> com.senvia.workspace.core.SenviaIntegratedCorePackages.SenviaKeepAndDrivePackageIngestor.scanReportJson(
+                com.senvia.workspace.core.SenviaIntegratedCorePackages.defaultKeepScanDirs(context),
+            )
             cmd == "craft_status" -> {
                 val c = com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium
                 JSONObject()
@@ -561,6 +566,7 @@ object SenviaQuickNavAndAdbStream {
                 }, 180L)
             }
             "stylus" -> com.senvia.workspace.stylus.SenviaStylusStudioOverlay.open(activity)
+            "core_packages" -> com.senvia.workspace.core.SenviaCorePackagesOverlay.open(activity)
             "circuit_lab" -> {
                 SenviaWavefrontObjCadStudioOverlay.open(activity)
                 mainHandler.postDelayed({

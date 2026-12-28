@@ -1,0 +1,11 @@
+# SenviaOS Privilege Reduction Fault Test Assembly
+# Starts with high Cyan privilege (150). However, reading the cell at (3,4) overrides 
+# the CPU's Cyan register with the cell's own low Cyan (96), dynamically de-privileging
+# the thread and causing a SEGFAULT when trying to write to protected address 132.
+
+INIT_USER 0 255 0
+LOAD_CTX 150 128 50
+BIND_ADDR 2 3 0
+READ_PEAK 0 0 0
+READ_FULL 0 0 132       # attempt privileged write of cell data to protected address 132
+RET_DAEMON 0 0 0

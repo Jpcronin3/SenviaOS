@@ -1,0 +1,37 @@
+{
+  "project_metadata": {
+    "name": "SenviaOS",
+    "version": "1.8.3",
+    "architect": "John Patrick Cronin III",
+    "description": "Unified cyber-physical real-time operating system and co-processing suite (integrated core packages synced to v1.8.3)."
+  },
+  "grid_dimensions": {
+    "sizeX": 32,
+    "sizeY": 32,
+    "sizeZ": 32,
+    "cellSize": 0.25
+  },
+  "physical_coprocessing": {
+    "center_frequency_hz": 2450000000,
+    "bandwidth_span_hz": 40000000,
+    "default_lane_width_hz": 5000000,
+    "pilot_snr_threshold_db": 20.0
+  },
+  "grpc_layer": {
+    "daemon_port": 8085,
+    "bind_address": "127.0.0.1",
+    "latency_budget_ms": 200,
+    "safety_cap_profile": "conservative"
+  },
+  "tvm_sandbox": {
+    "unprivileged_memory_bytes": 256,
+    "instruction_timeout_cycles": 1000,
+    "register_limit": 4
+  },
+  "sfs_volume": {
+    "magic_signature": "0x534E56AA",
+    "block_size_bytes": 512,
+    "system_seed": "0xA3F1C9B7",
+    "volume_blocks": 2048
+  }
+}

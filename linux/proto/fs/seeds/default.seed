@@ -1,0 +1,3 @@
+seed: default
+grid: 16x16
+glyphs: memory, process, link

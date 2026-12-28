@@ -42,6 +42,7 @@ object SenviaNavigation {
         if (com.senvia.workspace.net.SenviaClusterMeshOverlay.closeIfOpen(activity)) closedAny = true
         if (SenviaDialerAndRolesConciergeOverlay.closeIfOpen(activity)) closedAny = true
         if (com.senvia.workspace.stylus.SenviaStylusStudioOverlay.closeIfOpen(activity)) closedAny = true
+        if (com.senvia.workspace.core.SenviaCorePackagesOverlay.closeIfOpen(activity)) closedAny = true
         return closedAny
     }
 
@@ -55,6 +56,7 @@ object SenviaNavigation {
             SenviaHardwareCatalogOverlay.isOpen(activity) ||
             com.senvia.workspace.net.SenviaClusterMeshOverlay.isOpen(activity) ||
             com.senvia.workspace.stylus.SenviaStylusStudioOverlay.isOpen(activity) ||
+            com.senvia.workspace.core.SenviaCorePackagesOverlay.isOpen(activity) ||
             SenviaDialerAndRolesConciergeOverlay.isOpen(activity)
 
     /**

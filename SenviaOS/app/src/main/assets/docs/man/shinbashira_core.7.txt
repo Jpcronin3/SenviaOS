@@ -1,0 +1,57 @@
+SHINBASHIRA_CORE(7)       SenviaOS v1.8.3 Reference       SHINBASHIRA_CORE(7)
+
+NAME
+    shinbashira_core - Integrated TVM/VISA sandbox, Shinbashira damper,
+    TLA+ allocator, SNV_SFS extents, SpectralALU, and Keep/Drive ingestor
+
+SYNOPSIS
+    Shell:   senvia-core {status|verify|tvm|shinbashira|tla|sfs|spectrum|scan [dir]}
+    ADB:     ./tools/senvia_adb_ctl.sh core {verify|keep_scan}
+    Route:   ./tools/senvia_adb_ctl.sh nav core_packages
+    Sentia:  integrated_core_verify_or_ingest(action, target_dir)
+    Linux:   ./linux/build/senvia_tvm_shinbashira [--self-test|--json]
+
+DESCRIPTION
+    Consolidates verified, clean-text subsystems audited from the local
+    SenviaOS v2.5.0 integrated core archive into SenviaOS v1.8.3 without
+    importing legacy APKs, Mach-O binaries, nested archives, or foreign
+    game-engine scripts.
+
+SUBSYSTEMS
+    1. TVM / VISA Sandbox
+       Runs 3-byte SNVA bytecode and Triadic-Vector (0xA1..0xFF) programs
+       in 256 B memory with protected pages (>=128), cyan privilege gates
+       (>=120), privilege-reduction interlocks, and a 1000-cycle timeout.
+
+    2. Shinbashira Kuramoto Damper & SWSR NPU Ring
+       Models anti-phase Kuramoto damping (>2.5x RMS jitter reduction), a
+       64-byte aligned 16-slot lock-free SWSR inference ring, and
+       BloomEngram pruning below 0.40f energy.
+
+    3. TLA+ SenviaAllocator
+       Replays durable write-ahead journal records to recover from torn
+       writes and verifies NoContradiction, NoDoubleAlloc, NoDoubleFree,
+       and DurableInvariant.
+
+    4. SNV_SFS (0x534E56AA, seed 0xA3F1C9B7)
+       Bio-mimetic extent allocator and Xorshift64 liveness checksum with
+       shorthand tags 0x01..0x05. Explicitly namespaced as SNV_SFS to
+       distinguish it from Linux Mariner SquashFS (.sfs) OS packs.
+
+    5. SpectralALU & Trigram Kneser-Ney
+       Deterministic 2.45 GHz (40 MHz span, 8x5 MHz lanes, 20 dB SNR) lane
+       allocator plus D=0.75 Trigram Kneser-Ney coherence scoring.
+
+    6. Keep & Drive Applicability Ingestor
+       Offline classifier for Google Keep Takeout (.json/.html/.md/.txt)
+       and Drive folders. Refuses superseded binaries, foreign-engine
+       scripts, and UNDETERMINED_ABSTAIN items.
+
+FILES
+    docs/architecture/INTEGRATED_CORE_PACKAGES_AUDIT.md
+    docs/architecture/SHINBASHIRA_KERNEL_SPEC.md
+    docs/architecture/tla_spec/SenviaAllocator.tla
+    docs/architecture/proto/senvia_rpc.proto
+    linux/src/senvia_tvm_shinbashira.c
+    linux/proto/
+    linux/core_packages/

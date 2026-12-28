@@ -580,6 +580,11 @@ object SenviaLocalShellServer {
             }
             return 0
         }
+        if (trimmed == "senvia-core" || trimmed.startsWith("senvia-core ")) {
+            val parts = trimmed.split(Regex("\\s+")).drop(1)
+            onOut(com.senvia.workspace.core.SenviaIntegratedCorePackages.runCliCommand(context, parts) + "\n")
+            return 0
+        }
         if (trimmed == "cd" || trimmed.startsWith("cd ")) {
             val arg = if (trimmed == "cd") (env["HOME"] ?: "/") else trimmed.removePrefix("cd ").trim().trim('"', '\'')
             val target = when {
