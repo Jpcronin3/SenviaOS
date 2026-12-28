@@ -41,6 +41,7 @@ class PianoKeyboard18View(
     var onPolyNoteUp: ((Int) -> Unit)? = null
     private val pointerToMidiNote = HashMap<Int, Int>()
     private val heldMidiNotes = LinkedHashSet<Int>()
+    private val multiTapTracker = com.senvia.workspace.ui.SenviaMultiTapTracker()
     private val bgPaint = Paint().apply { style = Paint.Style.FILL; color = 0xFF06161A.toInt() }
     private val whiteFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val blackFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -201,10 +202,15 @@ class PianoKeyboard18View(
                 EngineEarMidiEngine.ensureStarted(context)
                 val pIdx = event.actionIndex
                 val pid = event.getPointerId(pIdx)
-                val semi = hitSemitoneAt(event.getX(pIdx).coerceIn(0f, width.toFloat()), event.getY(pIdx).coerceIn(0f, height.toFloat()))
+                val px = event.getX(pIdx).coerceIn(0f, width.toFloat())
+                val py = event.getY(pIdx).coerceIn(0f, height.toFloat())
+                val dyn = multiTapTracker.registerTapDown(px, py, height.toFloat(), event, pIdx)
+                val semi = hitSemitoneAt(px, py)
                 val midi = base + semi
                 pointerToMidiNote[pid] = midi
                 rebuildHeldNotesSet()
+                // Interpretive touch dynamics: vertical Y / pressure shapes formant brightness & velocity
+                EngineEarMidiEngine.formantY = (EngineEarMidiEngine.formantY * 0.45f + dyn.timbreBrightness01 * 0.55f).coerceIn(0.10f, 1.0f)
                 EngineEarMidiEngine.noteOnKeyboardPoly(midi)
                 onPolyNoteDown?.invoke(midi)
                 onNoteTriggered(midi)

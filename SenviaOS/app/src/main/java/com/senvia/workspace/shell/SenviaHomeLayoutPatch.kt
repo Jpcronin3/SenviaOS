@@ -1062,7 +1062,8 @@ class SimpleShellHomeView(
         override fun run() {
             if (visibility == View.VISIBLE && clockAttached) {
                 updateClockLabels()
-                uiHandler.postDelayed(this, 15_000L)
+                val nextMs = if (SenviaPreferences.sentiaCoreActiveCached) 15_000L else 60_000L
+                uiHandler.postDelayed(this, nextMs)
             }
         }
     }
@@ -1248,10 +1249,88 @@ class SimpleShellHomeView(
 
         val wPx = if (width > 0) width else resources.displayMetrics.widthPixels
         val hPx = if (height > 0) height else resources.displayMetrics.heightPixels
-        val cols = if (wPx > hPx) 6 else 4
+        val formFactor = SenviaAdaptiveFormFactorAndEcoGovernor.resolveActiveMode(hostActivity, wPx, hPx)
+        val cols = when {
+            formFactor == HomeFormFactorMode.FOLDABLE_DUAL_PANE -> 3
+            wPx > hPx -> 6
+            else -> 4
+        }
         lastColCount = cols
 
         gridCol.removeAllViews()
+        if (formFactor == HomeFormFactorMode.WATCH_COMPACT) {
+            topBar.visibility = View.GONE
+            dockRow.visibility = View.GONE
+            SenviaAdaptiveFormFactorAndEcoGovernor.populateWatchCompactHome(
+                hostActivity, gridCol, clockFmt.format(System.currentTimeMillis()), tf
+            ) { refreshHomeGrid() }
+            invalidate()
+            return
+        }
+        topBar.visibility = View.VISIBLE
+        dockRow.visibility = View.VISIBLE
+        if (formFactor == HomeFormFactorMode.FOLDABLE_DUAL_PANE) {
+            val splitRow = LinearLayout(hostActivity).apply {
+                orientation = HORIZONTAL
+                layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            val leftCol = LinearLayout(hostActivity).apply {
+                orientation = VERTICAL
+                layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f)
+            }
+            val hingeGap = View(hostActivity).apply {
+                layoutParams = LayoutParams((20f * d).roundToInt(), 1)
+            }
+            val rightDeck = SenviaAdaptiveFormFactorAndEcoGovernor.buildFoldableCompanionDeck(hostActivity, tf) {
+                refreshHomeGrid()
+            }.apply {
+                layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.0f)
+            }
+            val gridHeader = TextView(hostActivity).apply {
+                text = "PINNED WORKSPACE APPS (${entries.size})"
+                typeface = tf; textSize = 9.2f * fs; setTextColor(SenviaUiChrome.MUTED_SLATE)
+                setPadding(0, 0, 0, (6f * d).roundToInt())
+            }
+            leftCol.addView(gridHeader)
+            entries.chunked(3).forEach { chunk ->
+                val r = LinearLayout(hostActivity).apply {
+                    orientation = HORIZONTAL
+                    layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (6f * d).roundToInt() }
+                }
+                chunk.forEach { e ->
+                    r.addView(Button(hostActivity).apply {
+                        text = e.label; typeface = tf; textSize = 9.2f * fs; isAllCaps = false; maxLines = 1
+                        minHeight = 0; minimumHeight = 0
+                        setPadding((6 * d).roundToInt(), (10 * d).roundToInt(), (6 * d).roundToInt(), (10 * d).roundToInt())
+                        background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, SenviaUiChrome.BORDER_TEAL, 11f * d, 1)
+                        setTextColor(SenviaUiChrome.TEXT_ICE)
+                        layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((2 * d).roundToInt(), 0, (2 * d).roundToInt(), 0) }
+                        setOnClickListener { launchEntry(e) }
+                    })
+                }
+                repeat(3 - chunk.size) { r.addView(View(hostActivity).apply { layoutParams = LayoutParams(0, 1, 1f) }) }
+                leftCol.addView(r)
+            }
+            splitRow.addView(leftCol); splitRow.addView(hingeGap); splitRow.addView(rightDeck)
+            gridCol.addView(splitRow)
+            dockRow.removeAllViews()
+            fun addFoldDockBtn(label: String, stroke: Int, onClick: (View) -> Unit) {
+                dockRow.addView(Button(hostActivity).apply {
+                    text = label; typeface = tf; textSize = 9.8f * fs; isAllCaps = false; maxLines = 1
+                    minHeight = 0; minimumHeight = 0; setTextColor(SenviaUiChrome.TEXT_ICE)
+                    background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, stroke, 14f * d, 2)
+                    setPadding((4f * d).roundToInt(), (10f * d).roundToInt(), (4f * d).roundToInt(), (10f * d).roundToInt())
+                    layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((3f * d).roundToInt(), 0, (3f * d).roundToInt(), 0) }
+                    setOnClickListener { onClick(it) }
+                })
+            }
+            addFoldDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
+            addFoldDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
+            addFoldDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) { btn -> SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, btn) }
+            addFoldDockBtn("Auto Mode", SenviaUiChrome.BORDER_TEAL) { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO); refreshHomeGrid() }
+            invalidate()
+            return
+        }
         if (entries.isEmpty()) {
             gridCol.addView(TextView(hostActivity).apply {
                 typeface = tf
@@ -1397,7 +1476,7 @@ class SimpleShellHomeView(
         addDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
         addDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
         addDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) {
-            SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf)
+            SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, dockRow)
         }
         addDockBtn("All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
         addDockBtn("Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }

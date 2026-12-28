@@ -554,7 +554,7 @@ object EngineEarVdjController {
     private val persistentClockRunnable = object : Runnable {
         override fun run() {
             val anyLive = deckAPlaying || deckBPlaying || beatChop.remixLoopActive
-            if (!anyLive && onUiTickListener == null) {
+            if (!anyLive && (onUiTickListener == null || !com.senvia.workspace.config.SenviaPreferences.sentiaCoreActiveCached)) {
                 persistentClockRunning = false
                 return
             }
@@ -642,6 +642,14 @@ object EngineEarVdjController {
             pushWaveformEnergySample(beatWaveA, beatWaveB)
             onUiTickListener?.invoke()
             persistentHandler.postDelayed(this, 36L)
+        }
+    }
+
+    fun pauseIdleClockIfNotPlaying() {
+        val anyLive = deckAPlaying || deckBPlaying || beatChop.remixLoopActive
+        if (!anyLive) {
+            persistentClockRunning = false
+            persistentHandler.removeCallbacks(persistentClockRunnable)
         }
     }
 

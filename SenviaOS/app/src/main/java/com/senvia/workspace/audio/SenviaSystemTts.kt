@@ -177,6 +177,35 @@ object SenviaSystemTts {
         applySelectedVoiceAndProsody(context, engine)
     }
 
+    fun normalizeLanguageCode(raw: String): String = when (raw.trim().lowercase(Locale.US)) {
+        "iw" -> "he"
+        "ji" -> "yi"
+        else -> raw.trim().lowercase(Locale.US)
+    }
+
+    /**
+     * Converts YIVO Yiddish orthography/diacritics to Hebrew phonetic approximations so a
+     * Hebrew (`he-IL`/`iw-IL`) voice pack speaks Yiddish intelligibly when no native `yi` pack exists.
+     */
+    fun transliterateYiddishForHebrewBridge(yiddishText: String): String {
+        return yiddishText
+            .replace("ײַ", "איי")
+            .replace("אַ", "א")
+            .replace("אָ", "או")
+            .replace("ײ", "יי")
+            .replace("װ", "וו")
+            .replace("ױ", "אוי")
+            .replace("פֿ", "פ")
+            .replace("פּ", "פ")
+            .replace("בֿ", "ב")
+            .replace("כּ", "כ")
+            .replace("תּ", "ת")
+            .replace("שׂ", "ס")
+            .replace("יִ", "י")
+            .replace("וּ", "ו")
+            .replace("ע", "א")
+    }
+
     private fun bindTargetLocale(context: Context, engine: TextToSpeech): Locale {
         val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
         val desired = activeSpec.toLocale()
@@ -184,10 +213,17 @@ object SenviaSystemTts {
         if (r1 != TextToSpeech.LANG_MISSING_DATA && r1 != TextToSpeech.LANG_NOT_SUPPORTED) {
             return desired
         }
-        val langOnly = Locale(desired.language)
-        val r2 = runCatching { engine.setLanguage(langOnly) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
-        if (r2 != TextToSpeech.LANG_MISSING_DATA && r2 != TextToSpeech.LANG_NOT_SUPPORTED) {
-            return langOnly
+        val normLang = normalizeLanguageCode(desired.language)
+        val candidates = when (normLang) {
+            "yi" -> listOf(Locale("ji"), Locale("he", "IL"), Locale("iw", "IL"), Locale("de", "DE"))
+            "he" -> listOf(Locale("iw", "IL"), Locale("he", "IL"), Locale("iw"))
+            else -> listOf(Locale(desired.language))
+        }
+        for (cand in candidates) {
+            val r = runCatching { engine.setLanguage(cand) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+            if (r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED) {
+                return cand
+            }
         }
         val r3 = runCatching { engine.setLanguage(Locale.US) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
         if (r3 == TextToSpeech.LANG_MISSING_DATA || r3 == TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -198,9 +234,9 @@ object SenviaSystemTts {
 
     private fun matchesLanguageSpec(voiceLocale: Locale?, spec: SenviaLocaleManager.HumanLanguageSpec): Boolean {
         if (voiceLocale == null) return false
-        val vLang = voiceLocale.language.lowercase(Locale.US)
+        val vLang = normalizeLanguageCode(voiceLocale.language)
         val sLoc = spec.toLocale()
-        val sLang = sLoc.language.lowercase(Locale.US)
+        val sLang = normalizeLanguageCode(sLoc.language)
         if (sLang == "zh") {
             if (vLang != "zh" && vLang != "cmn") return false
             val vCountry = voiceLocale.country.uppercase(Locale.US)
@@ -211,6 +247,9 @@ object SenviaSystemTts {
             } else {
                 vCountry !in setOf("TW", "HK", "MO") && vScript != "hant"
             }
+        }
+        if (sLang == "yi") {
+            return vLang == "yi" || vLang == "he"
         }
         return vLang == sLang
     }
@@ -407,9 +446,15 @@ object SenviaSystemTts {
             val engine = tts ?: return@execute
             runCatching {
                 applySelectedVoiceAndProsody(appCtx, engine)
+                val activeSpec = SenviaLocaleManager.activeLanguageSpec(appCtx)
+                val spoken = if (activeSpec.code == "yi" && normalizeLanguageCode(engine.voice?.locale?.language.orEmpty()) == "he") {
+                    transliterateYiddishForHebrewBridge(clean)
+                } else {
+                    clean
+                }
                 val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
                 val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
-                engine.speak(clean, mode, params, "senvia_gtts_${seq.getAndIncrement()}")
+                engine.speak(spoken, mode, params, "senvia_gtts_${seq.getAndIncrement()}")
             }
         }
     }

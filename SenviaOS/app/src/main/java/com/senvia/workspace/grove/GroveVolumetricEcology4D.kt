@@ -896,13 +896,15 @@ object GroveBotanicalAndTopographyArtist {
             return
         }
 
-        // Pixel-locked horizon Y from ThirdPersonCameraRig when provided, allowing full skyward gazing!
-        val horizonY = if (explicitHorizonY > 0.0f) {
-            explicitHorizonY.coerceIn(h * 0.02f, h * 1.18f)
+        // Unclamped optical horizon Y from ThirdPersonCameraRig when provided, so pitching down
+        // (horizonY <= 0) or pitching up (horizonY >= h) never snaps back to mid-screen!
+        val horizonY = if (!explicitHorizonY.isNaN()) {
+            explicitHorizonY
         } else {
-            val horizonFrac = (0.44f - (cameraPitchRad - 0.28f) * 0.48f).coerceIn(0.02f, 1.18f)
+            val horizonFrac = (0.44f - (cameraPitchRad - 0.28f) * 0.48f)
             h * horizonFrac
         }
+        val clampedHorizonForKey = horizonY.coerceIn(-h, h * 2f).toInt()
         // Dense 30 psi atmosphere deepens Rayleigh zenith scatter and golden-cyan horizon optical thickness
         val densityNorm = ((vol.meanAirDensityKgM3 - 1.15f) / 1.45f).coerceIn(0f, 1.1f)
         val sunUp = if (solar.sunAboveHorizon) sin(solar.solarElevationRad).coerceIn(0.05f, 1.0f) else 0.0f
@@ -950,15 +952,14 @@ object GroveBotanicalAndTopographyArtist {
         val preHorG = (horG + 14f * twilightGlow01 * (1f - 0.7f * overcast01) + 10f * sunUp * (1f - 0.6f * overcast01)).toInt().coerceIn(20, 224)
         val preHorB = (horB + 8f * sunUp * (1f - 0.6f * overcast01)).toInt().coerceIn(30, 230)
 
-        val skyKey = (zenR shl 24) xor (midSkyG shl 16) xor (horG shl 8) xor horizonY.toInt()
+        val skyKey = (zenR shl 24) xor (midSkyG shl 16) xor (horG shl 8) xor clampedHorizonForKey
         if (cachedSkyShader == null || cachedSkyHeight != h.toInt() || cachedSkyKey != skyKey) {
             cachedSkyHeight = h.toInt()
             cachedSkyKey = skyKey
-            val hStop = (horizonY / h.coerceAtLeast(1f)).coerceIn(0.08f, 0.92f)
-            val midStop = (hStop * 0.50f).coerceIn(0.02f, hStop - 0.02f)
-            val preStop = (hStop * 0.80f).coerceIn(midStop + 0.01f, hStop - 0.005f)
+            val gradTop = horizonY - h * 0.68f
+            val gradBot = horizonY + h * 0.34f
             cachedSkyShader = LinearGradient(
-                0f, 0f, 0f, h,
+                0f, gradTop, 0f, gradBot,
                 intArrayOf(
                     Color.rgb(zenR, zenG, zenB),
                     Color.rgb(midSkyR, midSkyG, midSkyB),
@@ -966,7 +967,7 @@ object GroveBotanicalAndTopographyArtist {
                     Color.rgb(horR, horG, horB),
                     Color.rgb((gndR * 0.72f).toInt(), (gndG * 0.72f).toInt(), (gndB * 0.72f).toInt()),
                 ),
-                floatArrayOf(0f, midStop, preStop, hStop, (hStop + 0.14f).coerceAtMost(0.99f)),
+                floatArrayOf(0f, 0.34f, 0.56f, 0.67f, 1.0f),
                 Shader.TileMode.CLAMP,
             )
         }

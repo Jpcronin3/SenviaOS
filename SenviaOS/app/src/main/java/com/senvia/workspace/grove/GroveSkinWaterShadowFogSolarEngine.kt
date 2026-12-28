@@ -4079,42 +4079,56 @@ class GrovePsychrometricFogEngine {
         fillPaint.shader = null
         fillPaint.colorFilter = null
 
-        // 1) Seamless Horizon Atmospheric Haze Band (single vertical gradient, zero stair-stepped bars!)
+        // 1) Seamless Horizon Atmospheric Haze Band anchored on unclamped optical horizonY (zero pitch-look clipping!)
         if (cameraMode != GroveCameraMode.TOP_DOWN_ORTHO) {
-            val hY = if (horizonY > 0.0f) horizonY else (h * 0.40f)
+            val hY = if (!horizonY.isNaN()) horizonY else (h * 0.40f)
             val clearNightAtten = if (!mistOn && effFogDens < 0.25f) 0.25f else 1.0f
-            val bandHalfH = (36.0f + 92.0f * effFogDens) * d * (if (mistOn) 1.55f else 1.0f)
-            val peakAlpha = (effFogDens * clearNightAtten * (if (mistOn) 172.0f else 112.0f)).toInt().coerceIn(0, if (mistOn) 178 else 118)
+            val bandHalfH = (42.0f + 108.0f * effFogDens) * d * (if (mistOn) 1.65f else 1.0f)
+            val peakAlpha = (effFogDens * clearNightAtten * (if (mistOn) 176.0f else 116.0f)).toInt().coerceIn(0, if (mistOn) 182 else 124)
+
+            // Continuous full-viewport ambient mist veil guarantees no background strip is ever missed while looking up/down
+            if (mistOn || effFogDens >= 0.18f) {
+                val baseVeilAlpha = ((if (mistOn) 38f else 14f) * effFogDens).toInt().coerceIn(4, 48)
+                fillPaint.color = Color.argb(baseVeilAlpha, fogColorR, fogColorG, fogColorB)
+                mistRect.set(0.0f, 0.0f, w, h)
+                canvas.drawRect(mistRect, fillPaint)
+            }
+
             if (peakAlpha >= 4) {
-                val yTop = (hY - bandHalfH * 0.75f).coerceAtLeast(0.0f)
-                val yBot = (hY + bandHalfH * 0.95f).coerceAtMost(h)
-                if (yBot > yTop + 1.0f) {
+                val rawYTop = hY - bandHalfH * 0.90f
+                val rawYBot = hY + bandHalfH * 1.15f
+                val drawTop = rawYTop.coerceIn(0.0f, h)
+                val drawBot = rawYBot.coerceIn(0.0f, h)
+                if (drawBot > drawTop + 1.0f) {
                     val midFogCol = Color.argb(peakAlpha, fogColorR, fogColorG, fogColorB)
                     fillPaint.shader = android.graphics.LinearGradient(
-                        0.0f, yTop, 0.0f, yBot,
+                        0.0f, rawYTop, 0.0f, rawYBot,
                         intArrayOf(0x00000000, midFogCol, 0x00000000),
                         floatArrayOf(0.0f, 0.46f, 1.0f),
                         android.graphics.Shader.TileMode.CLAMP,
                     )
                     fillPaint.color = 0xFFFFFFFF.toInt()
-                    mistRect.set(0.0f, yTop, w, yBot)
+                    mistRect.set(0.0f, drawTop, w, drawBot)
                     canvas.drawRect(mistRect, fillPaint)
                     fillPaint.shader = null
                 }
             }
             if (mistOn) {
-                // Soft lower-valley atmospheric mist wash fading seamlessly below the horizon
-                val washTop = (hY * 0.56f).coerceAtLeast(0.0f)
-                fillPaint.shader = android.graphics.LinearGradient(
-                    0.0f, washTop, 0.0f, h,
-                    intArrayOf(0x00000000, Color.argb(46, fogColorR, fogColorG, fogColorB)),
-                    floatArrayOf(0.0f, 0.55f),
-                    android.graphics.Shader.TileMode.CLAMP,
-                )
-                fillPaint.color = 0xFFFFFFFF.toInt()
-                mistRect.set(0.0f, washTop, w, h)
-                canvas.drawRect(mistRect, fillPaint)
-                fillPaint.shader = null
+                val rawWashTop = hY - bandHalfH * 0.45f
+                val rawWashBot = kotlin.math.max(h, hY + h * 0.80f)
+                val drawWashTop = rawWashTop.coerceIn(0.0f, h)
+                if (h > drawWashTop + 1.0f) {
+                    fillPaint.shader = android.graphics.LinearGradient(
+                        0.0f, rawWashTop, 0.0f, rawWashBot,
+                        intArrayOf(0x00000000, Color.argb(56, fogColorR, fogColorG, fogColorB)),
+                        floatArrayOf(0.0f, 0.55f),
+                        android.graphics.Shader.TileMode.CLAMP,
+                    )
+                    fillPaint.color = 0xFFFFFFFF.toInt()
+                    mistRect.set(0.0f, drawWashTop, w, h)
+                    canvas.drawRect(mistRect, fillPaint)
+                    fillPaint.shader = null
+                }
             }
         } else if (mistOn) {
             fillPaint.color = Color.argb(54, fogColorR, fogColorG, fogColorB)
@@ -4122,11 +4136,11 @@ class GrovePsychrometricFogEngine {
             canvas.drawRect(mistRect, fillPaint)
         }
 
-        // 2) Advected Low-Lying Pond-Hollow & Cool-Depression Ground-Mist Plumes
+        // 2) Advected Low-Lying Pond-Hollow & Cool-Depression Ground-Mist Plumes (including edge cells!)
         val sx = reg.sizeX
         val sz = reg.sizeZ
-        for (z in 1 until sz - 1 step 2) {
-            for (x in 1 until sx - 1 step 2) {
+        for (z in 0 until sz step 2) {
+            for (x in 0 until sx step 2) {
                 val i2 = reg.idx2D(x, z)
                 val hw = reg.waterDepthM[i2]
                 val i3 = reg.idx3D(x, 1, z)
@@ -4140,8 +4154,8 @@ class GrovePsychrometricFogEngine {
 
                 val driftX = sin((x * 0.75f + mistAdvectX * 0.45f)) * 0.65f
                 val driftZ = cos((z * 0.75f + mistAdvectZ * 0.45f)) * 0.65f
-                val wx = ((x + 0.5f) * reg.cellSizeX + driftX).coerceIn(0.8f, reg.worldExtentX() - 0.8f)
-                val wz = ((z + 0.5f) * reg.cellSizeZ + driftZ).coerceIn(0.8f, reg.worldExtentZ() - 0.8f)
+                val wx = ((x + 0.5f) * reg.cellSizeX + driftX).coerceIn(0.4f, reg.worldExtentX() - 0.4f)
+                val wz = ((z + 0.5f) * reg.cellSizeZ + driftZ).coerceIn(0.4f, reg.worldExtentZ() - 0.4f)
                 val wy = reg.terrainElevationM[i2] + hw + 0.32f + 0.14f * sin(x + z + mistAdvectX)
 
                 projectFn(wx, wy, wz, pMist)

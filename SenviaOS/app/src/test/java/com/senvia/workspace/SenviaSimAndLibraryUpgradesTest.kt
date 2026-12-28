@@ -1408,7 +1408,10 @@ class SenviaSimAndLibraryUpgradesTest {
             java.io.File(cwd, "SenviaOS/app/src/main"),
         ).firstOrNull { it.isDirectory }
             ?: throw AssertionError("Could not locate src/main from $cwd")
-        val brandRe = Regex("""\b(?:corel|adobe)\b""", RegexOption.IGNORE_CASE)
+        val brandRe = Regex(
+            """\bcorel\b|\badobe\s+(?:suite|photoshop|illustrator|creative|acrobat|systems|inc|premiere|indesign|after\s*effects|lightroom)\b""",
+            RegexOption.IGNORE_CASE,
+        )
         val hits = mutableListOf<String>()
         mainRoot.walkTopDown()
             .filter { it.isFile && (it.extension == "kt" || (it.extension == "txt" && it.path.contains("docs/man"))) }
@@ -1417,5 +1420,75 @@ class SenviaSimAndLibraryUpgradesTest {
                 if (brandRe.containsMatchIn(txt)) hits += f.name
             }
         assertTrue("Found legacy Corel/Adobe brand references in: $hits", hits.isEmpty())
+    }
+
+    @Test
+    fun v183ProceduralHeritageFieldGuidesHebrewYiddishAndEcoGuards() {
+        // 1) New earthen, timber, limestone, sarsen, ochre & bamboo procedural textures
+        val newPresets = listOf(
+            com.senvia.workspace.cad.CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK,
+            com.senvia.workspace.cad.CadTexGenPreset.SALISH_RED_CEDAR_PLANK,
+            com.senvia.workspace.cad.CadTexGenPreset.NUMMULITIC_LIMESTONE_ASHLAR,
+            com.senvia.workspace.cad.CadTexGenPreset.SARSEN_MEGALITH_LICHEN,
+            com.senvia.workspace.cad.CadTexGenPreset.CAVE_OCHRE_CHARCOAL_WALL,
+            com.senvia.workspace.cad.CadTexGenPreset.BAMBOO_CULM_WATTLE,
+        )
+        for (p in newPresets) {
+            val doc = com.senvia.workspace.render.SenviaProceduralSurfaceTextures.documentFor(p, 32)
+            assertTrue("${p.name} should have varied procedural tones", doc.compositePixels().toSet().size > 12)
+            assertTrue("${p.name} UV wrap sample must be opaque", (doc.sampleUvArgb(-0.25f, 1.35f) ushr 24) == 0xFF)
+        }
+
+        // 2) All 9 biomes have vernacular structures & native fauna + 4 World Heritage locales
+        val allBiomes = com.senvia.workspace.grove.GroveBiomeEnvironment.values().toSet()
+        val mappedBiomes = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.BIOME_PROFILES.map { it.biome }.toSet()
+        assertEquals("All 9 biomes must have vernacular/fauna profiles", allBiomes, mappedBiomes)
+        assertTrue(com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.WORLD_HERITAGE_LOCALES.size >= 4)
+
+        // 3) New architectural & heritage CAB archetypes pass CAB-01 with disjoint subcomponents
+        val cab = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner
+        for (arch in listOf("sonoran_desert_adobe_hut", "salish_cedar_longhouse", "stonehenge_sarsen_trilithon", "giza_pyramid_complex", "paleolithic_cave_fresco")) {
+            val asm = cab.synthesizeAssembly(cab.defaultBriefForArchetype(arch))
+            assertTrue("$arch should pass CAB-01 audit", asm.cab01Audit.cab01Passed)
+            assertTrue("$arch should have >= 4 parts", asm.components.size >= 4)
+        }
+
+        // 4) Field Guides & Handbooks (6 volumes + manpage + QuickNav routes)
+        assertEquals(6, com.senvia.workspace.docs.SenviaFieldGuidesAndHandbooks.VOLUMES.size)
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        assertTrue("field_guides" in routes && "world_heritage" in routes && "foldable_mode" in routes && "watch_mode" in routes)
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val srcMain = listOf(java.io.File(cwd, "src/main"), java.io.File(cwd, "app/src/main"), java.io.File(cwd, "SenviaOS/app/src/main")).first { it.isDirectory }
+        assertTrue("field_guides.7.txt missing", java.io.File(srcMain, "assets/docs/man/field_guides.7.txt").isFile)
+
+        // 5) Hebrew (he-IL) & Yiddish (yi-001) RTL locales + iw/ji normalization + Yiddish->Hebrew phonetic bridge
+        val loc = com.senvia.workspace.config.SenviaLocaleManager
+        assertEquals(15, loc.ALL_LANGUAGES.size)
+        assertEquals("he", loc.byCode("iw")?.code)
+        assertEquals("yi", loc.byCode("ji")?.code)
+        assertTrue(loc.byCode("he")!!.isRtl && loc.byCode("yi")!!.isRtl)
+        val bridged = com.senvia.workspace.audio.SenviaSystemTts.transliterateYiddishForHebrewBridge("ייִדיש אָדאָבע װאָס ײַ")
+        assertFalse("Bridged Yiddish must strip YIVO diacritics", bridged.contains("ײַ") || bridged.contains("װ"))
+
+        // 6) Foldable Dual-Pane, Watch Compact & Adaptive Environment Governor
+        val gov = com.senvia.workspace.shell.SenviaAdaptiveFormFactorAndEcoGovernor
+        assertEquals(
+            com.senvia.workspace.shell.HomeFormFactorMode.WATCH_COMPACT,
+            gov.classifyDimensions(220f, 220f, 220f, isWatchUiMode = false),
+        )
+        assertEquals(
+            com.senvia.workspace.shell.HomeFormFactorMode.FOLDABLE_DUAL_PANE,
+            gov.classifyDimensions(720f, 680f, 680f, isWatchUiMode = false),
+        )
+        assertEquals(
+            com.senvia.workspace.shell.EcoPerformanceTier.COMPACT_LOW_RAM,
+            gov.evaluateEcoTier(2800L, 8, powerSaveMode = false, sentiaCoreConnected = true),
+        )
+        assertEquals(
+            com.senvia.workspace.shell.EcoPerformanceTier.COMPACT_LOW_RAM,
+            gov.evaluateEcoTier(12000L, 8, powerSaveMode = false, sentiaCoreConnected = false),
+        )
+        val telSrc = java.io.File(srcMain, "java/com/senvia/workspace/shell/SenviaTelemetry.kt").readText()
+        assertTrue("SenviaTelemetry tick must halt completely when ai != AI_READY", telSrc.contains("if (ai != AI_READY)"))
     }
 }

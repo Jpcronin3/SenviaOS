@@ -1,23 +1,22 @@
 SENVIA(1)                   SenviaOS System Manual                   SENVIA(1)
 
 NAME
-  senvia - SenviaOS v1.8.2 Canopy, Sanctuary Grove 4D, Simulators, CAD,
-           Engine Ear MIDI/.SF2, Cluster Mesh & Sentia AI Suite
+  senvia - SenviaOS v1.8.3 Canopy, Sanctuary Grove 4D, World Heritage, Live CAB,
+           Field Guides, Engine Ear MIDI/.SF2, Cluster Mesh & Sentia AI Suite
 
 SYNOPSIS
   com.senvia.workspace [Home | Grove | CAD | Ear | Sim | Cluster | Web | Files | Guard | Cfg]
 
 DESCRIPTION
-  SenviaOS v1.8.2 (versionCode = 212) unifies the widescreen Canopy shell with
-  1-tap SentiaCore eco suspend, Sanctuary Grove 9-biome open world with S³
-  glome sky & fuel-tracked brass lantern, 5 simulators on a shared render core,
-  Wavefront .OBJ CAD Studio (Sketch/Lathe, Raster/Vector Texture Studio, Masters of
-  CAD), Engine Ear Fast-LUT MIDI DSP with downloadable SoundFont2 (.sf2) packs,
-  Dual-Surface Guard [app : port] auto-rules, persistent Sentia WebUI/RAG,
-  and Sovereign Compute Cluster Mesh (:8105) with deterministic IP & NAS.
+  SenviaOS v1.8.3 (versionCode = 213) unifies the widescreen Canopy shell with
+  Foldable Dual-Pane & Watch Compact modes, 0-Hz SentiaCore eco pause,
+  Sanctuary Grove 9-biome open world with earthen/timber vernacular structures,
+  World Heritage monuments (Cave Paintings, Stonehenge, Giza, Gobekli Tepe),
+  live animated CAB builds, 6-volume Field Guides & Handbooks, Hebrew/Yiddish
+  RTL & phonetic-bridge TTS, multi-tap dynamics, and Two-Layer QuickNav.
 
-  Full instructions: see USER GUIDE (v1.8.2) tab (`docs/man/user_guide.7.txt`)
-  and `docs/USER_GUIDE_AND_INSTRUCTIONS.md`.
+  Full instructions: see USER GUIDE (`docs/man/user_guide.7.txt`),
+  `docs/man/field_guides.7.txt`, and `docs/USER_GUIDE_AND_INSTRUCTIONS.md`.
 
 QUICKNAV & ADB STREAM
   Use the QuickNav compass or ADB extras `--es senvia_nav <route>` and

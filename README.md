@@ -1,8 +1,18 @@
-# SenviaOS (`v1.8.2`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
+# SenviaOS (`v1.8.3`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
 
-Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -Wextra -Werror -O2`) + modular Magisk/KernelSU systemless runtime & on-demand multi-resolution boot-animation suite supporting **Motorola Moto G Stylus (2025) (`1220x2712` Super HD 1.5K pOLED)**, **NUU X7 (`720x1612` HD+)**, and universal ARM64 Android 9–16 devices.
+Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -Wextra -Werror -O2`) + modular Magisk/KernelSU systemless runtime & on-demand multi-resolution boot-animation suite supporting **Motorola Moto G Stylus (2025) (`1220x2712` Super HD 1.5K pOLED)**, **NUU X7 (`720x1612` HD+)**, foldable dual-pane displays, and compact watch/wearable layouts.
 
-> **Documentation:** [`docs/USER_GUIDE_AND_INSTRUCTIONS.md`](docs/USER_GUIDE_AND_INSTRUCTIONS.md) • [`docs/ARCHITECTURE_AND_ROADMAP.md`](docs/ARCHITECTURE_AND_ROADMAP.md) • In-app `USER GUIDE (v1.8.2)` (`docs/man/user_guide.7.txt`)
+> **Documentation:** [`docs/USER_GUIDE_AND_INSTRUCTIONS.md`](docs/USER_GUIDE_AND_INSTRUCTIONS.md) • [`docs/ARCHITECTURE_AND_ROADMAP.md`](docs/ARCHITECTURE_AND_ROADMAP.md) • In-app `MAN(7) FIELD GUIDES & HERITAGE` (`docs/man/field_guides.7.txt`)
+
+## What's New in `v1.8.3` (`versionCode = 213`)
+
+- **First-Principles Earthen, Timber & Megalith Procedural Textures:** Expands `SenviaRasterVectorTextureStudio` (`CadTexGenPreset`) with `EARTHEN_ADOBE_MUDBRICK` (sun-dried clay/sand/straw running bond), `SALISH_RED_CEDAR_PLANK` (*Thuja plicata* adze-split clapboard), `NUMMULITIC_LIMESTONE_ASHLAR` (Giza/Tura), `SARSEN_MEGALITH_LICHEN` (Stonehenge), `CAVE_OCHRE_CHARCOAL_WALL` (Paleolithic karst fresco), and `BAMBOO_CULM_WATTLE`, cached through `SenviaProceduralSurfaceTextures` with Governor-scaled resolution.
+- **9-Biome Vernacular Structures, Native Fauna & World Heritage Locales:** `SenviaBiomeStructuresAndWorldHeritage` pairs every open-world biome with textured vernacular architecture (Sonoran Desert Earthen Adobe Hut, Coast Salish Split-Cedar Longhouse, Cascadia Pavilion, Puebloan Cliff Kiva, Alpine Granite Refuge, Patagonia Lenga Shelter, Kyoto Bamboo Pavilion, Cypress Bayou Stilt Cabin, Peten Stepped Temple) and native fauna rosters, plus 4 World Heritage monuments (`paleolithic_cave_fresco`, `stonehenge_sarsen_trilithon`, `giza_pyramid_complex`, `gobekli_tepe_enclosure`).
+- **Live Real-Time Animated CAB Builds:** `SenviaCabLiveBuildAnimator` visibly animates Idea → progressive Napkin Sketch → live Procedural Texture swatch synthesis → part-by-part textured 3D assembly settling in CAD Studio (`▶ Watch Live Build` or ADB `cab_live_build:<archetype>`).
+- **Integrated Field Guides & Handbooks (6 Volumes):** `SenviaFieldGuidesAndHandbooks` + `field_guides.7.txt` cover Flora, 9-Biome Fauna & Tracks, Earthen & Timber Masonry, World Heritage Archaeoastronomy, Celestial/Psychrometric Weather, and Stewardship with vector field-plate illustrations.
+- **Software Mist Pitch-Look Fix:** Anchors sky/ground horizon gradients and atmospheric fog bands on unclamped optical `computeRawHorizonScreenY` plus a continuous ambient mist veil and edge-cell plumes so looking up/down never clips mist.
+- **Multi-Tap & Interpretive Touch Dynamics:** Shared `SenviaMultiTapTracker` adds polyphonic expressive velocity/brightness across `PianoKeyboardView`, multi-pointer + double-tap flam drum pads in `EngineEarMidiWorkstationView`, polyphonic fifth second-finger shimmer in `FormantXYPadView`, and double-/triple-tap look reset & clean-view in `GroveSimulationView`.
+- **Two-Layer QuickNav Consistency, Hebrew/Yiddish RTL & TTS, Foldable/Watch Homescreen & 0-Hz Eco Pause:** Upgrades QuickNav to `SenviaTwoLayerToolboxPopup` chrome; adds Hebrew (`he-IL`) & Yiddish (`yi-001`) RTL locales with `iw`/`ji` normalization and Yiddish-via-Hebrew phonetic TTS bridge; adds `HomeFormFactorMode` (`FOLDABLE_DUAL_PANE` & `WATCH_COMPACT`); halts `SenviaTelemetry` `/proc` polling (`0 Hz`), idle VDJ 36 ms clock, and Cluster worker loops completely when SentiaCore is disconnected; and scales texture resolution via `AdaptiveEnvironmentGovernor`.
 
 ## What's New in `v1.8.2` (`versionCode = 212`)
 

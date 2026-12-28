@@ -895,6 +895,7 @@ object SenviaPreferences {
         sentiaCoreActiveCached = active
         ctx.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean(KEY_SENTIA_CORE_ACTIVE, active).apply()
+        com.senvia.workspace.shell.SenviaAdaptiveFormFactorAndEcoGovernor.onCognitiveCoreActiveChanged(ctx, active)
         notifyListeners()
     }
 }

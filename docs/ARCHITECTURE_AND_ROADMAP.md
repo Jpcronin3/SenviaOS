@@ -1,9 +1,9 @@
-# SenviaOS v1.8.2 — Architecture, Maturity Matrix & Roadmap
+# SenviaOS v1.8.3 — Architecture, Maturity Matrix & Roadmap
 
 ## 1. Repository Layout
 ```text
 SenviaOS-v1.7.8/
-├── SenviaOS/                  # Primary Android Studio / Gradle module (v1.8.2, versionCode 212)
+├── SenviaOS/                  # Primary Android Studio / Gradle module (v1.8.3, versionCode 213)
 │   └── app/src/main/java/com/senvia/workspace/
 │       ├── audio/             # Engine Ear, MIDI DSP, Fast-LUT, LR2 limiter, SF2 Pack Manager, Player
 │       ├── cad/               # Wavefront .OBJ Studio, Sketch/Lathe, Paint/Texture Suite, Masters

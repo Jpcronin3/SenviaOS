@@ -365,6 +365,12 @@ object SenviaClusterMeshEngine {
         }
     }
 
+    fun pauseBackgroundActivity() {
+        if (workerRunning || workerServer != null || udpSocket != null) {
+            stopWorker()
+        }
+    }
+
     private fun stopWorker() {
         workerRunning = false
         runCatching { workerServer?.close() }

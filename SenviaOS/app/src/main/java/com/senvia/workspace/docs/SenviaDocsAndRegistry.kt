@@ -260,6 +260,7 @@ object SenviaDocsAndRegistry {
         "MAN(7) MUSIC MASTERS" to "docs/man/music_masters.7.txt",
         "MAN(7) CAD & DESIGN MASTERS" to "docs/man/cad_masters.7.txt",
         "MAN(7) ARTS, SCIENCES & ENG" to "docs/man/masters_arts_sciences.7.txt",
+        "MAN(7) FIELD GUIDES & HERITAGE" to "docs/man/field_guides.7.txt",
         "MAN(7) REGISTRY" to "docs/man/senvia_registry.7.txt",
         "LANGUAGES" to "docs/man/languages_reference.txt",
         "LICENSES" to "docs/licenses/THIRD_PARTY_AND_LANG_LICENSES.txt",
@@ -1602,8 +1603,8 @@ object SenviaDocsAndRegistry {
                     1,
                 )
                 setTextColor(SenviaUiChrome.ACCENT_GOLD)
-                setOnClickListener {
-                    com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf)
+                setOnClickListener { btn ->
+                    com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf, btn)
                 }
             })
             barHost.addView(row)

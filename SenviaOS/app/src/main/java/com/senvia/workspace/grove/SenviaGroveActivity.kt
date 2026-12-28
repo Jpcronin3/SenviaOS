@@ -352,6 +352,13 @@ class SenviaGroveActivity : Activity() {
                                 closeOnSelect = true,
                             ) { showCab01LedgerDialog() },
                             SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "📖 Field Guides & Handbooks (6 Vols)" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) {
+                                com.senvia.workspace.docs.SenviaFieldGuidesAndHandbooks.showFieldGuidesDialog(this, SenviaPreferences.activeTypeface(this))
+                            },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
                                 labelProvider = { "Build Physics Pack (${GroveAxiomCatalog.CORE_PACK.size})" },
                                 accentArgb = SenviaUiChrome.PRIMARY_CYAN,
                                 closeOnSelect = true,

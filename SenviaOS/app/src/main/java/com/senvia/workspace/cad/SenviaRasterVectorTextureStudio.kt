@@ -62,6 +62,12 @@ enum class CadTexGenPreset(val label: String) {
     BLUEPRINT_GRID("Blueprint"),
     PERLIN_FBM_CLOUD("fBm Noise"),
     VORONOI_CELLULAR("Voronoi"),
+    EARTHEN_ADOBE_MUDBRICK("Adobe Brick"),
+    SALISH_RED_CEDAR_PLANK("Salish Cedar"),
+    NUMMULITIC_LIMESTONE_ASHLAR("Giza Limestone"),
+    SARSEN_MEGALITH_LICHEN("Sarsen Stone"),
+    CAVE_OCHRE_CHARCOAL_WALL("Cave Ochre"),
+    BAMBOO_CULM_WATTLE("Bamboo Culm"),
 }
 
 enum class CadImageFilterKind(val label: String) {
@@ -372,6 +378,135 @@ class CadArtStudioDocument(val size: Int = 512) {
                         val b = (110f + lum * 135f).roundToInt().coerceIn(0, 255)
                         (0xFF shl 24) or (r shl 16) or (g shl 8) or b
                     }
+                    CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK -> {
+                        val rows = 6
+                        val cols = 3
+                        val fy = v * rows
+                        val rowIdx = floor(fy).toInt()
+                        val ry = fy - rowIdx
+                        val fx = u * cols + (if ((rowIdx and 1) == 1) 0.5f else 0f)
+                        val colIdx = floor(fx).toInt()
+                        val rx = fx - colIdx
+                        val mortar = ry < 0.085f || ry > 0.94f || rx < 0.045f || rx > 0.965f
+                        var bh = (colIdx * 374761393 + rowIdx * 668265263)
+                        bh = (bh xor (bh ushr 13)) * 1274126177
+                        val brickTone = (((bh ushr 8) and 0xFF) / 255f) - 0.5f
+                        val undul = sin(u * 12.566f + sin(v * 18.85f) * 0.4f) * 0.04f
+                        val strawDiag = abs(((u * 17f + v * 9f + brickTone * 3f) % 1f) - 0.5f)
+                        val isStraw = !mortar && n > 0.34f && strawDiag < 0.045f
+                        val craquel = if (!mortar && abs(sin(u * 44f + sin(v * 31f) * 1.4f)) > 0.985f) -0.11f else 0f
+                        val lum = when {
+                            isStraw -> 1.12f
+                            mortar -> 0.68f + n * 0.08f
+                            else -> (0.94f + brickTone * 0.22f + undul + n * 0.14f + craquel).coerceIn(0.62f, 1.18f)
+                        }
+                        val baseR = if (isStraw) 218f else if (mortar) 154f else 198f
+                        val baseG = if (isStraw) 190f else if (mortar) 118f else 138f
+                        val baseB = if (isStraw) 116f else if (mortar) 86f else 92f
+                        val r = (baseR * lum).roundToInt().coerceIn(0, 255)
+                        val g = (baseG * lum).roundToInt().coerceIn(0, 255)
+                        val b = (baseB * lum).roundToInt().coerceIn(0, 255)
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
+                    CadTexGenPreset.SALISH_RED_CEDAR_PLANK -> {
+                        val planks = 5
+                        val fy = v * planks
+                        val plankIdx = floor(fy).toInt()
+                        val ry = fy - plankIdx
+                        val shadowLip = ry < 0.07f
+                        val adze = 0.045f * sin(u * 25.132f + plankIdx * 1.7f)
+                        var ph = plankIdx * 2246822519.toInt() + 3266489917.toInt()
+                        ph = (ph xor (ph ushr 15)) * 668265263
+                        val plankTone = (((ph ushr 8) and 0xFF) / 255f) - 0.5f
+                        val fiber = 0.5f + 0.5f * sin((ry * 16f + sin(u * 6.283f * 2f + plankIdx) * 0.35f + n * 0.06f) * 6.283f)
+                        val peg = (abs(((u * 4f) % 1f) - 0.5f) < 0.035f && abs(ry - 0.5f) < 0.09f)
+                        val lum = when {
+                            shadowLip -> 0.42f
+                            peg -> 0.52f
+                            else -> (0.78f + plankTone * 0.24f + fiber * 0.24f + adze + n * 0.09f).coerceIn(0.45f, 1.15f)
+                        }
+                        val r = (146f * lum).roundToInt().coerceIn(0, 255)
+                        val g = (84f * lum).roundToInt().coerceIn(0, 255)
+                        val b = (52f * lum).roundToInt().coerceIn(0, 255)
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
+                    CadTexGenPreset.NUMMULITIC_LIMESTONE_ASHLAR -> {
+                        val rows = 5
+                        val cols = 4
+                        val fy = v * rows
+                        val rowIdx = floor(fy).toInt()
+                        val ry = fy - rowIdx
+                        val fx = u * cols + (if ((rowIdx and 1) == 1) 0.5f else 0f)
+                        val colIdx = floor(fx).toInt()
+                        val rx = fx - colIdx
+                        val joint = ry < 0.055f || ry > 0.965f || rx < 0.032f || rx > 0.975f
+                        var sh = (colIdx * 1597334677 + rowIdx * 3812015801.toInt())
+                        sh = (sh xor (sh ushr 13)) * 1274126177
+                        val blockTone = (((sh ushr 8) and 0xFF) / 255f) - 0.5f
+                        val strata = 0.04f * sin((v * 28f + u * 3f) * PI).toFloat()
+                        val fossil = if (!joint && abs(n) > 0.44f) 0.08f else 0f
+                        val lum = if (joint) 0.64f + n * 0.06f else (0.94f + blockTone * 0.16f + strata + fossil + n * 0.09f).coerceIn(0.68f, 1.12f)
+                        val r = (224f * lum).roundToInt().coerceIn(0, 255)
+                        val g = (198f * lum).roundToInt().coerceIn(0, 255)
+                        val b = (146f * lum).roundToInt().coerceIn(0, 255)
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
+                    CadTexGenPreset.SARSEN_MEGALITH_LICHEN -> {
+                        val patch = 0.5f + 0.5f * sin(u * 12.566f + sin(v * 6.283f) * 1.4f) * cos(v * 12.566f - sin(u * 6.283f) * 1.1f)
+                        val goldLichen = patch > 0.78f && n > -0.10f
+                        val sageLichen = patch in 0.62f..0.78f && n > -0.18f
+                        val strata = 0.07f * sin(v * 31.416f + n * 1.4f)
+                        val r: Int; val g: Int; val b: Int
+                        if (goldLichen) {
+                            val l = (0.86f + n * 0.18f).coerceIn(0.6f, 1.1f)
+                            r = (176f * l).roundToInt().coerceIn(0, 255)
+                            g = (164f * l).roundToInt().coerceIn(0, 255)
+                            b = (92f * l).roundToInt().coerceIn(0, 255)
+                        } else if (sageLichen) {
+                            val l = (0.84f + n * 0.16f).coerceIn(0.55f, 1.08f)
+                            r = (128f * l).roundToInt().coerceIn(0, 255)
+                            g = (142f * l).roundToInt().coerceIn(0, 255)
+                            b = (118f * l).roundToInt().coerceIn(0, 255)
+                        } else {
+                            val l = (0.68f + strata + n * 0.18f).coerceIn(0.36f, 0.96f)
+                            r = (146f * l).roundToInt().coerceIn(0, 255)
+                            g = (142f * l).roundToInt().coerceIn(0, 255)
+                            b = (134f * l).roundToInt().coerceIn(0, 255)
+                        }
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
+                    CadTexGenPreset.CAVE_OCHRE_CHARCOAL_WALL -> {
+                        val trav = 0.5f + 0.5f * sin((u * 3f + sin(v * 6.283f * 2f) * 0.4f) * 6.283f)
+                        val wave = sin(u * 12.566f * 1.5f + v * 6.283f) * cos(v * 12.566f - u * 6.283f)
+                        val ochreBand = wave > 0.36f
+                        val yellowBand = wave in -0.25f..0.05f && trav > 0.58f
+                        val charcoalLine = abs(wave - 0.36f) < 0.05f
+                        val r: Int; val g: Int; val b: Int
+                        when {
+                            charcoalLine -> { r = (42 + n * 16).roundToInt().coerceIn(18, 74); g = (38 + n * 14).roundToInt().coerceIn(16, 68); b = (36 + n * 14).roundToInt().coerceIn(14, 64) }
+                            ochreBand -> { val l = (0.85f + n * 0.22f).coerceIn(0.5f, 1.15f); r = (178f * l).roundToInt().coerceIn(0, 255); g = (78f * l).roundToInt().coerceIn(0, 255); b = (46f * l).roundToInt().coerceIn(0, 255) }
+                            yellowBand -> { val l = (0.88f + n * 0.18f).coerceIn(0.55f, 1.1f); r = (204f * l).roundToInt().coerceIn(0, 255); g = (156f * l).roundToInt().coerceIn(0, 255); b = (68f * l).roundToInt().coerceIn(0, 255) }
+                            else -> { val l = (0.58f + trav * 0.22f + n * 0.14f).coerceIn(0.32f, 0.92f); r = (144f * l).roundToInt().coerceIn(0, 255); g = (126f * l).roundToInt().coerceIn(0, 255); b = (102f * l).roundToInt().coerceIn(0, 255) }
+                        }
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
+                    CadTexGenPreset.BAMBOO_CULM_WATTLE -> {
+                        val culms = 8
+                        val fx = u * culms
+                        val rx = fx - floor(fx)
+                        val cylShade = sqrt((1f - (rx * 2f - 1f) * (rx * 2f - 1f)).coerceAtLeast(0.05f))
+                        val isNode = abs(((v * 3f) % 1f) - 0.5f) < 0.045f
+                        val isLash = abs(((v * 3f) % 1f) - 0.5f) in 0.045f..0.075f && ((floor(fx).toInt() and 1) == 0)
+                        val lum = when {
+                            isLash -> 0.56f + n * 0.1f
+                            isNode -> 0.72f + cylShade * 0.22f
+                            else -> (0.58f + cylShade * 0.44f + n * 0.07f).coerceIn(0.38f, 1.12f)
+                        }
+                        val baseR = if (isLash) 168f else 132f
+                        val baseG = if (isLash) 136f else 158f
+                        val baseB = if (isLash) 82f else 84f
+                        (0xFF shl 24) or ((baseR * lum).roundToInt().coerceIn(0, 255) shl 16) or ((baseG * lum).roundToInt().coerceIn(0, 255) shl 8) or (baseB * lum).roundToInt().coerceIn(0, 255)
+                    }
                 }
                 buf[y * size + x] = argb
             }
@@ -478,6 +613,20 @@ class CadArtStudioDocument(val size: Int = 512) {
             }
         }
         return out
+    }
+
+    fun sampleUvArgb(u: Float, v: Float): Int {
+        val wu = ((u % 1f) + 1f) % 1f
+        val wv = ((v % 1f) + 1f) % 1f
+        val px = (wu * (size - 1)).roundToInt().coerceIn(0, size - 1)
+        val py = (wv * (size - 1)).roundToInt().coerceIn(0, size - 1)
+        val idx = py * size + px
+        for (l in layers.lastIndex downTo 0) {
+            if (!layerVisible[l]) continue
+            val c = layers[l][idx]
+            if ((c ushr 24) > 128) return c
+        }
+        return layers[0][idx]
     }
 }
 

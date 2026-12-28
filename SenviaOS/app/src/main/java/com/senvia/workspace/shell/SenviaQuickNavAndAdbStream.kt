@@ -63,6 +63,8 @@ object SenviaQuickNavAndAdbStream {
         "cab_designer" to "CAB Multi-Level Generative Assembly Designer",
         "circuit_lab" to "Circuit Design & Manufacturing Callout Lab",
         "masters" to "Masters of Arts & Sciences, Eng & Design",
+        "field_guides" to "Field Guides & Handbooks (6 Vols)",
+        "world_heritage" to "World Heritage Monuments (Cave/Stonehenge/Giza)",
         "audio" to "Engine Ear & MIDI Studio",
         "vdj" to "VDJ Multi-Codec Audio/Video Mixer",
         "midi_walkthrough" to "MIDI Masters 6-Stage Walkthrough",
@@ -74,6 +76,8 @@ object SenviaQuickNavAndAdbStream {
         "cluster" to "Compute Cluster Mesh (:8105)",
         "nas" to "Cluster Topology, NetBIOS & NAS",
         "robot" to "Sub-480p Displays & Cell Phone Robot",
+        "foldable_mode" to "Homescreen: Foldable Dual-Pane Mode",
+        "watch_mode" to "Homescreen: Watch Compact Mode",
         "abstain_walkthrough" to "Epistemic Abstain Orientation & Pinouts",
         "obd" to "OBD-II Cockpit & Live Telemetry",
         "obd_dtc" to "OBD-II DTC Fault Scanner & Lookup",
@@ -241,6 +245,85 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.audio.EngineEarVdjController.stopAllDecks()
                 "vdj_stopped"
             }
+            cmd.startsWith("cab_live_build:") -> {
+                val arch = cmdRaw.trim().substringAfter(':').trim().ifBlank { "sonoran_desert_adobe_hut" }
+                if (context is Activity) {
+                    mainHandler.post {
+                        com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.startLiveAnimatedCabBuild(
+                            context,
+                            SenviaPreferences.activeTypeface(context),
+                            arch,
+                        )
+                    }
+                    "cab_live_build_started:$arch"
+                } else {
+                    "cab_live_build_err:no_activity"
+                }
+            }
+            cmd.startsWith("heritage:") -> {
+                val hId = cmdRaw.trim().substringAfter(':').trim()
+                val nextId = if (hId == "none" || hId == "off") null else hId
+                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = nextId
+                "heritage=${nextId ?: "biome_default"}"
+            }
+            cmd.startsWith("biome:") -> {
+                val bId = cmdRaw.trim().substringAfter(':').trim()
+                val b = com.senvia.workspace.grove.GroveBiomeEnvironment.fromId(bId)
+                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = null
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = b
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaStationCode = b.noaaStationId
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaTempC = b.defaultTempC
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaHumidity01 = b.defaultHumidity01
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaWindSpeedMps = b.defaultWindMps
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.applyProceduralSectorToSimulation(
+                    sim,
+                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX,
+                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ,
+                )
+                "biome=${b.id}"
+            }
+            cmd.startsWith("form_factor:") -> {
+                val mRaw = cmdRaw.trim().substringAfter(':').trim().lowercase(Locale.US)
+                val mode = HomeFormFactorMode.values().firstOrNull { it.id == mRaw } ?: HomeFormFactorMode.AUTO
+                SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(context, mode)
+                SenviaPreferences.setShellHomeMode(
+                    context,
+                    if (mode == HomeFormFactorMode.AUTO) SenviaPreferences.HOME_MODE_CANOPY else SenviaPreferences.HOME_MODE_SIMPLE,
+                )
+                "form_factor=${mode.id}"
+            }
+            cmd.startsWith("grove_sw_mist:") -> {
+                val arg = cmdRaw.trim().substringAfter(':').trim()
+                val pitch = arg.toFloatOrNull() ?: 0.24f
+                com.senvia.workspace.sims.SenviaSimulatorConfig.setRenderBackend(
+                    context,
+                    com.senvia.workspace.sims.Sim3dRenderBackend.ENHANCED_SOFTWARE_3D,
+                )
+                sim.fogEngine.cinematicMistEnabled = true
+                val extX = sim.solver.worldExtentX()
+                val extZ = sim.solver.worldExtentZ()
+                val tx = extX * 0.72f
+                val tz = extZ * 0.34f
+                sim.steward.x = extX * 0.50f
+                sim.steward.z = extZ * 0.62f
+                sim.steward.headingRad = kotlin.math.atan2(tz - sim.steward.z, tx - sim.steward.x)
+                sim.thirdPersonRig.yawOffsetRad = 0f
+                sim.thirdPersonRig.pitchRad = pitch
+                "grove_sw_mist=ON pitch=$pitch"
+            }
+            cmd.startsWith("tts_test:") -> {
+                val lang = cmdRaw.trim().substringAfter(':').trim().ifBlank { "he" }
+                com.senvia.workspace.config.SenviaLocaleManager.setConfiguredLanguage(context, lang)
+                val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
+                com.senvia.workspace.audio.SenviaSystemTts.init(context, forceRebind = true)
+                com.senvia.workspace.audio.SenviaSystemTts.speak(
+                    context,
+                    spec.ttsReadyGreeting,
+                    urgentFlush = true,
+                    forceSpeakEvenIfSystemMuted = true,
+                )
+                "tts_lang=${spec.code} summary=${com.senvia.workspace.audio.SenviaSystemTts.activeVoiceSummary}"
+            }
             cmd == "quicknav" -> {
                 if (context is Activity) showQuickNavDialog(context, SenviaPreferences.activeTypeface(context))
                 "quicknav=OPEN"
@@ -257,6 +340,9 @@ object SenviaQuickNavAndAdbStream {
         val route = routeRaw.trim().lowercase(Locale.US)
         lastRoute = route
         val tf = SenviaPreferences.activeTypeface(activity)
+        if (route !in setOf("cad", "cad_sketch", "cad_paint", "cad_masters", "cab_designer", "circuit_lab")) {
+            com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.stopActiveAnimation(activity)
+        }
         if (route in setOf(
                 "home", "library", "timelines", "audio", "vdj", "midi_walkthrough",
                 "apps", "term", "phone", "sentia", "files", "guard", "cfg",
@@ -312,6 +398,28 @@ object SenviaQuickNavAndAdbStream {
                 mainHandler.postDelayed({
                     SenviaCadMastersAndViewpoints.showMastersOfCadDialog(activity, tf) { _, _ -> }
                 }, 180L)
+            }
+            "field_guides" -> {
+                com.senvia.workspace.docs.SenviaFieldGuidesAndHandbooks.showFieldGuidesDialog(
+                    activity, tf,
+                    onLaunchCabLive = { arch -> com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.startLiveAnimatedCabBuild(activity, tf, arch) },
+                )
+            }
+            "world_heritage" -> {
+                com.senvia.workspace.docs.SenviaFieldGuidesAndHandbooks.showFieldGuidesDialog(
+                    activity, tf, initialVolumeId = "heritage",
+                    onLaunchCabLive = { arch -> com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.startLiveAnimatedCabBuild(activity, tf, arch) },
+                )
+            }
+            "foldable_mode" -> {
+                SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.FOLDABLE_DUAL_PANE)
+                SenviaPreferences.setShellHomeMode(activity, SenviaPreferences.HOME_MODE_SIMPLE)
+                SenviaNavigation.switchToTab(activity, SenviaHomeActivity::class.java)
+            }
+            "watch_mode" -> {
+                SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.WATCH_COMPACT)
+                SenviaPreferences.setShellHomeMode(activity, SenviaPreferences.HOME_MODE_SIMPLE)
+                SenviaNavigation.switchToTab(activity, SenviaHomeActivity::class.java)
             }
             "cab_designer" -> {
                 SenviaWavefrontObjCadStudioOverlay.open(activity)
@@ -447,29 +555,186 @@ object SenviaQuickNavAndAdbStream {
         return "QuickNav Routes: $routesStr | Manuals: senvia(1), user_guide(7), engine_ear(1), music_masters(7), cad_masters(7), masters_arts_sciences(7), guard(8), credits(7) | Live: route=$lastRoute lantern=${com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled}(${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%) midiPlaying=${EngineEarMidiEngine.seqPlaying} peak=${"%.1f".format(Locale.US, diag.peakDbfs)}dBFS bassLim=${"%.1f".format(Locale.US, latestMbLowGrDb)}dB guard=${com.senvia.workspace.firewall.SenviaGuardEngine.activePosture.id}(rules=${com.senvia.workspace.firewall.SenviaGuardEngine.rememberedRuleCount(context)}) obd=${obd.rpm}rpm/${obd.storedDtcCount}dtc clusterNodes=${SenviaClusterMeshEngine.activeRoster().size}"
     }
 
-    fun showQuickNavDialog(activity: Activity, tf: Typeface) {
-        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
-        val col = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            val p = (12 * d).roundToInt()
-            setPadding(p, p, p, p)
+    fun showQuickNavDialog(activity: Activity, tf: Typeface, anchor: android.view.View? = null) {
+        val coreOn = SenviaPreferences.sentiaCoreActiveCached
+        val cats = listOf(
+            com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                title = "🌿 World & Guides",
+                accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN,
+                items = listOf(
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏠 Home Canopy Shell" }, closeOnSelect = true) { dispatchRoute(activity, "home") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🌲 Sanctuary Grove 3D" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "grove") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📖 Field Guides & Handbooks (6 Vols)" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "field_guides") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏛 World Heritage Locales" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { dispatchRoute(activity, "world_heritage") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📚 Canonical Library (75 Works)" }, closeOnSelect = true) { dispatchRoute(activity, "library") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⏳ Predicate Timelines" }, closeOnSelect = true) { dispatchRoute(activity, "timelines") },
+                ),
+            ),
+            com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                title = "📐 CAD & CAB",
+                accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD,
+                items = listOf(
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "▶ Live Build: Desert Adobe Hut" }, accentArgb = 0xFF34D399.toInt(), closeOnSelect = true) { executeDebugCommand(activity, "cab_live_build:sonoran_desert_adobe_hut") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "▶ Live Build: Salish Longhouse" }, accentArgb = 0xFF34D399.toInt(), closeOnSelect = true) { executeDebugCommand(activity, "cab_live_build:salish_cedar_longhouse") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "▶ Live Build: Giza Pyramid" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { executeDebugCommand(activity, "cab_live_build:giza_pyramid_complex") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🧊 Wavefront .OBJ CAD Studio" }, closeOnSelect = true) { dispatchRoute(activity, "cad") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎨 Raster/Vector/Texture Studio" }, closeOnSelect = true) { dispatchRoute(activity, "cad_paint") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏗 CAB Assembly Designer" }, closeOnSelect = true) { dispatchRoute(activity, "cab_designer") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚡ Circuit Design & Callout Lab" }, closeOnSelect = true) { dispatchRoute(activity, "circuit_lab") },
+                ),
+            ),
+            com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                title = "🎹 Audio & Sims",
+                accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN,
+                items = listOf(
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎹 Engine-Ear MIDI Studio" }, closeOnSelect = true) { dispatchRoute(activity, "audio") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎚 VDJ Multi-Codec Mixer" }, closeOnSelect = true) { dispatchRoute(activity, "vdj") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "✈ Flight Simulator" }, closeOnSelect = true) { dispatchRoute(activity, "flight") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏎 Track Car Drive Sim" }, closeOnSelect = true) { dispatchRoute(activity, "drive") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🛰 Orbital ISS Space Sim" }, closeOnSelect = true) { dispatchRoute(activity, "space") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🤖 MechWarrior Combat Sim" }, closeOnSelect = true) { dispatchRoute(activity, "mech") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🤿 Underwater Reef & Sub" }, closeOnSelect = true) { dispatchRoute(activity, "reef") },
+                ),
+            ),
+            com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                title = "🔧 Sys & Form",
+                accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD,
+                items = listOf(
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📱 Home: Standard / Auto" }, closeOnSelect = true) { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.AUTO); dispatchRoute(activity, "home") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📖 Home: Foldable Dual-Pane" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { dispatchRoute(activity, "foldable_mode") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⌚ Home: Watch Compact" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "watch_mode") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🧠 Sentia AI WebUI & RAG" }, closeOnSelect = true) { dispatchRoute(activity, "sentia") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🛡 Guard Firewall & Audit" }, closeOnSelect = true) { dispatchRoute(activity, "guard") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🚗 OBD-II Cockpit & DTC" }, closeOnSelect = true) { dispatchRoute(activity, "obd") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🌐 Cluster Mesh & NAS" }, closeOnSelect = true) { dispatchRoute(activity, "cluster") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚙ Settings, Language & Donate" }, closeOnSelect = true) { dispatchRoute(activity, "cfg") },
+                ),
+            ),
+            com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                title = "📡 ADB & Eco",
+                accentArgb = if (coreOn) 0xFF34D399.toInt() else com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD,
+                items = listOf(
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem(
+                        { if (SenviaPreferences.sentiaCoreActiveCached) "⚡ SentiaCore: ACTIVE (Tap to Eco Pause 0 Hz)" else "🌙 SentiaCore: ECO PAUSED (Tap to Resume)" },
+                        activeProvider = { SenviaPreferences.sentiaCoreActiveCached },
+                        accentArgb = if (coreOn) 0xFF34D399.toInt() else com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD,
+                    ) {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.toggleSentiaCoreEverywhere(activity)
+                    },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem(
+                        { if (streamEnabled) "⏹ Stop ADB Telemetry Stream" else "📡 Start ADB Stream ($STREAM_TAG)" },
+                        activeProvider = { streamEnabled },
+                        accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN,
+                    ) {
+                        setTelemetryStreamEnabled(activity, !streamEnabled)
+                        Toast.makeText(activity, "ADB Stream: ${if (streamEnabled) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
+                    },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📋 Dump All Modules JSON" }, closeOnSelect = true) {
+                        val f = SenviaAllModulesAdbInspector.buildAllModulesReport(activity).toString(2)
+                        Log.i(STREAM_TAG, f)
+                        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+                        AlertDialog.Builder(activity).setTitle("SENVIA All Modules Snapshot").setView(ScrollView(activity).apply {
+                            addView(LinearLayout(activity).apply {
+                                val p = (12 * d).roundToInt(); setPadding(p, p, p, p)
+                                addView(TextView(activity).apply { typeface = Typeface.MONOSPACE; textSize = 8.4f; setTextIsSelectable(true); text = f })
+                            })
+                        }).setPositiveButton("OK", null).show()
+                    },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🔬 Epistemic Abstain & Pinouts" }, closeOnSelect = true) { dispatchRoute(activity, "abstain_walkthrough") },
+                ),
+            ),
+        )
+        val realAnchor = anchor?.takeIf { it.isAttachedToWindow && it !== activity.window?.decorView?.rootView }
+        if (realAnchor != null) {
+            com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.show(
+                context = activity,
+                anchor = realAnchor,
+                title = "🧭 QUICKNAV // TWO-LAYER TOOLBOX",
+                categories = cats,
+            )
+            return
         }
-        val items = CANONICAL_ROUTES.map { (id, label) -> "$id — $label" }.toTypedArray()
-        AlertDialog.Builder(activity)
-            .setTitle("🧭 Senvia QuickNav & Telemetry Stream")
-            .setItems(items) { _, which -> dispatchRoute(activity, CANONICAL_ROUTES[which].first) }
-            .setPositiveButton(if (streamEnabled) "⏹ Stop ADB Stream" else "📡 Start ADB Stream") { _, _ ->
-                setTelemetryStreamEnabled(activity, !streamEnabled)
-                Toast.makeText(activity, "ADB Stream (logcat -s $STREAM_TAG): ${if (streamEnabled) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
+        // When invoked programmatically (e.g., ADB `quicknav`), show centered transparent-window Two-Layer Dialog
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val dm = activity.resources.displayMetrics
+        val dlg = android.app.Dialog(activity)
+        dlg.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        dlg.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        val panel = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = com.senvia.workspace.ui.SenviaUiChrome.roundedPanel(0xF606151B.toInt(), com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, 14f * d, 2)
+            val p = (10 * d).roundToInt(); setPadding(p, p, p, p)
+        }
+        val hdr = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        hdr.addView(TextView(activity).apply {
+            text = "🧭 QUICKNAV // TWO-LAYER TOOLBOX"; typeface = Typeface.create(tf, Typeface.BOLD); textSize = 12.2f
+            setTextColor(com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        hdr.addView(android.widget.Button(activity).apply {
+            text = "✕ Done"; isAllCaps = false; textSize = 10.5f; minHeight = 0; minimumHeight = 0
+            setPadding((10 * d).roundToInt(), (6 * d).roundToInt(), (10 * d).roundToInt(), (6 * d).roundToInt())
+            background = com.senvia.workspace.ui.SenviaUiChrome.roundedPanel(0xFF281216.toInt(), 0xFFEF4444.toInt(), 9f * d, 1)
+            setTextColor(android.graphics.Color.WHITE)
+            setOnClickListener { dlg.dismiss() }
+        })
+        panel.addView(hdr)
+        val catRow = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL; setPadding(0, (6 * d).roundToInt(), 0, (4 * d).roundToInt()) }
+        val itemsCol = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val itemsScroll = ScrollView(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.42f).roundToInt())
+            addView(itemsCol)
+        }
+        panel.addView(catRow)
+        panel.addView(android.view.View(activity).apply {
+            setBackgroundColor(com.senvia.workspace.ui.SenviaUiChrome.BORDER_TEAL)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (1f * d).roundToInt().coerceAtLeast(1)).apply { bottomMargin = (6 * d).roundToInt() }
+        })
+        panel.addView(itemsScroll)
+        var selCat = 0
+        fun rebuild() {
+            catRow.removeAllViews(); itemsCol.removeAllViews()
+            cats.chunked(3).forEachIndexed { rIdx, chunk ->
+                val r = LinearLayout(activity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (4 * d).roundToInt() }
+                }
+                chunk.forEachIndexed { cIdx, cat ->
+                    val idx = rIdx * 3 + cIdx
+                    val sel = idx == selCat
+                    r.addView(android.widget.Button(activity).apply {
+                        text = cat.title; typeface = tf; textSize = 9.4f; isAllCaps = false; maxLines = 1
+                        minHeight = 0; minimumHeight = 0
+                        setPadding((6 * d).roundToInt(), (8 * d).roundToInt(), (6 * d).roundToInt(), (8 * d).roundToInt())
+                        background = com.senvia.workspace.ui.SenviaUiChrome.roundedPanel(if (sel) 0xFF174A54.toInt() else 0xFF0A1D24.toInt(), if (sel) cat.accentArgb else com.senvia.workspace.ui.SenviaUiChrome.BORDER_TEAL, 9f * d, if (sel) 2 else 1)
+                        setTextColor(if (sel) cat.accentArgb else com.senvia.workspace.ui.SenviaUiChrome.TEXT_ICE)
+                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((2 * d).roundToInt(), 0, (2 * d).roundToInt(), 0) }
+                        setOnClickListener { selCat = idx; rebuild() }
+                    })
+                }
+                repeat(3 - chunk.size) { r.addView(android.view.View(activity).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }) }
+                catRow.addView(r)
             }
-            .setNeutralButton("📋 Dump All Modules JSON") { _, _ ->
-                val f = SenviaAllModulesAdbInspector.buildAllModulesReport(activity).toString(2)
-                Log.i(STREAM_TAG, f)
-                AlertDialog.Builder(activity).setTitle("SENVIA All Modules Snapshot").setView(ScrollView(activity).apply {
-                    addView(col.apply { addView(TextView(activity).apply { typeface = Typeface.MONOSPACE; textSize = 8.4f; setTextIsSelectable(true); text = f }) })
-                }).setPositiveButton("OK", null).show()
+            cats[selCat].items.forEach { item ->
+                itemsCol.addView(android.widget.Button(activity).apply {
+                    text = item.labelProvider(); typeface = tf; textSize = 10.6f; isAllCaps = false
+                    gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+                    minHeight = 0; minimumHeight = 0
+                    setPadding((10 * d).roundToInt(), (9 * d).roundToInt(), (10 * d).roundToInt(), (9 * d).roundToInt())
+                    background = com.senvia.workspace.ui.SenviaUiChrome.roundedPanel(0xFF0D242C.toInt(), item.accentArgb, 10f * d, 1)
+                    setTextColor(com.senvia.workspace.ui.SenviaUiChrome.TEXT_ICE)
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (5 * d).roundToInt() }
+                    setOnClickListener {
+                        if (item.closeOnSelect) dlg.dismiss()
+                        item.onSelect()
+                        if (!item.closeOnSelect) rebuild()
+                    }
+                })
             }
-            .setNegativeButton("Close", null)
-            .show()
+        }
+        rebuild()
+        dlg.setContentView(panel)
+        dlg.window?.setLayout((dm.widthPixels * 0.94f).roundToInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        dlg.show()
     }
 }

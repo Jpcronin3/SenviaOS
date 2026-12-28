@@ -1266,7 +1266,12 @@ object SenviaWavefrontObjCadStudioOverlay {
     @Volatile private var cachedDiscoveredObjFiles: List<File> = emptyList()
     @Volatile private var objDiscoveryRunning: Boolean = false
 
-    fun applyCabAssemblyToActiveStudio(asm: SenviaCabGenerativeAssemblyDesigner.CabGeneratedAssembly): Boolean {
+    fun activeCanvas(): WavefrontObjCadCanvasView? = activeCanvasRef?.get()
+
+    fun applyCabAssemblyToActiveStudio(
+        asm: SenviaCabGenerativeAssemblyDesigner.CabGeneratedAssembly,
+        paintedFaceColors: Map<Int, Int>? = null,
+    ): Boolean {
         val canvas = activeCanvasRef?.get() ?: return false
         canvas.customPaintedFaceColors.clear()
         canvas.subcomponents.clear()
@@ -1298,6 +1303,14 @@ object SenviaWavefrontObjCadStudioOverlay {
             val tint = com.senvia.workspace.grove.GroveEngineeringAndMaterialsTables.findMaterialSpec(matId).previewArgb
             for (f in range) if (f in fc.indices) fc[f] = tint
         }
+        if (paintedFaceColors != null) {
+            for ((f, c) in paintedFaceColors) {
+                if (f in fc.indices) {
+                    fc[f] = c
+                    canvas.customPaintedFaceColors[f] = c
+                }
+            }
+        }
         canvas.faceMaterialArgb = fc
         canvas.renderMode = CadRenderMode.LIT_PHONG_SOLID
         canvas.setStandardCameraView(0.78f, 0.50f, 1.05f)
@@ -1309,6 +1322,7 @@ object SenviaWavefrontObjCadStudioOverlay {
     }
 
     fun closeIfOpen(activity: Activity): Boolean {
+        SenviaCabLiveBuildAnimator.stopActiveAnimation(activity)
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return false
         val existing = content.findViewWithTag<View>(OVERLAY_TAG) ?: return false
         content.removeView(existing)

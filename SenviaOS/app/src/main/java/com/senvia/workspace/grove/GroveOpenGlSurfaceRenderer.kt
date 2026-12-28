@@ -4339,6 +4339,9 @@ class GroveOpenGlRenderer(
             }
             else -> Unit
         }
+        SenviaBiomeStructuresAndWorldHeritage.emitActiveBiomeVernacularAndHeritageGl(reg, biome) { cx, cy, cz, hx, hy, hz, col ->
+            pushBox3D(true, cx, cy, cz, hx, hy, hz, col)
+        }
 
         val nFlock = GroveBiomesFlocksAndJungle.copyFlockSnapshots(flockSnapGl, flockColsGl)
         GroveBiomesFlocksAndJungle.copyFlockDiversitySnapshots(flockScalesGl, flockBreastsGl, flockSpeciesGl)

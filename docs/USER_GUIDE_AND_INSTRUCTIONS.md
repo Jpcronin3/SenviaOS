@@ -1,6 +1,6 @@
-# SenviaOS v1.8.2 — User Guide & Operating Instructions
+# SenviaOS v1.8.3 — User Guide & Operating Instructions
 
-> **Active Package:** `SenviaOS/` (`versionName = "1.8.2"`, `versionCode = 212`, `minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11)
+> **Active Package:** `SenviaOS/` (`versionName = "1.8.3"`, `versionCode = 213`, `minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11)
 > **Legacy Fallback:** `SenviaShellApp/` (`v1.7.8-universal`, `versionCode = 208`) remains untouched in-tree for rollback safety.
 
 ---
@@ -9,7 +9,7 @@
 
 ### Android (`SenviaOS` Debug APK)
 ```bash
-# Run JVM unit tests (DSP speed, LR2 limiter, SF2 pack bake/parse, S³ glome, <100-decl guard)
+# Run JVM unit tests (DSP speed, LR2 limiter, SF2 pack bake/parse, S³ glome, <100-decl guard, heritage & eco)
 ./build_senviaos_debug.sh testDebugUnitTest
 
 # Build stripped debug APK & install directly over USB ADB
@@ -18,7 +18,14 @@
 # Or install the prebuilt APK manually
 ./install_any_android_adb.sh
 ```
-The build script automatically locates JDK 17–21 and Gradle 8.9 (`~/.senvia-android-sdk/gradle-8.9/bin/gradle`), emits `prebuilt/SenviaOS-1.8.2-debug.apk`, and verifies SHA-256 integrity.
+The build script automatically locates JDK 17–21 and Gradle 8.9 (`~/.senvia-android-sdk/gradle-8.9/bin/gradle`), emits `prebuilt/SenviaOS-1.8.3-debug.apk`, and verifies SHA-256 integrity.
+
+## 1b. New v1.8.3 Operator Controls
+- **Live CAB Builds:** Open `QuickNav -> CAD & CAB -> Live Build: Desert Adobe Hut / Salish Longhouse / Giza Pyramid`, tap `▶ Watch Live Build` inside CAB Designer, or trigger via ADB: `--es senvia_cmd "cab_live_build:sonoran_desert_adobe_hut"`.
+- **Field Guides & World Heritage:** Open `QuickNav -> World & Guides -> Field Guides & Handbooks (6 Vols)` or place a heritage monument in Sanctuary Grove (`--es senvia_cmd "heritage:giza_pyramid_complex"` / `stonehenge_sarsen_trilithon` / `paleolithic_cave_fresco` / `none`).
+- **Foldable & Watch Homescreen Modes:** Switch under `QuickNav -> Sys & Form` or `--es senvia_cmd "form_factor:foldable"` / `watch` / `auto`.
+- **Hebrew & Yiddish RTL + TTS:** Select `עברית (he-IL)` or `ייִדיש (yi-001)` in `CFG` Language Picker; Yiddish automatically bridges through Hebrew (`he-IL`/`iw-IL`) when no native `yi` voice pack is installed.
+- **SentiaCore 0-Hz Eco Pause:** Toggling SentiaCore OFF halts `SenviaTelemetry` `/proc` polling (`0 Hz`), stops idle VDJ clock & Cluster workers, and reduces procedural texture resolution via `AdaptiveEnvironmentGovernor`.
 
 ### Linux / Raspberry Pi / Mac mini / Legacy x86 (`linux/`)
 ```bash

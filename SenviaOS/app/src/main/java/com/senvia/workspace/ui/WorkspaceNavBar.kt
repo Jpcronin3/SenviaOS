@@ -138,8 +138,8 @@ object WorkspaceNavBar {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.96f).apply {
                     setMargins(2, 0, 2, 0)
                 }
-                setOnClickListener {
-                    com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf)
+                setOnClickListener { btn ->
+                    com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf, btn)
                 }
             }
         )

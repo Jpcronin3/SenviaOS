@@ -253,6 +253,7 @@ class GroveViewportCanvasView(
     private val camFramingBtnRect = RectF()
     private val mathExplorerBtnRect = RectF()
     private val cleanViewBtnRect = RectF()
+    private val viewportMultiTap = com.senvia.workspace.ui.SenviaMultiTapTracker()
     private val teaActionBtnRect = RectF()
     private val stewardshipActionBtnRect = RectF()
     private val stewardshipJournalBtnRect = RectF()
@@ -622,7 +623,15 @@ class GroveViewportCanvasView(
                     lastLookX = px
                     lastLookY = py
                     lookDragged = false
-                    if (brushMode != GroveSimBrushMode.ORBIT) {
+                    if (brushMode == GroveSimBrushMode.ORBIT) {
+                        val tap = viewportMultiTap.registerTapDown(px, py, h, event, idx)
+                        if (tap.isTripleTap) {
+                            cleanViewMode = !cleanViewMode
+                            onCleanViewToggled?.invoke()
+                        } else if (tap.isDoubleTap && cameraMode == GroveCameraMode.THIRD_PERSON) {
+                            sim.thirdPersonRig.pitchRad = 0.24f
+                        }
+                    } else {
                         applyWorldBrushAtScreen(px, py, 0f, 0f, isDown = true)
                     }
                 }
@@ -1027,11 +1036,12 @@ class GroveViewportCanvasView(
             )
         }
         val activePitch = if (cameraMode == GroveCameraMode.THIRD_PERSON) sim.thirdPersonRig.pitchRad else orbitPitchRad
-        val lockedHorizonY = when (cameraMode) {
-            GroveCameraMode.THIRD_PERSON -> sim.thirdPersonRig.computeHorizonScreenY(w, h, cameraZoom)
-            GroveCameraMode.FREE_ORBIT -> (h * (0.44f - (orbitPitchRad - 0.28f) * 0.42f).coerceIn(0.06f, 0.68f))
-            GroveCameraMode.TOP_DOWN_ORTHO -> -1.0f
+        val opticalHorizonY = when (cameraMode) {
+            GroveCameraMode.THIRD_PERSON -> sim.thirdPersonRig.computeRawHorizonScreenY(w, h, cameraZoom)
+            GroveCameraMode.FREE_ORBIT -> h * (0.44f - (orbitPitchRad - 0.28f) * 0.62f)
+            GroveCameraMode.TOP_DOWN_ORTHO -> Float.NaN
         }
+        val lockedHorizonY = if (opticalHorizonY.isNaN()) -1.0f else opticalHorizonY.coerceIn(h * 0.03f, h * 0.88f)
         GroveFrameProfiler.mark("prep")
         GroveBotanicalAndTopographyArtist.drawAtmosphericSkyAndGroundHorizon(
             canvas = canvas,
@@ -1045,7 +1055,7 @@ class GroveViewportCanvasView(
             fillPaint = fillPaint,
             linePaint = linePaint,
             d = d,
-            explicitHorizonY = lockedHorizonY,
+            explicitHorizonY = opticalHorizonY,
         )
         frameRect.set(1f, 1f, w - 1f, h - 1f)
         linePaint.strokeWidth = 1.6f
@@ -1431,6 +1441,17 @@ class GroveViewportCanvasView(
                     cleanViewMode = cleanViewMode,
                 )
             }
+            SenviaBiomeStructuresAndWorldHeritage.drawActiveBiomeVernacularAndHeritage3D(
+                canvas = canvas,
+                sim = sim,
+                biome = SenviaNoaaBiomeAndWorldManager.activeBiome,
+                cleanViewMode = cleanViewMode,
+                d = d,
+                projectFn = { wx, wy, wz, outArr -> projectWorld(wx, wy, wz, w, h, extX, extY, extZ, outArr) },
+                fillPaint = fillPaint,
+                linePaint = linePaint,
+                badgePaint = badgePaint,
+            )
             if (showCanopyTrees) {
                 drawFibonacciCanopyTrees(canvas, w, h, extX, extY, extZ, d)
             }
@@ -1501,7 +1522,7 @@ class GroveViewportCanvasView(
             h = h,
             reg = sim.fieldRegistry,
             cameraMode = cameraMode,
-            horizonY = lockedHorizonY,
+            horizonY = opticalHorizonY,
             d = d,
             projectFn = activeProjector,
             fillPaint = fillPaint,
@@ -4837,6 +4858,51 @@ class GroveSimulationPanel(
                             rebuildControlRows()
                             viewportView.invalidate()
                             Toast.makeText(context, "🛢 Lantern oil refilled to 100%", Toast.LENGTH_SHORT).show()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "📖 Field Guides & Handbooks" },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                            closeOnSelect = true,
+                        ) {
+                            (context as? Activity)?.let { act ->
+                                com.senvia.workspace.docs.SenviaFieldGuidesAndHandbooks.showFieldGuidesDialog(
+                                    act,
+                                    SenviaPreferences.activeTypeface(act),
+                                    onNavigateBiome = { b ->
+                                        SenviaNoaaBiomeAndWorldManager.activeBiome = b
+                                        SenviaNoaaBiomeAndWorldManager.noaaStationCode = b.noaaStationId
+                                        SenviaNoaaBiomeAndWorldManager.noaaTempC = b.defaultTempC
+                                        SenviaNoaaBiomeAndWorldManager.noaaHumidity01 = b.defaultHumidity01
+                                        SenviaNoaaBiomeAndWorldManager.noaaWindSpeedMps = b.defaultWindMps
+                                        SenviaNoaaBiomeAndWorldManager.applyProceduralSectorToSimulation(sim, SenviaNoaaBiomeAndWorldManager.sectorX, SenviaNoaaBiomeAndWorldManager.sectorZ)
+                                        viewportView.invalidate()
+                                    },
+                                    onLaunchCabLive = { archId ->
+                                        com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.startLiveAnimatedCabBuild(
+                                            act,
+                                            SenviaPreferences.activeTypeface(act),
+                                            archId,
+                                        )
+                                    },
+                                )
+                            }
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🏛 World Heritage Monument" },
+                            activeProvider = { SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId != null },
+                            accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                            closeOnSelect = true,
+                        ) {
+                            val opts = listOf(null to "Biome Vernacular Structure (Default)") +
+                                SenviaBiomeStructuresAndWorldHeritage.WORLD_HERITAGE_LOCALES.map { it.id to it.title }
+                            android.app.AlertDialog.Builder(context)
+                                .setTitle("🏛 Place World Heritage Site")
+                                .setItems(opts.map { it.second }.toTypedArray()) { _, which ->
+                                    SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = opts[which].first
+                                    viewportView.invalidate()
+                                }
+                                .setNegativeButton("Cancel", null)
+                                .show()
                         },
                         SenviaTwoLayerToolboxPopup.ToolboxItem(
                             labelProvider = { "🧭 Walk → Landmark..." },

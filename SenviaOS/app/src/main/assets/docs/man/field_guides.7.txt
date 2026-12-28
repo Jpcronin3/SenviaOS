@@ -1,0 +1,46 @@
+FIELD_GUIDES(7)                SenviaOS v1.8.3 Manuals                FIELD_GUIDES(7)
+
+NAME
+    field_guides — Integrated Flora, Fauna, Vernacular Craft & World Heritage Handbooks
+
+SYNOPSIS
+    QuickNav -> "field_guides"   |   Sanctuary Grove Toolbox -> Field Guides
+
+DESCRIPTION
+    Offline, cross-referenced field guides and technical handbooks paired with
+    procedural surface textures, 9 open-world biomes, CAB live assembly builds,
+    and collective World Heritage locales.
+
+VOLUMES
+    1. Dendrology & Flora
+       Western Red Cedar (Thuja plicata), Douglas-Fir (Pseudotsuga menziesii),
+       Saguaro / Joshua Tree (CAM photosynthesis), Moso Bamboo & Hinoki Cypress.
+
+    2. Biome Fauna & Tracks (All 9 Biomes)
+       Track dimensions (mm), gait, foraging niche, and ethical buffer distances
+       for Sonoran Desert, Salish Coastal Estuary, PNW Sanctuary Forest, Red Rock
+       Canyon Mesa, Alpine Mountain River, Patagonia Glacial Fjord, Kyoto Bamboo
+       Grove, Cypress Swamp Bayou, and Tropical Jungle Pyramid.
+
+    3. Vernacular Earthen & Timber Architecture
+       - Sun-Dried Adobe Mudbrick: 65-75% sand, 15-22% clay, 10-15% silt + straw;
+         2.1-3.4 MPa dry compressive strength; 10-12 hr thermal flywheel lag;
+         vigas, latillas, parapet, canales waterspouts, corner horno.
+       - Coast Salish Cedar Longhouse: wedge-split Thuja plicata planks, carved
+         house-posts, sliding roof boards for Bernoulli smoke-vent draft.
+       - Dry-Stone Masonry: 1:6 inward batter, running bond, full-depth tie stones.
+
+    4. Collective World Heritage & Archaeoastronomy
+       - Paleolithic Cave Paintings (Chauvet / Lascaux): hematite, goethite & charcoal.
+       - Stonehenge Sarsen Trilithon: mortise-and-tenon lintels, 51.2 deg NE solstice.
+       - Great Pyramids at Giza: nummulitic limestone, seked 5.5 (51.84 deg slope).
+       - Gobekli Tepe: carved monolithic limestone T-pillars.
+
+    5. Celestial Navigation & Psychrometric Weather
+       Magnus-Tetens dew point Td depression and S3 Glome latitude/azimuth bearings.
+
+    6. Sanctuary Stewardship & Epistemic Humility
+       Evidence / Context / Hypothesis predicate field-note format.
+
+SEE ALSO
+    senvia(1), user_guide(7), cad_masters(7), masters_arts_sciences(7)

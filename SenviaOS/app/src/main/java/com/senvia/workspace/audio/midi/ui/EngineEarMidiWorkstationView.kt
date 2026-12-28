@@ -574,13 +574,21 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
                             padMarginPx,
                         )
                     }
+                    val padDyn = com.senvia.workspace.ui.SenviaMultiTapTracker()
                     setOnTouchListener { v, ev ->
                         when (ev.actionMasked) {
-                            MotionEvent.ACTION_DOWN -> {
+                            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                                 v.parent?.requestDisallowInterceptTouchEvent(true)
-                                val vel = (1f - (ev.y / v.height.coerceAtLeast(1)) * 0.48f).coerceIn(0.42f, 1.0f)
+                                val pIdx = ev.actionIndex
+                                val dyn = padDyn.registerTapDown(ev.getX(pIdx), ev.getY(pIdx), v.height.toFloat(), ev, pIdx, invertY = true)
+                                val vel = dyn.velocity01.coerceIn(0.35f, 1.0f)
                                 lastDrumHitUptimeMs[vIdx] = SystemClock.uptimeMillis()
                                 EngineEarMidiEngine.triggerDrumVoice(vIdx, vel, true)
+                                if (dyn.isDoubleTap) {
+                                    v.postDelayed({
+                                        if (v.isAttachedToWindow) EngineEarMidiEngine.triggerDrumVoice(vIdx, (vel * 0.72f).coerceIn(0.28f, 0.9f), false)
+                                    }, 58L)
+                                }
                                 if (EngineEarMidiEngine.liveRecordScope != EngineEarMidiEngine.LiveRecordScope.OFF) {
                                     EngineEarMidiEngine.recordLiveDrumHit(vIdx, vel)
                                     syncPlayButtonLabels(EngineEarMidiEngine.seqPlaying)

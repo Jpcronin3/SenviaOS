@@ -112,6 +112,11 @@ object SenviaCabGenerativeAssemblyDesigner {
         "stewardship_optical_lantern" to "Stewardship Optical Lantern (L2)",
         "cell_phone_robot_rover" to "Cell Phone Robot Rover (L3)",
         "micro_hydro_pelton_unit" to "Micro-Hydro Pelton Unit (L3/L4)",
+        "sonoran_desert_adobe_hut" to "Sonoran Desert Adobe Hut (L2/L3 Textured)",
+        "salish_cedar_longhouse" to "Salish Split-Cedar Longhouse (L2/L3 Textured)",
+        "stonehenge_sarsen_trilithon" to "Stonehenge Sarsen Trilithon (Heritage L2)",
+        "giza_pyramid_complex" to "Great Pyramid at Giza (Heritage L2)",
+        "paleolithic_cave_fresco" to "Paleolithic Cave Paintings Alcove (Heritage L1)",
     )
 
     private val MATERIAL_CYCLE = listOf("mat:6061", "mat:304", "mat:316l", "mat:174ph", "mat:c360", "mat:cu110", "mat:boroglass", "mat:gfrp", "mat:cfqi", "mat:4140")
@@ -175,6 +180,41 @@ object SenviaCabGenerativeAssemblyDesigner {
             movingParts = true, hasElectronics = true, sealedOrOptical = true, includeAssemblyJig = true,
             envelopeMm = 320f, targetLoadN = 180f,
         )
+        "sonoran_desert_adobe_hut" -> CabDesignBrief(
+            ideaTitle = "Sonoran_Desert_Adobe_Hut",
+            archetypeId = "sonoran_desert_adobe_hut",
+            problemStatement = "Sun-dried earthen adobe mudbrick dwelling with stone plinth, projecting pine vigas roof, parapet, canales spout, mesquite doorway & corner horno oven.",
+            movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
+            envelopeMm = 4800f, targetLoadN = 280f, sketchComplexity = 3,
+        )
+        "salish_cedar_longhouse" -> CabDesignBrief(
+            ideaTitle = "Salish_Cedar_Longhouse",
+            archetypeId = "salish_cedar_longhouse",
+            problemStatement = "Coast Salish Western Red Cedar split-plank longhouse with carved corner house-posts, shed roof, Bernoulli smoke vent & elevated cedar bench.",
+            movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
+            envelopeMm = 9200f, targetLoadN = 320f, sketchComplexity = 3,
+        )
+        "stonehenge_sarsen_trilithon" -> CabDesignBrief(
+            ideaTitle = "Stonehenge_Sarsen_Trilithon",
+            archetypeId = "stonehenge_sarsen_trilithon",
+            problemStatement = "Solstice-aligned sarsen uprights with mortise-and-tenon lintel crown, bluestone arc & Heel Stone.",
+            movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
+            envelopeMm = 30000f, targetLoadN = 900f, sketchComplexity = 3,
+        )
+        "giza_pyramid_complex" -> CabDesignBrief(
+            ideaTitle = "Giza_Khufu_Pyramid",
+            archetypeId = "giza_pyramid_complex",
+            problemStatement = "Stepped nummulitic limestone pyramid courses at seked 5.5 (51.84 deg) crowned by electrum-gold benben capstone.",
+            movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
+            envelopeMm = 230000f, targetLoadN = 1200f, sketchComplexity = 3,
+        )
+        "paleolithic_cave_fresco" -> CabDesignBrief(
+            ideaTitle = "Paleolithic_Cave_Fresco_Alcove",
+            archetypeId = "paleolithic_cave_fresco",
+            problemStatement = "Karst travertine overhang featuring hematite red ochre, goethite yellow & manganese charcoal fauna frescoes illuminated by stone tallow lamp.",
+            movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
+            envelopeMm = 6500f, targetLoadN = 400f, sketchComplexity = 2,
+        )
         else -> CabDesignBrief(
             ideaTitle = "CellBot_Rover_Mk1",
             archetypeId = "cell_phone_robot_rover",
@@ -233,6 +273,43 @@ object SenviaCabGenerativeAssemblyDesigner {
                 specs.add(part("CAB-305", "Stator_Gen_Ring", "Sys > Generator > Stator", "Permanent-magnet copper winding frame", "mat:cu110", "CNC Turn + Wind + Coat", "Radial airgap 0.6 mm", Triple(0f, 0.34f, 0f), Triple(0f, 0.48f, 0f), Triple(0.42f, 0.16f, 0.42f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
                 specs.add(part("CAB-306", "Upper_Volute_Cover", "Sys > Housing > Upper", "Removable service shroud", "mat:316l", "Laser Cut + Form", "6× M5×16 SS316 @ 4.5 N·m", Triple(0f, 0.56f, 0f), Triple(0f, 0.80f, 0f), Triple(0.66f, 0.14f, 0.56f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
                 specs.add(part("CAB-307", "Rectifier_PCB_Box", "Sys > Electronics > Reg", "3-phase bridge & MPPT", "mat:gfrp", "FR-4 Conformal Coat", "IP65 PG7 cable gland", Triple(0.76f, 0.18f, 0f), Triple(0.58f, 0.25f, 0f), Triple(0.28f, 0.22f, 0.32f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
+            }
+            "sonoran_desert_adobe_hut" -> {
+                specs.add(part("ADB-01", "Rammed_Stone_Plinth", "Site > Foundation > Plinth", "Moisture splashback plinth", "mat:basalt", "Dry-laid Limestone Ashlar", "Level datum ±15 mm", Triple(0f, -0.46f, 0f), Triple(0f, -0.35f, 0f), Triple(0.92f * asp, 0.10f, 0.72f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Rammed_Stone_Plinth", 6) })
+                specs.add(part("ADB-02", "Adobe_Mudbrick_Walls", "Envelope > Walls > Mudbrick", "Sun-dried clay/straw thermal mass", "mat:adobe", "Running-Bond Adobe Brick", "350 mm wall | 10-12 hr lag", Triple(0f, 0.02f, 0f), Triple(0f, 0.02f, 0f), Triple(0.82f * asp, 0.38f, 0.62f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Adobe_Mudbrick_Walls", 6) })
+                specs.add(part("ADB-03", "Earthen_Parapet_Crown", "Envelope > Roof > Parapet", "Monsoon rain parapet & lime cap", "mat:adobe", "Plastered Mudbrick Course", "1:4 lime-sand cap", Triple(0f, 0.50f, -0.54f), Triple(0f, 0.42f, -0.25f), Triple(0.84f * asp, 0.09f, 0.08f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Earthen_Parapet_Crown", 6) })
+                specs.add(part("ADB-04", "Timber_Vigas_Roof_Deck", "Structure > Roof > Vigas", "Peeled pine beams & latillas", "mat:cedar", "Adzed Pole Framing", "0.28 m overhang drain", Triple(0f, 0.45f, 0.04f), Triple(0f, 0.46f, 0.04f), Triple(0.90f * asp, 0.06f, 0.74f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Timber_Vigas_Roof_Deck", 6) })
+                specs.add(part("ADB-05", "Mesquite_Lintel_Doorway", "Envelope > Entry > Door", "Recessed lintel & timber leaf", "mat:cedar", "Mortised Timber Jamb", "Clear opening 900×1850 mm", Triple(0f, -0.09f, 0.64f), Triple(0f, 0.0f, 0.38f), Triple(0.22f, 0.27f, 0.05f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Mesquite_Lintel_Doorway", 6) })
+                specs.add(part("ADB-06", "Corner_Horno_Hearth", "Hearth > Oven > Horno", "Beehive outdoor baking kiln", "mat:adobe", "Radial Mudbrick Dome", "Flue vent Ø110 mm", Triple(0.96f * asp, -0.14f, 0.32f), Triple(0.45f, -0.04f, 0.18f), Triple(0.22f, 0.28f, 0.22f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
+            }
+            "salish_cedar_longhouse" -> {
+                specs.add(part("SLH-01", "Gravel_Sill_Plinth", "Site > Foundation > Sill", "Drainage skirt & boulder pads", "mat:sarsen", "River-Stone Pad", "Pitch 1:10 runoff", Triple(0f, -0.44f, 0f), Triple(0f, -0.32f, 0f), Triple(1.02f * asp, 0.09f, 0.66f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Gravel_Sill_Plinth", 6) })
+                specs.add(part("SLH-02", "Cedar_Plank_Shell", "Envelope > Walls > Planks", "Split Thuja plicata horizontal planks", "mat:salish", "Wedge-Split Clapboard", "Cedar withe lashings", Triple(0f, 0.0f, 0f), Triple(0f, 0.0f, 0f), Triple(0.92f * asp, 0.36f, 0.56f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Cedar_Plank_Shell", 6) })
+                specs.add(part("SLH-03", "Carved_West_HousePost", "Structure > Post > West", "Primary ridge-bearing house post", "mat:cedar", "Adzed Red Cedar Log", "Mortise saddle joint", Triple(-0.56f * asp, 0.02f, 0.58f), Triple(-0.28f, 0.04f, 0.32f), Triple(0.09f, 0.44f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                specs.add(part("SLH-04", "Carved_East_HousePost", "Structure > Post > East", "Primary ridge-bearing house post", "mat:cedar", "Adzed Red Cedar Log", "Mortise saddle joint", Triple(0.56f * asp, 0.02f, 0.58f), Triple(0.28f, 0.04f, 0.32f), Triple(0.09f, 0.44f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                specs.add(part("SLH-05", "Split_Cedar_Shed_Roof", "Envelope > Roof > Boards", "Overlapping rain-shedding roof", "mat:salish", "Split Cedar Planks", "600 mm eaves overhang", Triple(0f, 0.44f, 0f), Triple(0f, 0.48f, 0f), Triple(1.04f * asp, 0.11f, 0.68f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.WEDGE) })
+                specs.add(part("SLH-06", "Bernoulli_Smoke_Vent", "HVAC > Roof > Vent", "Sliding plank smoke louver", "mat:cedar", "Loose Cedar Slide Board", "Adjustable windward draft", Triple(0f, 0.56f, 0f), Triple(0f, 0.72f, 0f), Triple(0.28f, 0.06f, 0.22f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Bernoulli_Smoke_Vent", 6) })
+            }
+            "stonehenge_sarsen_trilithon" -> {
+                specs.add(part("STH-01", "Chalk_Henge_Deck", "Site > Earthwork > Bank", "Salisbury Plain chalk datum ring", "mat:sarsen", "Excavated Bank & Ditch", "Solstice NE 51.2 deg", Triple(0f, -0.46f, 0f), Triple(0f, -0.42f, 0f), Triple(1.02f * asp, 0.08f, 1.02f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                specs.add(part("STH-02", "West_Sarsen_Upright", "Megalith > Trilithon > West", "25-ton silicified sandstone orthostat", "mat:sarsen", "Maul-Dressed Megalith", "Mortise tenon dome", Triple(-0.42f, 0.06f, 0f), Triple(-0.46f, 0.08f, 0f), Triple(0.18f, 0.48f, 0.16f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("West_Sarsen_Upright", 6) })
+                specs.add(part("STH-03", "East_Sarsen_Upright", "Megalith > Trilithon > East", "25-ton silicified sandstone orthostat", "mat:sarsen", "Maul-Dressed Megalith", "Mortise tenon dome", Triple(0.42f, 0.06f, 0f), Triple(0.46f, 0.08f, 0f), Triple(0.18f, 0.48f, 0.16f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("East_Sarsen_Upright", 6) })
+                specs.add(part("STH-04", "Trilithon_Lintel_Crown", "Megalith > Trilithon > Lintel", "Curved toggle-joint lintel", "mat:sarsen", "Mortise & Tenon Dressed", "Zero mortar interlock", Triple(0f, 0.62f, 0f), Triple(0f, 0.72f, 0f), Triple(0.68f, 0.14f, 0.22f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Trilithon_Lintel_Crown", 6) })
+                specs.add(part("STH-05", "Outer_Arc_Upright_NW", "Megalith > Circle > NW", "Ring azimuth marker", "mat:sarsen", "Hammer-Dressed Stone", "Radial center 15 m", Triple(-0.78f, -0.02f, -0.56f), Triple(-0.55f, 0.05f, -0.45f), Triple(0.14f, 0.36f, 0.12f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Outer_Arc_Upright_NW", 6) })
+                specs.add(part("STH-06", "Outer_Arc_Upright_NE", "Megalith > Circle > NE", "Solstice Heel-line marker", "mat:sarsen", "Hammer-Dressed Stone", "Azimuth 51.2 deg NE", Triple(0.78f, -0.02f, -0.56f), Triple(0.55f, 0.05f, -0.45f), Triple(0.14f, 0.36f, 0.12f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Outer_Arc_Upright_NE", 6) })
+            }
+            "giza_pyramid_complex" -> {
+                specs.add(part("GIZ-01", "Plateau_Bedrock_Base", "Site > Giza > Bedrock", "Leveled limestone plateau datum", "mat:limestone", "Water-Level Trench Survey", "±21 mm over 230 m", Triple(0f, -0.48f, 0f), Triple(0f, -0.42f, 0f), Triple(1.05f, 0.07f, 1.05f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Plateau_Bedrock_Base", 6) })
+                specs.add(part("GIZ-02", "Core_Tier_Lower", "Structure > Courses > T1", "Lower nummulitic ashlar course", "mat:limestone", "Dressed Limestone Block", "True N ±3'36\"", Triple(0f, -0.26f, 0f), Triple(0f, -0.18f, 0f), Triple(0.92f, 0.16f, 0.92f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Core_Tier_Lower", 6) })
+                specs.add(part("GIZ-03", "Core_Tier_Mid", "Structure > Courses > T2", "Mid battered casing course", "mat:limestone", "Fine Tura Limestone", "Seked 5.5 (51.84°)", Triple(0f, 0.04f, 0f), Triple(0f, 0.14f, 0f), Triple(0.66f, 0.16f, 0.66f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Core_Tier_Mid", 6) })
+                specs.add(part("GIZ-04", "Core_Tier_Upper", "Structure > Courses > T3", "Upper king-chamber tier", "mat:limestone", "Precision Gypsum Bed", "Load-relief granite core", Triple(0f, 0.34f, 0f), Triple(0f, 0.46f, 0f), Triple(0.40f, 0.16f, 0.40f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Core_Tier_Upper", 6) })
+                specs.add(part("GIZ-05", "Benben_Electrum_Capstone", "Crown > Apex > Benben", "Pyramidion solar capstone", "mat:c360", "Gilded Electrum / Brass", "Exact apex datum", Triple(0f, 0.64f, 0f), Triple(0f, 0.88f, 0f), Triple(0.22f, 0.20f, 0.22f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
+            }
+            "paleolithic_cave_fresco" -> {
+                specs.add(part("CAV-01", "Karst_Floor_Shelf", "Site > Alcove > Floor", "Natural limestone cavern bench", "mat:basalt", "Karst Shelf Strata", "Dry drip-line shelter", Triple(0f, -0.44f, 0f), Triple(0f, -0.38f, 0f), Triple(0.96f, 0.10f, 0.72f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Karst_Floor_Shelf", 6) })
+                specs.add(part("CAV-02", "Ochre_Fresco_Panel", "Art > Wall > Fresco", "Hematite red, yellow ochre & charcoal fauna", "mat:ochre", "Mineral Pigment Wash", "36,000 BP inorganic", Triple(0f, 0.08f, -0.34f), Triple(0f, 0.14f, -0.48f), Triple(0.92f, 0.44f, 0.14f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Ochre_Fresco_Panel", 6) })
+                specs.add(part("CAV-03", "Travertine_Overhang", "Site > Alcove > Ceiling", "Reflective smoke-shielding arch", "mat:basalt", "Karst Limestone Dome", "Draft clears tallow smoke", Triple(0f, 0.56f, 0.08f), Triple(0f, 0.78f, 0.10f), Triple(0.98f, 0.14f, 0.64f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Travertine_Overhang", 6) })
+                specs.add(part("CAV-04", "Carved_Tallow_Lamp", "Light > Hearth > Lamp", "Limestone fat-burning wick dish", "mat:c360", "Pecked Stone Hollow", "Warm ~1900K firelight", Triple(0.28f, -0.26f, 0.28f), Triple(0.22f, -0.05f, 0.36f), Triple(0.16f, 0.08f, 0.16f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
             }
             else -> {
                 // cell_phone_robot_rover (L3 8-part assembly with physically accurate contrasting materials)
@@ -677,13 +754,14 @@ object SenviaCabGenerativeAssemblyDesigner {
                 onApplyToCadStudio(activeAsm)
                 Toast.makeText(activity, "Loaded ${activeAsm.hierarchyLevel.code} (${activeAsm.components.size} parts) • Exported ${obj.name}", Toast.LENGTH_LONG).show()
             }
-            .setNeutralButton("Next Phase") { _, _ -> }
+            .setNeutralButton("▶ Watch Live Build") { _, _ -> }
             .setNegativeButton("Close", null)
             .show()
             .also { dlg ->
                 dlg.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener {
-                    phaseIdx = (phaseIdx + 1) % phases.size
-                    renderPhase()
+                    val chosenArch = ARCHETYPE_OPTIONS[archIdx].first
+                    dlg.dismiss()
+                    SenviaCabLiveBuildAnimator.startLiveAnimatedCabBuild(activity, tf, chosenArch)
                 }
             }
     }

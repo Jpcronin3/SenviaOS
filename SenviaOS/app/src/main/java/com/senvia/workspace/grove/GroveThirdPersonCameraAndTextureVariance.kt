@@ -620,12 +620,15 @@ class ThirdPersonCameraRig {
         out[3] = camDepth
     }
 
-    fun computeHorizonScreenY(wScreen: Float, hScreen: Float, zoom: Float): Float {
+    fun computeRawHorizonScreenY(wScreen: Float, hScreen: Float, zoom: Float): Float {
         val focal = focalPixels(wScreen, hScreen, zoom)
         val cy = hScreen * SCREEN_CENTER_Y_FRAC
         val horizLen = sqrt(fwdX * fwdX + fwdZ * fwdZ).coerceAtLeast(0.06f)
-        val rawY = cy + (fwdY / horizLen) * focal
-        return rawY.coerceIn(hScreen * 0.03f, hScreen * 0.88f)
+        return cy + (fwdY / horizLen) * focal
+    }
+
+    fun computeHorizonScreenY(wScreen: Float, hScreen: Float, zoom: Float): Float {
+        return computeRawHorizonScreenY(wScreen, hScreen, zoom).coerceIn(hScreen * 0.03f, hScreen * 0.88f)
     }
 
     fun unprojectScreenToTerrain(

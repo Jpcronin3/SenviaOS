@@ -307,11 +307,15 @@ class SenviaTelemetry(
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
+            if (ai != AI_READY) {
+                // Zero-Hz Eco Pause when SentiaCore is disconnected: halt /proc polling completely!
+                return
+            }
             val mask = pollKernel()
             if (mask != SenviaReason.NONE) {
                 for (w in wakeListeners) w.onTelemetryChanged(mask)
             }
-            val delayMs = if (ai == AI_READY) sampleIntervalMs.coerceIn(80L, 10_000L) else kotlin.math.max(sampleIntervalMs, 4000L)
+            val delayMs = sampleIntervalMs.coerceIn(80L, 10_000L)
             bgHandler.postDelayed(this, delayMs)
         }
     }
@@ -878,6 +882,7 @@ class SenviaTelemetry(
         com.senvia.workspace.grove.GroveSimulationHub.setSentiaCoreActive(active)
         com.senvia.workspace.audio.SentiaMindSharedBus.setCoreSuspended(appContext, !active)
         if (!active) {
+            bgHandler.removeCallbacks(tick)
             unregisterPoseSensors()
         } else if (running) {
             registerPoseSensors()

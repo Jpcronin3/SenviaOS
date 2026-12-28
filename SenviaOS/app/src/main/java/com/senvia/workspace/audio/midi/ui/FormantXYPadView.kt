@@ -55,23 +55,44 @@ class FormantXYPadView(context: Context, private val onActivated: () -> Unit) : 
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         parent?.requestDisallowInterceptTouchEvent(true)
-        val nx = (event.x / width.coerceAtLeast(1)).coerceIn(0f, 1f)
-        val ny = (1f - (event.y / height.coerceAtLeast(1))).coerceIn(0f, 1f)
+        val w = width.coerceAtLeast(1).toFloat()
+        val h = height.coerceAtLeast(1).toFloat()
+        val pIdx = event.actionIndex
+        val nx = (event.getX(pIdx) / w).coerceIn(0f, 1f)
+        val ny = (1f - (event.getY(pIdx) / h)).coerceIn(0f, 1f)
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 EngineEarMidiEngine.ensureStarted(context)
-                EngineEarMidiEngine.setPadTouch(true, nx, ny)
+                val multiRatio = event.pointerCount.coerceIn(1, 4)
+                val effY = (ny * (0.85f + 0.05f * multiRatio)).coerceIn(0f, 1f)
+                EngineEarMidiEngine.setPadTouch(true, nx, effY)
+                if (event.pointerCount >= 2) {
+                    val fifthMidi = (EngineEarMidiEngine.baseMidiNoteForOctave() + 7).coerceIn(36, 96)
+                    EngineEarMidiEngine.noteOnKeyboardPoly(fifthMidi)
+                }
                 onActivated()
                 invalidate()
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
-                EngineEarMidiEngine.setPadTouch(true, nx, ny)
+                val x0 = (event.getX(0) / w).coerceIn(0f, 1f)
+                val y0 = (1f - (event.getY(0) / h)).coerceIn(0f, 1f)
+                EngineEarMidiEngine.setPadTouch(true, x0, y0)
+                invalidate()
+                return true
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (event.pointerCount <= 2) {
+                    val fifthMidi = (EngineEarMidiEngine.baseMidiNoteForOctave() + 7).coerceIn(36, 96)
+                    EngineEarMidiEngine.noteOffKeyboardPoly(fifthMidi)
+                }
                 invalidate()
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 EngineEarMidiEngine.setPadTouch(false, nx, ny)
+                val fifthMidi = (EngineEarMidiEngine.baseMidiNoteForOctave() + 7).coerceIn(36, 96)
+                EngineEarMidiEngine.noteOffKeyboardPoly(fifthMidi)
                 invalidate()
                 return true
             }

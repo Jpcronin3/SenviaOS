@@ -9,7 +9,9 @@ SKIP_LLAMA=0
 KEEP_PICKUP_WAKE=0
 INSTALL_BOOTANIM="auto"
 APK_PATH=""
-if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk" ]]; then
+if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk" ]]; then
+    APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk"
+elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk"
 elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.0-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.0-debug.apk"

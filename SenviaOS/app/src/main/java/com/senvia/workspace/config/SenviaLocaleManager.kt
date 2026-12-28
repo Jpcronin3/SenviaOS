@@ -214,10 +214,42 @@ object SenviaLocaleManager {
             sampleTelemetryPhrase = "Акустические датчики активны. Когерентность контура стабилизирована.",
             sampleMechanicPhrase = "Выжим сцепления подтвержден. Шум подшипников на валу отсутствует.",
         ),
+        HumanLanguageSpec(
+            code = "he",
+            bcp47Tag = "he-IL",
+            posixLocale = "he_IL.UTF-8",
+            nativeName = "עברית",
+            englishName = "Hebrew",
+            tesseractCode = "heb",
+            isRtl = true,
+            ttsReadyGreeting = "קול המסוף בעברית פעיל.",
+            sampleConsolePhrase = "בוקר טוב. כל מערכות האבחון של Senvia מחוברות ותקינות.",
+            sampleTelemetryPhrase = "החיישנים האקוסטיים פעילים ויציבות המערכת נעולה.",
+            sampleMechanicPhrase = "שחרור המצמד אושר. לא זוהה רעש מיסבים בציר.",
+        ),
+        HumanLanguageSpec(
+            code = "yi",
+            bcp47Tag = "yi-001",
+            posixLocale = "yi_US.UTF-8",
+            nativeName = "ייִדיש",
+            englishName = "Yiddish",
+            tesseractCode = "yid",
+            isRtl = true,
+            ttsReadyGreeting = "די ייִדישע קאָנסאָל־שטים איז אַקטיוו.",
+            sampleConsolePhrase = "גוט מאָרגן. אַלע דיאַגנאָסטיק־סיסטעמען פֿון Senvia זענען אָנליין.",
+            sampleTelemetryPhrase = "אַקוסטישע סענסאָרן זענען אַקטיוו און סטאַביל.",
+            sampleMechanicPhrase = "דער קופּלונג איז באַשטעטיקט אָן קיין לאַגער־גערויש.",
+        ),
     )
 
+    fun normalizeIsoCode(code: String): String = when (code.trim().lowercase(Locale.US)) {
+        "iw", "heb" -> "he"
+        "ji", "yid" -> "yi"
+        else -> code.trim()
+    }
+
     fun byCode(code: String?): HumanLanguageSpec? {
-        val norm = code?.trim().orEmpty()
+        val norm = normalizeIsoCode(code.orEmpty())
         if (norm.isEmpty()) return null
         return ALL_LANGUAGES.firstOrNull { it.code.equals(norm, ignoreCase = true) }
             ?: ALL_LANGUAGES.firstOrNull { it.bcp47Tag.equals(norm, ignoreCase = true) }
@@ -239,7 +271,7 @@ object SenviaLocaleManager {
 
     fun resolveSystemLocaleMatch(): HumanLanguageSpec {
         val sys = Locale.getDefault()
-        val lang = sys.language.lowercase(Locale.US)
+        val lang = normalizeIsoCode(sys.language).lowercase(Locale.US)
         val country = sys.country.uppercase(Locale.US)
         val script = sys.script.lowercase(Locale.US)
         if (lang == "zh") {
@@ -249,7 +281,7 @@ object SenviaLocaleManager {
                 byCode("zh-CN") ?: ALL_LANGUAGES.first()
             }
         }
-        return ALL_LANGUAGES.firstOrNull { it.toLocale().language.lowercase(Locale.US) == lang }
+        return ALL_LANGUAGES.firstOrNull { normalizeIsoCode(it.toLocale().language).lowercase(Locale.US) == lang }
             ?: ALL_LANGUAGES.first()
     }
 
@@ -343,6 +375,8 @@ object SenviaLocaleManager {
         "ar" to mapOf("shell" to "الرئيسية", "keypad" to "الهاتف", "apps" to "التطبيقات", "files" to "الملفات", "grove" to "المكتبة", "terminal" to "الطرفية", "webui" to "Sentia", "audio" to "الصوت", "firewall" to "الحماية", "config" to "الإعدادات", "sims" to "محاكاة"),
         "hi" to mapOf("shell" to "होम", "keypad" to "फ़ोन", "apps" to "ऐप्स", "files" to "फ़ाइलें", "grove" to "पुस्तकालय", "terminal" to "टर्मिनल", "webui" to "Sentia", "audio" to "ऑडियो", "firewall" to "सुरक्षा", "config" to "सेटिंग", "sims" to "सिम"),
         "ru" to mapOf("shell" to "Дом", "keypad" to "Тел", "apps" to "Прил", "files" to "Файлы", "grove" to "Библ", "terminal" to "Терм", "webui" to "Sentia", "audio" to "Звук", "firewall" to "Защита", "config" to "Настр", "sims" to "Сим"),
+        "he" to mapOf("shell" to "בית", "keypad" to "טלפון", "apps" to "יישומים", "files" to "קבצים", "grove" to "ספרייה", "terminal" to "מסוף", "webui" to "Sentia", "audio" to "שמע", "firewall" to "הגנה", "config" to "הגדרות", "sims" to "הדמיה"),
+        "yi" to mapOf("shell" to "היים", "keypad" to "טעלעפֿאָן", "apps" to "אַפּס", "files" to "טעקעס", "grove" to "ביבליאָטעק", "terminal" to "טערמינאַל", "webui" to "Sentia", "audio" to "אַודיאָ", "firewall" to "שוץ", "config" to "אָפּציעס", "sims" to "סימול"),
     )
 
     private val UI_EXACT_LABELS: Map<String, Map<String, String>> = mapOf(
@@ -464,6 +498,14 @@ object SenviaLocaleManager {
             "Sessions" to "Сессии", "+ New Chat" to "+ Новый чат", "SPLIT VIEW" to "РАЗДЕЛЬНЫЙ ВИД",
             "Run in Term" to "Запуск в Term", "Listen (Live Mic)" to "Слушать (Микрофон)", "Stop Listen" to "Стоп прослушки",
             "Male Voice" to "Мужской голос", "Female Voice" to "Женский голос",
+        ),
+        "he" to mapOf(
+            "Save" to "שמור", "Close" to "סגור", "Cancel" to "ביטול", "Refresh" to "רענן",
+            "Edit" to "ערוך", "Stop" to "עצור", "Male Voice" to "קול גברי", "Female Voice" to "קול נשי",
+        ),
+        "yi" to mapOf(
+            "Save" to "אויפֿהיטן", "Close" to "פֿאַרמאַכן", "Cancel" to "אַנולירן", "Refresh" to "דערפֿרישן",
+            "Edit" to "רעדאַקטירן", "Stop" to "אָפּשטעלן", "Male Voice" to "מענלעך", "Female Voice" to "ווייבלעך",
         ),
     )
 
