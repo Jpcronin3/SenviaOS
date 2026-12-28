@@ -34,7 +34,10 @@ class Node(
     val updatePolicy: SenviaUpdatePolicy,
     val action: SenviaActionId,
 ) {
+    @Volatile var activeUiLangCode: String = "en"
     private var lastSourceRevision: Long = -1L
+    private fun localizedLabel(raw: String = label): String =
+        com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.localizeHomeCanvasLabelForCode(activeUiLangCode, raw)
     private val tmpRect = RectF()
     private val projX = FloatArray(8)
     private val projY = FloatArray(8)
@@ -251,14 +254,17 @@ class Node(
 
         text.textAlign = Paint.Align.CENTER
         if (!SenviaPreferences.hideHomeBrandingCached) {
+            val lex = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.lexiconFor(activeUiLangCode)
             text.letterSpacing = 0.08f
             text.textSize = 46f * fs
             text.color = theme.text
-            c.drawText("Senvia OS", cx, cy + radius + 58f, text)
+            c.drawText("${lex.senviaNative} OS", cx, cy + radius + 58f, text)
             text.letterSpacing = 0.11f
             text.textSize = 17.5f * fs
             text.color = if (ready) theme.primary else theme.accent
-            c.drawText(if (ready) "$label • READY" else "$label • OFF (ECO)", cx, cy + radius + 86f, text)
+            val coreLoc = localizedLabel(label)
+            val readyLoc = localizedLabel("READY")
+            c.drawText(if (ready) "$coreLoc • $readyLoc" else "$coreLoc • OFF (ECO)", cx, cy + radius + 86f, text)
         } else if (!ready) {
             text.letterSpacing = 0.12f
             text.textSize = 14.5f * fs
@@ -296,8 +302,9 @@ class Node(
         text.letterSpacing = 0.04f
         text.textSize = 17f * fs
         text.color = theme.text
-        c.drawText(label, bounds.left + 16f, bounds.top + 30f, text)
-        val labelEnd = bounds.left + 16f + text.measureText(label) + 10f
+        val meterLabel = localizedLabel(label)
+        c.drawText(meterLabel, bounds.left + 16f, bounds.top + 30f, text)
+        val labelEnd = bounds.left + 16f + text.measureText(meterLabel) + 10f
 
         text.textAlign = Paint.Align.RIGHT
         val baseValSize = 15.5f * fs
@@ -391,7 +398,7 @@ class Node(
         text.letterSpacing = 0.04f
         text.textSize = 16f * fs
         text.color = theme.text
-        c.drawText(label, bounds.left + 16f, bounds.top + 27f, text)
+        c.drawText(localizedLabel(label), bounds.left + 16f, bounds.top + 27f, text)
 
         val soft = SenviaPreferences.softHomeSpecsCached
         val dnCol = specGreen(soft)
@@ -737,7 +744,7 @@ class Node(
         text.letterSpacing = 0.06f
         text.textSize = 18f * fs
         text.color = theme.text
-        c.drawText(label, bounds.left + 18f, bounds.top + 31f, text)
+        c.drawText(localizedLabel(label), bounds.left + 18f, bounds.top + 31f, text)
 
         text.textAlign = Paint.Align.RIGHT
         text.textSize = 16f * fs
@@ -798,13 +805,14 @@ class Node(
         text.letterSpacing = if (fs > 1.15f) 0.02f else 0.05f
         text.textSize = baseTitleSize
         text.color = theme.text
-        val titleW = text.measureText(label)
+        val triadicLbl = localizedLabel(label)
+        val titleW = text.measureText(triadicLbl)
         if (titleW > headerMaxW) {
             text.textSize = (baseTitleSize * (headerMaxW / titleW) * 0.96f).coerceAtLeast(10f)
         }
         val titleFm = text.fontMetrics
         val titleBaseY = (bounds.top + 21f) - (titleFm.ascent + titleFm.descent) * 0.5f
-        c.drawText(label, headerX, titleBaseY, text)
+        c.drawText(triadicLbl, headerX, titleBaseY, text)
         text.letterSpacing = 0f
 
         GlyphstreamHomeCardRenderer.drawTriadicHeaderSwitchPill(c, bounds, fill, stroke, text, fs)
@@ -1054,7 +1062,7 @@ class Node(
             text.letterSpacing = 0.06f
             text.textSize = 14f * fs
             text.color = theme.text
-            c.drawText(label, midX, bounds.bottom - 15f, text)
+            c.drawText(localizedLabel(label), midX, bounds.bottom - 15f, text)
         }
         text.letterSpacing = 0f
         text.textAlign = Paint.Align.LEFT
@@ -1104,19 +1112,20 @@ class Node(
         fill.color = dotColor
         c.drawCircle(bounds.left + 20f, bounds.centerY(), 4.8f, fill)
 
+        val dispLabel = localizedLabel(label)
         val baseTextPx = 16f * fs
         text.letterSpacing = if (fs > 1.15f) 0.01f else 0.03f
         text.textSize = baseTextPx
         text.color = theme.text
         val textStartX = bounds.left + 33f
         val availW = (bounds.right - 8f - textStartX).coerceAtLeast(32f)
-        val measuredW = text.measureText(label)
+        val measuredW = text.measureText(dispLabel)
         if (measuredW > availW) {
             text.textSize = (baseTextPx * (availW / measuredW) * 0.96f).coerceAtLeast(10f)
         }
         val fm = text.fontMetrics
         val textBaseY = bounds.centerY() - (fm.ascent + fm.descent) * 0.5f
-        c.drawText(label, textStartX, textBaseY, text)
+        c.drawText(dispLabel, textStartX, textBaseY, text)
         text.letterSpacing = 0f
     }
 

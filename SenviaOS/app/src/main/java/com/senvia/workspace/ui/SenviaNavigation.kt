@@ -43,6 +43,7 @@ object SenviaNavigation {
         if (SenviaDialerAndRolesConciergeOverlay.closeIfOpen(activity)) closedAny = true
         if (com.senvia.workspace.stylus.SenviaStylusStudioOverlay.closeIfOpen(activity)) closedAny = true
         if (com.senvia.workspace.core.SenviaCorePackagesOverlay.closeIfOpen(activity)) closedAny = true
+        if (com.senvia.workspace.audio.PotosBiometricVisorOverlay.closeIfOpen(activity)) closedAny = true
         return closedAny
     }
 
@@ -57,6 +58,7 @@ object SenviaNavigation {
             com.senvia.workspace.net.SenviaClusterMeshOverlay.isOpen(activity) ||
             com.senvia.workspace.stylus.SenviaStylusStudioOverlay.isOpen(activity) ||
             com.senvia.workspace.core.SenviaCorePackagesOverlay.isOpen(activity) ||
+            com.senvia.workspace.audio.PotosBiometricVisorOverlay.isOpen(activity) ||
             SenviaDialerAndRolesConciergeOverlay.isOpen(activity)
 
     /**

@@ -800,8 +800,7 @@ object SenviaLocaleManager {
 
     fun localizeNavTab(context: Context, tabKey: String, englishFallback: String): String {
         val code = effectiveLanguageCode(context)
-        if (code == "en") return englishFallback
-        return NAV_TRANSLATIONS[code]?.get(tabKey) ?: englishFallback
+        return SenviaI18nLexiconAndPhonemes.localizeNavTab(code, tabKey, NAV_TRANSLATIONS[code]?.get(tabKey) ?: englishFallback)
     }
 
     fun localizeViewTreeLabels(root: View, context: Context) {
@@ -828,12 +827,14 @@ object SenviaLocaleManager {
                 if (storedOrig != null && curStr != storedOrig) {
                     v.text = storedOrig
                 }
-            } else if (dict != null && curStr.isNotEmpty() && curStr.length <= 64) {
-                val baseKey = storedOrig ?: curStr
-                val translated = dict[baseKey]
-                if (translated != null) {
-                    if (storedOrig == null) v.setTag(TAG_ORIG_TEXT, curStr)
-                    if (curStr != translated) v.text = translated
+            } else if (dict != null || langCode != "en") {
+                if (curStr.isNotEmpty() && curStr.length <= 120) {
+                    val baseKey = storedOrig ?: curStr
+                    val translated = SenviaI18nLexiconAndPhonemes.translateUiText(langCode, baseKey, dict)
+                    if (translated != null) {
+                        if (storedOrig == null) v.setTag(TAG_ORIG_TEXT, curStr)
+                        if (curStr != translated) v.text = translated
+                    }
                 }
             }
         }

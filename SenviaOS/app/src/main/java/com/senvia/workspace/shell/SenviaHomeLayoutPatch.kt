@@ -1106,7 +1106,7 @@ class SimpleShellHomeView(
             SenviaPreferences.setShellHomeMode(hostActivity, SenviaPreferences.HOME_MODE_CANOPY)
             onSwitchToCanopy?.invoke()
         }
-        configureHeaderPill(cfgHeaderBtn, "⚙ Cfg") {
+        configureHeaderPill(cfgHeaderBtn, "⚙ Config") {
             onOpenSettings?.invoke()
         }
         topBar.addView(addHeaderBtn)
@@ -1233,6 +1233,10 @@ class SimpleShellHomeView(
         styleTopPill(addHeaderBtn, SenviaUiChrome.PRIMARY_CYAN)
         styleTopPill(canopyHeaderBtn, SenviaUiChrome.ACCENT_GOLD)
         styleTopPill(cfgHeaderBtn, SenviaUiChrome.BORDER_TEAL)
+        val langCode = com.senvia.workspace.config.SenviaLocaleManager.effectiveLanguageCode(hostActivity)
+        addHeaderBtn.text = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(langCode, "+ Add App") ?: "+ Add App"
+        canopyHeaderBtn.text = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(langCode, "⊞ Canopy") ?: "⊞ Canopy"
+        cfgHeaderBtn.text = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(langCode, "⚙ Config") ?: "⚙ Config"
 
         val entries = SenviaPreferences.listSimpleHomeApps(hostActivity)
         val cachedLaunchables = SenviaPackageCache.peekLaunchables()
@@ -1430,7 +1434,7 @@ class SimpleShellHomeView(
                     layoutParams = LayoutParams(iconSide, iconSide)
                 })
                 addTile.addView(TextView(hostActivity).apply {
-                    text = "Add App"
+                    text = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(langCode, "Add App") ?: "Add App"
                     typeface = tf
                     textSize = 10.6f * fs
                     gravity = Gravity.CENTER
@@ -1473,13 +1477,13 @@ class SimpleShellHomeView(
                 setOnClickListener { onClick() }
             })
         }
-        addDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
-        addDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
-        addDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) {
+        addDockBtn(com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.localizeNavTab(langCode, "keypad", "Phone"), SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
+        addDockBtn(com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.localizeNavTab(langCode, "webui", "Sentia"), SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
+        addDockBtn(com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.localizeNavTab(langCode, "nav", "🧭 Nav"), SenviaUiChrome.ACCENT_GOLD) {
             SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, dockRow)
         }
-        addDockBtn("All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
-        addDockBtn("Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }
+        addDockBtn(com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(langCode, "All Apps") ?: "All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
+        addDockBtn(com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(langCode, "Theme") ?: "Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }
         invalidate()
     }
 

@@ -718,6 +718,11 @@ class SenviaHomeActivity : Activity() {
             )
         }
         SenviaQuickNavAndAdbStream.handleIncomingIntent(this, intent)
+        if (!intent.hasExtra(SenviaQuickNavAndAdbStream.EXTRA_NAV) &&
+            !intent.hasExtra(SenviaQuickNavAndAdbStream.EXTRA_CMD)
+        ) {
+            mainHandler.post { com.senvia.workspace.audio.PotosBiometricVisorOverlay.maybeRunColdBootCeremony(this) }
+        }
     }
 
     private fun copyCalculatorResultToClipboard() {

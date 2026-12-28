@@ -236,7 +236,7 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             layoutParams = LayoutParams(0, 1, 1f)
         }
         topTransportRow.addView(spacer)
-        topTransportRow.addView(miniBtn("Clear Track", tf) {
+        topTransportRow.addView(miniBtn("Clr Track", tf) {
             EngineEarMidiEngine.clearTrackAllPages(selectedVoice)
             val clearedName = if (selectedVoice == EngineEarMidiEngine.TRACK_SYNTH_MELODY) {
                 EngineEarMidiEngine.SYNTH_LAYER_LABELS[EngineEarMidiEngine.activeSynthLayer]
@@ -251,7 +251,7 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             keyboardView.invalidate()
             cutoffLaneView.invalidate()
         })
-        topTransportRow.addView(miniBtn("Clear All", tf) {
+        topTransportRow.addView(miniBtn("Clr All", tf) {
             EngineEarMidiEngine.clearAllTracksAllPages(clearDrums = true, clearMelody = true)
             Toast.makeText(context, "Cleared all Drum & Melody tracks across all pages", Toast.LENGTH_SHORT).show()
             refreshLayerMixer()
@@ -591,15 +591,23 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
                                 }
                                 if (EngineEarMidiEngine.liveRecordScope != EngineEarMidiEngine.LiveRecordScope.OFF) {
                                     EngineEarMidiEngine.recordLiveDrumHit(vIdx, vel)
-                                    syncPlayButtonLabels(EngineEarMidiEngine.seqPlaying)
                                 }
+                                val voiceChanged = (selectedVoice != vIdx)
                                 selectedVoice = vIdx
-                                syncFxSlidersFromEngine()
-                                updateTrackHeader()
-                                onActivated()
-                                refreshDrumPads(-1)
-                                refreshSteps(-1)
-                                v.postDelayed({ if (v.isAttachedToWindow) refreshDrumPads(-1) }, 155L)
+                                v.post {
+                                    if (!v.isAttachedToWindow) return@post
+                                    if (EngineEarMidiEngine.liveRecordScope != EngineEarMidiEngine.LiveRecordScope.OFF) {
+                                        syncPlayButtonLabels(EngineEarMidiEngine.seqPlaying)
+                                    }
+                                    if (voiceChanged) {
+                                        syncFxSlidersFromEngine()
+                                        updateTrackHeader()
+                                        refreshSteps(-1)
+                                    }
+                                    onActivated()
+                                    refreshDrumPads(-1)
+                                }
+                                v.postDelayed({ if (v.isAttachedToWindow) refreshDrumPads(-1) }, 145L)
                                 true
                             }
                             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {

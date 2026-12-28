@@ -1405,12 +1405,13 @@ object SentiaPanoramicSystemHeart {
                     accent = uAcc,
                 )
 
-                // ================= PANEL 3 (RIGHT): HEALTHY SYSTEM HEART =================
+                // ================= PANEL 3 (RIGHT): HEALTHY SYSTEM HEART (POTOS KURAMOTO SYNC) =================
                 val sAcc = sys.state.accentArgb
                 drawPaneFrame(canvas, xSys, paneTop, xSys + paneW, paneBot, sAcc)
-                val phase = 2f * Math.PI.toFloat() * animSec * sys.state.beatHz
-                val sinP = kotlin.math.max(0f, kotlin.math.sin(phase))
-                val pulse = sinP * sinP * sinP * sinP * sinP * sinP
+                val potosArr = PotosBiometricEngine.effectiveHeartState(ctx)
+                val syncBpm = potosArr[1]
+                val pulse = potosArr[2].coerceIn(0f, 1.15f)
+                val effBeatHz = (syncBpm / 60f).coerceIn(0.6f, 2.8f)
                 val heartScale = 0.87f + 0.13f * pulse
                 val hCx = xSys + paneW * 0.5f
                 val hTop = envTopY + 1f * d
@@ -1458,7 +1459,7 @@ object SentiaPanoramicSystemHeart {
                 var prevX = ecgLeft; var prevY = ecgY
                 for (si in 1..steps) {
                     val f = si.toFloat() / steps.toFloat()
-                    val tWave = ((f - (animSec * sys.state.beatHz * 0.55f)) % 1f + 1f) % 1f
+                    val tWave = ((f - (animSec * effBeatHz * 0.55f)) % 1f + 1f) % 1f
                     val spike = when {
                         tWave in 0.44f..0.48f -> 3.6f * d
                         tWave in 0.48f..0.52f -> -9.2f * d * (0.75f + 0.35f * pulse)
@@ -1471,7 +1472,7 @@ object SentiaPanoramicSystemHeart {
                     canvas.drawLine(prevX, prevY, cx, cy, lineP)
                     prevX = cx; prevY = cy
                 }
-                val bpm = (sys.state.beatHz * 60f).toInt()
+                val bpm = syncBpm.toInt()
                 drawPaneHeaderFooter(
                     canvas, xSys, paneTop, xSys + paneW, paneBot,
                     header = "SYS",

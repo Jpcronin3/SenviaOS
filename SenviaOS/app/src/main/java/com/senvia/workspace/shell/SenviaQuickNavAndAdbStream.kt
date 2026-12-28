@@ -93,7 +93,10 @@ object SenviaQuickNavAndAdbStream {
         "apps" to "Installed Apps Launcher",
         "term" to "Senvia Local Terminal",
         "phone" to "Phone Keypad & Dialer",
-        "cfg" to "Settings, Credits & Donate",
+        "potos_visor" to "♥ POTOS Biometric Invocation Visor",
+        "potos_boot" to "♥ Replay POTOS Heartbeat Boot Sync",
+        "config" to "Config — Settings, Language & POTOS",
+        "cfg" to "Config — Settings, Language & POTOS",
     )
 
     private val SPARK_BLOCKS = charArrayOf(' ', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█')
@@ -250,6 +253,42 @@ object SenviaQuickNavAndAdbStream {
             cmd == "vdj_stop" -> {
                 com.senvia.workspace.audio.EngineEarVdjController.stopAllDecks()
                 "vdj_stopped"
+            }
+            cmd == "audio_status" -> {
+                com.senvia.workspace.audio.SenviaMasterBeatClock.formatAudioDiagnosticsText()
+            }
+            cmd == "audio_test_bpm" -> {
+                val fA = File(context.cacheDir, "senvia_test_128bpm.wav")
+                val fB = File(context.cacheDir, "senvia_test_120bpm.wav")
+                com.senvia.workspace.audio.SenviaMasterBeatClock.generateTestBeatWav(fA, 128f, 16f, 44100)
+                com.senvia.workspace.audio.SenviaMasterBeatClock.generateTestBeatWav(fB, 120f, 16f, 44100)
+                com.senvia.workspace.audio.EngineEarVdjController.beatChop.loopBars = 4
+                com.senvia.workspace.audio.EngineEarVdjController.beatChop.loopActiveA = true
+                com.senvia.workspace.audio.EngineEarVdjController.beatChop.loopActiveB = true
+                com.senvia.workspace.audio.EngineEarVdjController.loadLocalFileIntoDeck(context, true, fA) {}
+                com.senvia.workspace.audio.EngineEarVdjController.loadLocalFileIntoDeck(context, false, fB) {}
+                "audio_test_bpm_started:A=128,B=120"
+            }
+            cmd.startsWith("audio_av_sync:") -> {
+                val spec = cmdRaw.trim().substringAfter(':').trim().uppercase(Locale.US)
+                if (spec == "FREE" || spec == "OFF") {
+                    com.senvia.workspace.audio.SenviaMasterBeatClock.avBeatSyncEnabled = false
+                    "av_sync=OFF"
+                } else {
+                    com.senvia.workspace.audio.SenviaMasterBeatClock.avBeatSyncEnabled = true
+                    val div = com.senvia.workspace.audio.AvBeatDivision.values()
+                        .firstOrNull { it.name == spec || it.shortLabel.uppercase(Locale.US) == spec }
+                        ?: com.senvia.workspace.audio.AvBeatDivision.SIXTEENTH_1_16
+                    com.senvia.workspace.audio.SenviaMasterBeatClock.setBeatDivision(div)
+                    "av_sync=ON div=${div.shortLabel} bpm=${com.senvia.workspace.audio.EngineEarMidiEngine.bpm}"
+                }
+            }
+            cmd.startsWith("audio_live_eq:") -> {
+                val parts = cmdRaw.trim().substringAfter(':').split(',')
+                com.senvia.workspace.audio.SenviaLiveAudioEqProcessor.liveLowGainDb = parts.getOrNull(0)?.toFloatOrNull()?.coerceIn(-15f, 15f) ?: 0f
+                com.senvia.workspace.audio.SenviaLiveAudioEqProcessor.liveMidGainDb = parts.getOrNull(1)?.toFloatOrNull()?.coerceIn(-15f, 15f) ?: 0f
+                com.senvia.workspace.audio.SenviaLiveAudioEqProcessor.liveHighGainDb = parts.getOrNull(2)?.toFloatOrNull()?.coerceIn(-15f, 15f) ?: 0f
+                "live_eq=${com.senvia.workspace.audio.SenviaLiveAudioEqProcessor.liveLowGainDb}/${com.senvia.workspace.audio.SenviaLiveAudioEqProcessor.liveMidGainDb}/${com.senvia.workspace.audio.SenviaLiveAudioEqProcessor.liveHighGainDb}"
             }
             cmd.startsWith("cab_live_build:") -> {
                 val arch = cmdRaw.trim().substringAfter(':').trim().ifBlank { "sonoran_desert_adobe_hut" }
@@ -506,6 +545,53 @@ object SenviaQuickNavAndAdbStream {
                 if (context is Activity) showQuickNavDialog(context, SenviaPreferences.activeTypeface(context))
                 "quicknav=OPEN"
             }
+            cmd == "potos_status" -> com.senvia.workspace.audio.PotosBiometricEngine.statusJsonString(context)
+            cmd == "potos_boot" -> {
+                if (context is Activity) com.senvia.workspace.audio.PotosBiometricVisorOverlay.replayBootCeremony(context)
+                com.senvia.workspace.audio.PotosBiometricEngine.statusJsonString(context)
+            }
+            cmd == "potos_visor" -> {
+                if (context is Activity) com.senvia.workspace.audio.PotosBiometricVisorOverlay.openInteractiveVisor(context)
+                com.senvia.workspace.audio.PotosBiometricEngine.statusJsonString(context)
+            }
+            cmd.startsWith("potos_tap_bpm:") -> {
+                val bpm = cmd.removePrefix("potos_tap_bpm:").toFloatOrNull() ?: 64f
+                com.senvia.workspace.audio.PotosBiometricEngine.setSimulatedOrTappedBpm(context, bpm, markAsTactile = true)
+                com.senvia.workspace.audio.PotosBiometricEngine.statusJsonString(context)
+            }
+            cmd.startsWith("potos_consent:") -> {
+                val wire = cmd.removePrefix("potos_consent:").trim()
+                val mode = com.senvia.workspace.audio.PotosBiometricEngine.PotosConsentMode.values()
+                    .firstOrNull { it.wire == wire }
+                    ?: com.senvia.workspace.audio.PotosBiometricEngine.PotosConsentMode.TACTILE_CADENCE_ONLY
+                com.senvia.workspace.audio.PotosBiometricEngine.setConsentMode(context, mode)
+                com.senvia.workspace.audio.PotosBiometricEngine.statusJsonString(context)
+            }
+            cmd == "lang_status" -> {
+                val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
+                val lex = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.lexiconFor(spec.code)
+                "{\"event\":\"lang_status\",\"code\":\"${spec.code}\",\"bcp47\":\"${spec.bcp47Tag}\",\"rtl\":${spec.isRtl},\"senvia\":\"${lex.senviaNative}\",\"sentia\":\"${lex.sentiaNative}\",\"senviaPhoneme\":\"${lex.senviaTtsPhoneme}\",\"sentiaPhoneme\":\"${lex.sentiaTtsPhoneme}\"}"
+            }
+            cmd.startsWith("set_lang:") -> {
+                val langArg = cmdRaw.trim().substringAfter(':').trim()
+                com.senvia.workspace.config.SenviaLocaleManager.setConfiguredLanguage(context, langArg)
+                if (context is Activity) {
+                    com.senvia.workspace.config.SenviaLocaleManager.applyLocaleAndDirectionToActivity(context)
+                    context.window?.decorView?.let { dv ->
+                        com.senvia.workspace.config.SenviaPreferences.applyGlobalTypography(dv, context, forceTraversal = true)
+                    }
+                    context.recreate()
+                }
+                val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
+                "{\"event\":\"set_lang\",\"code\":\"${spec.code}\",\"rtl\":${spec.isRtl},\"native\":\"${spec.nativeName}\"}"
+            }
+            cmd == "tts_brand_preview" -> {
+                val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
+                val lex = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.lexiconFor(spec.code)
+                val text = "${lex.senviaNative} — ${lex.senviaMeaningGloss}. ${lex.sentiaNative} — ${lex.sentiaMeaningGloss}."
+                com.senvia.workspace.audio.SenviaSystemTts.speak(context, text, urgentFlush = true, forceSpeakEvenIfSystemMuted = true)
+                "{\"event\":\"tts_brand_preview\",\"code\":\"${spec.code}\",\"spoken\":\"$text\"}"
+            }
             cmd == "dump_state" -> emitAdbTelemetryFrame(context, "dump_state")
             else -> SenviaAllModulesAdbInspector.tryExecuteModuleCommand(context, cmdRaw) ?: "unknown_cmd:$cmd"
         }
@@ -523,8 +609,8 @@ object SenviaQuickNavAndAdbStream {
         }
         if (route in setOf(
                 "home", "library", "timelines", "audio", "vdj", "midi_walkthrough",
-                "apps", "term", "phone", "sentia", "files", "guard", "cfg",
-                "cluster", "nas", "obd", "obd_dtc",
+                "apps", "term", "phone", "sentia", "files", "guard", "cfg", "config",
+                "cluster", "nas", "obd", "obd_dtc", "potos_visor", "potos_boot",
             )
         ) {
             SenviaSimulatorsStudioOverlay.closeOverlayIfOpen(activity)
@@ -659,7 +745,9 @@ object SenviaQuickNavAndAdbStream {
             "sentia" -> SenviaNavigation.switchToTab(activity, SenviaWebUiActivity::class.java)
             "files" -> SenviaNavigation.switchToTab(activity, SenviaFilesActivity::class.java)
             "guard" -> SenviaNavigation.switchToTab(activity, SenviaFirewallActivity::class.java)
-            "cfg" -> SenviaNavigation.switchToTab(activity, SenviaConfigActivity::class.java)
+            "potos_visor" -> com.senvia.workspace.audio.PotosBiometricVisorOverlay.openInteractiveVisor(activity)
+            "potos_boot" -> com.senvia.workspace.audio.PotosBiometricVisorOverlay.replayBootCeremony(activity)
+            "cfg", "config" -> SenviaNavigation.switchToTab(activity, SenviaConfigActivity::class.java)
             else -> Toast.makeText(activity, "Unknown QuickNav route: $route", Toast.LENGTH_SHORT).show()
         }
         emitAdbTelemetryFrame(activity, "nav:$route")
@@ -806,7 +894,8 @@ object SenviaQuickNavAndAdbStream {
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🛡 Guard Firewall & Audit" }, closeOnSelect = true) { dispatchRoute(activity, "guard") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🚗 OBD-II Cockpit & DTC" }, closeOnSelect = true) { dispatchRoute(activity, "obd") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🌐 Cluster Mesh & NAS" }, closeOnSelect = true) { dispatchRoute(activity, "cluster") },
-                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚙ Settings, Language & Donate" }, closeOnSelect = true) { dispatchRoute(activity, "cfg") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "♥ POTOS Biometric Visor" }, accentArgb = 0xFFFF4D6D.toInt(), closeOnSelect = true) { dispatchRoute(activity, "potos_visor") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚙ Config, Language & Donate" }, closeOnSelect = true) { dispatchRoute(activity, "config") },
                 ),
             ),
             com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxCategory(

@@ -81,6 +81,7 @@ class SenviaRenderer(private val appContext: Context? = null) {
     private var lastRenderedBatThreads: Int = -1
     private var lastRenderedNatureMod: Boolean = false
     private var lastRenderedSoftSpecs: Boolean = false
+    private var lastRenderedLangCode: String = "en"
 
     var lastInvalidation: Invalidation = Invalidation(false, SenviaReason.NONE, 0L, 0L)
         private set
@@ -164,8 +165,12 @@ class SenviaRenderer(private val appContext: Context? = null) {
         }
         val natureActive = appContext?.let { SenviaPreferences.natureModifierEnabled(it) } ?: false
         val softSpecsActive = appContext?.let { SenviaPreferences.softHomeSpecsDisplay(it) } ?: false
-        if (natureActive != lastRenderedNatureMod || softSpecsActive != lastRenderedSoftSpecs) {
+        val curLang = appContext?.let { com.senvia.workspace.config.SenviaLocaleManager.effectiveLanguageCode(it) } ?: "en"
+        if (natureActive != lastRenderedNatureMod || softSpecsActive != lastRenderedSoftSpecs || curLang != lastRenderedLangCode) {
             mask = mask or SenviaReason.CONFIG or SenviaReason.FORCE_REDRAW
+            if (curLang != lastRenderedLangCode) {
+                baseGeneration = -1L
+            }
         } else if (natureActive && (extraReasons and SenviaReason.IDLE_TICK) != 0) {
             mask = mask or SenviaReason.IDLE_TICK
         }
@@ -251,10 +256,12 @@ class SenviaRenderer(private val appContext: Context? = null) {
         val loDy = if (isLand) LAND_RIGHT_DY else 0f
 
         // 1. Render Upper Deck (Portrait top / Landscape Left Cockpit Pane: Hex Core + 8 Launcher Tiles)
+        val langCodeNow = appContext?.let { com.senvia.workspace.config.SenviaLocaleManager.effectiveLanguageCode(it) } ?: "en"
         canvas.save()
         canvas.translate(upDx, upDy)
         for (node in snapshot.nodes) {
             if (node.radius > 0f || node.bounds.top < LOWER_DECK_TOP_Y) {
+                node.activeUiLangCode = langCodeNow
                 node.draw(
                     canvas = canvas,
                     telemetry = telemetry,
@@ -284,6 +291,7 @@ class SenviaRenderer(private val appContext: Context? = null) {
             canvas.translate(loDx, loDy - SLIDE_SPAN_Y * eased)
             for (node in snapshot.nodes) {
                 if (node.radius <= 0f && node.bounds.top >= LOWER_DECK_TOP_Y) {
+                    node.activeUiLangCode = langCodeNow
                     drawNodeCardFrame(canvas, node.bounds, node.type == SenviaNodeType.LAUNCHER, cornerR, theme)
                     node.draw(
                         canvas = canvas,
@@ -331,6 +339,7 @@ class SenviaRenderer(private val appContext: Context? = null) {
         val isDuskTheme = appContext?.let { SenviaPreferences.themePreset(it) == SenviaThemePreset.AFTER_DUSK } ?: false
         lastRenderedNatureMod = natureOn
         lastRenderedSoftSpecs = softSpecsOn
+        lastRenderedLangCode = appContext?.let { com.senvia.workspace.config.SenviaLocaleManager.effectiveLanguageCode(it) } ?: "en"
         if (natureOn) {
             val flStyle = appContext?.let { SenviaPreferences.natureFlowerStyle(it) } ?: SenviaPreferences.FLOWER_STYLE_WILDFLOWER
             val bCount = appContext?.let {

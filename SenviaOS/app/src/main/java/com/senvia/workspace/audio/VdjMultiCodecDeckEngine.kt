@@ -67,6 +67,9 @@ class Vdj3BandIsolatorDsp(private val sampleRate: Int = 44100) {
 
     private var lastLow = -1f; private var lastMid = -1f; private var lastHigh = -1f
 
+    private var spectrumDecimator: Int = 0
+    private var monoProbeBuf: ShortArray = ShortArray(1024)
+
     @Volatile var latestRms01: Float = 0f
         private set
     val latestBands16: IntArray = IntArray(16)
@@ -176,16 +179,35 @@ class Vdj3BandIsolatorDsp(private val sampleRate: Int = 44100) {
         }
         val frames = max(1, n / step).toDouble()
         latestRms01 = (sqrt(sumSq / frames) * 2.1).toFloat().coerceIn(0f, 1f)
-        val bEnergy = (sqrt(lowAcc / frames) * 2.4).toFloat().coerceIn(0f, 1f)
-        val mEnergy = ((midAcc / frames) * 2.6).toFloat().coerceIn(0f, 1f)
-        val hEnergy = (sqrt(highAcc / frames) * 2.8).toFloat().coerceIn(0f, 1f)
-        for (b in 0 until 16) {
-            val v = when {
-                b < 4 -> bEnergy * (1.0f - b * 0.08f)
-                b < 11 -> mEnergy * (0.95f - abs(b - 7) * 0.07f)
-                else -> hEnergy * (0.90f - (b - 11) * 0.08f)
+        if (((spectrumDecimator++) and 3) == 0 && frames >= 64) {
+            val mLen = min(1024, (n / step).coerceAtLeast(1))
+            if (monoProbeBuf.size < mLen) monoProbeBuf = ShortArray(mLen)
+            var mi = 0
+            var pi = 0
+            while (mi < mLen && pi < n) {
+                monoProbeBuf[mi++] = pcm[pi]
+                pi += step
             }
-            latestBands16[b] = (v * effGain * 1000f).roundToInt().coerceIn(0, 1000)
+            SenviaLiveAudioEqProcessor.computeExactBands16(monoProbeBuf, mLen, sampleRate, latestBands16)
+            for (b in 0 until 16) {
+                latestBands16[b] = (latestBands16[b] * effGain).roundToInt().coerceIn(0, 1000)
+            }
+            if (!EngineEarBridge.isCapturing) {
+                SenviaPlaybackSpectrumBus.publishExternalBands16(latestBands16, (latestRms01 * 1000f).roundToInt())
+                EngineEarVdjController.ingest16BandSpectrum(latestBands16)
+            }
+        } else {
+            val bEnergy = (sqrt(lowAcc / frames) * 2.4).toFloat().coerceIn(0f, 1f)
+            val mEnergy = ((midAcc / frames) * 2.6).toFloat().coerceIn(0f, 1f)
+            val hEnergy = (sqrt(highAcc / frames) * 2.8).toFloat().coerceIn(0f, 1f)
+            for (b in 0 until 16) {
+                val v = when {
+                    b < 4 -> bEnergy * (1.0f - b * 0.08f)
+                    b < 11 -> mEnergy * (0.95f - abs(b - 7) * 0.07f)
+                    else -> hEnergy * (0.90f - (b - 11) * 0.08f)
+                }
+                latestBands16[b] = (v * effGain * 1000f).roundToInt().coerceIn(0, 1000)
+            }
         }
     }
 
@@ -203,6 +225,9 @@ object VdjTrackEnvelopeScanner {
         val titleHint: String,
         val detectedBpm: Float?,
         val energyBins256: FloatArray,
+        val firstDownbeatMs: Long = 0L,
+        val bpmConfidence01: Float = 0f,
+        val bpmSourceTag: String = "",
     )
 
     fun scanFast(file: File, onDone: (TrackEnvelopeMeta) -> Unit) {
@@ -210,6 +235,9 @@ object VdjTrackEnvelopeScanner {
             var artFrame: VdjSoftFrame? = null
             var title = ""
             var bpm: Float? = null
+            var firstDownbeatMs = 0L
+            var bpmConf = 0f
+            var bpmSrc = ""
             runCatching {
                 val mmr = MediaMetadataRetriever()
                 mmr.setDataSource(file.absolutePath)
@@ -231,80 +259,174 @@ object VdjTrackEnvelopeScanner {
                 }
                 mmr.release()
             }
+            val hintBpm = VdjAudioBpmDetector.parseBpmHintFromText(title)
+                ?: VdjAudioBpmDetector.parseBpmHintFromText(file.nameWithoutExtension)
+
             val bins = FloatArray(256) { 0.22f }
-            // Fast coarse envelope sampling via MediaExtractor + MediaCodec (first 320 decoded buffers)
-            var ex: MediaExtractor? = null
-            var dec: MediaCodec? = null
-            runCatching {
-                ex = MediaExtractor().apply { setDataSource(file.absolutePath) }
-                val ext = ex!!
-                var aIdx = -1
-                var fmt: MediaFormat? = null
-                for (i in 0 until ext.trackCount) {
-                    val f = ext.getTrackFormat(i)
-                    if (f.getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")) {
-                        aIdx = i; fmt = f; break
-                    }
-                }
-                if (aIdx >= 0 && fmt != null) {
-                    ext.selectTrack(aIdx)
-                    val mime = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
-                    val durUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION).coerceAtLeast(1L) else 1_000_000L
-                    dec = MediaCodec.createDecoderByType(mime).apply {
-                        configure(fmt, null, null, 0)
-                        start()
-                    }
-                    val info = MediaCodec.BufferInfo()
-                    var inEos = false
-                    var iter = 0
-                    val maxIters = 180
-                    while (iter < maxIters) {
-                        iter++
-                        if (!inEos) {
-                            val inIdx = dec!!.dequeueInputBuffer(2_000)
-                            if (inIdx >= 0) {
-                                val ib = dec!!.getInputBuffer(inIdx)
-                                val sz = if (ib != null) ext.readSampleData(ib, 0) else -1
-                                if (sz < 0) {
-                                    dec!!.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                                    inEos = true
-                                } else {
-                                    dec!!.queueInputBuffer(inIdx, 0, sz, ext.sampleTime.coerceAtLeast(0L), 0)
-                                    ext.advance()
+            val extLower = file.extension.lowercase(Locale.US)
+            var analyzedViaPcm = false
+            // Fast direct PCM onset-flux BPM + waveform scan for WAV / AIFF / AU files
+            if (extLower in setOf("wav", "wave", "aif", "aiff", "aifc", "au", "snd")) {
+                runCatching {
+                    UniversalPcmAudioDemuxer(file).use { d ->
+                        val sr = d.sampleRate.coerceIn(8000, 96000)
+                        val ch = d.channels.coerceIn(1, 2)
+                        val durMs = d.durationMs.coerceAtLeast(1000L)
+                        val targetWinSec = 18.0
+                        val startMs = if (durMs > 28_000L) (durMs * 0.15).toLong() else 0L
+                        val downFactor = max(1, sr / 11025)
+                        val effSr = sr / downFactor
+                        val maxMono = (effSr * targetWinSec).toInt().coerceIn(effSr * 4, 240_000)
+                        val mono = ShortArray(maxMono)
+                        var monoPos = 0
+                        d.seekMs(startMs)
+                        var frameIdx = 0
+                        while (monoPos < maxMono) {
+                            val chunk = d.readNextPcm16(8192) ?: break
+                            if (chunk.isEmpty()) break
+                            var i = 0
+                            while (i < chunk.size && monoPos < maxMono) {
+                                if (frameIdx % downFactor == 0) {
+                                    mono[monoPos++] = chunk[i]
                                 }
+                                frameIdx++
+                                i += ch
+                            }
+                            val progressMs = startMs + ((frameIdx.toDouble() / sr.toDouble()) * 1000.0).toLong()
+                            val bIdx = ((progressMs.toDouble() / durMs.toDouble()) * 255.0).toInt().coerceIn(0, 255)
+                            var acc = 0.0
+                            val cCnt = min(256, chunk.size)
+                            for (k in 0 until cCnt) {
+                                val sv = chunk[k] / 32768.0
+                                acc += sv * sv
+                            }
+                            bins[bIdx] = (sqrt(acc / max(1, cCnt)) * 2.4).toFloat().coerceIn(0.05f, 1.0f)
+                        }
+                        if (monoPos >= effSr * 4) {
+                            analyzedViaPcm = true
+                            val res = VdjAudioBpmDetector.detectFromMonoPcm16(mono, monoPos, effSr, startMs)
+                            if (res != null) {
+                                bpm = res.bpm
+                                firstDownbeatMs = res.firstDownbeatMs
+                                bpmConf = res.confidence01
+                                bpmSrc = res.sourceTag
                             }
                         }
-                        val outIdx = dec!!.dequeueOutputBuffer(info, 2_000)
-                        if (outIdx >= 0) {
-                            val ob = dec!!.getOutputBuffer(outIdx)
-                            if (ob != null && info.size >= 4) {
-                                ob.position(info.offset)
-                                ob.limit(info.offset + info.size)
-                                val sb = ob.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
-                                var acc = 0.0
-                                val cnt = min(256, sb.remaining())
-                                for (k in 0 until cnt) {
-                                    val s = sb.get(k) / 32768.0
-                                    acc += s * s
-                                }
-                                val rms = (sqrt(acc / max(1, cnt)) * 2.4).toFloat().coerceIn(0.05f, 1.0f)
-                                val bin = ((info.presentationTimeUs.toDouble() / durUs.toDouble()) * 255.0).toInt().coerceIn(0, 255)
-                                bins[bin] = rms
-                            }
-                            dec!!.releaseOutputBuffer(outIdx, false)
-                            if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
-                        }
-                    }
-                    // Smooth unvisited bins linearly for responsive scrubbing visuals
-                    var lastV = bins[0]
-                    for (i in 1 until 256) {
-                        if (bins[i] == 0.22f) bins[i] = lastV * 0.96f else lastV = bins[i]
                     }
                 }
             }
-            runCatching { dec?.stop(); dec?.release() }
-            runCatching { ex?.release() }
-            onDone(TrackEnvelopeMeta(artFrame, title, bpm, bins))
+
+            // Contiguous mid-track MediaExtractor + MediaCodec decode for MP3/OGG/FLAC/M4A/MP4/MKV/etc.
+            if (!analyzedViaPcm) {
+                var ex: MediaExtractor? = null
+                var dec: MediaCodec? = null
+                runCatching {
+                    ex = MediaExtractor().apply { setDataSource(file.absolutePath) }
+                    val ext = ex!!
+                    var aIdx = -1
+                    var fmt: MediaFormat? = null
+                    for (i in 0 until ext.trackCount) {
+                        val f = ext.getTrackFormat(i)
+                        if (f.getString(MediaFormat.KEY_MIME).orEmpty().startsWith("audio/")) {
+                            aIdx = i; fmt = f; break
+                        }
+                    }
+                    if (aIdx >= 0 && fmt != null) {
+                        ext.selectTrack(aIdx)
+                        val mime = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
+                        val sr = if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE).coerceIn(8000, 96000) else 44100
+                        val ch = if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceIn(1, 2) else 2
+                        val durUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION).coerceAtLeast(1L) else 1_000_000L
+                        val startUs = if (durUs > 28_000_000L) (durUs * 0.15).toLong() else 0L
+                        if (startUs > 0L) ext.seekTo(startUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                        val downFactor = max(1, sr / 11025)
+                        val effSr = sr / downFactor
+                        val maxMono = (effSr * 16.0).toInt().coerceIn(effSr * 4, 200_000)
+                        val mono = ShortArray(maxMono)
+                        var monoPos = 0
+                        var frameIdx = 0
+
+                        dec = MediaCodec.createDecoderByType(mime).apply {
+                            configure(fmt, null, null, 0)
+                            start()
+                        }
+                        val info = MediaCodec.BufferInfo()
+                        var inEos = false
+                        var iter = 0
+                        val maxIters = 1200
+                        while (iter < maxIters && monoPos < maxMono) {
+                            iter++
+                            if (!inEos) {
+                                val inIdx = dec!!.dequeueInputBuffer(2_000)
+                                if (inIdx >= 0) {
+                                    val ib = dec!!.getInputBuffer(inIdx)
+                                    val sz = if (ib != null) ext.readSampleData(ib, 0) else -1
+                                    if (sz < 0) {
+                                        dec!!.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                        inEos = true
+                                    } else {
+                                        dec!!.queueInputBuffer(inIdx, 0, sz, ext.sampleTime.coerceAtLeast(0L), 0)
+                                        ext.advance()
+                                    }
+                                }
+                            }
+                            val outIdx = dec!!.dequeueOutputBuffer(info, 2_000)
+                            if (outIdx >= 0) {
+                                val ob = dec!!.getOutputBuffer(outIdx)
+                                if (ob != null && info.size >= 4) {
+                                    ob.position(info.offset)
+                                    ob.limit(info.offset + info.size)
+                                    val sb = ob.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+                                    val avail = sb.remaining()
+                                    var acc = 0.0
+                                    val cnt = min(256, avail)
+                                    for (k in 0 until cnt) {
+                                        val s = sb.get(k) / 32768.0
+                                        acc += s * s
+                                    }
+                                    val rms = (sqrt(acc / max(1, cnt)) * 2.4).toFloat().coerceIn(0.05f, 1.0f)
+                                    val bin = ((info.presentationTimeUs.toDouble() / durUs.toDouble()) * 255.0).toInt().coerceIn(0, 255)
+                                    bins[bin] = rms
+
+                                    var k = 0
+                                    while (k < avail && monoPos < maxMono) {
+                                        if (frameIdx % downFactor == 0) {
+                                            mono[monoPos++] = sb.get(k)
+                                        }
+                                        frameIdx++
+                                        k += ch
+                                    }
+                                }
+                                dec!!.releaseOutputBuffer(outIdx, false)
+                                if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
+                            }
+                        }
+                        if (monoPos >= effSr * 4) {
+                            val res = VdjAudioBpmDetector.detectFromMonoPcm16(mono, monoPos, effSr, startUs / 1000L)
+                            if (res != null) {
+                                bpm = res.bpm
+                                firstDownbeatMs = res.firstDownbeatMs
+                                bpmConf = res.confidence01
+                                bpmSrc = res.sourceTag
+                            }
+                        }
+                    }
+                }
+                runCatching { dec?.stop(); dec?.release() }
+                runCatching { ex?.release() }
+            }
+
+            // Smooth unvisited envelope bins linearly for responsive scrubbing visuals
+            var lastV = bins[0]
+            for (i in 1 until 256) {
+                if (bins[i] == 0.22f) bins[i] = lastV * 0.96f else lastV = bins[i]
+            }
+            if (bpm == null && hintBpm != null) {
+                bpm = hintBpm
+                bpmConf = 0.72f
+                bpmSrc = "TAG"
+            }
+            onDone(TrackEnvelopeMeta(artFrame, title, bpm, bins, firstDownbeatMs, bpmConf, bpmSrc))
         }, "vdj-env-scan").apply { isDaemon = true; start() }
     }
 }
@@ -324,6 +446,9 @@ class VdjMultiCodecDeckSession(val isDeckA: Boolean) {
     @Volatile var framesDecoded: Long = 0L
     @Volatile var currentEnergy01: Float = 0f
     @Volatile var envelopeBins256: FloatArray? = null
+    @Volatile var detectedTrackBpm: Float? = null
+    @Volatile var detectedDownbeatMs: Long = 0L
+    @Volatile var detectedBpmSource: String = ""
     @Volatile var playbackRate: Float = 1.0f
     @Volatile var gainLinear: Float = 0.85f
     @Volatile var latestBands16: IntArray = IntArray(16)
@@ -396,6 +521,9 @@ class VdjMultiCodecDeckSession(val isDeckA: Boolean) {
         framesDecoded = 0L
         currentPositionMs = 0L
         envelopeBins256 = null
+        detectedTrackBpm = null
+        detectedDownbeatMs = 0L
+        detectedBpmSource = ""
         activeCoverArtFrame = null
         isolatorDsp.reset()
 
@@ -403,6 +531,35 @@ class VdjMultiCodecDeckSession(val isDeckA: Boolean) {
         codecBadge = sig.badge
         val shortName = file.name.take(16)
         loadedTitle = "${if (isDeckA) "A" else "B"} [${sig.badge}]: $shortName"
+
+        VdjTrackEnvelopeScanner.scanFast(file) { meta ->
+            if (sessionGen.get() == gen) {
+                envelopeBins256 = meta.energyBins256
+                if (meta.coverArt != null && !hasVideo) {
+                    activeCoverArtFrame = meta.coverArt
+                    pendingSoftFrame = meta.coverArt
+                }
+                val dBpm = meta.detectedBpm
+                if (dBpm != null && dBpm in 55f..210f) {
+                    detectedTrackBpm = dBpm
+                    detectedDownbeatMs = meta.firstDownbeatMs
+                    detectedBpmSource = meta.bpmSourceTag.ifBlank { "AUTO" }
+                    val strip = currentStrip()
+                    strip.baseBpm = dBpm
+                    strip.phaseOffsetMs = meta.firstDownbeatMs
+                    if (isDeckA) {
+                        EngineEarVdjController.beatChop.loopStartMsA = meta.firstDownbeatMs
+                    } else {
+                        EngineEarVdjController.beatChop.loopStartMsB = meta.firstDownbeatMs
+                    }
+                    if (SenviaMasterBeatClock.vdjToMidiTempoLink && (isDeckA || !EngineEarVdjController.deckSessionA.isLoaded)) {
+                        SenviaMasterBeatClock.syncMidiAndAvToBpm(strip.effectiveBpm)
+                    }
+                    EngineEarVdjController.publishBusState()
+                    EngineEarVdjController.onUiStateChangedListener?.invoke()
+                }
+            }
+        }
 
         when {
             sig.kind == VdjMediaFormatCatalog.ContainerKind.RIFF_AVI -> {
@@ -516,17 +673,6 @@ class VdjMultiCodecDeckSession(val isDeckA: Boolean) {
                 ready.start()
                 if (hasVideo) framesDecoded = 1L
                 onReady("Deck ${if (isDeckA) "A" else "B"} Live [${sig.badge}]: ${file.name}")
-                if (!hasVideo || envelopeBins256 == null) {
-                    VdjTrackEnvelopeScanner.scanFast(file) { meta ->
-                        if (sessionGen.get() == gen) {
-                            envelopeBins256 = meta.energyBins256
-                            if (meta.coverArt != null && !hasVideo) {
-                                activeCoverArtFrame = meta.coverArt
-                                pendingSoftFrame = meta.coverArt
-                            }
-                        }
-                    }
-                }
             }
             player = mp
             mp.prepareAsync()
@@ -1252,8 +1398,10 @@ class VdjMultiCodecDeckSession(val isDeckA: Boolean) {
 
     private fun attachEqualizer(mp: MediaPlayer) {
         runCatching {
+            val sid = mp.audioSessionId
+            if (sid <= 0) return
             equalizer?.release(); equalizer = null
-            equalizer = Equalizer(0, mp.audioSessionId).apply { enabled = true }
+            equalizer = Equalizer(0, sid).apply { enabled = true }
             applyChannelEq()
         }
     }
@@ -1268,8 +1416,15 @@ class VdjMultiCodecDeckSession(val isDeckA: Boolean) {
             val maxMb = range[1].toInt()
             for (b in 0 until bands) {
                 val hz = eq.getCenterFreq(b.toShort()) / 1000
-                val norm = when { hz < 280 -> ch.effectiveLowLevel01(); hz < 2400 -> ch.effectiveMidLevel01(); else -> ch.effectiveHighLevel01() }
-                eq.setBandLevel(b.toShort(), (minMb + (maxMb - minMb) * norm).roundToInt().coerceIn(minMb, maxMb).toShort())
+                val (norm, killed) = when {
+                    hz < 280 -> ch.effectiveLowLevel01() to ch.killLow
+                    hz < 2400 -> ch.effectiveMidLevel01() to ch.killMid
+                    else -> ch.effectiveHighLevel01() to ch.killHigh
+                }
+                eq.setBandLevel(
+                    b.toShort(),
+                    SenviaLiveAudioEqProcessor.mapNormalizedSliderToMillibels(norm, minMb, maxMb, killed),
+                )
             }
         }
     }

@@ -564,13 +564,15 @@ object SenviaSystemTts {
             runCatching {
                 applySelectedVoiceAndProsody(appCtx, engine)
                 val activeSpec = SenviaLocaleManager.activeLanguageSpec(appCtx)
+                val phoneticText = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes
+                    .applyContextualBrandPhonemesForTts(clean, activeSpec.code)
                 val voiceLang = normalizeLanguageCode(engine.voice?.locale?.language.orEmpty())
                 val spoken = when {
-                    activeSpec.code == "yi" && voiceLang == "he" -> transliterateYiddishForHebrewBridge(clean)
-                    activeSpec.code == "am" && voiceLang != "am" -> transliterateEthiopicAmharicForFallback(clean)
-                    activeSpec.code == "el" && voiceLang != "el" -> transliterateGreekForFallback(clean)
-                    activeSpec.code == "uk" && voiceLang !in setOf("uk", "ru") -> transliterateUkrainianCyrillicForFallback(clean)
-                    else -> clean
+                    activeSpec.code == "yi" && voiceLang == "he" -> transliterateYiddishForHebrewBridge(phoneticText)
+                    activeSpec.code == "am" && voiceLang != "am" -> transliterateEthiopicAmharicForFallback(phoneticText)
+                    activeSpec.code == "el" && voiceLang != "el" -> transliterateGreekForFallback(phoneticText)
+                    activeSpec.code == "uk" && voiceLang !in setOf("uk", "ru") -> transliterateUkrainianCyrillicForFallback(phoneticText)
+                    else -> phoneticText
                 }
                 val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
                 val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
@@ -589,13 +591,16 @@ object SenviaSystemTts {
         }
         applySelectedVoiceAndProsody(appCtx, engine)
         val activeSpec = SenviaLocaleManager.activeLanguageSpec(appCtx)
+        val rawWavText = text.ifBlank { activeSpec.ttsReadyGreeting }
+        val phoneticWavText = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes
+            .applyContextualBrandPhonemesForTts(rawWavText, activeSpec.code)
         val outDir = File(Environment.getExternalStorageDirectory(), "Senvia/Media/Audio").apply { mkdirs() }
         val genderSlug = SenviaPreferences.ttsVoiceGender(appCtx).lowercase(Locale.US)
         val langSlug = activeSpec.code.lowercase(Locale.US).replace('-', '_')
         val outFile = File(outDir, "senvia_gtts_${langSlug}_${genderSlug}_${System.currentTimeMillis() / 1000L}.wav")
         val uttId = "senvia_wav_${seq.getAndIncrement()}"
         val res = runCatching {
-            engine.synthesizeToFile(text.ifBlank { activeSpec.ttsReadyGreeting }, Bundle(), outFile, uttId)
+            engine.synthesizeToFile(phoneticWavText, Bundle(), outFile, uttId)
         }.getOrDefault(TextToSpeech.ERROR)
         if (res == TextToSpeech.SUCCESS) {
             mainHandler.postDelayed({ onDone(outFile.takeIf { it.isFile }) }, 900L)

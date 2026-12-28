@@ -2155,4 +2155,200 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Bottom chip must use compact Area label", gsvSrc.contains("flexChip(\"🧭 Area ▾\""))
         assertTrue("Bottom chip must use compact Tools label", gsvSrc.contains("flexChip(\"⚙ Tools ▾\""))
     }
+
+    @Test
+    fun avBeatSyncVdjAutoBpmAndLiveEqSampleRateInvarianceAudit() {
+        // 1. Sample-accurate beat-locked AV Synth period alignment across BPMs & divisions
+        val bpms = listOf(96, 122, 140)
+        for (bpm in bpms) {
+            val base16th = (44100.0 * 60.0) / (bpm.toDouble() * 4.0)
+            for (div in com.senvia.workspace.audio.AvBeatDivision.values()) {
+                val expected = base16th * div.sixteenthsPerTrigger
+                assertEquals(
+                    "AV period mismatch for $div @ $bpm BPM",
+                    expected,
+                    div.periodSamples(44100, bpm),
+                    0.05,
+                )
+            }
+        }
+        assertTrue("AV beat-sync must default ON", com.senvia.workspace.audio.SenviaMasterBeatClock.avBeatSyncEnabled)
+
+        // 2. VDJ onset-flux autocorrelation BPM detector accuracy (+-1.5 BPM across 4 tempos)
+        val tmpDir = java.nio.file.Files.createTempDirectory("senvia_bpm_test").toFile()
+        try {
+            for (targetBpm in listOf(96f, 120f, 128f, 140f)) {
+                val sr = 11025
+                val frames = sr * 16
+                val pcm = ShortArray(frames)
+                val beatSamples = (sr.toDouble() * 60.0 / targetBpm.toDouble())
+                var lfsr = 0xACE1u
+                for (i in 0 until frames) {
+                    val bp = i / beatSamples
+                    val bi = bp.toInt()
+                    val tSec = (bp - bi) * 60.0 / targetBpm.toDouble()
+                    var s = kotlin.math.sin(2.0 * Math.PI * (52.0 * tSec + 2.8 * (1.0 - kotlin.math.exp(-tSec * 28.0)))) * kotlin.math.exp(-tSec * 22.0) * 0.80
+                    if ((bi and 1) == 1 && tSec < 0.12) {
+                        val lsb = lfsr and 1u; lfsr = lfsr shr 1; if (lsb != 0u) lfsr = lfsr xor 0xB400u
+                        val noise = ((lfsr.toInt() and 0xFFFF) / 32768.0) - 1.0
+                        s += noise * kotlin.math.exp(-tSec * 30.0) * 0.38
+                    }
+                    pcm[i] = (s.coerceIn(-0.98, 0.98) * 30000.0).toInt().toShort()
+                }
+                val det = com.senvia.workspace.audio.VdjAudioBpmDetector.detectFromMonoPcm16(pcm, pcm.size, sr)
+                assertTrue("Expected BPM detection for $targetBpm BPM", det != null)
+                assertTrue(
+                    "Detected ${det!!.bpm} BPM too far from $targetBpm BPM (conf=${det.confidence01})",
+                    kotlin.math.abs(det.bpm - targetBpm) <= 1.5f,
+                )
+                assertTrue("Expected confidence > 0.45 for $targetBpm BPM, got ${det.confidence01}", det.confidence01 > 0.45f)
+            }
+            assertEquals(128f, com.senvia.workspace.audio.VdjAudioBpmDetector.parseBpmHintFromText("sunset_groove_128bpm_master") ?: 0f, 0.01f)
+            assertEquals(124f, com.senvia.workspace.audio.VdjAudioBpmDetector.parseBpmHintFromText("124.0") ?: 0f, 0.01f)
+        } finally {
+            tmpDir.deleteRecursively()
+        }
+
+        // 3. Live Audio EQ sample-rate invariance (16 kHz vs 48 kHz) & asymmetric millibel unity
+        val eqProc = com.senvia.workspace.audio.SenviaLiveAudioEqProcessor
+        for ((freqHz, expectedBand) in listOf(260.0 to 3, 3000.0 to 10)) {
+            for (sr in listOf(16000, 48000)) {
+                val pcm = ShortArray(1024) { i ->
+                    (kotlin.math.sin(2.0 * Math.PI * freqHz * i / sr.toDouble()) * 16000.0).toInt().toShort()
+                }
+                val bands = eqProc.computeExactBands16(pcm, pcm.size, sr)
+                var peakIdx = 0
+                for (b in 1 until 16) if (bands[b] > bands[peakIdx]) peakIdx = b
+                assertEquals("Freq $freqHz Hz at $sr Hz must peak on band $expectedBand (got $peakIdx)", expectedBand, peakIdx)
+            }
+        }
+        val unityBuf = ShortArray(512) { i -> (kotlin.math.sin(2.0 * Math.PI * 120.0 * i / 48000.0) * 8000.0).toInt().toShort() }
+        val unityRef = unityBuf.copyOf()
+        eqProc.resetFlat()
+        eqProc.processLivePcm16InPlace(unityBuf, unityBuf.size, 48000)
+        assertTrue("0 dB Live EQ must be bit-exact unity bypass", unityRef.contentEquals(unityBuf))
+
+        val boostBuf = unityRef.copyOf()
+        val cutBuf = unityRef.copyOf()
+        eqProc.liveLowGainDb = 12f
+        eqProc.resetFilterState()
+        eqProc.processLivePcm16InPlace(boostBuf, boostBuf.size, 48000)
+        eqProc.liveLowGainDb = -12f
+        eqProc.resetFilterState()
+        eqProc.processLivePcm16InPlace(cutBuf, cutBuf.size, 48000)
+        eqProc.resetFlat()
+        val boostRms = kotlin.math.sqrt(boostBuf.drop(128).map { (it.toDouble() * it.toDouble()) }.average())
+        val cutRms = kotlin.math.sqrt(cutBuf.drop(128).map { (it.toDouble() * it.toDouble()) }.average())
+        assertTrue("Expected +12dB low boost ($boostRms) >> -12dB cut ($cutRms)", boostRms > cutRms * 3.0)
+
+        assertEquals(0.toShort(), eqProc.mapNormalizedSliderToMillibels(0.50f, -10000, 1500, false))
+        assertEquals((-10000).toShort(), eqProc.mapNormalizedSliderToMillibels(0.50f, -10000, 1500, true))
+
+        // 4. Hard <100 declaration limit & pure-Kotlin check & dual-deck loop grid placement
+        val helperSrc = java.io.File("src/main/java/com/senvia/workspace/audio/SenviaAudioBeatSyncAndBpmEngine.kt").readText()
+        assertFalse("SenviaAudioBeatSyncAndBpmEngine must not import org.json", helperSrc.contains("import org.json."))
+        val declRx = Regex("""\b(class|interface|object|fun)\s+""")
+        val midiStudioDecls = declRx.findAll(java.io.File("src/main/java/com/senvia/workspace/audio/EngineEarMidiStudio.kt").readText()).count()
+        assertTrue("EngineEarMidiStudio.kt exceeded 99 declarations: $midiStudioDecls", midiStudioDecls < 100)
+        val vdjViewSrc = java.io.File("src/main/java/com/senvia/workspace/audio/EngineEarVdjViewsAndRenderer.kt").readText()
+        val decksIdx = vdjViewSrc.indexOf("addView(decksRow)")
+        val gridIdx = vdjViewSrc.indexOf("dualDeckLoopBeatgridView = VdjDualDeckLoopBeatgridView")
+        assertTrue("Dual-deck loop beatgrid must be placed directly BELOW decksRow", decksIdx > 0 && gridIdx > decksIdx)
+    }
+
+    @Test
+    fun potosKuramotoHeartEntrainmentAndConsentGovernanceTest() {
+        val engine = com.senvia.workspace.audio.PotosBiometricEngine
+        val osc = com.senvia.workspace.audio.PotosBiometricEngine.PotosKuramotoHeartEntrainer(
+            initialSystemBpm = 72f,
+            initialTargetUserBpm = 62f,
+            couplingK = 2.4f,
+        )
+        // Step 6 seconds at 50 Hz -> system heart must converge & phase-lock onto user target BPM
+        repeat(300) { osc.step(0.02f) }
+        assertTrue("Expected phaseCoherence01 > 0.90 after 6s Kuramoto coupling (got ${osc.phaseCoherence01})", osc.phaseCoherence01 > 0.90f)
+        assertTrue("Expected systemBpm close to 62 BPM (got ${osc.systemBpm})", kotlin.math.abs(osc.systemBpm - 62f) < 1.5f)
+        assertTrue("Expected realistic dicrotic systole pulse range", osc.systolePulse01 in 0f..1.16f)
+
+        // Tactile tap BPM estimation (4 taps spaced 800ms -> 75 BPM)
+        val oscTap = com.senvia.workspace.audio.PotosBiometricEngine.PotosKuramotoHeartEntrainer()
+        org.junit.Assert.assertNull(oscTap.recordTactilePulseTap(1000L))
+        org.junit.Assert.assertNull(oscTap.recordTactilePulseTap(1800L))
+        val bpm3 = oscTap.recordTactilePulseTap(2600L)
+        org.junit.Assert.assertNotNull("3 taps should estimate BPM", bpm3)
+        assertTrue("800ms interval should estimate ~75 BPM (got $bpm3)", kotlin.math.abs((bpm3 ?: 0f) - 75f) < 0.5f)
+
+        // Verify abstain baseline never reports as live biometric
+        assertFalse(com.senvia.workspace.audio.PotosBiometricEngine.PotosSignalSource.RESTING_COHERENCE_CADENCE.isLiveBiometric)
+        assertTrue(com.senvia.workspace.audio.PotosBiometricEngine.PotosSignalSource.HARDWARE_HEART_SENSOR.isLiveBiometric)
+        assertEquals(6, engine.VISOR_GLYPHS.size)
+        assertEquals(com.senvia.workspace.audio.PotosBiometricEngine.PotosBootStage.SEED_IGNITION, engine.stageForProgress(0.05f))
+        assertEquals(com.senvia.workspace.audio.PotosBiometricEngine.PotosBootStage.BIOMETRIC_ACQUISITION, engine.stageForProgress(0.30f))
+        assertEquals(com.senvia.workspace.audio.PotosBiometricEngine.PotosBootStage.HEARTBEAT_PHASE_SYNC, engine.stageForProgress(0.55f))
+        assertEquals(com.senvia.workspace.audio.PotosBiometricEngine.PotosBootStage.SHIMMERING_GLYPH_INVOCATION, engine.stageForProgress(0.80f))
+        assertEquals(com.senvia.workspace.audio.PotosBiometricEngine.PotosBootStage.VISOR_COHERENT_LOCK, engine.stageForProgress(0.96f))
+
+        val calmLight = engine.evaluatePsychologicalLight(bpm = 104f, coherence01 = 0.6f, isNightHour = false, isDeepFocus = false, isSleeping = false)
+        assertTrue(calmLight.kelvinLabel.contains("2900K"))
+        val duskLight = engine.evaluatePsychologicalLight(bpm = 64f, coherence01 = 0.9f, isNightHour = true, isDeepFocus = false, isSleeping = false)
+        assertTrue(duskLight.kelvinLabel.contains("2200K"))
+        val focusLight = engine.evaluatePsychologicalLight(bpm = 68f, coherence01 = 0.85f, isNightHour = false, isDeepFocus = true, isSleeping = false)
+        assertTrue(focusLight.kelvinLabel.contains("5400K"))
+        val potosSrc = java.io.File("src/main/java/com/senvia/workspace/audio/PotosBiometricBootAndVisor.kt").readText()
+        assertFalse("PotosBiometricBootAndVisor must not import org.json", potosSrc.contains("import org.json."))
+    }
+
+    @Test
+    fun multilanguageHomePagesBrandPhonemesAndConfigSpelledOutTest() {
+        val i18n = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes
+        val allCodes = com.senvia.workspace.config.SenviaLocaleManager.ALL_LANGUAGES.map { it.code }
+        assertEquals("Expected all 33 languages in SenviaLocaleManager", 33, allCodes.size)
+
+        // All 33 languages must have full nav translations and brand phoneme entries
+        for (code in allCodes) {
+            val lex = i18n.BRAND_LEXICON[code]
+            org.junit.Assert.assertNotNull("Missing brand phoneme lexicon for $code", lex)
+            assertTrue("Empty senviaTtsPhoneme for $code", lex!!.senviaTtsPhoneme.isNotBlank())
+            assertTrue("Empty sentiaTtsPhoneme for $code", lex.sentiaTtsPhoneme.isNotBlank())
+            val nav = i18n.EXTRA_NAV_TRANSLATIONS[code]
+            org.junit.Assert.assertNotNull("Missing nav translation map for $code", nav)
+            for (k in listOf("shell", "keypad", "apps", "files", "grove", "terminal", "webui", "audio", "firewall", "config", "sims", "obd", "nav")) {
+                assertTrue("Missing nav key '$k' for lang '$code'", !nav!![k].isNullOrBlank())
+            }
+        }
+
+        // English must spell out "Config" / "CONFIG" (never "Cfg" / "CFG")
+        assertEquals("Config", i18n.localizeNavTab("en", "config", "Cfg"))
+        assertEquals("CONFIG", i18n.localizeHomeCanvasLabelForCode("en", "CFG"))
+        assertEquals("CONFIG", i18n.localizeHomeCanvasLabelForCode("en", "CONFIG"))
+
+        val navBarSrc = java.io.File("src/main/java/com/senvia/workspace/ui/WorkspaceNavBar.kt").readText()
+        val rootJsonSrc = java.io.File("src/main/res/raw/senvia_root.json").readText()
+        val homePatchSrc = java.io.File("src/main/java/com/senvia/workspace/shell/SenviaHomeLayoutPatch.kt").readText()
+        assertFalse("WorkspaceNavBar must not contain \"Cfg\"", navBarSrc.contains("\"Cfg\""))
+        assertTrue("WorkspaceNavBar must spell \"Config\"", navBarSrc.contains("\"Config\""))
+        assertFalse("senvia_root.json must not contain \"CFG\"", rootJsonSrc.contains("\"CFG\""))
+        assertTrue("senvia_root.json must spell \"CONFIG\"", rootJsonSrc.contains("\"CONFIG\""))
+        assertFalse("SimpleShellHomeView must not contain \"⚙ Cfg\"", homePatchSrc.contains("⚙ Cfg"))
+
+        // Within-page & emoji-prefixed translation checks across LTR and RTL
+        assertEquals("הגדרות", i18n.localizeNavTab("he", "config", "Config"))
+        assertEquals("⚙ הגדרות", i18n.translateUiText("he", "⚙ Config"))
+        assertEquals("Config", i18n.localizeNavTab("es", "config", "Config"))
+        assertEquals("▸ Expandir todo", i18n.translateUiText("es", "▸ Expand All"))
+        assertEquals("Ρυθμ", i18n.localizeNavTab("el", "config", "Config"))
+        assertEquals("Налаш", i18n.localizeNavTab("uk", "config", "Config"))
+
+        // Contextual brand phoneme replacements must preserve dotted package IDs & file paths!
+        val enPh = i18n.applyContextualBrandPhonemesForTts("Welcome to Senvia and Sentia inside com.senvia.workspace at /sdcard/Senvia/Config", "en")
+        assertTrue("Standalone Senvia must become Sen-vee-ah: $enPh", enPh.contains("Sen-vee-ah"))
+        assertTrue("Standalone Sentia must become Sen-tee-ah: $enPh", enPh.contains("Sen-tee-ah"))
+        assertTrue("Package ID must stay untouched: $enPh", enPh.contains("com.senvia.workspace"))
+        assertTrue("File path must stay untouched: $enPh", enPh.contains("/sdcard/Senvia/Config"))
+
+        val hePh = i18n.applyContextualBrandPhonemesForTts("Senvia and Sentia", "he")
+        assertTrue("Hebrew phoneme replacement failed: $hePh", hePh.contains("סֶנְוִיה") && hePh.contains("סֶנְטִיָה"))
+        assertEquals("סנביה", i18n.adaptUiBrandTokens("Senvia", "he"))
+        assertEquals("סנטיה", i18n.adaptUiBrandTokens("Sentia", "he"))
+    }
 }

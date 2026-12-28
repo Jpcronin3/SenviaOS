@@ -1108,11 +1108,14 @@ object EngineEarVdjController {
         // When 2x16 remix loop is active, lift the crossfader floor slightly so both A & B beat chops punch cleanly
         val effXfA = if (beatChop.remixLoopActive) max(xfA, 0.72f) else xfA
         val effXfB = if (beatChop.remixLoopActive) max(xfB, 0.72f) else xfB
+        val useBroadbandEq = (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB)
+        val eqFactorA = if (useBroadbandEq) channelA.broadbandEqFactor() else 1.0f
+        val eqFactorB = if (useBroadbandEq) channelB.broadbandEqFactor() else 1.0f
         val gA = if (channelA.cutoffSwitchActive || chopA <= 0.01f) 0f else {
-            (masterOutputGain01 * effXfA * channelA.gainFader01 * channelA.broadbandEqFactor() * gate * chopA).coerceIn(0f, 1f)
+            (masterOutputGain01 * effXfA * channelA.gainFader01 * eqFactorA * gate * chopA).coerceIn(0f, 1f)
         }
         val gB = if (channelB.cutoffSwitchActive || chopB <= 0.01f) 0f else {
-            (masterOutputGain01 * effXfB * channelB.gainFader01 * channelB.broadbandEqFactor() * gate * chopB).coerceIn(0f, 1f)
+            (masterOutputGain01 * effXfB * channelB.gainFader01 * eqFactorB * gate * chopB).coerceIn(0f, 1f)
         }
         return gA to gB
     }

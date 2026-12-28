@@ -71,7 +71,36 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove library timelines atlas sentia_mind cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    echo "home grove library timelines atlas sentia_mind cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone potos_visor potos_boot config cfg"
+    ;;
+  potos)
+    sub="${2:-status}"
+    arg="${3:-}"
+    case "$sub" in
+      status|boot|visor) run_json_cmd "potos_${sub}" 1.0 ;;
+      tap_bpm) run_json_cmd "potos_tap_bpm:${arg:-64}" 1.0 ;;
+      consent) run_json_cmd "potos_consent:${arg:-tactile_cadence_only}" 1.0 ;;
+      *) echo "Usage: $0 potos {status|boot|visor|tap_bpm <bpm>|consent <mode>}" >&2; exit 1 ;;
+    esac
+    ;;
+  lang)
+    sub="${2:-status}"
+    case "$sub" in
+      status) run_json_cmd "lang_status" 1.0 ;;
+      phonemes) run_json_cmd "tts_brand_preview" 1.0 ;;
+      *) run_json_cmd "set_lang:${sub}" 1.4 ;;
+    esac
+    ;;
+  timelapse)
+    frames="${2:-6}"
+    interval_ms="${3:-220}"
+    out_dir="${4:-/tmp/senvia_timelapse}"
+    trigger_cmd="${5:-}"
+    args=(--frames "$frames" --interval-ms "$interval_ms" --out-dir "$out_dir")
+    if [[ -n "$trigger_cmd" ]]; then
+      args+=(--trigger-cmd "$trigger_cmd")
+    fi
+    python3 "$(dirname "$0")/senvia_adb_timelapse.py" "${args[@]}"
     ;;
   mind)
     sub="${2:-status}"
@@ -202,7 +231,7 @@ case "$action" in
     esac
     ;;
   *)
-    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|guard|obd|abstain|cab|circuit|masters} ..." >&2
+    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters} ..." >&2
     exit 1
     ;;
 esac

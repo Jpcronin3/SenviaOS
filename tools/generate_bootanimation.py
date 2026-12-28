@@ -489,12 +489,28 @@ def draw_hex_cognitive_core(
     d.polygon(outer_hex, outline=rgba(PRIMARY_CYAN, 0.96 * core_ignite), width=sw(3.2))
     d.polygon(inner_hex, outline=rgba(ACCENT_GOLD, 0.94 * core_ignite), width=sw(2.8))
 
-    pulse_r = r_outer * (0.23 + 0.045 * math.sin(loop_phase * 2.0))
-    d.ellipse([cx - pulse_r, cy - pulse_r, cx + pulse_r, cy + pulse_r], outline=rgba(ACCENT_GOLD, 0.92 * core_ignite), width=sw(2.2))
-    c_gold = max(6.0, w * 0.028 * core_ignite)
-    c_spark = max(3.0, w * 0.011 * core_ignite)
-    d.ellipse([cx - c_gold, cy - c_gold, cx + c_gold, cy + c_gold], fill=rgba(ACCENT_GOLD, core_ignite))
-    d.ellipse([cx - c_spark, cy - c_spark, cx + c_spark, cy + c_spark], fill=rgba(SPARK_CREAM, core_ignite))
+    # POTOS Heartbeat-Synchronized Algebraic Heart & Dual Kuramoto Phase-Entrainment Rings
+    s1 = max(0.0, math.sin(loop_phase)) ** 6
+    s2 = 0.28 * (max(0.0, math.sin(loop_phase - 0.85)) ** 8)
+    cardiac_pulse = min(1.15, s1 + s2)
+    phase_lag = (1.0 - smoothstep(0.0, 1.0, core_ignite)) * 1.45
+    user_ring_r = r_outer * (0.50 + 0.055 * (max(0.0, math.sin(loop_phase + phase_lag)) ** 4))
+    sys_ring_r = r_outer * (0.40 + 0.075 * cardiac_pulse)
+    d.ellipse([cx - user_ring_r, cy - user_ring_r, cx + user_ring_r, cy + user_ring_r], outline=rgba(VINE_EMERALD, 0.72 * core_ignite), width=sw(2.0))
+    d.ellipse([cx - sys_ring_r, cy - sys_ring_r, cx + sys_ring_r, cy + sys_ring_r], outline=rgba((255, 107, 138), (0.68 + 0.30 * cardiac_pulse) * core_ignite), width=sw(2.4))
+
+    heart_r = r_outer * (0.20 + 0.048 * cardiac_pulse)
+    heart_pts = []
+    for k in range(32):
+        t_h = (2.0 * math.pi * k) / 32.0
+        hx = 16.0 * (math.sin(t_h) ** 3)
+        hy = -(13.0 * math.cos(t_h) - 5.0 * math.cos(2.0 * t_h) - 2.0 * math.cos(3.0 * t_h) - math.cos(4.0 * t_h))
+        heart_pts.append((cx + (hx / 17.0) * heart_r, cy + (hy / 17.0) * heart_r))
+    heart_col = (255, 179, 193) if (lock_flash > 0.25 or cardiac_pulse > 0.65) else (255, 77, 109)
+    d.polygon(heart_pts, fill=rgba(heart_col, (0.84 + 0.16 * cardiac_pulse) * core_ignite), outline=rgba(SPARK_CREAM, 0.90 * core_ignite))
+
+    pulse_r = r_outer * (0.28 + 0.045 * cardiac_pulse)
+    d.ellipse([cx - pulse_r, cy - pulse_r, cx + pulse_r, cy + pulse_r], outline=rgba(ACCENT_GOLD, 0.68 * core_ignite), width=sw(1.6))
 
     active_vertex = int(((loop_phase / (2.0 * math.pi)) * 6.0) % 6)
     for i, (vx, vy) in enumerate(outer_hex):
@@ -527,14 +543,15 @@ def draw_so3_horizon_cube_and_subsystems(
     roll_rad: float,
     boot_progress: float,
     lock_flash: float,
+    loop_phase: float = 0.0,
 ):
     if appear <= 0.02:
         return
 
-    pills = ["GROVE", "SENTIA", "EAR", "GUARD", "OBD-II"]
+    pills = ["CORE", "SENTIA", "EAR", "GROVE", "GUARD", "VISOR"]
     pill_y = h * 0.614
-    gap = w * 0.020
-    total_w = w * 0.82
+    gap = w * 0.016
+    total_w = w * 0.88
     pw = (total_w - gap * (len(pills) - 1)) / len(pills)
     ph = h * 0.028
     start_x = (w - total_w) * 0.5
@@ -543,22 +560,24 @@ def draw_so3_horizon_cube_and_subsystems(
     for idx, lbl in enumerate(pills):
         threshold = idx / float(len(pills))
         lit = boot_progress >= threshold
+        shimmer = 0.5 + 0.5 * math.sin(loop_phase * 3.0 - idx * (math.pi / 3.0))
         px0 = start_x + idx * (pw + gap)
         py0 = pill_y - ph * 0.5
-        stroke_c = VINE_EMERALD if (lit and lock_flash > 0.2) else (PRIMARY_CYAN if lit else BORDER_TEAL)
-        fill_c = (14, 44, 50) if lit else (7, 20, 24)
+        base_stroke = VINE_EMERALD if (lit and lock_flash > 0.2) else (PRIMARY_CYAN if lit else BORDER_TEAL)
+        stroke_c = mix_rgb(base_stroke, SPARK_CREAM, 0.45 * shimmer) if lit else BORDER_TEAL
+        fill_c = mix_rgb((10, 34, 42), (24, 68, 76), 0.65 * shimmer) if lit else (7, 20, 24)
         draw.rounded_rectangle(
             [px0, py0, px0 + pw, py0 + ph],
             radius=rad_pill,
-            fill=rgba(fill_c, 0.88 * appear),
-            outline=rgba(stroke_c, (0.95 if lit else 0.45) * appear),
-            width=sw(2.0 if lit else 1.0),
+            fill=rgba(fill_c, (0.82 + 0.16 * shimmer) * appear),
+            outline=rgba(stroke_c, (0.70 + 0.30 * shimmer if lit else 0.45) * appear),
+            width=sw(2.2 if (lit and shimmer > 0.55) else 1.2),
         )
         draw.text(
             (px0 + pw * 0.5, pill_y),
             lbl,
             font=FONT_SMALL,
-            fill=rgba(ACCENT_GOLD if (lit and idx == 4) else (TEXT_ICE if lit else MUTED_SLATE), appear),
+            fill=rgba(ACCENT_GOLD if (lit and idx == 5) else (TEXT_ICE if lit else MUTED_SLATE), appear),
             anchor="mm",
         )
 
@@ -740,6 +759,7 @@ def render_frame(backdrop_rgb: Image.Image, part_idx: int, frame_idx: int, total
         roll_rad=roll,
         boot_progress=boot_prog,
         lock_flash=lock_flash,
+        loop_phase=loop_phase,
     )
 
     raw_rgb = Image.alpha_composite(rgba_canvas, ov).convert("RGB")

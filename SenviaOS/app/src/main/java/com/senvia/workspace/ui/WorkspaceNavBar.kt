@@ -71,7 +71,7 @@ object WorkspaceNavBar {
             Triple("audio", "Audio", SenviaAudioActivity::class.java),
             Triple("terminal", "Term", SenviaTerminalActivity::class.java),
             Triple("firewall", "Guard", SenviaFirewallActivity::class.java),
-            Triple("config", "Cfg", SenviaConfigActivity::class.java),
+            Triple("config", "Config", SenviaConfigActivity::class.java),
         )
 
         fun buildActivityTabBtn(key: String, title: String, cls: Class<out Activity>): Button {
@@ -120,7 +120,7 @@ object WorkspaceNavBar {
         }
         row1.addView(
             Button(activity).apply {
-                text = "🧭Nav"
+                text = SenviaLocaleManager.localizeNavTab(activity, "nav", "🧭Nav")
                 typeface = tf
                 textSize = 8.8f * fs
                 isAllCaps = false
@@ -230,6 +230,24 @@ object WorkspaceNavBar {
                 val rootContent = activity.window?.decorView?.findViewById<android.view.View>(android.R.id.content)
                 if (rootContent != null) {
                     SenviaPreferences.applyGlobalTypography(rootContent, activity, forceTraversal = true)
+                    if (rootContent is android.view.ViewGroup && SenviaLocaleManager.effectiveLanguageCode(activity) != "en") {
+                        var localizeQueued = false
+                        val pendingLocalize = Runnable {
+                            localizeQueued = false
+                            if (SenviaSafeUi.isActivityAlive(activity)) {
+                                SenviaLocaleManager.localizeViewTreeLabels(rootContent, activity)
+                            }
+                        }
+                        rootContent.setOnHierarchyChangeListener(object : android.view.ViewGroup.OnHierarchyChangeListener {
+                            override fun onChildViewAdded(parent: android.view.View?, child: android.view.View?) {
+                                if (!localizeQueued) {
+                                    localizeQueued = true
+                                    rootContent.postDelayed(pendingLocalize, 45L)
+                                }
+                            }
+                            override fun onChildViewRemoved(parent: android.view.View?, child: android.view.View?) = Unit
+                        })
+                    }
                 }
                 SenviaAmbientThemeOverlayView.attachToActivity(activity)
             }

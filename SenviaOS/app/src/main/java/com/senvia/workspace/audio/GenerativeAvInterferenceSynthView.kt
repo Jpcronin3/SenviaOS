@@ -96,8 +96,8 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
     }
 
     companion object {
-        private const val FB_W = 176
-        private const val FB_H = 176
+        private const val FB_W = 136
+        private const val FB_H = 136
         private const val LUT_SIZE = 1024
         private const val LUT_MASK = LUT_SIZE - 1
         private val SIN_LUT = FloatArray(LUT_SIZE) { i ->
@@ -237,6 +237,7 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
     private val fbPixels = IntArray(FB_W * FB_H)
     private val fbBitmap = Bitmap.createBitmap(FB_W, FB_H, Bitmap.Config.ARGB_8888)
     private val srcRect = Rect(0, 0, FB_W, FB_H)
+    private val visCheckRect = Rect()
     private val dstRect = RectF()
     private val bmpPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val hudPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -433,6 +434,12 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 4f || h <= 4f) return
+        if (!isShown || !getGlobalVisibleRect(visCheckRect)) {
+            if (activeRunLoop && isAttachedToWindow && windowVisibility == View.VISIBLE) {
+                postInvalidateDelayed(220L)
+            }
+            return
+        }
 
         val nowNs = System.nanoTime()
         val rawDt = if (lastFrameNs == 0L) 0.0167f else (((nowNs - lastFrameNs).coerceIn(4_000_000L, 65_000_000L)) / 1_000_000_000f)
@@ -512,8 +519,16 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
         smoothChladniM += (tgtM - smoothChladniM) * waveGlide
         smoothChladniN += (tgtN - smoothChladniN) * waveGlide
 
-        val rateScale = (EngineEarMidiEngine.generativeRateHz / 4.50f).coerceIn(0.15f, 3.60f)
+        val beatLocked = SenviaMasterBeatClock.avBeatSyncEnabled
+        val rateScale = if (beatLocked) {
+            (EngineEarMidiEngine.bpm / 120.0f).coerceIn(0.45f, 2.0f)
+        } else {
+            (EngineEarMidiEngine.generativeRateHz / 4.50f).coerceIn(0.15f, 3.60f)
+        }
         val genOrSeqActive = EngineEarMidiEngine.avGenerativeArpPlaying || EngineEarMidiEngine.seqPlaying
+        val beatPulse = if (beatLocked && genOrSeqActive) {
+            (1.0f - (SenviaMasterBeatClock.latestBeatPhase01 * 2.2f).coerceIn(0f, 1f)) * 0.42f
+        } else 0f
         val speedMul = (0.92f + smoothRms * 1.15f + (if (genOrSeqActive) 0.48f else 0f)) * motionPreset.rateScale * rateScale
         if (frameStepperFrozen) {
             // When Freeze is active + Sweep Stutter is engaged, pulse caustic shock rings at the swept grain rate!
@@ -538,7 +553,7 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
             phaseTimeSec += dt * speedMul
             stutterAnchorPhaseSec = phaseTimeSec
         }
-        targetShockAmp = (targetShockAmp * exp(-dt * 3.0f)).coerceAtLeast(smoothRms * 0.45f)
+        targetShockAmp = max(beatPulse, (targetShockAmp * exp(-dt * 3.0f)).coerceAtLeast(smoothRms * 0.45f))
         touchShockAmp += (targetShockAmp - touchShockAmp) * (1f - exp(-dt * 12.0f))
 
         renderInterferenceFramebuffer(
@@ -1119,11 +1134,58 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
                 else -> "PAN: R$pct"
             }
         }
-        fun formatRateLabel(): String {
-            val hz = EngineEarMidiEngine.generativeRateHz.coerceIn(0.50f, 16.00f)
-            val ms = (1000.0 / hz.toDouble()).roundToInt()
-            return java.lang.String.format(java.util.Locale.US, "RATE: %.2f Hz (%d ms)", hz, ms)
+        fun formatRateLabel(): String = SenviaMasterBeatClock.formatAvRateHud(EngineEarMidiEngine.bpm)
+        val beatSyncHdr = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (4 * d).toInt())
         }
+        lateinit var beatSyncToggleBtn: Button
+        lateinit var rateSeekBarRef: SeekBar
+        lateinit var rateReadoutTv: TextView
+        beatSyncToggleBtn = makePill(
+            context,
+            tf,
+            if (SenviaMasterBeatClock.avBeatSyncEnabled) "🔗 Beat Sync: ON" else "⏱ Free Hz Mode",
+            SenviaUiChrome.ACCENT_GOLD,
+            SenviaMasterBeatClock.avBeatSyncEnabled,
+        ) {
+            SenviaMasterBeatClock.avBeatSyncEnabled = !SenviaMasterBeatClock.avBeatSyncEnabled
+            if (SenviaMasterBeatClock.avBeatSyncEnabled) {
+                SenviaMasterBeatClock.setBeatDivision(SenviaMasterBeatClock.avBeatDivision)
+                rateSeekBarRef.max = AvBeatDivision.values().lastIndex
+                rateSeekBarRef.progress = SenviaMasterBeatClock.avBeatDivision.ordinal
+            } else {
+                rateSeekBarRef.max = 310
+                rateSeekBarRef.progress = ((EngineEarMidiEngine.generativeRateHz - 0.50f) * 20f).roundToInt().coerceIn(0, 310)
+            }
+            beatSyncToggleBtn.text = if (SenviaMasterBeatClock.avBeatSyncEnabled) "🔗 Beat Sync: ON" else "⏱ Free Hz Mode"
+            rateReadoutTv.text = formatRateLabel()
+            canvasView.invalidate()
+        }.apply {
+            maxLines = 1
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.15f).apply { rightMargin = (5 * d).toInt() }
+        }
+        val playWithMidiBtn = makePill(context, tf, "▶ +MIDI Beat", SenviaUiChrome.PRIMARY_CYAN, true) {
+            SenviaMasterBeatClock.avBeatSyncEnabled = true
+            SenviaMasterBeatClock.setBeatDivision(SenviaMasterBeatClock.avBeatDivision)
+            EngineEarMidiEngine.ensureStarted(context)
+            if (!EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.startPlayback()
+            EngineEarMidiEngine.startFifthsArpFromAvSynth(context)
+            beatSyncToggleBtn.text = "🔗 Beat Sync: ON"
+            rateSeekBarRef.max = AvBeatDivision.values().lastIndex
+            rateSeekBarRef.progress = SenviaMasterBeatClock.avBeatDivision.ordinal
+            rateReadoutTv.text = formatRateLabel()
+            syncPanelControls()
+            canvasView.triggerPulseBurst()
+        }.apply {
+            maxLines = 1
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.0f)
+        }
+        beatSyncHdr.addView(beatSyncToggleBtn)
+        beatSyncHdr.addView(playWithMidiBtn)
+        mixRateCard.addView(beatSyncHdr)
+
         val panRateHdr = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -1131,13 +1193,13 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
         val panReadoutTv = TextView(context).apply {
             typeface = tf; textSize = 9.6f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
             text = formatPanLabel()
-            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 0.72f)
         }
-        val rateReadoutTv = TextView(context).apply {
-            typeface = tf; textSize = 9.6f; setTextColor(SenviaUiChrome.ACCENT_GOLD)
+        rateReadoutTv = TextView(context).apply {
+            typeface = tf; textSize = 9.4f; setTextColor(SenviaUiChrome.ACCENT_GOLD)
             gravity = Gravity.END
             text = formatRateLabel()
-            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.2f)
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.48f)
         }
         panRateHdr.addView(panReadoutTv)
         panRateHdr.addView(rateReadoutTv)
@@ -1151,7 +1213,7 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
         val panSeekBar = SeekBar(context).apply {
             max = 200
             progress = ((EngineEarMidiEngine.stereoPan + 1.0f) * 100f).roundToInt().coerceIn(0, 200)
-            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = (6 * d).toInt() }
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 0.85f).apply { rightMargin = (6 * d).toInt() }
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, prog: Int, fromUser: Boolean) {
                     if (fromUser) {
@@ -1165,14 +1227,22 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
                 }
             })
         }
-        val rateSeekBar = SeekBar(context).apply {
-            max = 310 // 0.50 Hz .. 16.00 Hz in 0.05 Hz steps (independent of song BPM!)
-            progress = ((EngineEarMidiEngine.generativeRateHz - 0.50f) * 20f).roundToInt().coerceIn(0, 310)
-            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+        rateSeekBarRef = SeekBar(context).apply {
+            max = if (SenviaMasterBeatClock.avBeatSyncEnabled) AvBeatDivision.values().lastIndex else 310
+            progress = if (SenviaMasterBeatClock.avBeatSyncEnabled) {
+                SenviaMasterBeatClock.avBeatDivision.ordinal
+            } else {
+                ((EngineEarMidiEngine.generativeRateHz - 0.50f) * 20f).roundToInt().coerceIn(0, 310)
+            }
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.15f)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(sb: SeekBar?, prog: Int, fromUser: Boolean) {
                     if (fromUser) {
-                        EngineEarMidiEngine.updateGenerativeRateHz(0.50f + prog * 0.05f)
+                        if (SenviaMasterBeatClock.avBeatSyncEnabled) {
+                            SenviaMasterBeatClock.setBeatDivision(AvBeatDivision.fromIndex(prog))
+                        } else {
+                            EngineEarMidiEngine.updateGenerativeRateHz(0.50f + prog * 0.05f)
+                        }
                         rateReadoutTv.text = formatRateLabel()
                     }
                 }
@@ -1183,7 +1253,7 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
             })
         }
         panRateSliders.addView(panSeekBar)
-        panRateSliders.addView(rateSeekBar)
+        panRateSliders.addView(rateSeekBarRef)
         mixRateCard.addView(panRateSliders)
 
         val loopArpRow = LinearLayout(context).apply {

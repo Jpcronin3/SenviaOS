@@ -457,9 +457,15 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
         }
 
         latestMusicGenre = SenviaMusicGenreDetector.analyzeFrame(currentBands)
-        if (!EngineEarBridge.isCapturing && latestMidiScopePeak > 0.002f) {
+        if (EngineEarBridge.isCapturing) {
+            for (wi in 0 until 128) scopeWave[wi] = EngineEarBridge.latestLiveScopeWave128[wi].coerceIn(-1f, 1f)
+            scopePeakAbs = EngineEarBridge.latestLiveScopePeak
+        } else if (latestMidiScopePeak > 0.002f) {
             for (wi in 0 until 128) scopeWave[wi] = latestMidiScopeWave128[wi].coerceIn(-1f, 1f)
             scopePeakAbs = latestMidiScopePeak
+        } else if (EngineEarBridge.latestLiveScopePeak > 0.002f) {
+            for (wi in 0 until 128) scopeWave[wi] = EngineEarBridge.latestLiveScopeWave128[wi].coerceIn(-1f, 1f)
+            scopePeakAbs = EngineEarBridge.latestLiveScopePeak
         }
 
         wfBitmap.getPixels(wfShiftPixels, 0, wfCols, 0, 0, wfCols, wfRows - 1)
@@ -510,7 +516,7 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
         }
 
         val eqTop = 6f * d + bannerH + 5f * d
-        val gutterH = 15f * d
+        val gutterH = 18f * d
         val eqBottom = (h * 0.56f).coerceAtLeast(eqTop + 28f * d)
         val labelBaselineY = eqBottom + 11.2f * d
         val wfTop = (eqBottom + gutterH).coerceAtMost(h - pad - 18f * d)
@@ -580,11 +586,26 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
             canvas.drawPath(wavePath, wavePaint)
             val pkDb = if (scopePeakAbs > 1e-4f) (20.0 * ln(scopePeakAbs.toDouble()) / ln(10.0)).toFloat().coerceIn(-96f, 0f) else -96f
             val bassLimDb = latestMbLowGrDb
-            val scopeLabel = String.format(Locale.US, "SCOPE PK %.1fdB • BASS-LIM %.1fdB", pkDb, bassLimDb)
-            genrePaint.color = if (scopePeakAbs > 0.96f) 0xFFEF4444.toInt() else 0xCC38F8FF.toInt()
+            val scopeLabel = if (EngineEarBridge.isCapturing) {
+                String.format(
+                    Locale.US,
+                    "LIVE %dkHz PK %.1fdB • EQ %+.0f/%+.0f/%+.0f",
+                    EngineEarBridge.recordSampleRateHz / 1000,
+                    pkDb,
+                    SenviaLiveAudioEqProcessor.liveLowGainDb,
+                    SenviaLiveAudioEqProcessor.liveMidGainDb,
+                    SenviaLiveAudioEqProcessor.liveHighGainDb,
+                )
+            } else {
+                String.format(Locale.US, "SCOPE PK %.1fdB • BASS-LIM %.1fdB", pkDb, bassLimDb)
+            }
             val prevAlign = genrePaint.textAlign
+            val pillW = genrePaint.measureText(scopeLabel) + 10f * d
+            tmpRect.set(w - pad - pillW - 3f * d, wfTop + 2f * d, w - pad - 3f * d, wfTop + 15f * d)
+            canvas.drawRoundRect(tmpRect, 4f * d, 4f * d, badgeBgPaint)
+            genrePaint.color = if (scopePeakAbs > 0.96f) 0xFFEF4444.toInt() else 0xEE38F8FF.toInt()
             genrePaint.textAlign = Paint.Align.RIGHT
-            canvas.drawText(scopeLabel, w - pad - 6f * d, wfTop + 10.5f * d, genrePaint)
+            canvas.drawText(scopeLabel, w - pad - 7f * d, wfTop + 12.2f * d, genrePaint)
             genrePaint.textAlign = prevAlign
         }
     }

@@ -231,6 +231,10 @@ object EngineEarBridge {
     @Volatile private var activeWavRaf: RandomAccessFile? = null
     @Volatile private var activeWavFile: File? = null
     @Volatile var recordSampleRateHz: Int = 16000
+    @Volatile var latestLiveScopeWave128: FloatArray = FloatArray(128)
+    @Volatile var latestLiveScopePeak: Float = 0f
+    @Volatile private var activeDirectEarCallback: ((EarSnapshot) -> Unit)? = null
+    private val earSnapshotListeners = CopyOnWriteArrayList<(EarSnapshot) -> Unit>()
     @Volatile private var lastHazardAlertUptimeMs: Long = 0L
 
     @Volatile var latest: EarSnapshot = EarSnapshot()
@@ -760,6 +764,7 @@ object EngineEarBridge {
 
     fun startCapture(context: Context, onUpdate: ((EarSnapshot) -> Unit)? = null): Boolean {
         if (!loaded) return false
+        if (onUpdate != null) activeDirectEarCallback = onUpdate
         if (!capturing.compareAndSet(false, true)) return true
         // Immediately halt any active formant synth track & reset hazard/DC state so Live Mic starts 100% silently!
         stopFormantSpeech()
@@ -773,76 +778,83 @@ object EngineEarBridge {
         listRetainedTemporalClips(appCtx)
 
         Thread({
-            val sr = recordSampleRateHz.coerceIn(16000, 48000)
-            val minBuf = AudioRecord.getMinBufferSize(
-                sr,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-            ).coerceAtLeast(4096)
-
-            val recorder = try {
-                AudioRecord(
-                    MediaRecorder.AudioSource.MIC,
-                    sr,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                    minBuf * 2,
-                )
-            } catch (_: Throwable) {
-                capturing.set(false)
-                return@Thread
-            }
-
-            if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                runCatching { recorder.release() }
-                capturing.set(false)
-                return@Thread
-            }
-
-            val pcm = ShortArray(1024)
-            val pcmLeBytes = ByteArray(2048)
-            var coldMicFramesLeft = 10
             try {
-                recorder.startRecording()
                 val telemetry = runCatching { SenviaWorkspaceRoot.get(appCtx).telemetry }.getOrNull()
                 while (capturing.get()) {
-                    val n = recorder.read(pcm, 0, pcm.size)
-                    if (n > 0) {
-                        val isColdSettle = coldMicFramesLeft > 0
-                        if (isColdSettle) {
-                            coldMicFramesLeft--
-                            // Zero-attenuate initial MEMS ADC DC-step & button-tap transient
-                            for (zi in 0 until n) {
-                                pcm[zi] = ((pcm[zi].toInt() * (10 - coldMicFramesLeft)) / 12).toShort()
-                            }
-                        }
-                        if (passiveTemporalSamplingEnabled) {
-                            pushToPassiveRingBuffer(pcm, n, sr)
-                        }
+                    val sr = recordSampleRateHz.coerceIn(16000, 48000)
+                    val minBuf = AudioRecord.getMinBufferSize(
+                        sr,
+                        AudioFormat.CHANNEL_IN_MONO,
+                        AudioFormat.ENCODING_PCM_16BIT,
+                    ).coerceAtLeast(4096)
 
-                        if (recordingWav.get()) {
-                            val raf = activeWavRaf
-                            if (raf != null) {
-                                var bi = 0
-                                for (idx in 0 until n) {
-                                    val s = pcm[idx].toInt()
-                                    pcmLeBytes[bi++] = (s and 0xFF).toByte()
-                                    pcmLeBytes[bi++] = ((s ushr 8) and 0xFF).toByte()
+                    val recorder = try {
+                        AudioRecord(
+                            MediaRecorder.AudioSource.MIC,
+                            sr,
+                            AudioFormat.CHANNEL_IN_MONO,
+                            AudioFormat.ENCODING_PCM_16BIT,
+                            minBuf * 2,
+                        )
+                    } catch (_: Throwable) {
+                        capturing.set(false)
+                        return@Thread
+                    }
+
+                    if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+                        runCatching { recorder.release() }
+                        capturing.set(false)
+                        return@Thread
+                    }
+
+                    val pcm = ShortArray(1024)
+                    val pcmLeBytes = ByteArray(2048)
+                    var coldMicFramesLeft = 10
+                    try {
+                        recorder.startRecording()
+                        while (capturing.get() && recordSampleRateHz.coerceIn(16000, 48000) == sr) {
+                            val n = recorder.read(pcm, 0, pcm.size)
+                            if (n > 0) {
+                                val isColdSettle = coldMicFramesLeft > 0
+                                if (isColdSettle) {
+                                    coldMicFramesLeft--
+                                    // Zero-attenuate initial MEMS ADC DC-step & button-tap transient
+                                    for (zi in 0 until n) {
+                                        pcm[zi] = ((pcm[zi].toInt() * (10 - coldMicFramesLeft)) / 12).toShort()
+                                    }
                                 }
-                                synchronized(this@EngineEarBridge) {
-                                    if (recordingWav.get()) {
-                                        runCatching {
-                                            raf.write(pcmLeBytes, 0, n * 2)
-                                            recordedPcmBytes.addAndGet((n * 2).toLong())
+                                // Apply zero-latency Live Audio 3-Band EQ before scope, WAV recording & spectrum!
+                                SenviaLiveAudioEqProcessor.processLivePcm16InPlace(pcm, n, sr)
+                                latestLiveScopePeak = SenviaLiveAudioEqProcessor.extractStabilizedWave128(pcm, n, latestLiveScopeWave128)
+                                if (passiveTemporalSamplingEnabled) {
+                                    pushToPassiveRingBuffer(pcm, n, sr)
+                                }
+
+                                if (recordingWav.get()) {
+                                    val raf = activeWavRaf
+                                    if (raf != null) {
+                                        var bi = 0
+                                        for (idx in 0 until n) {
+                                            val s = pcm[idx].toInt()
+                                            pcmLeBytes[bi++] = (s and 0xFF).toByte()
+                                            pcmLeBytes[bi++] = ((s ushr 8) and 0xFF).toByte()
+                                        }
+                                        synchronized(this@EngineEarBridge) {
+                                            if (recordingWav.get()) {
+                                                runCatching {
+                                                    raf.write(pcmLeBytes, 0, n * 2)
+                                                    recordedPcmBytes.addAndGet((n * 2).toLong())
+                                                }
+                                            }
                                         }
                                     }
                                 }
-                            }
-                        }
 
-                        val ext = nativeAnalyzePcmV105(pcm, n)
-                        val b16 = nativeComputeBands16(pcm, n)
-                        val det = nativeEvaluateDeterminism(pcm, n, b16)
+                                val ext = nativeAnalyzePcmV105(pcm, n)
+                                val b16 = runCatching { nativeComputeBands16AtRate(pcm, n, sr) }
+                                    .getOrElse { SenviaLiveAudioEqProcessor.computeExactBands16(pcm, n, sr) }
+                                SenviaPlaybackSpectrumBus.publishExternalBands16(b16, ext[0])
+                                val det = nativeEvaluateDeterminism(pcm, n, b16)
                         val imp = nativeEvaluateImportance(pcm, n, b16, det)
                         val temp = nativeEvaluateTemporalDelta(pcm, n, b16, sr)
                         val mech = nativeEvaluateMechanicSequence(pcm, n, b16, sr)
@@ -1060,14 +1072,23 @@ object EngineEarBridge {
                         if (snap.hazardCode >= 2) {
                             triggerHazardEscalationIfNeeded(appCtx, snap.hazardCode)
                         }
-                        onUpdate?.invoke(snap)
+                        val cb = activeDirectEarCallback
+                        cb?.invoke(snap)
+                        for (ls in earSnapshotListeners) {
+                            if (ls !== cb) runCatching { ls(snap) }
+                        }
+                    }
+                        }
+                    } finally {
+                        runCatching { recorder.stop() }
+                        runCatching { recorder.release() }
                     }
                 }
             } finally {
                 stopWavRecording()
-                runCatching { recorder.stop() }
-                runCatching { recorder.release() }
                 capturing.set(false)
+                latestLiveScopeWave128.fill(0f)
+                latestLiveScopePeak = 0f
                 val idle = EarSnapshot(
                     active = false,
                     hazardCode = latest.hazardCode,
@@ -1076,7 +1097,12 @@ object EngineEarBridge {
                 )
                 latest = idle
                 runCatching { SenviaWorkspaceRoot.get(appCtx).telemetry.updateEngineEarLive(0, idle.hazardCode >= 2) }
-                onUpdate?.invoke(idle)
+                val cb = activeDirectEarCallback
+                activeDirectEarCallback = null
+                cb?.invoke(idle)
+                for (ls in earSnapshotListeners) {
+                    if (ls !== cb) runCatching { ls(idle) }
+                }
             }
         }, "senvia-engine-ear-mic").apply { isDaemon = true; start() }
         return true
@@ -1112,8 +1138,12 @@ object EngineEarBridge {
             return fallbackSnap
         }
 
+        if (!isCapturing) {
+            latestLiveScopePeak = SenviaLiveAudioEqProcessor.extractStabilizedWave128(pcm, length, latestLiveScopeWave128)
+        }
         val ext = nativeAnalyzePcmV105(pcm, length)
-        val nativeB16 = nativeComputeBands16(pcm, length)
+        val nativeB16 = runCatching { nativeComputeBands16AtRate(pcm, length, sampleRateHz) }
+            .getOrElse { SenviaLiveAudioEqProcessor.computeExactBands16(pcm, length, sampleRateHz) }
         val useFftFallback = nativeB16.all { it <= 1 } && fftBands.any { it > 6 }
         val b16 = if (useFftFallback) fftBands else nativeB16
         if (!useFftFallback) {
@@ -1219,6 +1249,14 @@ object EngineEarBridge {
 
     val isSpeakingFormant: Boolean
         get() = activeFormantTrack != null
+
+    fun addEarSnapshotListener(listener: (EarSnapshot) -> Unit) {
+        earSnapshotListeners.addIfAbsent(listener)
+    }
+
+    fun removeEarSnapshotListener(listener: (EarSnapshot) -> Unit) {
+        earSnapshotListeners.remove(listener)
+    }
 
     fun addModulatorListener(listener: ModulatorListener) {
         modulatorListeners.addIfAbsent(listener)
@@ -1424,6 +1462,9 @@ object EngineEarBridge {
 
     @JvmStatic
     external fun nativeComputeBands16(pcm: ShortArray, length: Int): IntArray
+
+    @JvmStatic
+    external fun nativeComputeBands16AtRate(pcm: ShortArray, length: Int, sampleRateHz: Int): IntArray
 
     @JvmStatic
     private external fun nativeEvaluateDeterminism(pcm: ShortArray, length: Int, bands16: IntArray): IntArray
@@ -1794,7 +1835,7 @@ object EngineEarBridge {
             }
             if (loaded) {
                 lastExt = nativeAnalyzePcmV105(pcm, frameLen)
-                lastBands = nativeComputeBands16(pcm, frameLen)
+                lastBands = runCatching { nativeComputeBands16AtRate(pcm, frameLen, sr) }.getOrElse { SenviaLiveAudioEqProcessor.computeExactBands16(pcm, frameLen, sr) }
                 val mech = nativeEvaluateMechanicSequence(pcm, frameLen, lastBands, sr)
                 val rib = nativeFormatPhraseRibbon()
                 lastMechObs = MechanicsTrainedEarEngine.recordNativeMechanicFrame(context, mech, rib)

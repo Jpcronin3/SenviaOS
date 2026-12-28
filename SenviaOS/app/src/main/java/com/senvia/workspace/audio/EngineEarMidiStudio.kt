@@ -263,7 +263,7 @@ object EngineEarMidiEngine {
         }
     }
 
-    internal const val SAMPLE_RATE = 44100
+    internal const val SAMPLE_RATE = 48000
     private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
     internal val running = AtomicBoolean(false)
@@ -530,6 +530,7 @@ object EngineEarMidiEngine {
         }
         publishPatternSnapshot()
         avGenerativeArpPlaying = true
+        wakeMidiDspThreadNow()
         publishBus()
     }
 
@@ -1491,6 +1492,7 @@ object EngineEarMidiEngine {
             saveWorkingBuffersToBank(activeSongBank)
             publishPatternSnapshot()
         }
+        wakeMidiDspThreadNow()
         publishBus()
     }
 
@@ -1551,6 +1553,7 @@ object EngineEarMidiEngine {
         if (active && !wasActive) {
             voiceTriggerPending.set(true)
             sendMidi(0x90, rootMidiNote, 108)
+            wakeMidiDspThreadNow()
         }
         if (!active && wasActive) sendMidi(0x80, rootMidiNote, 0)
         if (active && !formantBypass) {
@@ -1564,10 +1567,13 @@ object EngineEarMidiEngine {
         ensureRenderThreadRunning()
         seqPlaying = !seqPlaying
         if (seqPlaying) {
-            avGenerativeArpPlaying = false
+            if (!SenviaMasterBeatClock.avBeatSyncEnabled) {
+                avGenerativeArpPlaying = false
+            }
             if (!SenviaAudioPlayer.internalSmfFallbackActive && SenviaAudioPlayer.state.playing) {
                 SenviaAudioPlayer.stop()
             }
+            wakeMidiDspThreadNow()
         } else {
             seqNoteGateSamples = 0
             liveSequencerMidiNote = -1
@@ -1578,11 +1584,14 @@ object EngineEarMidiEngine {
 
     fun startPlayback() {
         ensureRenderThreadRunning()
-        avGenerativeArpPlaying = false
+        if (!SenviaMasterBeatClock.avBeatSyncEnabled) {
+            avGenerativeArpPlaying = false
+        }
         if (!SenviaAudioPlayer.internalSmfFallbackActive && SenviaAudioPlayer.state.playing) {
             SenviaAudioPlayer.stop()
         }
         seqPlaying = true
+        wakeMidiDspThreadNow()
         commitCurrentSongState(immediate = false)
         publishBus()
     }
@@ -1673,6 +1682,7 @@ object EngineEarMidiEngine {
         if (SenviaInstrumentPackManager.hasActiveSamplePack()) {
             SenviaInstrumentPackManager.triggerSampledDrumVoice(voiceIdx, v, activeDrumKit)
         }
+        if (userTriggered) wakeMidiDspThreadNow()
         sendMidi(0x99, gmDrumNotes[voiceIdx], (v * 127f).roundToInt())
         if (userTriggered) {
             EngineEarActiveBus.setMidiState(true, "${activeDrumKit.shortTitle} + ${activeInstrument.shortTitle} ($bpm BPM)")
@@ -1805,12 +1815,12 @@ object EngineEarMidiEngine {
     internal val patchMaxLanes = 16
     internal val activeLanePitchSpan = IntArray(patchMaxLanes) { -1 }
     internal val remainingLaneGateSteps = IntArray(patchMaxLanes) { 0 }
-    internal val calibratedLaneEqs = Array(patchMaxLanes) { LaneThreeBandEq(44100f) }
+    internal val calibratedLaneEqs = Array(patchMaxLanes) { LaneThreeBandEq(SAMPLE_RATE.toFloat()) }
     internal val calibratedLaneFxSend = FloatArray(patchMaxLanes) { EngineEarEqTaper.sliderToFxSend(0.35f) }
     internal val leadArticulationSteps = IntArray(128 * 16)
 
-    val spectrumBridge = SystemWideSpectrumBridge(44100)
-    val soundMatcher = ReferenceSoundMatcher(44100)
+    val spectrumBridge = SystemWideSpectrumBridge(SAMPLE_RATE)
+    val soundMatcher = ReferenceSoundMatcher(SAMPLE_RATE)
 
     @Volatile
     var latestMatchedSoundLabel: String = "---"

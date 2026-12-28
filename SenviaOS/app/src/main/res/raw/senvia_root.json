@@ -68,7 +68,7 @@
     {
       "id": "config-panel",
       "type": "launcher",
-      "label": "CFG",
+      "label": "CONFIG",
       "source": "ai.state",
       "x": 528,
       "y": 608,

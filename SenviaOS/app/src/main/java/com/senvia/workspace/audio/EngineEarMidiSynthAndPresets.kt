@@ -68,6 +68,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.locks.LockSupport
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.PI
@@ -93,6 +94,11 @@ internal val latestMidiScopeWave128 = FloatArray(128)
 @Volatile internal var latestMidiScopePeak: Float = 0f
 @Volatile internal var latestMbLowGrDb: Float = 0f
 @Volatile internal var latestAudioUnderrunCount: Int = 0
+@Volatile internal var midiDspThreadRef: Thread? = null
+
+internal fun wakeMidiDspThreadNow() {
+    midiDspThreadRef?.let { LockSupport.unpark(it) }
+}
 
 // Fast lookup tables & Padé rational tanh eliminate ~1.5M Double libm calls/sec inside the DSP thread.
 private val FAST_SIN_4096 = FloatArray(4097) { i -> kotlin.math.sin(2.0 * PI * i / 4096.0).toFloat() }
@@ -1857,6 +1863,10 @@ internal class AudioDspLoopState(sampleRate: Int, synthVoiceCount: Int) {
     var genStepSamples = 0.0
     var genStepCounter = 0
     var genActiveMidi = -1
+    var genSyncTriggerNow = false
+    var genHalfStepFired = false
+    var genBeatTripletIdx = 0
+    var freeBeatPhase01 = 0.0
     var cutoffSvfLp = 0f; var cutoffSvfBp = 0f
     var smoothedCutoffHz = 1800f
     var targetStepCutoffHz = 1800f
@@ -1871,7 +1881,7 @@ internal class AudioDspLoopState(sampleRate: Int, synthVoiceCount: Int) {
     val drumState = DrumSynthState()
     var keyArpSamples = 0.0
     var keyArpStepIdx = 0
-    val stutterMaxLen = 44100
+    val stutterMaxLen = sampleRate
     val stutterBuf = FloatArray(stutterMaxLen)
     var stutterWrite = 0
     var stutterPhase01 = 0f
@@ -1900,7 +1910,7 @@ internal class AudioDspLoopState(sampleRate: Int, synthVoiceCount: Int) {
     var apX4 = 0f; var apY4 = 0f
     var phsFbSample = 0f
     val flgLen = 1024; val flgBuf = FloatArray(flgLen); var flgW = 0; var flgLfo = 0.0
-    val dlyLen = 44100; val dlyBuf = FloatArray(dlyLen); var dlyW = 0; var dlyLp = 0f
+    val dlyLen = sampleRate; val dlyBuf = FloatArray(dlyLen); var dlyW = 0; var dlyLp = 0f
     var stepSamples = 0.0; var stepIdx = 0
     var activeBase16th = 0.0
     var activeKit: DrumKitPreset = DrumKitPreset.KIT_STUDIO
@@ -1921,35 +1931,72 @@ internal class AudioDspLoopState(sampleRate: Int, synthVoiceCount: Int) {
 }
 
 internal fun EngineEarMidiEngine.audioLoop() {
+    midiDspThreadRef = Thread.currentThread()
     var track: AudioTrack? = null
     val ctx = AudioDspLoopState(SAMPLE_RATE, SYNTH_VOICE_COUNT)
     try {
-        val block = 512
-        val minBuf = maxOf(
-            AudioTrack.getMinBufferSize(
-                SAMPLE_RATE,
-                AudioFormat.CHANNEL_OUT_STEREO,
-                AudioFormat.ENCODING_PCM_16BIT,
-            ) * 4,
-            block * 32,
+        val block = 256
+        val hwMinBuf = AudioTrack.getMinBufferSize(
+            SAMPLE_RATE,
+            AudioFormat.CHANNEL_OUT_STEREO,
+            AudioFormat.ENCODING_PCM_16BIT,
+        ).coerceAtLeast(block * 4 * 2)
+        val tierFrames = intArrayOf(1152, 2304, 4800) // 24 ms, 48 ms, 100 ms @ 48 kHz
+        val tierBufBytes = intArrayOf(
+            tierFrames[0] * 4,
+            tierFrames[1] * 4,
+            maxOf(hwMinBuf, tierFrames[2] * 4),
         )
-        val tb = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(SAMPLE_RATE)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                    .build(),
-            )
-            .setBufferSizeInBytes(minBuf)
-        val builtTrack = runCatching { tb.build() }.getOrNull() ?: return
+        var bufferTier = SenviaMasterBeatClock.latestAdaptiveBufferTier.coerceIn(0, 2)
+        fun openLowLatencyTrack(tier: Int): Pair<AudioTrack?, Boolean> {
+            val reqBytes = tierBufBytes[tier.coerceIn(0, 2)]
+            val fmt = AudioFormat.Builder()
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(SAMPLE_RATE)
+                .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                .build()
+            val fastAttrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val lowLat = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                runCatching {
+                    AudioTrack.Builder()
+                        .setAudioAttributes(fastAttrs)
+                        .setAudioFormat(fmt)
+                        .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                        .setBufferSizeInBytes(reqBytes)
+                        .build()
+                }.getOrNull()
+            } else null
+            if (lowLat != null) return lowLat to true
+            val mediaAttrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+            val std = runCatching {
+                AudioTrack.Builder()
+                    .setAudioAttributes(mediaAttrs)
+                    .setAudioFormat(fmt)
+                    .setBufferSizeInBytes(maxOf(hwMinBuf, reqBytes))
+                    .build()
+            }.getOrNull()
+            return std to false
+        }
+
+        val (opened, isLowLat) = openLowLatencyTrack(bufferTier)
+        val builtTrackInit = opened ?: return
+        var builtTrack = builtTrackInit
         track = builtTrack
+        SenviaMasterBeatClock.latestAudioTrackLowLatencyActive = isLowLat
+        SenviaMasterBeatClock.latestAdaptiveBufferTier = bufferTier
+        var initFrames = if (Build.VERSION.SDK_INT >= 23) builtTrack.bufferSizeInFrames else tierFrames[bufferTier]
+        if (Build.VERSION.SDK_INT >= 24) {
+            val applied = runCatching { builtTrack.setBufferSizeInFrames(tierFrames[bufferTier]) }.getOrDefault(-1)
+            if (applied > 0) initFrames = applied
+        }
+        SenviaMasterBeatClock.latestAudioTrackBufferFrames = initFrames
+        SenviaMasterBeatClock.latestTriggerLatencyEstMs = (initFrames * 1000f) / SAMPLE_RATE.toFloat()
 
         val pcmStereo = ShortArray(block * 2)
         val pcm = ShortArray(block)
@@ -1957,6 +2004,8 @@ internal fun EngineEarMidiEngine.audioLoop() {
         var diagWriteErrors = 0
         var idleBlocks = 0
         var trackPausedForIdle = false
+        var prevUnderruns = 0
+        var underrunStreak = 0
 
         builtTrack.play()
         while (running.get()) {
@@ -2005,7 +2054,7 @@ internal fun EngineEarMidiEngine.audioLoop() {
             }
             if (!anyActive) {
                 idleBlocks++
-                if (idleBlocks >= 20) {
+                if (idleBlocks >= 36) {
                     if (!trackPausedForIdle) {
                         runCatching { builtTrack.pause(); builtTrack.flush() }
                         trackPausedForIdle = true
@@ -2018,10 +2067,10 @@ internal fun EngineEarMidiEngine.audioLoop() {
                             seqPlaying = false,
                             rmsDbfs = -96f,
                             peakDbfs = -96f,
-                            blockerSummary = "Idle Auto-Sleep (0% DSP CPU)",
+                            blockerSummary = "Idle Auto-Sleep (<1ms unpark)",
                         )
                     }
-                    try { Thread.sleep(24L) } catch (_: InterruptedException) {}
+                    LockSupport.parkNanos(18_000_000L)
                     continue
                 }
             } else {
@@ -2032,7 +2081,7 @@ internal fun EngineEarMidiEngine.audioLoop() {
                 }
             }
 
-            // Called ~86x/sec with NO try/catch inside -> ART JIT compiles directly into [JIT app cache]!
+            // Called ~172x/sec (5.8 ms block) with NO try/catch inside -> ART JIT compiles cleanly!
             val snap = renderAudioDspBlock(ctx, block, pcmStereo, pcm)
 
             val written = builtTrack.write(pcmStereo, 0, block * 2)
@@ -2041,20 +2090,35 @@ internal fun EngineEarMidiEngine.audioLoop() {
                 break
             }
             if (Build.VERSION.SDK_INT >= 24) {
-                latestAudioUnderrunCount = builtTrack.underrunCount
+                val curUr = builtTrack.underrunCount
+                latestAudioUnderrunCount = curUr
+                if (curUr > prevUnderruns && anyActive) {
+                    underrunStreak++
+                    prevUnderruns = curUr
+                    if (underrunStreak >= 2 && bufferTier < 2) {
+                        underrunStreak = 0
+                        bufferTier++
+                        SenviaMasterBeatClock.latestAdaptiveBufferTier = bufferTier
+                        runCatching { builtTrack.setBufferSizeInFrames(tierFrames[bufferTier]) }.onSuccess { appliedFrames ->
+                            SenviaMasterBeatClock.latestAudioTrackBufferFrames = appliedFrames
+                            SenviaMasterBeatClock.latestTriggerLatencyEstMs = (appliedFrames * 1000f) / SAMPLE_RATE.toFloat()
+                        }
+                    }
+                }
             }
             diagBlockCounter++
-            if (block >= 512) {
+            run {
+                val stride = (block / 128).coerceAtLeast(1)
                 var blkPk = 0f
                 for (wIdx in 0 until 128) {
-                    val sample = pcm[wIdx * 4] / 32768.0f
+                    val sample = pcm[(wIdx * stride).coerceAtMost(block - 1)] / 32768.0f
                     latestMidiScopeWave128[wIdx] = sample
                     val av = kotlin.math.abs(sample)
                     if (av > blkPk) blkPk = av
                 }
                 latestMidiScopePeak = blkPk
             }
-            if ((diagBlockCounter % 8L) == 0L) {
+            if ((diagBlockCounter % 16L) == 0L) {
                 var sumSq = 0.0
                 var peakAbs = 0.0f
                 for (sIdx in 0 until block) {
@@ -2072,7 +2136,7 @@ internal fun EngineEarMidiEngine.audioLoop() {
                     stutterDivision > 0 && ctx.stutterPrimedEnergy <= 0.003f -> "Stutter awaiting input signal"
                     seqPlaying && snap.arpMode == ArpMode.OFF && allSynthLayersEmpty && snap.drumGrid.all { r -> r.none { it } } ->
                         "Empty pattern (enable 5ths Arp)"
-                    seqPlaying || keyboardGate || padGate || rms > 0.002f -> "OK — Streaming Active PCM"
+                    seqPlaying || keyboardGate || padGate || rms > 0.002f -> "OK — Low-Lat (${SenviaMasterBeatClock.latestTriggerLatencyEstMs.roundToInt()}ms)"
                     else -> "Idle / Standby"
                 }
                 val diagSnap = AudioBusDiagnosticsSnapshot(
@@ -2113,6 +2177,7 @@ internal fun EngineEarMidiEngine.audioLoop() {
             }
         }
     } finally {
+        midiDspThreadRef = null
         if (ctx.lastLiveArpMidiNote >= 0) {
             sendMidi(0x80 + ctx.lastLiveArpChannel, ctx.lastLiveArpMidiNote, 0)
         }
@@ -2188,7 +2253,15 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
 
     var snap = currentPatternSnapshot()
     var base16th = (SAMPLE_RATE * 60.0) / (snap.bpm.coerceIn(55, 210) * 4.0)
-    val genPeriodSamples = SAMPLE_RATE.toDouble() / generativeRateHz.coerceIn(0.50f, 16.00f).toDouble()
+    val avBeatSync = SenviaMasterBeatClock.avBeatSyncEnabled
+    val avBeatDiv = SenviaMasterBeatClock.avBeatDivision
+    val genPeriodSamples = if (avBeatSync) {
+        val synced = avBeatDiv.periodSamples(SAMPLE_RATE, snap.bpm)
+        generativeRateHz = avBeatDiv.frequencyHz(snap.bpm).coerceIn(0.50f, 16.00f)
+        synced
+    } else {
+        SAMPLE_RATE.toDouble() / generativeRateHz.coerceIn(0.50f, 16.00f).toDouble()
+    }
     val blockPage = if (seqPlaying && chainAll4Pages) {
         (currentStep.get().coerceIn(0, TOTAL_STEPS - 1) / STEPS_PER_PAGE)
     } else {
@@ -2420,9 +2493,35 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                         }
                     }
                 }
-                // Independent Generative AV Synth Arpeggiator (runs strictly at generativeRateHz, decoupled from song BPM!)
+                // Sample-accurate Beat-Locked Generative AV Synth Arpeggiator
+                // (phase-locked to MIDI sequencer step boundaries when seqPlaying && avBeatSync, or BPM-locked when solo!)
                 if (avGenerativeArpPlaying) {
-                    if (genStepSamples <= 0.0) {
+                    val lockedToSeq = avBeatSync && seqPlaying
+                    var shouldFireGenNow = false
+                    if (lockedToSeq) {
+                        if (ctx.genSyncTriggerNow) {
+                            ctx.genSyncTriggerNow = false
+                            shouldFireGenNow = true
+                            genStepSamples = genPeriodSamples
+                        } else if (avBeatDiv == AvBeatDivision.THIRTYSECOND_1_32 && !ctx.genHalfStepFired && stepSamples <= base16th * 0.5) {
+                            ctx.genHalfStepFired = true
+                            shouldFireGenNow = true
+                        } else if (avBeatDiv == AvBeatDivision.TRIPLET_1_8T) {
+                            genStepSamples -= 1.0
+                            if (genStepSamples <= 0.0 && ctx.genBeatTripletIdx < 2) {
+                                ctx.genBeatTripletIdx++
+                                shouldFireGenNow = true
+                                genStepSamples += genPeriodSamples
+                            }
+                        }
+                    } else {
+                        if (genStepSamples <= 0.0) {
+                            shouldFireGenNow = true
+                            genStepSamples += genPeriodSamples
+                        }
+                        genStepSamples -= 1.0
+                    }
+                    if (shouldFireGenNow) {
                         if (genActiveMidi >= 0) {
                             sendMidi(0x83, genActiveMidi, 0)
                         }
@@ -2436,9 +2535,7 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                             if (!seqPlaying) liveSequencerMidiNote = genNote
                         }
                         genStepCounter++
-                        genStepSamples += genPeriodSamples
                     }
-                    genStepSamples -= 1.0
                     if (genVoiceDsp.gateSamples > 0) {
                         genVoiceDsp.gateSamples--
                         if (genVoiceDsp.gateSamples == 0 && genActiveMidi >= 0) {
@@ -2700,6 +2797,13 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
     ctx.flgW = flgW; ctx.flgLfo = flgLfo
     ctx.dlyW = dlyW; ctx.dlyLp = dlyLp
     ctx.stepSamples = stepSamples; ctx.stepIdx = stepIdx
+    if (seqPlaying) {
+        val frac16 = (1.0 - (stepSamples / base16th.coerceAtLeast(1.0))).coerceIn(0.0, 1.0)
+        SenviaMasterBeatClock.latestBeatPhase01 = (((currentStep.get() % 4) + frac16) / 4.0).toFloat()
+    } else {
+        ctx.freeBeatPhase01 = (ctx.freeBeatPhase01 + (block.toDouble() / (base16th * 4.0).coerceAtLeast(1.0))) % 1.0
+        SenviaMasterBeatClock.latestBeatPhase01 = ctx.freeBeatPhase01.toFloat()
+    }
     return snap
 }
 
@@ -2723,6 +2827,20 @@ private fun EngineEarMidiEngine.advanceSequencerStepOnBoundary(
     }
     currentStep.set(globalStep)
     val curStepSamples = stepDurationSamples(globalStep, base16th)
+    if (avGenerativeArpPlaying && SenviaMasterBeatClock.avBeatSyncEnabled) {
+        val div = SenviaMasterBeatClock.avBeatDivision
+        ctx.genHalfStepFired = false
+        if (div.stepsPerTriggerInt >= 1) {
+            if (globalStep % div.stepsPerTriggerInt == 0) {
+                ctx.genSyncTriggerNow = true
+            }
+        } else if (div == AvBeatDivision.THIRTYSECOND_1_32) {
+            ctx.genSyncTriggerNow = true
+        } else if (div == AvBeatDivision.TRIPLET_1_8T && globalStep % 4 == 0) {
+            ctx.genBeatTripletIdx = 0
+            ctx.genSyncTriggerNow = true
+        }
+    }
 
     for (v in 0 until 8) {
         if (snap.drumGrid[v][globalStep]) {

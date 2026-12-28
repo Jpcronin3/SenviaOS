@@ -1,0 +1,49 @@
+POTOS_BIOMETRICS(7)        SenviaOS Biometric Manual        POTOS_BIOMETRICS(7)
+
+NAME
+    potos_biometrics - POTOS physiological entrainment, invocation visor &
+    adaptive light/sound architecture (Oct 2025 - Mar 2026 lineage)
+
+DESCRIPTION
+    Reconstructs the pre-SenviaOS POTOS human-responsive operating system
+    architecture into five explicit layers:
+
+    1. Human Physiological Input (strictly opt-in & consent-gated)
+       - HARDWARE_HEART_SENSOR : Android Sensor.TYPE_HEART_RATE when granted
+       - ACCEL_MICRO_BCG       : Stationary micro-ballistocardiogram estimate
+       - TACTILE_PULSE_TAP     : User-tapped cardiac cadence (3+ taps)
+       - RESTING_COHERENCE_CADENCE : Honestly labeled 64 BPM baseline
+                                 (never claims a live biological reading)
+
+    2. Interpretation & Consent Layer (UNKNOWN != OPEN)
+       - CONSENTED_LOCAL_SENSORS
+       - TACTILE_CADENCE_ONLY (default)
+       - ABSTAIN_BASELINE_ONLY (UNDETERMINED_ABSTAIN honest fallback)
+       Uses Kuramoto phase entrainment:
+         d(theta_sys)/dt = 2*pi*(bpm_sys/60) + K * sin(theta_user - theta_sys)
+       with dicrotic double-beat envelope for organic cardiac pacing.
+
+    3. HUD: Full-Field Invocation Visor & Shimmering Component Glyphs
+       5-stage continuous state machine:
+         SEED_IGNITION -> BIOMETRIC_ACQUISITION -> HEARTBEAT_PHASE_SYNC
+           -> SHIMMERING_GLYPH_INVOCATION -> VISOR_COHERENT_LOCK
+       Component glyphs: CORE, SENTIA, EAR, GROVE, GUARD, VISOR.
+
+    4. Light: Psychological Adaptive Illumination
+       Maps BPM, phase coherence, occupation, and circadian hour to:
+         2200K CIRCADIAN DUSK | 2900K CALM GROUNDING |
+         4200K HARMONIC COHERENCE | 5400K COGNITIVE CLARITY.
+
+    5. Sound: Harmonic Systole Chime & Contextual Phonemes
+       Optional soft chime (muted during silent/focus/sleep states) plus
+       natural multi-language pronunciation for Senvia and Sentia.
+
+CLOUD ARTIFACT NOTE
+    OneDrive and Google Drive were not mounted locally during the v1.8.4
+    reconstruction, so "Deployment of Full-Field Invocation Visor.pdf"
+    (Oct 25, 2025) was not cached offline. Drop exported files into
+    docs/archive/potos/ or /sdcard/Senvia/Grove/Heritage/Sources/ to index
+    them into Grove FTS4.
+
+SEE ALSO
+    potos_heritage_covenant(7), senvia(1), user_guide(7), engine_ear(1)

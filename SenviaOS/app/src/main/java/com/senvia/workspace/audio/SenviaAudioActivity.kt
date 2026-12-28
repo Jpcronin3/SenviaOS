@@ -143,6 +143,10 @@ class SenviaAudioActivity : Activity() {
         }
     }
 
+    private val earLiveSnapshotUiListener: (EngineEarBridge.EarSnapshot) -> Unit = { snap ->
+        onEarMicFrame(snap)
+    }
+
     private val modulatorUiListener = EngineEarBridge.ModulatorListener { low, mid, high ->
         uiHandler.post {
             if (isUiReadyForUpdates() && ::voiceModulatorView.isInitialized) {
@@ -185,6 +189,7 @@ class SenviaAudioActivity : Activity() {
         uiActive = true
         SentiaMindSharedBus.userState.setForegroundModule("AUDIO")
         voicePreset = SenviaPreferences.ttsVoicePreset(this)
+        EngineEarBridge.addEarSnapshotListener(earLiveSnapshotUiListener)
         EngineEarBridge.addModulatorListener(modulatorUiListener)
         EngineEarMidiEngine.registerSynthSpectrumListener(synthSpectrumUiListener)
         SenviaPlaybackSpectrumBus.addListener(playbackSpectrumUiListener)
@@ -200,6 +205,7 @@ class SenviaAudioActivity : Activity() {
     }
 
     override fun onPause() {
+        EngineEarBridge.removeEarSnapshotListener(earLiveSnapshotUiListener)
         EngineEarBridge.removeModulatorListener(modulatorUiListener)
         EngineEarMidiEngine.unregisterSynthSpectrumListener(synthSpectrumUiListener)
         SenviaPlaybackSpectrumBus.removeListener(playbackSpectrumUiListener)
@@ -212,6 +218,7 @@ class SenviaAudioActivity : Activity() {
 
     override fun onStop() {
         uiActive = false
+        EngineEarBridge.removeEarSnapshotListener(earLiveSnapshotUiListener)
         EngineEarBridge.removeModulatorListener(modulatorUiListener)
         SenviaPlaybackSpectrumBus.removeListener(playbackSpectrumUiListener)
         uiHandler.removeCallbacks(mediaHudTicker)
@@ -221,6 +228,7 @@ class SenviaAudioActivity : Activity() {
 
     override fun onDestroy() {
         uiActive = false
+        EngineEarBridge.removeEarSnapshotListener(earLiveSnapshotUiListener)
         EngineEarBridge.removeModulatorListener(modulatorUiListener)
         uiHandler.removeCallbacksAndMessages(null)
         SenviaVideoPlayerUi.primaryPlayerViewportAttached = false
@@ -533,10 +541,8 @@ class SenviaAudioActivity : Activity() {
         }
         earCard.addView(eqSpectrumView)
 
-        // Certainty Threshold Gate & 7.0s Detection Hold Banner (prevents false positives & brief-flash vanish!)
-        val certHoldBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        // Certainty Threshold Gate & 7.0s Detection Hold Banner (wraps whole pills cleanly on compact widths!)
+        val certHoldBar = com.senvia.workspace.ui.SenviaWrapFlowLayout(this, 5f, 5f).apply {
             setPadding(0, 0, 0, (6 * d).toInt())
         }
         val gateBtn = smallPill(
@@ -643,6 +649,93 @@ class SenviaAudioActivity : Activity() {
         }
         captureRow.addView(recWavBtn)
         earCard.addView(captureRow)
+
+        // Live Audio 3-Band EQ Strip (applies RBJ zero-latency Low/Mid/High shaping to Live Mic + Recorded WAV!)
+        val liveEqBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = SenviaUiChrome.roundedPanel(0xFF06161C.toInt(), SenviaUiChrome.BORDER_TEAL, 11f * d, 1)
+            setPadding((9 * d).toInt(), (6 * d).toInt(), (9 * d).toInt(), (6 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = (6 * d).toInt() }
+        }
+        val liveEqHdr = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val liveEqSummaryTv = TextView(this).apply {
+            typeface = tf; textSize = 9.2f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+            text = String.format(
+                java.util.Locale.US,
+                "LIVE 3-BAND EQ  LO %+.0f • MID %+.0f • HI %+.0f dB",
+                SenviaLiveAudioEqProcessor.liveLowGainDb,
+                SenviaLiveAudioEqProcessor.liveMidGainDb,
+                SenviaLiveAudioEqProcessor.liveHighGainDb,
+            )
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val eqSeekRefs = ArrayList<android.widget.SeekBar>(3)
+        liveEqHdr.addView(liveEqSummaryTv)
+        liveEqHdr.addView(smallPill("0 dB Flat", SenviaUiChrome.BORDER_TEAL, false, tf) {
+            SenviaLiveAudioEqProcessor.resetFlat()
+            for (sb in eqSeekRefs) sb.progress = 15
+            liveEqSummaryTv.text = "LIVE 3-BAND EQ  LO +0 • MID +0 • HI +0 dB"
+            eqSpectrumView.invalidate()
+        })
+        liveEqBox.addView(liveEqHdr)
+        val liveEqSlidersRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val bandMeta = arrayOf(
+            "LO" to SenviaLiveAudioEqProcessor.liveLowGainDb,
+            "MID" to SenviaLiveAudioEqProcessor.liveMidGainDb,
+            "HI" to SenviaLiveAudioEqProcessor.liveHighGainDb,
+        )
+        for ((bIdx, pair) in bandMeta.withIndex()) {
+            val colB = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val bLbl = TextView(this).apply {
+                typeface = tf; textSize = 8.4f; setTextColor(SenviaUiChrome.TEXT_ICE)
+                gravity = Gravity.CENTER_HORIZONTAL
+                text = String.format(java.util.Locale.US, "%s %+.0fdB", pair.first, pair.second)
+            }
+            val sb = android.widget.SeekBar(this).apply {
+                max = 30
+                progress = (pair.second + 15f).roundToInt().coerceIn(0, 30)
+                setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
+                        if (!fromUser) return
+                        val db = (p - 15).toFloat()
+                        when (bIdx) {
+                            0 -> SenviaLiveAudioEqProcessor.liveLowGainDb = db
+                            1 -> SenviaLiveAudioEqProcessor.liveMidGainDb = db
+                            else -> SenviaLiveAudioEqProcessor.liveHighGainDb = db
+                        }
+                        bLbl.text = String.format(java.util.Locale.US, "%s %+.0fdB", pair.first, db)
+                        liveEqSummaryTv.text = String.format(
+                            java.util.Locale.US,
+                            "LIVE 3-BAND EQ  LO %+.0f • MID %+.0f • HI %+.0f dB",
+                            SenviaLiveAudioEqProcessor.liveLowGainDb,
+                            SenviaLiveAudioEqProcessor.liveMidGainDb,
+                            SenviaLiveAudioEqProcessor.liveHighGainDb,
+                        )
+                        if (::eqSpectrumView.isInitialized) eqSpectrumView.invalidate()
+                    }
+                    override fun onStartTrackingTouch(s: android.widget.SeekBar?) = Unit
+                    override fun onStopTrackingTouch(s: android.widget.SeekBar?) = Unit
+                })
+            }
+            eqSeekRefs.add(sb)
+            colB.addView(bLbl)
+            colB.addView(sb)
+            liveEqSlidersRow.addView(colB)
+        }
+        liveEqBox.addView(liveEqSlidersRow)
+        earCard.addView(liveEqBox)
 
         // Inner Collapsible Drawer for Verbose Spectral Reasoning, Sample Rate & Engrams
         val verboseBody = LinearLayout(this).apply {

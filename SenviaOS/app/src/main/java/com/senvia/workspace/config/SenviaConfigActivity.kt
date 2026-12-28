@@ -629,12 +629,21 @@ class SenviaConfigActivity : Activity() {
         quickLangScroll.addView(quickLangRow)
         langCard.addView(quickLangScroll)
 
-        langCard.addView(actionBtn("Choose Human Language (13 Languages: ES/FR/DE/PT/IT • JA/KO/ZH • AR/HI/RU)...", SenviaUiChrome.PRIMARY_CYAN, tf) {
+        langCard.addView(actionBtn("Choose Human Language (${SenviaLocaleManager.ALL_LANGUAGES.size} Languages incl. HE/YI/AR/EL/UK)...", SenviaUiChrome.PRIMARY_CYAN, tf) {
             SenviaLocaleManager.showLanguagePickerDialog(this) { chosen ->
                 SenviaSystemTts.init(this, forceRebind = false)
                 SenviaSystemTts.speak(this, chosen.ttsReadyGreeting, urgentFlush = true, forceSpeakEvenIfSystemMuted = true)
                 renderUi()
             }
+        })
+        val curSpecLex = SenviaI18nLexiconAndPhonemes.lexiconFor(SenviaLocaleManager.effectiveLanguageCode(this))
+        langCard.addView(actionBtn("🔊 Audition Phonemes: ${curSpecLex.senviaNative} (${curSpecLex.senviaTtsPhoneme}) / ${curSpecLex.sentiaNative} (${curSpecLex.sentiaTtsPhoneme})", SenviaUiChrome.BORDER_TEAL, tf) {
+            val phrase = "${curSpecLex.senviaNative} — ${curSpecLex.senviaMeaningGloss}. ${curSpecLex.sentiaNative} — ${curSpecLex.sentiaMeaningGloss}."
+            SenviaSystemTts.speak(this, phrase, urgentFlush = true, forceSpeakEvenIfSystemMuted = true)
+            Toast.makeText(this, "TTS Phonemes: ${curSpecLex.senviaTtsPhoneme} / ${curSpecLex.sentiaTtsPhoneme}", Toast.LENGTH_SHORT).show()
+        })
+        langCard.addView(actionBtn("♥ POTOS Biometric Visor & Heartbeat Boot Sync...", 0xFFFF4D6D.toInt(), tf) {
+            com.senvia.workspace.audio.PotosBiometricVisorOverlay.openInteractiveVisor(this)
         })
         val ocrPref = SenviaLocaleManager.preferredOcrTesseractCode(this)
         val ocrReadyCount = SenviaOcrEngine.installedOcrPacks(this).size

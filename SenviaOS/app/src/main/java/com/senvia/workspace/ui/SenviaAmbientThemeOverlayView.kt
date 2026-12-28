@@ -185,6 +185,19 @@ class SenviaAmbientThemeOverlayView(
         canvas.drawCircle(w * 0.06f, h * 0.06f, cornerR, glowPaint)
         glowPaint.shader = null
 
+        // 1B. POTOS Psychological Adaptive Light wash (Kelvin temperature coupled to heart coherence / state)
+        val potosWash = com.senvia.workspace.audio.PotosBiometricEngine.currentAmbientWashArgb(context)
+        if ((potosWash ushr 24) > 0) {
+            glowPaint.shader = RadialGradient(
+                w * 0.5f, h * 0.25f, kotlin.math.max(w, h) * 0.72f,
+                intArrayOf(potosWash, 0x00000000),
+                floatArrayOf(0f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(0f, 0f, w, h, glowPaint)
+            glowPaint.shader = null
+        }
+
         // 2. Step lightning bugs FIRST in Dusk mode so nearby vines, blossoms & birds receive true proximity illumination & shadow contrast!
         if (isDusk && sentiaActive) {
             advanceLightningBugKinematics(w, h, dt, tSec, d)

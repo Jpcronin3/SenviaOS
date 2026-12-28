@@ -36,18 +36,23 @@ static const double k_eq_spectrum_freqs_hz[16] = {
     1650.0, 2250.0, 3000.0, 3900.0, 4900.0, 5800.0, 6700.0, 7500.0
 };
 
-void senvia_engine_ear_bands16_raw(const int16_t* pcm, size_t n, int32_t out_bands[16]) {
+void senvia_engine_ear_bands16_sr_raw(const int16_t* pcm, size_t n, int32_t sample_rate_hz, int32_t out_bands[16]) {
     if (!pcm || n == 0 || !out_bands) {
         if (out_bands) memset(out_bands, 0, 16 * sizeof(int32_t));
         return;
     }
-    const double sr = 16000.0;
-    size_t win = (n > 512) ? 512 : n;
+    const double sr = (sample_rate_hz >= 8000 && sample_rate_hz <= 192000) ? (double)sample_rate_hz : 16000.0;
+    size_t max_win = (sr >= 40000.0) ? 1024 : 512;
+    size_t win = (n > max_win) ? max_win : n;
     if (win < 2) {
         memset(out_bands, 0, 16 * sizeof(int32_t));
         return;
     }
     for (int b = 0; b < 16; ++b) {
+        if (k_eq_spectrum_freqs_hz[b] >= sr * 0.485) {
+            out_bands[b] = 0;
+            continue;
+        }
         double omega = 2.0 * M_PI * k_eq_spectrum_freqs_hz[b] / sr;
         double coeff = 2.0 * cos(omega);
         double s1 = 0.0;
@@ -68,6 +73,10 @@ void senvia_engine_ear_bands16_raw(const int16_t* pcm, size_t n, int32_t out_ban
         if (perm > 1000) perm = 1000;
         out_bands[b] = perm;
     }
+}
+
+void senvia_engine_ear_bands16_raw(const int16_t* pcm, size_t n, int32_t out_bands[16]) {
+    senvia_engine_ear_bands16_sr_raw(pcm, n, 16000, out_bands);
 }
 
 void senvia_engine_ear_eval_raw(const int16_t* pcm, size_t n, int32_t out_metrics[6]) {
@@ -3219,6 +3228,29 @@ void senvia_engine_ear_eval_biospectral_raw(
 }
 
 #ifndef SENVIA_HOST_TEST
+JNIEXPORT jintArray JNICALL
+Java_com_senvia_workspace_audio_EngineEarBridge_nativeComputeBands16AtRate(
+    JNIEnv* env,
+    jclass clazz,
+    jshortArray pcmArray,
+    jint length,
+    jint sampleRateHz
+) {
+    (void)clazz;
+    jintArray result = (*env)->NewIntArray(env, 16);
+    if (!result) return NULL;
+    int32_t bands[16] = {0};
+    if (pcmArray != NULL && length > 0) {
+        jshort* elems = (*env)->GetShortArrayElements(env, pcmArray, NULL);
+        if (elems) {
+            senvia_engine_ear_bands16_sr_raw((const int16_t*)elems, (size_t)length, (int32_t)sampleRateHz, bands);
+            (*env)->ReleaseShortArrayElements(env, pcmArray, elems, JNI_ABORT);
+        }
+    }
+    (*env)->SetIntArrayRegion(env, result, 0, 16, bands);
+    return result;
+}
+
 JNIEXPORT jintArray JNICALL
 Java_com_senvia_workspace_audio_EngineEarBridge_nativeComputeBands16(
     JNIEnv* env,

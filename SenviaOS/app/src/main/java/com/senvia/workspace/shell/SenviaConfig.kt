@@ -360,6 +360,7 @@ class SenviaConfig(
 
             val effectiveLabel = when {
                 id == "grove-library" -> "PLAYER"
+                id == "config-panel" && label.equals("CFG", ignoreCase = true) -> "CONFIG"
                 id == "triadic-state" && label.equals("TRIADIC RGB(Y)", ignoreCase = true) -> "SYS STATUS"
                 else -> label
             }
@@ -468,6 +469,7 @@ class SenviaConfig(
             .replace("\"source\": \"grove.state\"", "\"source\": \"audio.level\"")
             .replace("\"action\": \"open_grove\"", "\"action\": \"open_media_player\"")
             .replace("\"label\": \"EAR/TTS\"", "\"label\": \"AUDIO\"")
+            .replace("\"label\": \"CFG\"", "\"label\": \"CONFIG\"")
             .replace("\"label\": \"TRIADIC RGB(Y)\"", "\"label\": \"SYS STATUS\"")
         if (updated != rawJson) {
             runCatching {

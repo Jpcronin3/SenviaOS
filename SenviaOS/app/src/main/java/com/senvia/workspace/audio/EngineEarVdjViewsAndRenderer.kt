@@ -1012,6 +1012,8 @@ class EngineEarVdjStudioView(
     private lateinit var renderer: VdjGles3VideoMixerRenderer
     private lateinit var glStageView: GLSurfaceView
     private lateinit var beatgridOverlay: VdjBeatgridOverlayView
+    private lateinit var dualDeckLoopBeatgridView: VdjDualDeckLoopBeatgridView
+    private lateinit var tempoLinkBtn: Button
     private lateinit var beatChopGridView: VdjBeatChopGridView
     private lateinit var stageFrame: FrameLayout
     private var ytWebView: WebView? = null
@@ -1105,7 +1107,7 @@ class EngineEarVdjStudioView(
         }.apply {
             this.layoutParams = LayoutParams(0, (34 * d).roundToInt(), 0.85f).apply { this.rightMargin = (4 * d).roundToInt() }
         }
-        stutterRollBtn = vdjBtn("🔁 1/4 Roll", tf) {
+        stutterRollBtn = vdjBtn("🔁 Roll", tf) {
             EngineEarVdjController.stutterRollActive = !EngineEarVdjController.stutterRollActive
             updateHeaderLabels()
         }.apply {
@@ -1251,7 +1253,26 @@ class EngineEarVdjStudioView(
         )
         addView(fxRow)
 
-        // Split Left (Deck A) / Right (Deck B) Sampler + Single-Line 16-Bar Sample Loop & Live Tap-Play Pads
+        // Side-by-Side Deck A & Deck B Channels (Transport, Hot Cues, BPM Beat-Match SYNC, Per-Channel 3-Band EQ, Filter & CUT!)
+        val decksRow = LinearLayout(context).apply {
+            this.orientation = HORIZONTAL
+            this.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                this.bottomMargin = (5 * d).roundToInt()
+            }
+        }
+        decksRow.addView(
+            buildDeckControlColumn(isDeckA = true, tf = tf, d = d).apply {
+                this.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { this.rightMargin = (4 * d).roundToInt() }
+            },
+        )
+        decksRow.addView(
+            buildDeckControlColumn(isDeckA = false, tf = tf, d = d).apply {
+                this.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            },
+        )
+        addView(decksRow)
+
+        // Directly BELOW Deck A & Deck B: Dual-Deck Loop Beat Grid + Split L/R Sampler & 16-Bar Loop Pads!
         val chopPanel = LinearLayout(context).apply {
             this.orientation = VERTICAL
             this.background = SenviaUiChrome.roundedPanel(0xFF08141A.toInt(), 0xFFE879F9.toInt(), 10f * d, 1)
@@ -1261,15 +1282,61 @@ class EngineEarVdjStudioView(
                 this.bottomMargin = (6 * d).roundToInt()
             }
         }
-        chopPanel.addView(
+        val bgHdrRow = LinearLayout(context).apply {
+            this.orientation = HORIZONTAL
+            this.gravity = Gravity.CENTER_VERTICAL
+            this.setPadding(0, 0, 0, (4 * d).roundToInt())
+        }
+        bgHdrRow.addView(
             TextView(context).apply {
                 this.typeface = tf
-                this.textSize = 9.4f
+                this.textSize = 9.0f
                 this.setTextColor(0xFFF5D0FE.toInt())
-                this.text = "🎛 SPLIT L/R DECK SAMPLER • 16-BAR SINGLE-LINE LOOP & LIVE TAP-PLAY PADS"
-                this.setPadding(0, 0, 0, (4 * d).roundToInt())
+                this.text = "⊞ DECK A / B BEAT GRID & ACTIVE LOOPS"
+                this.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             },
         )
+        tempoLinkBtn = vdjBtn(
+            if (SenviaMasterBeatClock.vdjToMidiTempoLink) "🔗 MIDI/AV Link" else "⛓ Unlinked",
+            tf,
+            primary = SenviaMasterBeatClock.vdjToMidiTempoLink,
+        ) {
+            SenviaMasterBeatClock.vdjToMidiTempoLink = !SenviaMasterBeatClock.vdjToMidiTempoLink
+            if (SenviaMasterBeatClock.vdjToMidiTempoLink) {
+                val bpm = SenviaMasterBeatClock.syncMidiAndAvToBpm(EngineEarVdjController.channelA.effectiveBpm)
+                statusTv.text = "🔗 Linked MIDI & AV Generative Synth to Deck A ($bpm BPM)"
+            } else {
+                statusTv.text = "⛓ VDJ tempo unlinked from MIDI/AV clock"
+            }
+            updateHeaderLabels()
+        }.apply {
+            this.layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (26 * d).roundToInt())
+        }
+        bgHdrRow.addView(tempoLinkBtn)
+        chopPanel.addView(bgHdrRow)
+
+        dualDeckLoopBeatgridView = VdjDualDeckLoopBeatgridView(context) { isDeckA, targetMs ->
+            EngineEarVdjController.seekDeckExactMs(isDeckA, targetMs)
+            if (isDeckA) {
+                EngineEarVdjController.beatChop.loopStartMsA = targetMs
+                EngineEarVdjController.beatChop.bufferedA = true
+            } else {
+                EngineEarVdjController.beatChop.loopStartMsB = targetMs
+                EngineEarVdjController.beatChop.bufferedB = true
+            }
+            statusTv.text = String.format(
+                Locale.US,
+                "Deck %s Loop & Playhead -> %.1fs",
+                if (isDeckA) "A" else "B",
+                targetMs / 1000.0,
+            )
+            updateHeaderLabels()
+        }.apply {
+            this.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (84 * d).roundToInt()).apply {
+                this.bottomMargin = (5 * d).roundToInt()
+            }
+        }
+        chopPanel.addView(dualDeckLoopBeatgridView)
         // Row 1: Split Left Deck A Sampler Controls | Right Deck B Sampler Controls
         val splitDeckRow = LinearLayout(context).apply {
             this.orientation = HORIZONTAL
@@ -1323,7 +1390,7 @@ class EngineEarVdjStudioView(
         }.apply {
             this.layoutParams = LayoutParams(0, (28 * d).roundToInt(), 1.0f).apply { this.rightMargin = (3 * d).roundToInt() }
         }
-        chopPadModeBtn = vdjBtn("🎹 Tap-Play", tf, primary = true) {
+        chopPadModeBtn = vdjBtn("🎹 Tap", tf, primary = true) {
             EngineEarVdjController.beatChop.liveTapPlayMode = !EngineEarVdjController.beatChop.liveTapPlayMode
             statusTv.text = if (EngineEarVdjController.beatChop.liveTapPlayMode) {
                 "🎹 Live Tap-Play ON: tap any pad 1..16 to play that sample bar/slice!"
@@ -1348,6 +1415,7 @@ class EngineEarVdjStudioView(
         chopBarsBtn = vdjBtn("${EngineEarVdjController.beatChop.loopBars} Bar", tf) {
             val bars = EngineEarVdjController.beatChop.cycleLoopBars()
             beatChopGridView.invalidate()
+            dualDeckLoopBeatgridView.invalidate()
             statusTv.text = "Sampler loop span: $bars-Bar (${if (bars >= 16) "1 full bar per pad" else "16 quantized slices"})"
             updateHeaderLabels()
         }.apply {
@@ -1390,23 +1458,6 @@ class EngineEarVdjStudioView(
         chopPanel.addView(beatChopGridView)
         addView(chopPanel)
 
-        // Side-by-Side Deck A & Deck B Channels (Transport, Hot Cues, BPM Beat-Match SYNC, Per-Channel 3-Band EQ, Filter & CUT!)
-        val decksRow = LinearLayout(context).apply {
-            this.orientation = HORIZONTAL
-            this.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        decksRow.addView(
-            buildDeckControlColumn(isDeckA = true, tf = tf, d = d).apply {
-                this.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { this.rightMargin = (4 * d).roundToInt() }
-            },
-        )
-        decksRow.addView(
-            buildDeckControlColumn(isDeckA = false, tf = tf, d = d).apply {
-                this.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            },
-        )
-        addView(decksRow)
-
         statusTv = TextView(context).apply {
             this.typeface = tf
             this.textSize = 9.4f
@@ -1434,6 +1485,7 @@ class EngineEarVdjStudioView(
         }
         EngineEarVdjController.onUiTickListener = {
             if (::beatgridOverlay.isInitialized) beatgridOverlay.invalidate()
+            if (::dualDeckLoopBeatgridView.isInitialized) dualDeckLoopBeatgridView.invalidate()
             if (::beatChopGridView.isInitialized) beatChopGridView.invalidate()
         }
         EngineEarVdjController.onUiStateChangedListener = {
@@ -1574,7 +1626,7 @@ class EngineEarVdjStudioView(
 
         // Channel Gain & Filter Sweep (LPF <-> OPEN <-> HPF)
         col.addView(
-            macroSliderRow("Ch Gain", (ch.gainFader01 * 100f).roundToInt(), tf) { p ->
+            macroSliderRow("Gain", (ch.gainFader01 * 100f).roundToInt(), tf) { p ->
                 ch.gainFader01 = (p / 100f).coerceIn(0f, 1f)
                 applyDeckAudioGains()
                 pushYouTubeMixState()
@@ -1955,7 +2007,7 @@ class EngineEarVdjStudioView(
         blendModeBtn.text = "FX: ${EngineEarVdjController.blendMode.label}"
         beatgridToggleBtn.text = if (EngineEarVdjController.beatgridVisible) "⊞ Grid: ON" else "⊞ Grid: OFF"
         tapBpmBtn.text = "TAP ${EngineEarVdjController.channelA.baseBpm.roundToInt()}"
-        stutterRollBtn.text = if (EngineEarVdjController.stutterRollActive) "🔁 ROLL: ON" else "🔁 1/4 Roll"
+        stutterRollBtn.text = if (EngineEarVdjController.stutterRollActive) "🔁 ON" else "🔁 Roll"
         stutterRollBtn.background = SenviaUiChrome.roundedPanel(
             if (EngineEarVdjController.stutterRollActive) 0xFF4C1D95.toInt() else 0xFF0E252B.toInt(),
             if (EngineEarVdjController.stutterRollActive) 0xFFE879F9.toInt() else SenviaUiChrome.BORDER_TEAL,
@@ -2007,7 +2059,7 @@ class EngineEarVdjStudioView(
         if (::chopDeckTargetBtn.isInitialized) chopDeckTargetBtn.text = EngineEarVdjController.beatChop.activeSamplerDeckLabel()
         if (::chopPadModeBtn.isInitialized) {
             val liveTap = EngineEarVdjController.beatChop.liveTapPlayMode
-            chopPadModeBtn.text = if (liveTap) "🎹 Tap-Play" else "⊞ Pattern"
+            chopPadModeBtn.text = if (liveTap) "🎹 Tap" else "⊞ Edit"
             chopPadModeBtn.background = SenviaUiChrome.roundedPanel(
                 if (liveTap) 0xFF4C1D95.toInt() else 0xFF0E252B.toInt(),
                 if (liveTap) 0xFFE879F9.toInt() else SenviaUiChrome.BORDER_TEAL,
@@ -2028,15 +2080,30 @@ class EngineEarVdjStudioView(
         if (::chopBarsBtn.isInitialized) chopBarsBtn.text = "${EngineEarVdjController.beatChop.loopBars} Bar"
         if (::chopLayoutBtn.isInitialized) chopLayoutBtn.text = if (EngineEarVdjController.beatChop.singleLineMode) "1×16" else "2×16"
         if (::chopPresetBtn.isInitialized) chopPresetBtn.text = "⊞ ${EngineEarVdjController.beatChop.activePresetName}"
+        if (::tempoLinkBtn.isInitialized) {
+            val linked = SenviaMasterBeatClock.vdjToMidiTempoLink
+            tempoLinkBtn.text = if (linked) "🔗 MIDI/AV Link" else "⛓ Unlinked"
+            tempoLinkBtn.background = SenviaUiChrome.roundedPanel(
+                if (linked) 0xFF134B54.toInt() else 0xFF0E252B.toInt(),
+                if (linked) SenviaUiChrome.PRIMARY_CYAN else SenviaUiChrome.BORDER_TEAL,
+                8f * d,
+                1,
+            )
+        }
+        if (::dualDeckLoopBeatgridView.isInitialized) dualDeckLoopBeatgridView.invalidate()
         if (::beatChopGridView.isInitialized) beatChopGridView.invalidate()
 
         if (::deckABpmTv.isInitialized) {
             val a = EngineEarVdjController.channelA
-            deckABpmTv.text = String.format(Locale.US, "%.1f BPM (%.2f×)", a.effectiveBpm, a.playbackRate)
+            val srcA = EngineEarVdjController.deckSessionA.detectedBpmSource
+            val tagA = if (srcA.isNotBlank()) " [$srcA]" else ""
+            deckABpmTv.text = String.format(Locale.US, "%.1f BPM%s (%.2f×)", a.effectiveBpm, tagA, a.playbackRate)
         }
         if (::deckBBpmTv.isInitialized) {
             val b = EngineEarVdjController.channelB
-            deckBBpmTv.text = String.format(Locale.US, "%.1f BPM (%.2f×)", b.effectiveBpm, b.playbackRate)
+            val srcB = EngineEarVdjController.deckSessionB.detectedBpmSource
+            val tagB = if (srcB.isNotBlank()) " [$srcB]" else ""
+            deckBBpmTv.text = String.format(Locale.US, "%.1f BPM%s (%.2f×)", b.effectiveBpm, tagB, b.playbackRate)
         }
         if (::deckACutBtn.isInitialized) {
             val cutA = EngineEarVdjController.channelA.cutoffSwitchActive
@@ -2195,7 +2262,10 @@ class EngineEarVdjStudioView(
             this.textSize = 8.4f
             this.setSingleLine(true)
             this.setTextColor(SenviaUiChrome.TEXT_ICE)
-            this.layoutParams = LayoutParams((46 * d).roundToInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+            this.layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                minWidth = (42 * d).roundToInt()
+                rightMargin = (3 * d).roundToInt()
+            }
         }
         val sb = SeekBar(context).apply {
             this.max = 100
@@ -2223,6 +2293,8 @@ class EngineEarVdjStudioView(
             this.typeface = tf
             this.textSize = 9.0f
             this.isAllCaps = false
+            this.setSingleLine(true)
+            this.ellipsize = android.text.TextUtils.TruncateAt.END
             this.minHeight = 0
             this.minimumHeight = 0
             this.setPadding((5 * d).roundToInt(), (3 * d).roundToInt(), (5 * d).roundToInt(), (3 * d).roundToInt())
