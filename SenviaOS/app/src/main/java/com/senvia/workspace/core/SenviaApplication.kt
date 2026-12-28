@@ -66,6 +66,9 @@ class SenviaApplication : Application() {
             override fun onActivityResumed(activity: Activity) {
                 SenviaCrashRecorder.markScreenEvent(activity.javaClass.simpleName, "onResumed")
                 currentActiveActivity = java.lang.ref.WeakReference(activity)
+                runCatching {
+                    SenviaRamSfsWorkspaceEngine.onActivityFocused(activity, activity.javaClass.simpleName)
+                }
                 activity.window?.decorView?.post {
                     if (!activity.isFinishing && !activity.isDestroyed) {
                         activity.window?.decorView?.let { dv ->
@@ -140,6 +143,28 @@ class SenviaApplication : Application() {
             isDaemon = true
             priority = Thread.NORM_PRIORITY - 1
             start()
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_BACKGROUND) {
+            runCatching {
+                SenviaRamSfsWorkspaceEngine.trimForMemoryPressure(
+                    SenviaRamSfsWorkspaceEngine.persistDir(this),
+                    keepActive = emptySet(),
+                )
+            }
+        }
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        runCatching {
+            SenviaRamSfsWorkspaceEngine.trimForMemoryPressure(
+                SenviaRamSfsWorkspaceEngine.persistDir(this),
+                keepActive = emptySet(),
+            )
         }
     }
 }

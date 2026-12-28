@@ -14,6 +14,8 @@ set -euo pipefail
 #   ./tools/senvia_adb_ctl.sh circuit {status|load <templateId>|solve|export}
 #   ./tools/senvia_adb_ctl.sh masters {status|pillar <1..7>}
 #   ./tools/senvia_adb_ctl.sh core {verify|keep_scan}
+#   ./tools/senvia_adb_ctl.sh sfs {status|bench|trim}
+#   ./tools/senvia_adb_ctl.sh traverse <BIOME_ID_or_sx:sz>
 
 PKG="com.senvia.workspace"
 ACT="${PKG}/.shell.SenviaHomeActivity"
@@ -67,7 +69,19 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    ;;
+  sfs)
+    sub="${2:-status}"
+    case "$sub" in
+      status) run_json_cmd "ram_sfs_status" 1.2 ;;
+      bench) run_json_cmd "ram_sfs_bench" 1.8 ;;
+      trim) run_json_cmd "ram_sfs_trim" 1.2 ;;
+      *) echo "Usage: $0 sfs {status|bench|trim}" >&2; exit 1 ;;
+    esac
+    ;;
+  traverse)
+    run_json_cmd "grove_traverse:${2:-0:0}" 1.8
     ;;
   img_model)
     run_json_cmd "img_model:${2:-indian_temple_lotus_frieze:planar_frieze}" 2.0

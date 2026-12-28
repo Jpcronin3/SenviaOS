@@ -11,6 +11,10 @@
  * Note: SNV_SFS is the deterministic extent filesystem model and is distinct from Linux SquashFS .sfs packs.
  */
 
+#define _DEFAULT_SOURCE
+#define _DARWIN_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+
 #include <inttypes.h>
 #include <math.h>
 #include <stdbool.h>
@@ -18,9 +22,17 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <time.h>
 
 #ifdef __ANDROID__
 #include <jni.h>
+#endif
+
+#ifndef MAP_ANONYMOUS
+#ifdef MAP_ANON
+#define MAP_ANONYMOUS MAP_ANON
+#endif
 #endif
 
 #ifndef M_PI
@@ -389,10 +401,122 @@ static uint32_t snv_sfs_alloc(uint8_t *bitmap, size_t total, size_t count, uint6
 
 typedef struct {
     bool ok;
+    uint32_t blocks;
+    uint32_t bytes;
+    uint32_t files_written;
+    double throughput_mb_s;
+    uint64_t root_hash;
+} RamSfsBenchResult;
+
+static RamSfsBenchResult run_ram_sfs_mmap_bench(uint32_t blocks) {
+    RamSfsBenchResult res;
+    memset(&res, 0, sizeof(res));
+    if (blocks < 64u) blocks = 64u;
+    if (blocks > 4096u) blocks = 4096u;
+    const uint32_t blk_sz = 512u;
+    const size_t total_bytes = (size_t)blocks * (size_t)blk_sz;
+    uint8_t *arena = NULL;
+    bool used_mmap = false;
+
+#ifdef MAP_ANONYMOUS
+    void *mapped = mmap(NULL, total_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (mapped != MAP_FAILED) {
+        arena = (uint8_t *)mapped;
+        used_mmap = true;
+    }
+#endif
+    if (arena == NULL) {
+        arena = (uint8_t *)calloc(total_bytes, 1u);
+    }
+    if (arena == NULL) return res;
+
+    uint8_t bitmap[4096];
+    memset(bitmap, 0, sizeof(bitmap));
+    bitmap[0] = 1u; /* reserve block 0 for SNV_SFS superblock */
+
+    /* Write SNV_SFS superblock at block 0 */
+    uint32_t sb_magic = SNV_SFS_MAGIC;
+    uint32_t sb_blksz = blk_sz;
+    uint32_t sb_count = blocks;
+    uint64_t sb_seed  = SNV_SFS_SEED;
+    memcpy(arena + 0,  &sb_magic, sizeof(sb_magic));
+    memcpy(arena + 4,  &sb_blksz, sizeof(sb_blksz));
+    memcpy(arena + 8,  &sb_count, sizeof(sb_count));
+    memcpy(arena + 16, &sb_seed,  sizeof(sb_seed));
+
+    static const char *const pack_names[8] = {
+        "cortex_idx", "sector_0_0", "sector_3_0", "sector_4_1",
+        "shader_lut", "sf2_hdr",    "stylus_ink", "tla_journal"
+    };
+    uint32_t start_blks[8];
+    uint32_t span_blks[8];
+    uint64_t hashes[8];
+    uint64_t root_hash = SNV_SFS_SEED;
+    size_t bytes_rw = 0u;
+    bool all_ok = true;
+
+    struct timespec ts0, ts1;
+    clock_gettime(CLOCK_MONOTONIC, &ts0);
+
+    for (uint32_t f = 0u; f < 8u; ++f) {
+        const size_t nlen = strlen(pack_names[f]);
+        uint64_t fseed = snv_sfs_liveness_hash((const uint8_t *)pack_names[f], nlen, SNV_SFS_SEED ^ (uint64_t)(f + 1u));
+        uint32_t nblks = (f % 2u == 0u) ? 4u : 2u;
+        uint32_t start = snv_sfs_alloc(bitmap, (size_t)blocks, (size_t)nblks, fseed);
+        if (start == 0xFFFFFFFFu) { all_ok = false; break; }
+        start_blks[f] = start;
+        span_blks[f] = nblks;
+        size_t span_bytes = (size_t)nblks * (size_t)blk_sz;
+        uint8_t *dst = arena + ((size_t)start * (size_t)blk_sz);
+        for (size_t b = 0u; b < span_bytes; ++b) {
+            dst[b] = (uint8_t)((fseed >> ((b & 7u) * 8u)) ^ (uint8_t)(b * 37u + f * 13u));
+        }
+        hashes[f] = snv_sfs_liveness_hash(dst, span_bytes, SNV_SFS_SEED);
+        bytes_rw += span_bytes;
+    }
+
+    if (all_ok) {
+        for (uint32_t f = 0u; f < 8u; ++f) {
+            size_t span_bytes = (size_t)span_blks[f] * (size_t)blk_sz;
+            const uint8_t *src = arena + ((size_t)start_blks[f] * (size_t)blk_sz);
+            uint64_t chk = snv_sfs_liveness_hash(src, span_bytes, SNV_SFS_SEED);
+            if (chk != hashes[f]) { all_ok = false; break; }
+            root_hash ^= chk;
+            root_hash ^= root_hash << 13;
+            root_hash ^= root_hash >> 7;
+            root_hash ^= root_hash << 17;
+            bytes_rw += span_bytes;
+            res.files_written++;
+        }
+    }
+
+    clock_gettime(CLOCK_MONOTONIC, &ts1);
+    uint64_t t0_ns = (uint64_t)ts0.tv_sec * 1000000000ULL + (uint64_t)ts0.tv_nsec;
+    uint64_t t1_ns = (uint64_t)ts1.tv_sec * 1000000000ULL + (uint64_t)ts1.tv_nsec;
+    double elapsed_s = (t1_ns > t0_ns) ? ((double)(t1_ns - t0_ns) / 1e9) : 1e-6;
+
+    if (used_mmap) {
+        (void)munmap(arena, total_bytes);
+    } else {
+        free(arena);
+    }
+
+    res.ok = all_ok && (res.files_written == 8u);
+    res.blocks = blocks;
+    res.bytes = (uint32_t)total_bytes;
+    res.throughput_mb_s = ((double)bytes_rw / (1024.0 * 1024.0)) / elapsed_s;
+    res.root_hash = root_hash;
+    return res;
+}
+
+typedef struct {
+    bool ok;
     bool tvm_ok;
     bool shinbashira_ok;
     bool tla_ok;
     bool sfs_ok;
+    bool ram_sfs_mmap_ok;
+    double ram_sfs_mb_s;
     double jitter_ratio;
     uint32_t npu_jobs_done;
     uint32_t bloom_kept;
@@ -532,7 +656,11 @@ static CoreAuditSummary run_core_self_test(void) {
     s.sfs_ok = (s.sfs_blk0 != 0xFFFFFFFFu) && (s.sfs_blk1 != 0xFFFFFFFFu)
             && (s.sfs_blk0 != s.sfs_blk1) && s.sfs_tamper_detected;
 
-    s.ok = s.tvm_ok && s.shinbashira_ok && s.tla_ok && s.sfs_ok;
+    RamSfsBenchResult rb = run_ram_sfs_mmap_bench(512u);
+    s.ram_sfs_mmap_ok = rb.ok;
+    s.ram_sfs_mb_s = rb.throughput_mb_s;
+
+    s.ok = s.tvm_ok && s.shinbashira_ok && s.tla_ok && s.sfs_ok && s.ram_sfs_mmap_ok;
     return s;
 }
 
@@ -544,7 +672,8 @@ static int format_summary_json(const CoreAuditSummary *s, char *buf, size_t cap)
         "\"shinbashiraOk\":%s,\"jitterRatio\":%.3f,\"npuJobsDone\":%u,"
         "\"bloomKept\":%u,\"bloomPruned\":%u,\"cacheLineBytes\":%u,"
         "\"tlaOk\":%s,\"sfsOk\":%s,\"sfsMagic\":\"0x%08X\",\"sfsSeed\":\"0x%08" PRIX64 "\","
-        "\"sfsBlocks\":[%u,%u],\"sfsHash\":\"0x%016" PRIX64 "\",\"sfsTamperDetected\":%s}",
+        "\"sfsBlocks\":[%u,%u],\"sfsHash\":\"0x%016" PRIX64 "\",\"sfsTamperDetected\":%s,"
+        "\"ramSfsMmapOk\":%s,\"ramSfsMbPerSec\":%.2f}",
         s->ok ? "true" : "false",
         s->tvm_ok ? "true" : "false", s->tvm_snva_acc, s->tvm_loop_steps,
         s->shinbashira_ok ? "true" : "false", s->jitter_ratio, s->npu_jobs_done,
@@ -552,7 +681,18 @@ static int format_summary_json(const CoreAuditSummary *s, char *buf, size_t cap)
         s->tla_ok ? "true" : "false",
         s->sfs_ok ? "true" : "false", SNV_SFS_MAGIC, (uint64_t)SNV_SFS_SEED,
         s->sfs_blk0, s->sfs_blk1, s->sfs_hash,
-        s->sfs_tamper_detected ? "true" : "false"
+        s->sfs_tamper_detected ? "true" : "false",
+        s->ram_sfs_mmap_ok ? "true" : "false", s->ram_sfs_mb_s
+    );
+}
+
+static int format_ram_bench_json(const RamSfsBenchResult *b, char *buf, size_t cap) {
+    return snprintf(
+        buf, cap,
+        "{\"ok\":%s,\"backend\":\"posix_mmap_anon\",\"blocks\":%u,\"bytes\":%u,"
+        "\"files\":%u,\"mbPerSec\":%.2f,\"rootHash\":\"0x%016" PRIX64 "\"}",
+        b->ok ? "true" : "false", b->blocks, b->bytes,
+        b->files_written, b->throughput_mb_s, b->root_hash
     );
 }
 
@@ -568,8 +708,29 @@ Java_com_senvia_workspace_core_SenviaIntegratedCorePackages_nativeRunCoreSelfTes
     format_summary_json(&s, buf, sizeof(buf));
     return (*env)->NewStringUTF(env, buf);
 }
+
+JNIEXPORT jstring JNICALL
+Java_com_senvia_workspace_core_SenviaIntegratedCorePackages_nativeBenchmarkRamSfsJson(
+    JNIEnv *env,
+    jobject thiz,
+    jint blocks
+) {
+    (void)thiz;
+    uint32_t clamped = (blocks < 64) ? 64u : ((blocks > 4096) ? 4096u : (uint32_t)blocks);
+    RamSfsBenchResult b = run_ram_sfs_mmap_bench(clamped);
+    char buf[512];
+    format_ram_bench_json(&b, buf, sizeof(buf));
+    return (*env)->NewStringUTF(env, buf);
+}
 #else
 int main(int argc, char **argv) {
+    if (argc > 1 && strcmp(argv[1], "--ram-sfs-bench") == 0) {
+        RamSfsBenchResult b = run_ram_sfs_mmap_bench(512u);
+        char bbuf[512];
+        format_ram_bench_json(&b, bbuf, sizeof(bbuf));
+        puts(bbuf);
+        return b.ok ? 0 : 1;
+    }
     bool json_mode = (argc > 1 && strcmp(argv[1], "--json") == 0);
     CoreAuditSummary s = run_core_self_test();
     char buf[1024];
@@ -577,11 +738,12 @@ int main(int argc, char **argv) {
     if (json_mode) {
         puts(buf);
     } else {
-        printf("[C11 CORE] TVM/VISA=%s (acc=%u timeout=%u) Shinbashira=%s (jitter=%.2fx ring=%u bloom=%u/%u) TLA+=%s SNV_SFS=%s (0x%08X blk=%u,%u hash=0x%016" PRIX64 ") -> %s\n",
+        printf("[C11 CORE] TVM/VISA=%s (acc=%u timeout=%u) Shinbashira=%s (jitter=%.2fx ring=%u bloom=%u/%u) TLA+=%s SNV_SFS=%s (0x%08X blk=%u,%u hash=0x%016" PRIX64 ") RAM_MMAP=%s (%.1f MB/s) -> %s\n",
                s.tvm_ok ? "PASS" : "FAIL", s.tvm_snva_acc, s.tvm_loop_steps,
                s.shinbashira_ok ? "PASS" : "FAIL", s.jitter_ratio, s.npu_jobs_done, s.bloom_kept, s.bloom_pruned,
                s.tla_ok ? "PASS" : "FAIL",
                s.sfs_ok ? "PASS" : "FAIL", SNV_SFS_MAGIC, s.sfs_blk0, s.sfs_blk1, s.sfs_hash,
+               s.ram_sfs_mmap_ok ? "PASS" : "FAIL", s.ram_sfs_mb_s,
                s.ok ? "PASS" : "FAIL");
     }
     return s.ok ? 0 : 1;

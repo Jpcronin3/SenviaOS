@@ -88,9 +88,11 @@ ABSTAIN ORIENTATION, CAB ASSEMBLIES, CIRCUIT LAB & MASTERS
     trace width, ERC/DFM faults, callouts (1..8), BOM/CPL/PNG & 3D PCB.
   - Masters Academy (QuickNav: masters | /masters): 7 pillars +
     MAN(7) ARTS, SCIENCES & ENG (docs/man/masters_arts_sciences.7.txt).
-  - Core VM & Keep (QuickNav: core_packages | senvia-core): TVM/VISA sandbox,
-    Shinbashira damper, TLA+ allocator, SNV_SFS (0x534E56AA), SpectralALU &
-    Keep/Drive applicability classifier (docs/man/shinbashira_core.7.txt).
+  - Core VM & Keep (QuickNav: core_packages | ram_sfs | senvia-core): TVM/VISA,
+    Shinbashira damper, TLA+ allocator, SNV_SFS (0x534E56AA) RAM packs (01..05),
+    SQLite RAM PRAGMAs, SpectralALU & Keep/Drive classifier (shinbashira_core.7).
+  - Sanctuary Traversal Dropdown (Traverse chip): direct 4-tab jump to all 18
+    biome/heritage sectors, building doorways, N/S/E/W gateways, camera & season.
 
 FULL DOCS
   docs/USER_GUIDE_AND_INSTRUCTIONS.md | docs/ARCHITECTURE_AND_ROADMAP.md

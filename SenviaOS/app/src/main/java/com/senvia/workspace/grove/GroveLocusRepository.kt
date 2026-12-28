@@ -551,8 +551,26 @@ object GroveLocusRepository {
             out
         } }.getOrNull() ?: emptyMap()
 
-    fun listWorks(context: Context, domainFilter: String? = null): List<GroveWorkSummary> =
-        runCatching { obtainReadyDb(context)?.let { conn ->
+    fun invalidateRamHotCache() {
+        com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine
+            .getMounted(com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.GROVE_DB_HOTCACHE)
+            ?.clearAll()
+    }
+
+    fun listWorks(context: Context, domainFilter: String? = null): List<GroveWorkSummary> {
+        val ramKey = "works_v1:${domainFilter ?: "ALL"}"
+        val sfsPack = runCatching {
+            com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.GROVE_DB_HOTCACHE,
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(context),
+            )
+        }.getOrNull()
+        val cachedBytes = sfsPack?.getEntry(ramKey)
+        if (cachedBytes != null) {
+            val decoded = runCatching { decodeWorksTsv(String(cachedBytes, Charsets.UTF_8)) }.getOrNull()
+            if (decoded != null && decoded.isNotEmpty()) return decoded
+        }
+        val fresh = runCatching { obtainReadyDb(context)?.let { conn ->
             val sql = buildString {
                 append(
                     """
@@ -589,6 +607,39 @@ object GroveLocusRepository {
             }
             list
         } }.getOrNull() ?: emptyList()
+        if (fresh.isNotEmpty()) {
+            runCatching { sfsPack?.putEntry(ramKey, encodeWorksTsv(fresh).toByteArray(Charsets.UTF_8), 0x04) }
+        }
+        return fresh
+    }
+
+    private fun encodeWorksTsv(rows: List<GroveWorkSummary>): String = buildString {
+        for (w in rows) {
+            fun esc(s: String) = s.replace("\t", " ").replace("\n", " ").replace("\r", " ")
+            append(esc(w.workId)).append('\t')
+                .append(esc(w.domainCode)).append('\t')
+                .append(esc(w.formCode)).append('\t')
+                .append(esc(w.canonicalTitle)).append('\t')
+                .append(esc(w.author)).append('\t')
+                .append(esc(w.origLang)).append('\t')
+                .append(w.eraYear?.toString() ?: "").append('\t')
+                .append(esc(w.licenseTag)).append('\t')
+                .append(esc(w.licenseNotes)).append('\t')
+                .append(w.nodeCount).append('\n')
+        }
+    }
+
+    private fun decodeWorksTsv(tsv: String): List<GroveWorkSummary> =
+        tsv.lineSequence().filter { it.isNotBlank() }.mapNotNull { line ->
+            val p = line.split('\t')
+            if (p.size < 10) return@mapNotNull null
+            GroveWorkSummary(
+                workId = p[0], domainCode = p[1], formCode = p[2],
+                canonicalTitle = p[3], author = p[4], origLang = p[5],
+                eraYear = p[6].toIntOrNull(), licenseTag = p[7],
+                licenseNotes = p[8], nodeCount = p[9].toIntOrNull() ?: 0,
+            )
+        }.toList()
 
     fun listAlphaPrefixes(context: Context, workId: String): List<Pair<String, Int>> =
         runCatching { obtainReadyDb(context)?.let { conn ->
@@ -1512,6 +1563,7 @@ object GroveLocusRepository {
                 put("created_utc", nowSec)
             }
             conn.insertWithOnConflict("locus_variants", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+            invalidateRamHotCache()
             conn.rawQuery(
                 """
                 SELECT variant_id, node_id, lang_code, nllb_code, edition_code, provenance, body_text, created_utc

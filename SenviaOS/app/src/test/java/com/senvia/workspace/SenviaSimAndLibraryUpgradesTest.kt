@@ -1714,6 +1714,8 @@ class SenviaSimAndLibraryUpgradesTest {
             "linux/core_packages/senvia_config.json",
             "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt",
             "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaCorePackagesOverlay.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaRamSfsWorkspaceEngine.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SanctuaryTraversalDropdownMenu.kt",
             "SenviaOS/app/src/main/assets/docs/man/shinbashira_core.7.txt",
         )) {
             assertTrue("Documented file missing on disk: $relPath", java.io.File(repoRoot, relPath).isFile)
@@ -1966,6 +1968,10 @@ class SenviaSimAndLibraryUpgradesTest {
             com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.SUPERSEDED_LEGACY_BINARY,
             ing.classifyItem("SenviaShell-v1.7.4-universal.apk", sizeBytes = 121_000_000L).verdict,
         )
+        assertFalse(
+            "Binary .zip PatchKit archives must never be marked ingestible as Keep notes",
+            ing.classifyItem("SenviaOS-Android16-PatchKit.zip", sizeBytes = 4_200_000L).ingestible,
+        )
         assertEquals(
             com.senvia.workspace.core.SenviaIntegratedCorePackages.PackageApplicabilityVerdict.NON_APPLICABLE_FOREIGN_ENGINE,
             ing.classifyItem("JitterCollector.cs", textSnippet = "class JitterCollector : MonoBehaviour").verdict,
@@ -1997,5 +2003,71 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Sentia must expose integrated_core_verify_or_ingest", sentiaSrc.contains(".put(\"name\", \"integrated_core_verify_or_ingest\")"))
         val cfgJson = java.io.File("../linux/core_packages/senvia_config.json").let { if (it.isFile) it else java.io.File("../../linux/core_packages/senvia_config.json") }.readText()
         assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.3", cfgJson.contains("\"version\": \"1.8.3\""))
+    }
+
+    @Test
+    fun ramSfsModularWorkspaceVolumesAndSanctuaryTraversalDropdownAudit() {
+        val ram = com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine
+        val tmpDir = java.nio.file.Files.createTempDirectory("senvia_ramsfs_test_").toFile()
+        try {
+            ram.trimForMemoryPressure(null, emptySet())
+            assertEquals(0L, ram.totalAllocatedBytes())
+
+            val dbVol = ram.mountPack(com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.GROVE_DB_HOTCACHE, tmpDir)
+            val simVol = ram.mountPack(com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SANCTUARY_SECTOR_SIM, tmpDir)
+            val sampleA = "works_v1:ALL\tEuclid\tFORMAL\n".toByteArray(Charsets.UTF_8)
+            val sampleB = "{\"sectorX\":4,\"sectorZ\":1,\"biomeId\":\"JIANGNAN_MULBERRY\"}".toByteArray(Charsets.UTF_8)
+
+            assertTrue(dbVol.putEntry("works_v1:ALL", sampleA, 0x04))
+            assertTrue(simVol.putEntry("sec_sanctuary_prime_4_1", sampleB, 0x03))
+            assertTrue(sampleA.contentEquals(dbVol.getEntry("works_v1:ALL")))
+            assertTrue(sampleB.contentEquals(simVol.getEntry("sec_sanctuary_prime_4_1")))
+            assertEquals(1L, dbVol.ramHits)
+
+            // Flush & unmount -> allocated bytes drops to 0; re-mount hydrates cleanly
+            val flushedFile = simVol.flushToDisk(tmpDir)
+            assertTrue("Flushed .snvsfs file must exist", flushedFile.isFile && flushedFile.length() > 32L)
+            assertEquals(2, ram.trimForMemoryPressure(tmpDir, emptySet()))
+            assertEquals(0L, ram.totalAllocatedBytes())
+
+            val reSim = ram.mountPack(com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SANCTUARY_SECTOR_SIM, tmpDir)
+            assertTrue("Hydrated .snvsfs entry must match verbatim", sampleB.contentEquals(reSim.getEntry("sec_sanctuary_prime_4_1")))
+
+            // Tamper detection inside off-heap DirectByteBuffer
+            assertTrue(reSim.flipFirstPayloadByteForTest("sec_sanctuary_prime_4_1"))
+            assertTrue("Corrupted extent must be rejected & quarantined", reSim.getEntry("sec_sanctuary_prime_4_1") == null)
+            assertEquals(1L, reSim.tamperRejections)
+
+            // Pure-Kotlin invariant (zero org.json imports)
+            val engineSrc = java.io.File("src/main/java/com/senvia/workspace/core/SenviaRamSfsWorkspaceEngine.kt").readText()
+            assertFalse("SenviaRamSfsWorkspaceEngine must not import org.json", engineSrc.contains("import org.json."))
+
+            // QuickNav route check
+            val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+            assertTrue("QuickNav must include ram_sfs", "ram_sfs" in routes)
+
+            // Sanctuary Traversal Dropdown: all 18 biomes map to unique (sx, sz) with deterministic round-trip
+            val allBiomes = com.senvia.workspace.grove.GroveBiomeEnvironment.values()
+            assertEquals(18, allBiomes.size)
+            val coordsSet = mutableSetOf<Pair<Int, Int>>()
+            for (b in allBiomes) {
+                val c = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.canonicalSectorCoordsForBiome(b)
+                coordsSet.add(c)
+                assertEquals(
+                    "canonicalSectorCoordsForBiome($b) -> $c must round-trip",
+                    b,
+                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.deterministicSectorBiome(c.first, c.second),
+                )
+            }
+            assertEquals("All 18 biomes must map to 18 distinct sectors", 18, coordsSet.size)
+
+            // GroveSimulationView must use SanctuaryTraversalDropdownMenu.showDropdown instead of activeBiome.next()
+            val gsvSrc = java.io.File("src/main/java/com/senvia/workspace/grove/GroveSimulationView.kt").readText()
+            assertFalse("GroveSimulationView must not cycle biomes incrementally", gsvSrc.contains("activeBiome.next()"))
+            assertTrue("GroveSimulationView must invoke SanctuaryTraversalDropdownMenu.showDropdown", gsvSrc.contains("SanctuaryTraversalDropdownMenu.showDropdown"))
+        } finally {
+            ram.trimForMemoryPressure(null, emptySet())
+            tmpDir.deleteRecursively()
+        }
     }
 }

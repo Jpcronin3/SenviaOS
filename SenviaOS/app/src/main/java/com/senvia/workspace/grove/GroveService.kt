@@ -89,6 +89,7 @@ internal class LocalGroveService(
     @Synchronized
     override fun repairOrReseed(): GroveStatus {
         dbEngine.closeAll()
+        GroveLocusRepository.invalidateRamHotCache()
         if (dbEngine.cortexFile.exists()) {
             dbEngine.journalDir.mkdirs()
             dbEngine.cortexFile.renameTo(
@@ -302,6 +303,7 @@ internal class LocalGroveService(
         }
 
         writeGroveArtifactWithFallback(artPath, "# $newTitle\n\n$newBodyText\n")
+        GroveLocusRepository.invalidateRamHotCache()
         return requireNotNull(get(forkedId))
     }
 
@@ -374,6 +376,7 @@ internal class LocalGroveService(
             append("\n").append(cleanBody).append("\n")
         }
         writeGroveArtifactWithFallback(artPath, md)
+        GroveLocusRepository.invalidateRamHotCache()
         return requireNotNull(get(gid))
     }
 
@@ -394,6 +397,7 @@ internal class LocalGroveService(
             runCatching { paths.androidFile(sPath).delete() }
             runCatching { File(dbEngine.privateGroveDir, "mirror/${sPath.relativePath}").delete() }
         }
+        GroveLocusRepository.invalidateRamHotCache()
         return rows > 0
     }
 
@@ -623,6 +627,7 @@ internal class LocalGroveService(
 
         val canonicalMd = "# ${prop.proposedTitle}\n\n- **Grove ID:** `${promotedId.value}`\n- **Integrity:** `ACCEPTED_K`\n- **Provenance:** `GENERATED` (`${prov.refWire}`)\n\n${prop.bodyText}\n"
         writeGroveArtifactWithFallback(finalPath, canonicalMd)
+        GroveLocusRepository.invalidateRamHotCache()
         return promotedId
     }
 

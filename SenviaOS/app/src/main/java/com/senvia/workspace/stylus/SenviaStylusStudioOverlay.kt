@@ -63,6 +63,12 @@ object SenviaStylusStudioOverlay {
 
     fun open(activity: Activity, initialExerciseOrFile: String? = null) {
         if (!SenviaSafeUi.isActivityAlive(activity)) return
+        runCatching {
+            com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.CAD_TEXTURES_STYLUS,
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(activity),
+            )
+        }
         closeIfOpen(activity)
         if (!initialExerciseOrFile.isNullOrBlank()) {
             val f = File(initialExerciseOrFile)

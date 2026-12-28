@@ -4932,24 +4932,23 @@ class GroveSimulationPanel(
                                 .show()
                         },
                         SenviaTwoLayerToolboxPopup.ToolboxItem(
-                            labelProvider = { "🧭 Walk → Landmark..." },
+                            labelProvider = { "🧭 Walk → Landmark / Gateways ▾" },
                             accentArgb = SenviaUiChrome.PRIMARY_CYAN,
                             closeOnSelect = true,
                         ) {
-                            val labels = arrayOf("🌊 Pond Hollow", "☀ Sunlit Clearing", "🕯 Candle Alcove", "🌲 Wind Ridge", "🏛 Stone Library")
-                            android.app.AlertDialog.Builder(context)
-                                .setTitle("🧭 Walk Steward to Landmark")
-                                .setItems(labels) { _, which ->
-                                    when (which) {
-                                        0 -> sim.commandStewardWalkTo(s.worldExtentX() * 0.28f, s.worldExtentZ() * 0.34f)
-                                        1 -> sim.commandStewardWalkTo(s.worldExtentX() * 0.56f, s.worldExtentZ() * 0.64f)
-                                        2 -> sim.commandStewardWalkTo(s.worldExtentX() * 0.28f, s.worldExtentZ() * 0.80f)
-                                        3 -> sim.commandStewardWalkTo(s.worldExtentX() * 0.74f, s.worldExtentZ() * 0.32f)
-                                        4 -> sim.commandStewardWalkTo(sim.stoneGroveLibrary.centerX, sim.stoneGroveLibrary.centerZ + 3.2f)
-                                    }
-                                    viewportView.invalidate()
-                                }
-                                .show()
+                            SanctuaryTraversalDropdownMenu.showDropdown(
+                                context = context,
+                                anchor = anchor,
+                                viewportView = viewportView,
+                                sim = sim,
+                                initialCategoryIdx = 2,
+                            ) {
+                                syncOpenGlStageMode()
+                                rebuildControlRows()
+                                openGlSurfaceView?.requestRender()
+                                viewportView.invalidate()
+                                refreshReadouts()
+                            }
                         },
                     ),
                 ),
@@ -4958,18 +4957,24 @@ class GroveSimulationPanel(
                     accentArgb = SenviaUiChrome.ACCENT_GOLD,
                     items = listOf(
                         SenviaTwoLayerToolboxPopup.ToolboxItem(
-                            labelProvider = { "🌍 Biome: ${SenviaNoaaBiomeAndWorldManager.activeBiome.title}" },
+                            labelProvider = { "🧭 Traverse Area: ${SenviaNoaaBiomeAndWorldManager.activeBiome.title} (${SenviaNoaaBiomeAndWorldManager.sectorX},${SenviaNoaaBiomeAndWorldManager.sectorZ}) ▾" },
                             activeProvider = { true },
                             accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                            closeOnSelect = true,
                         ) {
-                            val nextBiome = SenviaNoaaBiomeAndWorldManager.activeBiome.next()
-                            SenviaNoaaBiomeAndWorldManager.activeBiome = nextBiome
-                            SenviaNoaaBiomeAndWorldManager.applyProceduralSectorToSimulation(
-                                sim,
-                                SenviaNoaaBiomeAndWorldManager.sectorX,
-                                SenviaNoaaBiomeAndWorldManager.sectorZ,
-                            )
-                            Toast.makeText(context, "Biome: ${nextBiome.title}", Toast.LENGTH_SHORT).show()
+                            SanctuaryTraversalDropdownMenu.showDropdown(
+                                context = context,
+                                anchor = anchor,
+                                viewportView = viewportView,
+                                sim = sim,
+                                initialCategoryIdx = 0,
+                            ) {
+                                syncOpenGlStageMode()
+                                rebuildControlRows()
+                                openGlSurfaceView?.requestRender()
+                                viewportView.invalidate()
+                                refreshReadouts()
+                            }
                         },
                         SenviaTwoLayerToolboxPopup.ToolboxItem(
                             labelProvider = {
@@ -5163,13 +5168,30 @@ class GroveSimulationPanel(
                 },
             )
         }
+        val traverseBtn = flexChip("🧭 Traverse ▾", true, 0xFF34D399.toInt()) {}
+        traverseBtn.setOnClickListener { anchor ->
+            SanctuaryTraversalDropdownMenu.showDropdown(
+                context = context,
+                anchor = anchor,
+                viewportView = viewportView,
+                sim = sim,
+                initialCategoryIdx = 0,
+            ) {
+                syncOpenGlStageMode()
+                rebuildControlRows()
+                openGlSurfaceView?.requestRender()
+                viewportView.invalidate()
+                refreshReadouts()
+            }
+        }
         val topVisRow2 = wRow()
         val r1Children = ArrayList<View>()
         for (i in 0 until topVisRow1.childCount) r1Children.add(topVisRow1.getChildAt(i))
         topVisRow1.removeAllViews()
         for (i in r1Children.indices) {
-            if (i < 3) topVisRow1.addView(r1Children[i]) else topVisRow2.addView(r1Children[i])
+            if (i < 4) topVisRow1.addView(r1Children[i]) else topVisRow2.addView(r1Children[i])
         }
+        topVisRow2.addView(traverseBtn)
         topVisRow2.addView(toolboxBtn)
         controlsContainer.addView(topVisRow1)
         controlsContainer.addView(topVisRow2)

@@ -127,6 +127,12 @@ object SenviaAdaptiveFormFactorAndEcoGovernor {
             runCatching { EngineEarVdjController.pauseIdleClockIfNotPlaying() }
             runCatching { SenviaClusterMeshEngine.pauseBackgroundActivity() }
             runCatching { SenviaQuickNavAndAdbStream.setTelemetryStreamEnabled(appCtx, false) }
+            runCatching {
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.trimForMemoryPressure(
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(appCtx),
+                    emptySet(),
+                )
+            }
         }
     }
 

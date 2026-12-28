@@ -209,6 +209,7 @@
 ./SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaCorePackagesOverlay.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaPath.kt
+./SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaRamSfsWorkspaceEngine.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaWorkspaceRoot.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/core/WorkspaceIndex.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/core/WorkspaceInitializer.kt
@@ -302,6 +303,7 @@
 ./SenviaOS/app/src/main/java/com/senvia/workspace/grove/ResolutionHierarchyProtocol.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/grove/SanctuaryGroveSimulation.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/grove/SanctuaryStewardshipQuestEngine.kt
+./SenviaOS/app/src/main/java/com/senvia/workspace/grove/SanctuaryTraversalDropdownMenu.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaBiomeStructuresAndWorldHeritage.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaEnterableBuildingInteriors.kt
 ./SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaGroveActivity.kt

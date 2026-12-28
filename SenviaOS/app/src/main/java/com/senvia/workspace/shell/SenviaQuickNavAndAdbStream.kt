@@ -64,6 +64,7 @@ object SenviaQuickNavAndAdbStream {
         "img_modeling" to "🖼 Img→CAB/CAD",
         "stylus" to "✒ Senvia Stylus Studio (SSD-001)",
         "core_packages" to "⚙ Core VM, Shinbashira & Keep",
+        "ram_sfs" to "⚡ RAM SFS & Modular Workspace Packs",
         "circuit_lab" to "Circuit Design & Manufacturing Callout Lab",
         "masters" to "Masters of Arts & Sciences, Eng & Design",
         "field_guides" to "Field Guides & Handbooks (6 Vols)",
@@ -423,6 +424,38 @@ object SenviaQuickNavAndAdbStream {
             cmd == "keep_scan" -> com.senvia.workspace.core.SenviaIntegratedCorePackages.SenviaKeepAndDrivePackageIngestor.scanReportJson(
                 com.senvia.workspace.core.SenviaIntegratedCorePackages.defaultKeepScanDirs(context),
             )
+            cmd == "ram_sfs_status" -> com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.statusJson(includeNativeBench = false)
+            cmd == "ram_sfs_bench" -> com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.statusJson(includeNativeBench = true)
+            cmd == "ram_sfs_trim" -> {
+                val n = com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.trimForMemoryPressure(
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(context),
+                    emptySet(),
+                )
+                "{\"ok\":true,\"trimmed\":$n,\"status\":${com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.statusJson(false)}}"
+            }
+            cmd.startsWith("grove_traverse:") -> {
+                val spec = cmdRaw.trim().substringAfter(':', "").trim()
+                val sim = GroveSimulationHub.simulation
+                val coordMatch = Regex("^(-?\\d+)[: ,](-?\\d+)$").find(spec)
+                val targetCoords = coordMatch?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+                val targetBiome = if (targetCoords == null && spec.isNotBlank()) {
+                    com.senvia.workspace.grove.GroveBiomeEnvironment.fromId(spec)
+                } else null
+                com.senvia.workspace.grove.SanctuaryTraversalDropdownMenu.traverseToBiomeOrSector(
+                    context = context,
+                    sim = sim,
+                    targetBiome = targetBiome,
+                    targetCoords = targetCoords,
+                )
+                JSONObject()
+                    .put("ok", true)
+                    .put("biome", com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome.id)
+                    .put("sectorX", com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX)
+                    .put("sectorZ", com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ)
+                    .put("heritage", com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId ?: "")
+                    .put("banner", com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.lastTransitionBanner)
+                    .toString()
+            }
             cmd == "craft_status" -> {
                 val c = com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium
                 JSONObject()
@@ -567,6 +600,7 @@ object SenviaQuickNavAndAdbStream {
             }
             "stylus" -> com.senvia.workspace.stylus.SenviaStylusStudioOverlay.open(activity)
             "core_packages" -> com.senvia.workspace.core.SenviaCorePackagesOverlay.open(activity)
+            "ram_sfs" -> com.senvia.workspace.core.SenviaCorePackagesOverlay.open(activity, "ram_sfs")
             "circuit_lab" -> {
                 SenviaWavefrontObjCadStudioOverlay.open(activity)
                 mainHandler.postDelayed({

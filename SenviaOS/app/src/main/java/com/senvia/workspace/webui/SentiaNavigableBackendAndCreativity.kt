@@ -167,7 +167,7 @@ object SentiaNavigableBackendAndCreativity {
                 .put("name", "integrated_core_verify_or_ingest")
                 .put("description", "Verify SenviaOS integrated core subsystems (TVM/VISA, Shinbashira Kuramoto damper, TLA+ allocator, SNV_SFS extents, SpectralALU) or classify offline Google Keep/Drive exports.")
                 .put("parameters", JSONObject()
-                    .put("action", "verify|keep_scan")
+                    .put("action", "verify|keep_scan|ram_sfs_status|ram_sfs_bench|ram_sfs_trim")
                     .put("target_dir", "string optional local directory path")),
         )
     }
@@ -609,12 +609,21 @@ object SentiaNavigableBackendAndCreativity {
     fun toolIntegratedCoreVerifyOrIngest(context: Context, args: JSONObject): JSONObject {
         val action = args.optString("action", "verify").trim().lowercase(Locale.US)
         val targetDir = args.optString("target_dir", "").trim()
-        val rawJson = if (action == "keep_scan") {
-            val dirs = if (targetDir.isNotBlank()) listOf(java.io.File(targetDir))
-            else com.senvia.workspace.core.SenviaIntegratedCorePackages.defaultKeepScanDirs(context)
-            com.senvia.workspace.core.SenviaIntegratedCorePackages.SenviaKeepAndDrivePackageIngestor.scanReportJson(dirs)
-        } else {
-            com.senvia.workspace.core.SenviaIntegratedCorePackages.runAllAudits(includeJni = true).toJsonString()
+        val rawJson = when (action) {
+            "keep_scan" -> {
+                val dirs = if (targetDir.isNotBlank()) listOf(java.io.File(targetDir))
+                else com.senvia.workspace.core.SenviaIntegratedCorePackages.defaultKeepScanDirs(context)
+                com.senvia.workspace.core.SenviaIntegratedCorePackages.SenviaKeepAndDrivePackageIngestor.scanReportJson(dirs)
+            }
+            "ram_sfs_status" -> com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.statusJson(includeNativeBench = false)
+            "ram_sfs_bench" -> com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.statusJson(includeNativeBench = true)
+            "ram_sfs_trim" -> {
+                val n = com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.trimForMemoryPressure(
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(context), emptySet(),
+                )
+                "{\"ok\":true,\"trimmed\":$n,\"status\":${com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.statusJson(false)}}"
+            }
+            else -> com.senvia.workspace.core.SenviaIntegratedCorePackages.runAllAudits(includeJni = true).toJsonString()
         }
         return JSONObject()
             .put("ok", true)

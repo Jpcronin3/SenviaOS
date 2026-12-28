@@ -3456,18 +3456,49 @@ object SenviaNoaaBiomeAndWorldManager {
             this.put("trees", treesArr)
             this.put("customObjProps", com.senvia.workspace.cad.SenviaGroveObjStudioBridge.serializePropsToJson())
         }
-        runCatching { out.writeText(obj.toString(2), Charsets.UTF_8) }
+        runCatching {
+            val bytes = obj.toString(2).toByteArray(Charsets.UTF_8)
+            com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SANCTUARY_SECTOR_SIM,
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(context),
+            ).putEntry("sec_${activeWorldId}_${sectorX}_${sectorZ}", bytes, 0x03)
+            out.writeBytes(bytes)
+        }
         return out
+    }
+
+    fun canonicalSectorCoordsForBiome(target: GroveBiomeEnvironment): Pair<Int, Int> {
+        for (rz in -1..1) {
+            for (rx in -1..4) {
+                if (deterministicSectorBiome(rx, rz) == target) return rx to rz
+            }
+        }
+        return 0 to 0
     }
 
     internal fun loadOrGenerateSectorEntity(context: Context?, sim: SanctuaryGroveSimulation, targetSx: Int, targetSz: Int) {
         sectorX = targetSx
         sectorZ = targetSz
+        val ramKey = "sec_${activeWorldId}_${targetSx}_${targetSz}"
+        val ramBytes = if (context != null) {
+            runCatching {
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SANCTUARY_SECTOR_SIM,
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(context),
+                ).getEntry(ramKey)
+            }.getOrNull()
+        } else null
+        val fromRamSfs = (ramBytes != null)
         val existing = if (context != null) sectorEntityFile(context, targetSx, targetSz) else null
-        if (existing != null && existing.isFile) {
+        val rawSectorText = if (ramBytes != null) {
+            String(ramBytes, Charsets.UTF_8)
+        } else if (existing != null && existing.isFile) {
+            runCatching { existing.readText(Charsets.UTF_8) }.getOrNull()
+        } else null
+        if (rawSectorText != null) {
             var migrated = false
             runCatching {
-                val o = JSONObject(existing.readText(Charsets.UTF_8))
+                val o = JSONObject(rawSectorText)
                 val schemaVer = o.optInt("sectorSchemaVersion", 0)
                 if (schemaVer < 184) {
                     migrated = true
@@ -3507,7 +3538,15 @@ object SenviaNoaaBiomeAndWorldManager {
             lastTransitionBanner = if (migrated) {
                 "Migrated Sector ($targetSx, $targetSz) → v1.8.3 (6×3) • ${activeBiome.title}"
             } else {
-                "Loaded Saved Sector ($targetSx, $targetSz) • ${activeBiome.title}"
+                "Loaded Saved Sector ($targetSx, $targetSz)${if (fromRamSfs) " [RAM-SFS]" else ""} • ${activeBiome.title}"
+            }
+            if (!fromRamSfs && context != null) {
+                runCatching {
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                        com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SANCTUARY_SECTOR_SIM,
+                        com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(context),
+                    ).putEntry(ramKey, rawSectorText.toByteArray(Charsets.UTF_8), 0x03, markDirty = false)
+                }
             }
         } else {
             // Automatic Procedural Generation Script for newly discovered out-of-bounds sector!

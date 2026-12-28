@@ -163,13 +163,25 @@ object SenviaIntegratedCorePackages {
     @JvmStatic
     external fun nativeRunCoreSelfTestJson(): String
 
-    fun probeNativeC11Json(): String? {
+    @JvmStatic
+    external fun nativeBenchmarkRamSfsJson(blocks: Int): String
+
+    private fun ensureNativeLoaded(): Boolean {
         if (!nativeLoadedAttempted) {
             nativeLoadedAttempted = true
             nativeLoadedOk = runCatching { System.loadLibrary("senviapty") }.isSuccess
         }
-        if (!nativeLoadedOk) return null
+        return nativeLoadedOk
+    }
+
+    fun probeNativeC11Json(): String? {
+        if (!ensureNativeLoaded()) return null
         return runCatching { nativeRunCoreSelfTestJson() }.getOrNull()
+    }
+
+    fun runNativeRamSfsBenchJson(blocks: Int = 512): String? {
+        if (!ensureNativeLoaded()) return null
+        return runCatching { nativeBenchmarkRamSfsJson(blocks.coerceIn(64, 4096)) }.getOrNull()
     }
 
     private fun jsonEscape(s: String): String = buildString(s.length + 8) {
@@ -594,9 +606,10 @@ object SenviaIntegratedCorePackages {
                 (lowName.endsWith(".apk") && !lowName.contains("1.8.3")) ||
                     lowName.contains(".apkold") || lowName.contains(".apk(") ||
                     lowName.endsWith(".tar.gz") || lowName.endsWith(".tgz") ||
+                    lowName.endsWith(".zip") || lowName.endsWith(".7z") || lowName.endsWith(".rar") ||
                     (sizeBytes > 90_000_000L && lowName.endsWith(".apk")) ->
                     ClassifiedPackageItem(name, path, sizeBytes, PackageApplicabilityVerdict.SUPERSEDED_LEGACY_BINARY,
-                        "Legacy binary or nested archive superseded by v1.8.3 source build", false)
+                        "Archive package or legacy binary — inspect contents explicitly rather than ingesting as a Keep note", false)
 
                 lowName.endsWith(".cs") || combined.contains("monobehaviour") || combined.contains("unityengine") ||
                     combined.contains("unreal engine") ->
@@ -723,6 +736,7 @@ object SenviaIntegratedCorePackages {
                 val custom = args.getOrNull(1)?.let { listOf(File(it)) } ?: defaultKeepScanDirs(context)
                 SenviaKeepAndDrivePackageIngestor.scanReportJson(custom)
             }
+            "ram", "sfs-ram", "packs" -> SenviaRamSfsWorkspaceEngine.runCliSubcommand(context, args.drop(1))
             "verify", "all", "json" -> runAllAudits(includeJni = true).toJsonString()
             else -> runAllAudits(includeJni = true).toJsonString()
         }

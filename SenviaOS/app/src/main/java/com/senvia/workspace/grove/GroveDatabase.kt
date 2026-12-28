@@ -15,6 +15,12 @@ internal class GroveDatabase(val privateGroveDir: File) {
     private fun configureConnection(db: SQLiteDatabase, enableWal: Boolean = true) {
         if (enableWal) {
             runCatching { db.enableWriteAheadLogging() }
+            runCatching {
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.applyAdaptiveSqlRamPragmas(
+                    db,
+                    lowRamEco = !com.senvia.workspace.config.SenviaPreferences.sentiaCoreActiveCached,
+                )
+            }
         }
         runCatching { db.rawQuery("PRAGMA busy_timeout = 5000;", null).use { it.moveToFirst() } }
         runCatching { db.setForeignKeyConstraintsEnabled(true) }

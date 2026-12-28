@@ -5,11 +5,13 @@ NAME
     TLA+ allocator, SNV_SFS extents, SpectralALU, and Keep/Drive ingestor
 
 SYNOPSIS
-    Shell:   senvia-core {status|verify|tvm|shinbashira|tla|sfs|spectrum|scan [dir]}
+    Shell:   senvia-core {status|verify|tvm|shinbashira|tla|sfs|spectrum|scan [dir]|ram {status|bench|mount|unmount|trim}}
     ADB:     ./tools/senvia_adb_ctl.sh core {verify|keep_scan}
-    Route:   ./tools/senvia_adb_ctl.sh nav core_packages
+             ./tools/senvia_adb_ctl.sh sfs {status|bench|trim}
+             ./tools/senvia_adb_ctl.sh traverse <BIOME_ID_or_sx:sz>
+    Route:   ./tools/senvia_adb_ctl.sh nav {core_packages|ram_sfs}
     Sentia:  integrated_core_verify_or_ingest(action, target_dir)
-    Linux:   ./linux/build/senvia_tvm_shinbashira [--self-test|--json]
+    Linux:   ./linux/build/senvia_tvm_shinbashira [--self-test|--json|--ram-sfs-bench]
 
 DESCRIPTION
     Consolidates verified, clean-text subsystems audited from the local
@@ -33,10 +35,13 @@ SUBSYSTEMS
        writes and verifies NoContradiction, NoDoubleAlloc, NoDoubleFree,
        and DurableInvariant.
 
-    4. SNV_SFS (0x534E56AA, seed 0xA3F1C9B7)
+    4. SNV_SFS (0x534E56AA, seed 0xA3F1C9B7) & Modular RAM Packs
        Bio-mimetic extent allocator and Xorshift64 liveness checksum with
-       shorthand tags 0x01..0x05. Explicitly namespaced as SNV_SFS to
-       distinguish it from Linux Mariner SquashFS (.sfs) OS packs.
+       shorthand tags 0x01..0x05. Runs live inside off-heap DirectByteBuffer
+       arenas (01_grove_db_hotcache .. 05_audio_dsp_telemetry .snvsfs) with
+       adaptive SQLite RAM PRAGMAs, onTrimMemory/Eco-Pause flushing, and a
+       POSIX mmap anonymous RAM benchmark. Explicitly distinct from Linux
+       Mariner SquashFS (.sfs) OS packs.
 
     5. SpectralALU & Trigram Kneser-Ney
        Deterministic 2.45 GHz (40 MHz span, 8x5 MHz lanes, 20 dB SNR) lane

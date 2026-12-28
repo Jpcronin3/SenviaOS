@@ -526,6 +526,17 @@ object SenviaSimulatorsStudioOverlay {
 
     fun open(activity: Activity, initialTab: String = activeTabState) {
         if (!SenviaSafeUi.isActivityAlive(activity)) return
+        runCatching {
+            val pDir = com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.persistDir(activity)
+            com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SIMULATORS_STATE_RING, pDir,
+            )
+            if (initialTab == TAB_SANCTUARY) {
+                com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.mountPack(
+                    com.senvia.workspace.core.SenviaRamSfsWorkspaceEngine.ModularSfsPackId.SANCTUARY_SECTOR_SIM, pDir,
+                )
+            }
+        }
         // Dismiss any active soft keyboard / EditText focus left behind by underlying activities (e.g., Apps filter)
         activity.currentFocus?.let { focused ->
             val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager

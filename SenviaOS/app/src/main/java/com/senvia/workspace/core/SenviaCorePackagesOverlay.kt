@@ -40,10 +40,10 @@ object SenviaCorePackagesOverlay {
         }.getOrDefault(false)
     }
 
-    fun open(activity: Activity) {
+    fun open(activity: Activity, initialMode: String? = null) {
         if (!SenviaSafeUi.isActivityAlive(activity)) return
         closeIfOpen(activity)
-        val dlg = CorePackagesDialog(activity)
+        val dlg = CorePackagesDialog(activity, initialMode)
         openDialogs[activity] = WeakReference(dlg)
         dlg.setOnDismissListener { openDialogs.remove(activity) }
         runCatching { dlg.show() }
@@ -51,6 +51,7 @@ object SenviaCorePackagesOverlay {
 
     private class CorePackagesDialog(
         private val activity: Activity,
+        private val initialMode: String? = null,
     ) : Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar) {
         private lateinit var statusTv: TextView
         private lateinit var reportTv: TextView
@@ -141,6 +142,17 @@ object SenviaCorePackagesOverlay {
             }
 
             addChip("▶ Run All Core Audits", Color.parseColor("#4ADE80")) { renderAllAudits() }
+            addChip("⚡ RAM SFS & DB Packs", 0xFF2DD4BF.toInt()) { renderRamSfsPacks() }
+            addChip("Mount All 5 Packs", SenviaUiChrome.PRIMARY_CYAN) {
+                val pDir = SenviaRamSfsWorkspaceEngine.persistDir(activity)
+                SenviaRamSfsWorkspaceEngine.ModularSfsPackId.values().forEach { SenviaRamSfsWorkspaceEngine.mountPack(it, pDir) }
+                renderRamSfsPacks()
+            }
+            addChip("Flush & Trim Cold RAM", SenviaUiChrome.ACCENT_GOLD) {
+                val freed = SenviaRamSfsWorkspaceEngine.trimForMemoryPressure(SenviaRamSfsWorkspaceEngine.persistDir(activity), emptySet())
+                statusTv.text = "Flushed dirty extents & unmounted $freed pack(s)"
+                renderRamSfsPacks()
+            }
             addChip("TVM Sandbox & Faults", SenviaUiChrome.PRIMARY_CYAN) { renderTvm() }
             addChip("Shinbashira & Spectral ALU", SenviaUiChrome.ACCENT_GOLD) { renderShinbashiraAndSpectral() }
             addChip("TLA+ & SNV_SFS", SenviaUiChrome.BORDER_TEAL) { renderTlaAndSfs() }
@@ -170,7 +182,42 @@ object SenviaCorePackagesOverlay {
             setContentView(root)
             window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             root.requestApplyInsets()
-            renderAllAudits()
+            if (initialMode == "ram_sfs") renderRamSfsPacks() else renderAllAudits()
+        }
+
+        private fun renderRamSfsPacks() {
+            val statusJson = SenviaRamSfsWorkspaceEngine.statusJson(includeNativeBench = true)
+            val allocKb = SenviaRamSfsWorkspaceEngine.totalAllocatedBytes() / 1024L
+            val benchJson = SenviaIntegratedCorePackages.runNativeRamSfsBenchJson(512)
+            statusTv.text = "RAM SNV_SFS Arena: ${allocKb} KB off-heap · JNI mmap=${if (benchJson != null) "ACTIVE" else "JVM"}"
+            reportTv.text = buildString {
+                appendLine("=== Android RAM-Backed Modular SNV_SFS Workspace ===")
+                appendLine("Container Magic : 0x534E56AA (512 B blocks, seed 0xA3F1C9B7)")
+                appendLine("Off-Heap Total  : ${allocKb} KB (DirectByteBuffer, zero GC heap)")
+                appendLine("SQLite PRAGMAs  : ${SenviaRamSfsWorkspaceEngine.lastSqlPragmaSummary}")
+                appendLine("RAM/tmpfs Probe : ${SenviaRamSfsWorkspaceEngine.probeTmpfsStatus()}")
+                appendLine()
+                appendLine("Modular Packs:")
+                for (pack in SenviaRamSfsWorkspaceEngine.ModularSfsPackId.values()) {
+                    val v = SenviaRamSfsWorkspaceEngine.getMounted(pack)
+                    if (v != null) {
+                        appendLine("• [MOUNTED] ${pack.title} (${pack.fileName})")
+                        appendLine("    ${v.usedBlocks()}/${v.totalBlocks} blks | entries=${v.entryCount()} | hits=${v.ramHits} misses=${v.ramMisses} tamper=${v.tamperRejections} dirty=${v.hasDirtyEntries()}")
+                    } else {
+                        appendLine("• [COLD 0B] ${pack.title} (${pack.fileName})")
+                    }
+                }
+                appendLine()
+                if (benchJson != null) {
+                    appendLine("Native C11 POSIX mmap Benchmark:")
+                    appendLine("  $benchJson")
+                } else {
+                    appendLine("Native C11 POSIX mmap Benchmark: unavailable (JVM mode)")
+                }
+                appendLine()
+                appendLine("Snapshot JSON:")
+                appendLine(statusJson)
+            }
         }
 
         private fun renderAllAudits() {
