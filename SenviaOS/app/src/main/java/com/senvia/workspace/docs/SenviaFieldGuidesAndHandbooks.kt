@@ -413,12 +413,18 @@ object SenviaFieldGuidesAndHandbooks {
                     layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                     setOnClickListener {
                         if (hId != null) {
-                            SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = hId
-                            Toast.makeText(activity, "Active World Heritage monument set: $hId", Toast.LENGTH_SHORT).show()
+                            com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(
+                                com.senvia.workspace.grove.GroveSimulationHub.simulation,
+                                hId,
+                            )
+                            Toast.makeText(activity, "Placed World Heritage monument: $hId", Toast.LENGTH_SHORT).show()
                         } else if (bId != null) {
-                            SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = null
                             val b = GroveBiomeEnvironment.fromId(bId)
-                            SenviaNoaaBiomeAndWorldManager.activeBiome = b
+                            com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(
+                                com.senvia.workspace.grove.GroveSimulationHub.simulation,
+                                null,
+                                explicitBiome = b,
+                            )
                             onNavigateBiome?.invoke(b)
                             Toast.makeText(activity, "Switched Grove biome: ${b.localeName}", Toast.LENGTH_SHORT).show()
                         }

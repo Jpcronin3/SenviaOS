@@ -46,7 +46,7 @@ II. AI ENGINEERING & ARCHITECTURAL COLLABORATORS (DISTINGUISHED ROLES)
     Engine Ear Fast-LUT DSP optimization, zero-aliasing drum synthesis, idle
     auto-sleep, pure-Kotlin SoundFont2 (.sf2) instrument pack engine, LR2
     3-band frequency limiter, CAD Masters & Sketch/Paint studio, Compute
-    Cluster Mesh NetBIOS/NAS tooling, comprehensive v1.8.2 documentation, and
+    Cluster Mesh NetBIOS/NAS tooling, comprehensive v1.8.3 documentation, world heritage complexes & site grading, and
     on-device verification performed under the creator's direction.
 
 III. ALL THOSE BEFORE US — CUSTODIANS, ELDERS, SCRIBES & BUILDERS

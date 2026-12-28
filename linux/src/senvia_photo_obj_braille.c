@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.7.8 — Native C11 Photo/Heightfield-to-Wavefront .OBJ + .MTL & Braille Engine.
+ * SenviaOS v1.8.3 — Native C11 Photo/Heightfield-to-Wavefront .OBJ + .MTL & Braille Engine.
  * Port of SentiaPixelAndObjStudio.kt & SenviaWavefrontObjCadStudio.kt.
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_photo_obj_braille.c -lm
  */
@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SENVIA_VER "1.7.8"
+#define SENVIA_VER "1.8.3"
 
 static int write_heightfield_obj_and_mtl(const double *grid, int cols, int rows, const char *obj_path, const char *mtl_path) {
     FILE *fo = fopen(obj_path, "w");

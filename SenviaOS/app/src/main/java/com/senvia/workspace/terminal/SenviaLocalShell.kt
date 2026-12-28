@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Zero-Cryptography Local Loopback Shell Server & Client (`127.0.0.1:8022`, `v1.0.8`).
+ * Zero-Cryptography Local Loopback Shell Server & Client (`127.0.0.1:8022`, `v1.8.3`).
  *
  * Strictly binds `127.0.0.1` loopback with an in-memory per-boot session token,
  * framed binary/UTF-8 channels (`STDOUT`, `CWD`, `SIGINT`, `STDIN`), zero cryptographic

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Glyphstream Cross-Module Event Bus & Provenance Ledger.
+SenviaOS v1.8.3 — Glyphstream Cross-Module Event Bus & Provenance Ledger.
 Shared lightweight JSONL ledger with chained SHA-256 digests connecting all 10 SenviaOS Mariner
 desktop modules (Hub, PID, Sentia Brain, Grove 3D, VDJ/Synth, Simulators, OBD-II, SenviaGuard,
 Files/CAD, and XFCE Canopy HUD).

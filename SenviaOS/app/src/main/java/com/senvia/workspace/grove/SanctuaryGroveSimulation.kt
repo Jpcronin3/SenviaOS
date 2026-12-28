@@ -1161,20 +1161,94 @@ class SanctuaryGroveSimulation(
             }
         )
         animalGraphs.add(
-            SanctuaryAnimalFactory.buildDesertKitFox(
-                animalId = "fox_desert_kit_16",
-                displayName = "Sonoran Kit Fox",
+            SenviaSavannaIndiaAndCompositeRelief.buildDesertCoyote(
+                animalId = "coyote_desert_16",
+                displayName = "Sonoran Coyote",
                 startX = wx * 0.58f,
                 startZ = wz * 0.46f,
             )
         )
         animalGraphs.add(
-            SanctuaryAnimalFactory.buildDesertKitFox(
-                animalId = "fox_desert_kit_22",
-                displayName = "Canyon Kit Fox",
+            SenviaSavannaIndiaAndCompositeRelief.buildDesertJackrabbit(
+                animalId = "jackrabbit_desert_22",
+                displayName = "Black-Tailed Jackrabbit",
                 startX = wx * 0.62f,
                 startZ = wz * 0.50f,
-            ).apply { socialAnchorAnimalId = "fox_desert_kit_16" }
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildAfricanSavannaImpala(
+                animalId = "impala_savanna_31",
+                displayName = "Serengeti Impala",
+                maturity = 0.96f,
+                startX = wx * 0.44f,
+                startZ = wz * 0.48f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildAfricanBlackBackedJackal(
+                animalId = "jackal_savanna_32",
+                displayName = "Black-Backed Jackal",
+                startX = wx * 0.60f,
+                startZ = wz * 0.52f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildAfricanSavannaHare(
+                animalId = "hare_savanna_33",
+                displayName = "Savanna Hare",
+                startX = wx * 0.54f,
+                startZ = wz * 0.58f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildAfricanLeopardTortoise(
+                animalId = "tortoise_leopard_34",
+                displayName = "Leopard Tortoise",
+                startX = wx * 0.41f,
+                startZ = wz * 0.56f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildAfricanCrownedCrane(
+                animalId = "crane_savanna_35",
+                displayName = "Grey Crowned Crane",
+                startX = wx * 0.34f,
+                startZ = wz * 0.34f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildIndianChitalDeer(
+                animalId = "chital_india_36",
+                displayName = "Chital Spotted Deer",
+                maturity = 0.94f,
+                startX = wx * 0.45f,
+                startZ = wz * 0.44f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildIndianBengalFox(
+                animalId = "fox_bengal_37",
+                displayName = "Bengal Fox",
+                startX = wx * 0.58f,
+                startZ = wz * 0.54f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildIndianStarTortoise(
+                animalId = "tortoise_star_38",
+                displayName = "Indian Star Tortoise",
+                startX = wx * 0.40f,
+                startZ = wz * 0.50f,
+            )
+        )
+        animalGraphs.add(
+            SenviaSavannaIndiaAndCompositeRelief.buildIndianPeafowl(
+                animalId = "peafowl_india_39",
+                displayName = "Indian Peafowl",
+                startX = wx * 0.48f,
+                startZ = wz * 0.56f,
+            )
         )
         animalGraphs.add(
             SanctuaryAnimalFactory.buildBayouGreatEgret(
@@ -1360,6 +1434,7 @@ class SanctuaryGroveSimulation(
         wildlifePostures.states.clear()
         thirdPersonRig.snapBehindSteward(steward, fieldRegistry, volumetricCycle, resolutionHierarchy.activeCameraZoom)
         lightRegistry.seedCanonicalSanctuaryLights(fieldRegistry)
+        SenviaWorldHeritageAndSiteGrading.gradeAllSanctuaryStructurePadsAndSyncObjects(this)
         cleanRayTracer.rebuildBvh(fieldRegistry, treeEntities, volumetricCycle, animalGraphs, steward, microEcology.currentSeason)
         fieldRegistry.energyLedger.resetBaseline(fieldRegistry.computeTotalStoredEnergyJoules())
         for (warmStep in 0 until 8) {
@@ -1977,6 +2052,7 @@ class SanctuaryGroveSimulation(
             dtSec = visualKinematicsDt,
             simTimeSec = solver.simTimeSec,
         )
+        SenviaStewardshipCraftAndScriptorium.stepTimers(visualKinematicsDt)
         StewardLanternLighting.updateWispLights(entities, solver.simTimeSec)
         if (perfSubstepCounter % 2L == 0L) {
             MushroomFootfallAndBirdPerchSystem.stepPresenceInteractions(

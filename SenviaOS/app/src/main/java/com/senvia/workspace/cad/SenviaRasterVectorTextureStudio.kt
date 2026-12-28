@@ -68,6 +68,8 @@ enum class CadTexGenPreset(val label: String) {
     SARSEN_MEGALITH_LICHEN("Sarsen Stone"),
     CAVE_OCHRE_CHARCOAL_WALL("Cave Ochre"),
     BAMBOO_CULM_WATTLE("Bamboo Culm"),
+    CARVED_DECCAN_BASALT_RELIEF("Carved Basalt"),
+    FICUS_LIVING_ROOT_WEAVE("Living Root"),
 }
 
 enum class CadImageFilterKind(val label: String) {
@@ -506,6 +508,37 @@ class CadArtStudioDocument(val size: Int = 512) {
                         val baseG = if (isLash) 136f else 158f
                         val baseB = if (isLash) 82f else 84f
                         (0xFF shl 24) or ((baseR * lum).roundToInt().coerceIn(0, 255) shl 16) or ((baseG * lum).roundToInt().coerceIn(0, 255) shl 8) or (baseB * lum).roundToInt().coerceIn(0, 255)
+                    }
+                    CadTexGenPreset.CARVED_DECCAN_BASALT_RELIEF -> {
+                        val rowIdx = floor(v * 6f).toInt()
+                        val rv = (v * 6f) - rowIdx
+                        val ru = ((u * 4f + (rowIdx and 1) * 0.5f) % 1f + 1f) % 1f
+                        val mortar = rv < 0.055f || ru < 0.045f
+                        val lotusBand = rowIdx == 1 || rowIdx == 4
+                        val lotus = if (lotusBand) {
+                            val dx = (u * 8f % 1f) - 0.5f
+                            val dy = rv - 0.5f
+                            val rr = sqrt(dx * dx + dy * dy)
+                            val petal = 0.24f + 0.12f * sin(atan2(dy, dx) * 8f)
+                            (1f - (abs(rr - petal * 0.5f) / 0.20f).coerceIn(0f, 1f))
+                        } else 0f
+                        val chisel = sin((u * 96f + v * 24f) * PI.toFloat()) * 0.04f
+                        val lum = when {
+                            mortar -> 0.42f + n * 0.06f
+                            else -> (0.68f + lotus * 0.36f + chisel + n * 0.14f).coerceIn(0.38f, 1.15f)
+                        }
+                        val br = 112f; val bg = 104f; val bb = 98f
+                        (0xFF shl 24) or ((br * lum).roundToInt().coerceIn(0, 255) shl 16) or ((bg * lum).roundToInt().coerceIn(0, 255) shl 8) or (bb * lum).roundToInt().coerceIn(0, 255)
+                    }
+                    CadTexGenPreset.FICUS_LIVING_ROOT_WEAVE -> {
+                        val strandA = abs(sin((u * 5f + v * 2f) * PI.toFloat()))
+                        val strandB = abs(sin((u * 5f - v * 2f + 0.5f) * PI.toFloat()))
+                        val rootMask = max(1f - (strandA / 0.36f).coerceIn(0f, 1f), 1f - (strandB / 0.36f).coerceIn(0f, 1f))
+                        val moss = (n * 0.5f + 0.5f).coerceIn(0f, 1f)
+                        val r = (46f + rootMask * 86f + moss * 14f).roundToInt().coerceIn(0, 255)
+                        val g = (84f + rootMask * 22f + moss * 34f).roundToInt().coerceIn(0, 255)
+                        val b = (42f + rootMask * 22f + moss * 8f).roundToInt().coerceIn(0, 255)
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
                     }
                 }
                 buf[y * size + x] = argb

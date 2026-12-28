@@ -75,6 +75,8 @@ object SenviaProceduralSurfaceTextures {
             "limestone" in m || "giza" in m || "ashlar" in m -> CadTexGenPreset.NUMMULITIC_LIMESTONE_ASHLAR
             "sarsen" in m || "lichen" in m || "sandstone" in m -> CadTexGenPreset.SARSEN_MEGALITH_LICHEN
             "ochre" in m || "cave" in m || "fresco" in m -> CadTexGenPreset.CAVE_OCHRE_CHARCOAL_WALL
+            "deccan" in m || "ellora" in m || "temple" in m || "carved" in m -> CadTexGenPreset.CARVED_DECCAN_BASALT_RELIEF
+            "root" in m || "ficus" in m || "banyan" in m || "rubber" in m -> CadTexGenPreset.FICUS_LIVING_ROOT_WEAVE
             "c360" in m || "brass" in m || "electrum" in m || "gold" in m -> CadTexGenPreset.BRUSHED_BRASS
             "6061" in m || "304" in m || "316" in m || "174" in m -> CadTexGenPreset.ANODIZED_6061
             "cfqi" in m || "carbon" in m -> CadTexGenPreset.CARBON_WEAVE

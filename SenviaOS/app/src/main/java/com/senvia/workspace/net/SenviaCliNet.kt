@@ -20,12 +20,12 @@ import javax.net.ssl.X509TrustManager
 import kotlin.system.exitProcess
 
 /**
- * Built-in APK-Native `curl` & `wget` Engine (`SenviaCliNet` v1.0.8).
+ * Built-in APK-Native `curl` & `wget` Engine (`SenviaCliNet` v1.8.3).
  */
 object SenviaCliNet {
 
-    const val VERSION_BANNER_CURL = "curl 8.11.0-senvia (aarch64-linux-android) BoringSSL/TLS1.3 SenviaCliNet/1.0.8"
-    const val VERSION_BANNER_WGET = "GNU Wget 1.24.5-senvia built on linux-android (BoringSSL SenviaCliNet/1.0.8)"
+    const val VERSION_BANNER_CURL = "curl 8.11.0-senvia (aarch64-linux-android) BoringSSL/TLS1.3 SenviaCliNet/1.8.3"
+    const val VERSION_BANNER_WGET = "GNU Wget 1.24.5-senvia built on linux-android (BoringSSL SenviaCliNet/1.8.3)"
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -75,7 +75,7 @@ object SenviaCliNet {
                 val conn = openFollowingRedirects(
                     initialUrl = urlStr,
                     method = "GET",
-                    headers = mapOf("User-Agent" to "Mozilla/5.0 SenviaOS/1.0.8"),
+                    headers = mapOf("User-Agent" to "Mozilla/5.0 SenviaOS/1.8.3"),
                     bodyBytes = null,
                     connectTimeoutMs = 15_000,
                     readTimeoutMs = 180_000,
@@ -138,7 +138,7 @@ object SenviaCliNet {
         var remoteName = false
         var outPath: String? = null
         var method: String? = null
-        var userAgent = "curl/8.11.0-senvia SenviaOS/1.0.8"
+        var userAgent = "curl/8.11.0-senvia SenviaOS/1.8.3"
         var caCertPath: String? = System.getenv("CURL_CA_BUNDLE")
         var retryCount = 0
         var connectTimeoutSec = 15

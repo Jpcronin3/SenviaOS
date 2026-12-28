@@ -61,6 +61,8 @@ object SenviaQuickNavAndAdbStream {
         "cad_paint" to "First-Principles Raster, Vector & Texture Studio",
         "cad_masters" to "Masters of CAD 6-Stage Guide",
         "cab_designer" to "CAB Multi-Level Generative Assembly Designer",
+        "img_modeling" to "🖼 Img→CAB/CAD",
+        "stylus" to "✒ Senvia Stylus Studio (SSD-001)",
         "circuit_lab" to "Circuit Design & Manufacturing Callout Lab",
         "masters" to "Masters of Arts & Sciences, Eng & Design",
         "field_guides" to "Field Guides & Handbooks (6 Vols)",
@@ -260,26 +262,47 @@ object SenviaQuickNavAndAdbStream {
                     "cab_live_build_err:no_activity"
                 }
             }
+            cmd.startsWith("img_model:") -> {
+                val rest = cmdRaw.trim().substringAfter(':').trim()
+                val parts = rest.split(':')
+                val src = parts.getOrNull(0)?.ifBlank { "indian_temple_lotus_frieze" } ?: "indian_temple_lotus_frieze"
+                val layout = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.CompositeEmbossLayoutMode.fromId(parts.getOrNull(1))
+                val res = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.processCompositeImageWorkflow(
+                    sourcePathOrPreset = src,
+                    layoutMode = layout,
+                    context = context,
+                    applyToGrove = true,
+                )
+                if (context is Activity) {
+                    mainHandler.post {
+                        SenviaWavefrontObjCadStudioOverlay.open(context)
+                        mainHandler.postDelayed({
+                            SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(res.cabAssembly)
+                            val alb = android.graphics.Bitmap.createBitmap(res.paintDoc.layers[0], 128, 128, android.graphics.Bitmap.Config.ARGB_8888)
+                            SenviaWavefrontObjCadStudioOverlay.activeCanvas()?.customAlbedoBitmap = alb
+                            SenviaWavefrontObjCadStudioOverlay.activeCanvas()?.invalidate()
+                        }, 240L)
+                    }
+                }
+                JSONObject()
+                    .put("cab01Passed", res.cabAssembly.cab01Audit.cab01Passed)
+                    .put("parts", res.cabAssembly.components.size)
+                    .put("watertight", res.cabAssembly.cab01Audit.watertight)
+                    .put("tris", res.cadMesh.triangleCount)
+                    .put("layout", res.layoutMode.id)
+                    .put("obj", res.exportedObjFile?.absolutePath.orEmpty())
+                    .toString()
+            }
             cmd.startsWith("heritage:") -> {
                 val hId = cmdRaw.trim().substringAfter(':').trim()
                 val nextId = if (hId == "none" || hId == "off") null else hId
-                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = nextId
-                "heritage=${nextId ?: "biome_default"}"
+                com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, nextId)
+                "heritage=${nextId ?: "biome_default"} biome=${com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome.id}"
             }
             cmd.startsWith("biome:") -> {
                 val bId = cmdRaw.trim().substringAfter(':').trim()
                 val b = com.senvia.workspace.grove.GroveBiomeEnvironment.fromId(bId)
-                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = null
-                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = b
-                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaStationCode = b.noaaStationId
-                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaTempC = b.defaultTempC
-                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaHumidity01 = b.defaultHumidity01
-                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.noaaWindSpeedMps = b.defaultWindMps
-                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.applyProceduralSectorToSimulation(
-                    sim,
-                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX,
-                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ,
-                )
+                com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, null, explicitBiome = b)
                 "biome=${b.id}"
             }
             cmd.startsWith("form_factor:") -> {
@@ -320,18 +343,51 @@ object SenviaQuickNavAndAdbStream {
                 sim.steward.hasTapTarget = false
                 sim.steward.vx = 0f; sim.steward.vz = 0f
                 com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.evictAnimalsOutside(sim)
-                if (mode == "inside") {
-                    sim.steward.x = fp.centerX - 0.55f
-                    sim.steward.z = fp.centerZ + fp.halfD - 0.78f
-                    sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.44f
-                    sim.thirdPersonRig.yawOffsetRad = 0f
-                    sim.thirdPersonRig.pitchRad = 0.16f
-                } else {
-                    sim.steward.x = fp.centerX
-                    sim.steward.z = (fp.centerZ + fp.halfD + 3.20f).coerceAtMost(sim.solver.worldExtentZ() - 0.5f)
-                    sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.5f
-                    sim.thirdPersonRig.yawOffsetRad = 0f
-                    sim.thirdPersonRig.pitchRad = 0.18f
+                when (mode) {
+                    "inside" -> {
+                        sim.steward.x = fp.centerX - 0.55f
+                        sim.steward.z = if (fp.id == "classical_doric_sanctuary") fp.centerZ + 1.85f else fp.centerZ + fp.halfD - 0.95f
+                        sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.44f
+                        sim.thirdPersonRig.yawOffsetRad = 0f
+                        sim.thirdPersonRig.pitchRad = 0.16f
+                    }
+                    "wide" -> {
+                        val sx = (fp.centerX - fp.halfW - 3.6f).coerceAtLeast(2.0f)
+                        val sz = (fp.centerZ + fp.halfD + 6.2f).coerceAtMost(sim.solver.worldExtentZ() - 1.8f)
+                        sim.steward.x = sx
+                        sim.steward.z = sz
+                        sim.steward.headingRad = kotlin.math.atan2(fp.centerZ - sz, fp.centerX - sx)
+                        sim.thirdPersonRig.yawOffsetRad = 0f
+                        sim.thirdPersonRig.pitchRad = 0.12f
+                    }
+                    "pavilion" -> {
+                        val px = sim.solver.worldExtentX() * 0.5f
+                        val pz = sim.solver.worldExtentZ() * 0.5f
+                        val sx = px - 6.4f
+                        val sz = pz + 7.2f
+                        sim.steward.x = sx
+                        sim.steward.z = sz
+                        sim.steward.headingRad = kotlin.math.atan2(pz - sz, px - sx)
+                        sim.thirdPersonRig.yawOffsetRad = 0f
+                        sim.thirdPersonRig.pitchRad = 0.14f
+                    }
+                    "bridge" -> {
+                        val (bx, bz) = com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.bridgeXZ(sim.solver.worldExtentX(), sim.solver.worldExtentZ())
+                        val sx = bx - 0.5f
+                        val sz = (bz + 6.4f).coerceAtMost(sim.solver.worldExtentZ() - 1.2f)
+                        sim.steward.x = sx
+                        sim.steward.z = sz
+                        sim.steward.headingRad = kotlin.math.atan2(bz - sz, bx - sx)
+                        sim.thirdPersonRig.yawOffsetRad = 0f
+                        sim.thirdPersonRig.pitchRad = 0.14f
+                    }
+                    else -> {
+                        sim.steward.x = fp.centerX
+                        sim.steward.z = (fp.centerZ + fp.halfD + 4.40f).coerceAtMost(sim.solver.worldExtentZ() - 0.8f)
+                        sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.5f
+                        sim.thirdPersonRig.yawOffsetRad = 0f
+                        sim.thirdPersonRig.pitchRad = 0.16f
+                    }
                 }
                 sim.steward.y = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.computeFloorElevation(sim, sim.steward.x, sim.steward.z)
                 sim.thirdPersonRig.syncStructureZones(sim)
@@ -351,6 +407,45 @@ object SenviaQuickNavAndAdbStream {
                 )
                 "tts_lang=${spec.code} summary=${com.senvia.workspace.audio.SenviaSystemTts.activeVoiceSummary}"
             }
+            cmd == "stylus_demo" || cmd.startsWith("stylus_demo:") -> {
+                val ex = cmdRaw.trim().substringAfter(':', "").trim().ifBlank { "reed_qalam_flax_manuscript" }
+                val sess = com.senvia.workspace.stylus.SenviaStylusStudioOverlay.activeSession
+                com.senvia.workspace.stylus.DefaultStylusGroveAdapter.loadCurriculumExercise(sess, ex)
+                val (inkF, svgF) = com.senvia.workspace.stylus.DefaultStylusGroveAdapter.saveDocumentFiles(context, sess)
+                JSONObject()
+                    .put("ok", true).put("exercise", ex).put("schema", com.senvia.workspace.stylus.StylusDocumentCodec.SCHEMA_VERSION)
+                    .put("strokes", sess.totalStrokeCount()).put("entities", sess.totalEntityCount())
+                    .put("inkFile", inkF?.absolutePath ?: "").put("svgFile", svgF?.absolutePath ?: "")
+                    .toString()
+            }
+            cmd == "craft_status" -> {
+                val c = com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium
+                JSONObject()
+                    .put("craftChapters", c.completedCraftChapterCount())
+                    .put("rawFlax", c.rawFlaxBundles).put("spunThread", c.spunLinenThread).put("linenCloth", c.wovenLinenCloth)
+                    .put("hasQuill", c.hasQuillPen).put("hasReedPen", c.hasReedPen)
+                    .put("paperSheets", c.handmadePaperSheets).put("inkVials", c.inkVials).put("folios", c.manuscriptFoliosWritten)
+                    .put("woodblocks", c.carvedWoodblocks).put("formeLocked", c.typesetFormeLocked).put("broadsheets", c.printedBroadsheets)
+                    .toString()
+            }
+            cmd == "craft_demo_all" -> {
+                val c = com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium
+                com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.carriedWoodLogs = maxOf(com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.carriedWoodLogs, 1)
+                for (aid in listOf(
+                    "GATHER_FLAX", "SPIN_FLAX_LINEN", "SPIN_FLAX_LINEN", "WEAVE_LINEN_CLOTH",
+                    "COLLECT_EAGLE_FEATHER", "CRAFT_QUILL_PEN",
+                    "GATHER_RIVER_REED", "CRAFT_REED_PEN", "CRAFT_REED_PEN",
+                    "MAKE_PAPER_SHEETS", "BREW_CARBON_GALL_INK", "WRITE_MANUSCRIPT_FOLIO",
+                    "CARVE_WOODBLOCK_MATRIX", "COMPOSE_TYPESET_FORME", "PULL_PRINTED_BROADSHEET",
+                )) {
+                    c.executeCraftAction(context, aid) {}
+                }
+                JSONObject()
+                    .put("ok", true).put("craftChapters", c.completedCraftChapterCount())
+                    .put("linenCloth", c.wovenLinenCloth).put("hasQuill", c.hasQuillPen).put("hasReedPen", c.hasReedPen)
+                    .put("folios", c.manuscriptFoliosWritten).put("broadsheets", c.printedBroadsheets)
+                    .toString()
+            }
             cmd == "quicknav" -> {
                 if (context is Activity) showQuickNavDialog(context, SenviaPreferences.activeTypeface(context))
                 "quicknav=OPEN"
@@ -367,7 +462,7 @@ object SenviaQuickNavAndAdbStream {
         val route = routeRaw.trim().lowercase(Locale.US)
         lastRoute = route
         val tf = SenviaPreferences.activeTypeface(activity)
-        if (route !in setOf("cad", "cad_sketch", "cad_paint", "cad_masters", "cab_designer", "circuit_lab")) {
+        if (route !in setOf("cad", "cad_sketch", "cad_paint", "cad_masters", "cab_designer", "img_modeling", "circuit_lab")) {
             com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.stopActiveAnimation(activity)
         }
         if (route in setOf(
@@ -456,6 +551,16 @@ object SenviaQuickNavAndAdbStream {
                     }
                 }, 180L)
             }
+            "img_modeling" -> {
+                SenviaWavefrontObjCadStudioOverlay.open(activity)
+                mainHandler.postDelayed({
+                    com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.showCompositeModelingDialog(activity, tf) { res, bmp ->
+                        SenviaWavefrontObjCadStudioOverlay.activeCanvas()?.customAlbedoBitmap = bmp
+                        SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(res.cabAssembly)
+                    }
+                }, 180L)
+            }
+            "stylus" -> com.senvia.workspace.stylus.SenviaStylusStudioOverlay.open(activity)
             "circuit_lab" -> {
                 SenviaWavefrontObjCadStudioOverlay.open(activity)
                 mainHandler.postDelayed({
@@ -607,6 +712,7 @@ object SenviaQuickNavAndAdbStream {
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🧊 Wavefront .OBJ CAD Studio" }, closeOnSelect = true) { dispatchRoute(activity, "cad") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎨 Raster/Vector/Texture Studio" }, closeOnSelect = true) { dispatchRoute(activity, "cad_paint") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏗 CAB Assembly Designer" }, closeOnSelect = true) { dispatchRoute(activity, "cab_designer") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🖼 Img→CAB/CAD Modeling" }, accentArgb = 0xFF2DD4BF.toInt(), closeOnSelect = true) { dispatchRoute(activity, "img_modeling") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚡ Circuit Design & Callout Lab" }, closeOnSelect = true) { dispatchRoute(activity, "circuit_lab") },
                 ),
             ),

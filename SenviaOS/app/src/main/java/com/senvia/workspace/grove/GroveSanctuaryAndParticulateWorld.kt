@@ -467,6 +467,9 @@ object GroveSanctuaryTrailNetwork {
         }
         val dCandle = curvedSegDist(wx, wz, swX, swZ, extX * 0.24f, extZ * 0.76f, 0.22f, 0.18f, 4)
         if (dCandle < best) best = dCandle
+        // Branch 6: SE Vernacular & World Heritage Plaza Trail Spur
+        val dPlaza = curvedSegDist(wx, wz, cx + rRing * 0.70f, cz + rRing * 0.70f, extX * 0.68f, extZ * 0.70f + 4.8f, 0.25f, 0.18f, 4)
+        if (dPlaza < best) best = dPlaza
         return best
     }
 
@@ -643,6 +646,8 @@ object GroveSanctuaryTrailNetwork {
             walkBranch(extX * 0.22f, extZ * 0.47f, teaX, teaZ + 2.25f, -0.22f, 0f)
         }
         walkBranch(swX, swZ, extX * 0.24f, extZ * 0.76f, 0.22f, 0.18f)
+        // Branch 6: SE Vernacular & World Heritage Plaza Trail Spur
+        walkBranch(cx + rRing * 0.70f, cz + rRing * 0.70f, extX * 0.68f, extZ * 0.70f + 4.8f, 0.25f, 0.18f)
     }
 
     private fun drawTrailQuadSw(
@@ -1112,7 +1117,7 @@ class GroveSanctuaryArchitecture {
 
         // 2) 3-Tier Stepped Octagonal Granite & Columnar-Basalt Sanctuary Plinth
         val tiers = arrayOf(
-            floatArrayOf(OUTER_PLINTH_RADIUS_M, 0.0f, 0.12f),
+            floatArrayOf(OUTER_PLINTH_RADIUS_M, -0.95f, 0.12f),
             floatArrayOf(3.02f, 0.12f, 0.24f),
             floatArrayOf(INNER_FLOOR_RADIUS_M, 0.24f, FLOOR_RISE_M),
         )
@@ -1631,13 +1636,34 @@ object GroveSanctuaryFaunaUpgrades {
             spId.contains("eunectes") -> biome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID
             spId.contains("puma") -> biome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID
             spId.contains("nasua") -> biome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID
-            // Desert & Red Rock Canyon exclusive (Roadrunner, Desert Kit Fox, Sonoran Desert Tortoise)
+            // Desert & Red Rock Canyon exclusive (Roadrunner, Desert Coyote, Black-Tailed Jackrabbit, Desert Kit Fox, Sonoran Desert Tortoise)
+            spId.contains("canis_latrans") -> biome == GroveBiomeEnvironment.SONORAN_ARID_DESERT ||
+                biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA
+            spId.contains("jackrabbit") -> biome == GroveBiomeEnvironment.SONORAN_ARID_DESERT ||
+                biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA ||
+                biome == GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE
             spId.contains("geococcyx") -> biome == GroveBiomeEnvironment.SONORAN_ARID_DESERT ||
                 biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA
             spId.contains("vulpes_macrotis") -> biome == GroveBiomeEnvironment.SONORAN_ARID_DESERT ||
-                biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA
+                biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA ||
+                biome == GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE ||
+                biome == GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU
             spId.contains("gopherus") -> biome == GroveBiomeEnvironment.SONORAN_ARID_DESERT ||
                 biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA
+            // African Savanna & Nile edge adapted fauna
+            spId.contains("aepyceros") || spId.contains("savanna_hare") ->
+                biome == GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA
+            spId.contains("lupulella") || spId.contains("stigmochelys") || spId.contains("balearica") ->
+                biome == GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA ||
+                    biome == GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU
+            // India (Meghalaya Living Root Forest & Deccan Carved Temple) + Jiangnan peafowl/deer
+            spId.contains("axis_chital") || spId.contains("pavo_cristatus") ->
+                biome == GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST ||
+                    biome == GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE ||
+                    biome == GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY
+            spId.contains("bengalensis") || spId.contains("geochelone") ->
+                biome == GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST ||
+                    biome == GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE
             // Kyoto Bamboo Grove exclusive Sika Deer
             spId.contains("cervus_nippon") -> biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE
             // Patagonia Glacial Fjord exclusive Guanaco
@@ -1654,40 +1680,59 @@ object GroveSanctuaryFaunaUpgrades {
             // Bayou & Coastal Estuary Snowy Great Egret
             spId.contains("ardea_alba") -> biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU ||
                 biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW
-            // Pacific Northwest / Temperate Conifer Woodland Douglas Squirrels (never desert, swamp, jungle, or glacier)
+            // Pacific Northwest / Temperate Conifer Woodland Douglas Squirrels
             spId.contains("tamiasciurus") -> biome == GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ||
                 biome == GroveBiomeEnvironment.ALPINE_MOUNTAIN_RIVER ||
                 biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW ||
-                biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE
-            // Columbian Black-Tailed Deer (temperate PNW, Alpine & Coastal meadows only)
+                biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE ||
+                biome == GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS ||
+                biome == GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY ||
+                biome == GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY
+            // Columbian Black-Tailed Deer / woodland deer
             spId.contains("odocoileus") -> biome == GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ||
                 biome == GroveBiomeEnvironment.ALPINE_MOUNTAIN_RIVER ||
-                biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW
-            // Cascade Red Fox (PNW, Alpine, Kyoto)
+                biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW ||
+                biome == GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS ||
+                biome == GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY ||
+                biome == GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND
+            // Cascade Red Fox
             spId.contains("vulpes") -> biome == GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ||
                 biome == GroveBiomeEnvironment.ALPINE_MOUNTAIN_RIVER ||
-                biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE
-            // Cottontail Rabbit (PNW, Coastal Meadow, Desert/Mesa, Bayou — never jungle, alpine snow, or glacier)
+                biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE ||
+                biome == GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS ||
+                biome == GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY ||
+                biome == GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND ||
+                biome == GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY
+            // Cottontail Rabbit / hare niche
             spId.contains("sylvilagus") -> biome == GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ||
                 biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW ||
                 biome == GroveBiomeEnvironment.SONORAN_ARID_DESERT ||
                 biome == GroveBiomeEnvironment.RED_ROCK_CANYON_MESA ||
-                biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU
-            // Riparian Garter Snake (wet temperate & bayou only)
+                biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU ||
+                biome == GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS ||
+                biome == GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND ||
+                biome == GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE ||
+                biome == GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY
+            // Riparian Garter Snake
             spId.contains("thamnophis") -> biome == GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ||
                 biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW ||
                 biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU ||
-                biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE
-            // Western Pond Turtle (freshwater habitats — never arid desert, mesa, or Patagonia glacier)
+                biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE ||
+                biome == GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY
+            // Western Pond Turtle
             spId.contains("actinemys") -> biome == GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ||
                 biome == GroveBiomeEnvironment.ALPINE_MOUNTAIN_RIVER ||
                 biome == GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW ||
                 biome == GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE ||
                 biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU ||
-                biome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID
-            // Great Blue Heron (wetlands, rivers, estuaries, bayou, jungle — never arid desert or mesa)
+                biome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID ||
+                biome == GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND ||
+                biome == GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY ||
+                biome == GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU
+            // Great Blue Heron (wetlands, rivers, estuaries, bayou, jungle — never arid desert, mesa, or dry steppe)
             spId.contains("ardea") -> biome != GroveBiomeEnvironment.SONORAN_ARID_DESERT &&
-                biome != GroveBiomeEnvironment.RED_ROCK_CANYON_MESA
+                biome != GroveBiomeEnvironment.RED_ROCK_CANYON_MESA &&
+                biome != GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE
             else -> true
         }
     }

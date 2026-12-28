@@ -562,6 +562,7 @@ class GroveOpenGlRenderer(
 
     // Stage 141: Static Sector Terrain Mesh Cache (eliminates ~4,000 trail/snow/normal recomputations per frame!)
     private var terrainCacheKey: Long = Long.MIN_VALUE
+    private var cachedTerrainGen: Long = -1L
     private var cachedTerrainColors: IntArray = IntArray(0)
     private var cachedTerrainVerts: FloatArray = FloatArray(0)
     private var cachedTerrainVertCount: Int = 0
@@ -893,7 +894,8 @@ class GroveOpenGlRenderer(
             ((if (sim.stoneGroveLibrary.presentInSector) 1L else 0L) shl 36) or
             (((sx * 256 + sz).toLong() and 0xFFFFL) shl 38)
 
-        if (opArr != null && terrainCacheKey == cacheKey && cachedTerrainVertCount > 0 &&
+        val terrainGenNow = SenviaWorldHeritageAndSiteGrading.terrainGenerationCounter
+        if (opArr != null && terrainCacheKey == cacheKey && cachedTerrainGen == terrainGenNow && cachedTerrainVertCount > 0 &&
             (opaqueVertCount + cachedTerrainVertCount) * LIT_FLOATS_PER_VERT <= opArr.size
         ) {
             System.arraycopy(
@@ -914,13 +916,15 @@ class GroveOpenGlRenderer(
             }
             val startTerrainVert = opaqueVertCount
             setMaterialPbr(0.0f, 0.82f, 0.0f, 0.90f)
+            val extXMesh = reg.worldExtentX()
+            val extZMesh = reg.worldExtentZ()
             for (z in 0 until sz - 1) {
-                val z0 = (z + 0.5f) * czStep
-                val z1 = (z + 1.5f) * czStep
+                val z0 = if (z == 0) 0f else (z + 0.5f) * czStep
+                val z1 = if (z == sz - 2) extZMesh else (z + 1.5f) * czStep
                 val zMidCell = 0.5f * (z0 + z1)
                 for (x in 0 until sx - 1) {
-                    val x0 = (x + 0.5f) * cxStep
-                    val x1 = (x + 1.5f) * cxStep
+                    val x0 = if (x == 0) 0f else (x + 0.5f) * cxStep
+                    val x1 = if (x == sx - 2) extXMesh else (x + 1.5f) * cxStep
                     val i00 = reg.idx2D(x, z)
                     val i10 = reg.idx2D(x + 1, z)
                     val i01 = reg.idx2D(x, z + 1)
@@ -955,13 +959,16 @@ class GroveOpenGlRenderer(
                 System.arraycopy(opArr, startTerrainVert * LIT_FLOATS_PER_VERT, cachedTerrainVerts, 0, builtFloats)
                 cachedTerrainVertCount = builtCount
                 terrainCacheKey = cacheKey
+                cachedTerrainGen = terrainGenNow
             }
         }
 
         // Dynamic Water & Shallow-Water Rain Puddle Pass (fast early skip on dry terrain cells!)
+        val extXWater = reg.worldExtentX()
+        val extZWater = reg.worldExtentZ()
         for (z in 0 until sz - 1) {
-            val z0 = (z + 0.5f) * czStep
-            val z1 = (z + 1.5f) * czStep
+            val z0 = if (z == 0) 0f else (z + 0.5f) * czStep
+            val z1 = if (z == sz - 2) extZWater else (z + 1.5f) * czStep
             val zMid = 0.5f * (z0 + z1)
             for (x in 0 until sx - 1) {
                 val i00 = reg.idx2D(x, z)
@@ -971,8 +978,8 @@ class GroveOpenGlRenderer(
                 val wMean = 0.25f * (reg.waterDepthM[i00] + reg.waterDepthM[i10] + reg.waterDepthM[i01] + reg.waterDepthM[i11])
                 if (wMean <= 0.018f && !hasPuddles) continue
 
-                val x0 = (x + 0.5f) * cxStep
-                val x1 = (x + 1.5f) * cxStep
+                val x0 = if (x == 0) 0f else (x + 0.5f) * cxStep
+                val x1 = if (x == sx - 2) extXWater else (x + 1.5f) * cxStep
                 if (!isSphereInFrustumGl(0.5f * (x0 + x1), zMid, cellCullR)) continue
 
                 val y00 = reg.terrainElevationM[i00]
@@ -1194,7 +1201,7 @@ class GroveOpenGlRenderer(
 
         for (tier in 0..2) {
             val rTier = GroveSanctuaryArchitecture.OUTER_PLINTH_RADIUS_M * (1.14f - tier * 0.08f)
-            val yBot = baseGy + tier * 0.085f
+            val yBot = if (tier == 0) baseGy - 0.95f else baseGy + tier * 0.085f
             val yTop = baseGy + (tier + 1) * 0.095f
             pushRegularPrismVerticalGl(true, arch.centerX, yBot, yTop, arch.centerZ, rTier, rTier * 0.98f, 8, 0xFF8C96A4.toInt(), capTop = true)
         }
@@ -1290,8 +1297,8 @@ class GroveOpenGlRenderer(
             val yLibRidge = yLibEave + 1.18f
             val libCutGl = sim.thirdPersonRig.shouldCutawayStructureRoof(lx, lz, hw, hd, lgy, yLibRidge, sim.steward)
             val libRoofA = if (libCutGl) 72 else 255
-            // Stepped granite plinth
-            pushBox3D(true, lx, lgy + 0.12f, lz, hw + 0.28f, 0.12f, hd + 0.28f, 0xFF7B8492.toInt())
+            // Stepped granite plinth with deep -0.94m foundation skirt
+            pushBox3D(true, lx, lgy - 0.35f, lz, hw + 0.28f, 0.59f, hd + 0.28f, 0xFF7B8492.toInt())
             // Back & side stone masonry walls + front flanking piers framing the 2.10m central arched portal on +Z
             pushBox3D(true, lx, yLibFloor + wallH * 0.5f, lz - hd + 0.18f, hw, wallH * 0.5f, 0.18f, 0xFF5D6675.toInt())
             pushBox3D(true, lx - hw + 0.18f, yLibFloor + wallH * 0.5f, lz, 0.18f, wallH * 0.5f, hd, 0xFF667080.toInt())
@@ -1824,6 +1831,14 @@ class GroveOpenGlRenderer(
                     val swayX = sin(tSecGl * 1.45f + seg.x1 * 0.65f + seg.z1 * 0.45f) * windAmp
                     val swayZ = cos(tSecGl * 1.18f + seg.z1 * 0.60f - seg.x1 * 0.35f) * (windAmp * 0.75f)
                     pushDispersedLeafSprigGl(seg.x1 + swayX, seg.y1, seg.z1 + swayZ, crownR, s * 2.39996f, segLeafCol)
+                    if (spIdGl == "vachellia_tortilis" && seg.depth >= 2) {
+                        // Characteristic flat umbrella-thorn acacia canopy shelf
+                        pushEllipsoid3DGl(true, seg.x1 + swayX, seg.y1 + 0.08f, seg.z1 + swayZ, crownR * 1.95f, crownR * 0.30f, crownR * 1.75f, segLeafCol, 6, 2)
+                    } else if (spIdGl.startsWith("ficus_") && seg.depth == 2 && (s and 1) == 0 && seg.y1 > treeBaseGy + 1.4f) {
+                        // Aerial prop roots dropping from rubber-fig / banyan lower limbs down into soil
+                        val rGy = reg.terrainHeightAt(seg.x1, seg.z1) - 0.12f
+                        pushTaperedPrism3D(true, seg.x1, seg.y1, seg.z1, seg.x1 + 0.04f, rGy, seg.z1 - 0.03f, 0.048f, 0.030f, barkCol)
+                    }
                     if (isPineGl && (s and 1) == 0) {
                         val mx = 0.5f * (seg.x0 + seg.x1) + swayX * 0.65f
                         val my = 0.5f * (seg.y0 + seg.y1) + 0.04f
@@ -1872,8 +1887,8 @@ class GroveOpenGlRenderer(
         pushRegularPrismVerticalGl(true, cx - 1.75f, gy, gy + 0.42f, cz + hd + 0.65f, 0.30f, 0.26f, 8, 0xFF64748B.toInt(), capTop = false)
         pushFlatDiscDiamond(true, cx - 1.75f, gy + 0.38f, cz + hd + 0.65f, 0.20f, 0xFF38BDF8.toInt())
 
-        // Raised hinoki cypress engawa deck & 4.5-mat tatami rush floor
-        pushBox3D(true, cx, gy + tea.engawaFloorRiseM * 0.5f, cz, hw + 0.35f, tea.engawaFloorRiseM * 0.5f, hd + 0.45f, 0xFF8B6542.toInt())
+        // Raised hinoki cypress engawa deck & -0.85m foundation skirt + 4.5-mat tatami rush floor
+        pushBox3D(true, cx, gy + (tea.engawaFloorRiseM - 0.85f) * 0.5f, cz, hw + 0.35f, (tea.engawaFloorRiseM + 0.85f) * 0.5f, hd + 0.45f, 0xFF8B6542.toInt())
         pushBox3D(true, cx, yFloor + 0.03f, cz - 0.12f, hw - 0.35f, 0.03f, hd - 0.35f, 0xFFC8C28A.toInt())
         pushBox3D(true, cx, yFloor + 0.062f, cz - 0.12f, hw - 0.35f, 0.005f, 0.04f, 0xFF1E3A5F.toInt())
         pushBox3D(true, cx, yFloor + 0.062f, cz - 0.12f, 0.04f, 0.005f, hd - 0.35f, 0xFF1E3A5F.toInt())
@@ -1985,8 +2000,8 @@ class GroveOpenGlRenderer(
             // 1) Timber Woodshed with sloped cedar roof & dynamically stacked cut firewood rounds!
             val (shX, shZ) = q.woodshedXZ(extX, extZ)
             val shY = reg.terrainHeightAt(shX, shZ)
-            // Floor deck, 4 timber corner posts, back wall, sloped cedar roof
-            pushBox3D(true, shX, shY + 0.06f, shZ, 0.92f, 0.06f, 0.62f, 0xFF5D4037.toInt())
+            // Floor deck with -0.65m foundation skirt, 4 timber corner posts, back wall, sloped cedar roof
+            pushBox3D(true, shX, shY - 0.265f, shZ, 0.92f, 0.385f, 0.62f, 0xFF5D4037.toInt())
             for (px in intArrayOf(-1, 1)) {
                 for (pz in intArrayOf(-1, 1)) {
                     val hPost = if (pz < 0) 1.18f else 1.38f
@@ -2109,10 +2124,22 @@ class GroveOpenGlRenderer(
             }
             val (brX, brZ) = q.bridgeXZ(extX, extZ)
             val brY = reg.terrainHeightAt(brX, brZ)
-            if (q.creekBridgeRepaired) {
-                // Full 3D Rebuilt Creek Footbridge: basalt abutments, twin cedar stringers, 7 lashed planks & rope handrails!
-                pushBox3D(true, brX - 1.42f, brY + 0.16f, brZ, 0.32f, 0.18f, 1.04f, 0xFF64748B.toInt())
-                pushBox3D(true, brX + 1.42f, brY + 0.16f, brZ, 0.32f, 0.18f, 1.04f, 0xFF64748B.toInt())
+            val curBiome = SenviaNoaaBiomeAndWorldManager.activeBiome
+            val curHer = SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId
+            val isLivingRoot = curBiome == GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST || curHer == "meghalaya_living_root_sanctuary"
+            if (isLivingRoot) {
+                SenviaSavannaIndiaAndCompositeRelief.emitLivingRubberRootBridge3D(
+                    brX = brX,
+                    brY = brY,
+                    brZ = brZ,
+                    isDoubleDecker = (curHer == "meghalaya_living_root_sanctuary"),
+                    pushBoxCenter = { x, cy, z, hx, hy, hz, col -> pushBox3D(true, x, cy, z, hx, hy, hz, col) },
+                    pushPrism = { x0, y0, z0, x1, y1, z1, r0, r1, col -> pushTaperedPrism3D(true, x0, y0, z0, x1, y1, z1, r0, r1, col) },
+                )
+            } else if (q.creekBridgeRepaired) {
+                // Full 3D Rebuilt Creek Footbridge: basalt abutments seated -0.65m deep, twin cedar stringers, 7 lashed planks & rope handrails!
+                pushBox3D(true, brX - 1.42f, brY - 0.155f, brZ, 0.32f, 0.495f, 1.04f, 0xFF64748B.toInt())
+                pushBox3D(true, brX + 1.42f, brY - 0.155f, brZ, 0.32f, 0.495f, 1.04f, 0xFF64748B.toInt())
                 pushTaperedPrism3D(true, brX - 1.38f, brY + 0.24f, brZ - 0.62f, brX + 1.38f, brY + 0.24f, brZ - 0.62f, 0.075f, 0.075f, 0xFF5D3A24.toInt())
                 pushTaperedPrism3D(true, brX - 1.38f, brY + 0.24f, brZ + 0.62f, brX + 1.38f, brY + 0.24f, brZ + 0.62f, 0.075f, 0.075f, 0xFF5D3A24.toInt())
                 for (pl in -3..3) {
@@ -2133,6 +2160,11 @@ class GroveOpenGlRenderer(
                 emitGlowingToolBeaconGl(brX, brZ, 0xFFFACC15.toInt(), 0.14f)
             }
         }
+        SenviaStewardshipCraftAndScriptorium.emitCraftStationsGl(
+            reg = reg,
+            pushBox = { x, cy, z, hx, hy, hz, col -> pushBox3D(true, x, cy, z, hx, hy, hz, col) },
+            pushEllipsoid = { x, cy, z, rx, ry, rz, col -> pushEllipsoid3DGl(true, x, cy, z, rx, ry, rz, col, 6, 3) },
+        )
     }
 
     private fun build3dHexBrassLanternGl(
@@ -4220,12 +4252,16 @@ class GroveOpenGlRenderer(
             GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> {
                 val pyrCx = extX * 0.68f
                 val pyrCz = extZ * 0.34f
-                val baseY = reg.terrainHeightAt(pyrCx, pyrCz) - 1.95f
+                val baseY = reg.terrainHeightAt(pyrCx, pyrCz)
                 val tiers = floatArrayOf(4.2f, 3.1f, 2.1f, 1.25f)
                 val tierCols = intArrayOf(0xFF7D7B6E.toInt(), 0xFF8C897A.toInt(), 0xFF9C9888.toInt(), 0xFFAFA996.toInt())
                 for (t in tiers.indices) {
                     val ty = baseY + t * 0.56f
-                    pushBox3D(true, pyrCx, ty + 0.28f, pyrCz, tiers[t], 0.28f, tiers[t], tierCols[t])
+                    if (t == 0) {
+                        pushBox3D(true, pyrCx, baseY - 0.195f, pyrCz, tiers[0], 0.755f, tiers[0], tierCols[0])
+                    } else {
+                        pushBox3D(true, pyrCx, ty + 0.28f, pyrCz, tiers[t], 0.28f, tiers[t], tierCols[t])
+                    }
                 }
                 val topY = baseY + tiers.size * 0.56f
                 // Grand Central Stone Pyramid Staircase ascending the +Z face + mossy summit temple

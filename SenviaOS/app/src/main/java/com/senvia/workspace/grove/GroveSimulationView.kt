@@ -2016,10 +2016,10 @@ class GroveViewportCanvasView(
                 teaActionBtnRect.setEmpty()
             }
             SanctuaryStewardshipQuestEngine.ensureLoaded(context)
-            val jLbl = "🎒 Journal ${SanctuaryStewardshipQuestEngine.completedQuestCount()}/4"
-            val jW = max(qMinW, (badgePaint.measureText(jLbl) + 20f * d).coerceIn(96f * d, w * 0.42f))
+            val jLbl = "🎒 Journal ${SanctuaryStewardshipQuestEngine.completedQuestCount()}/4 • Craft ${SenviaStewardshipCraftAndScriptorium.completedCraftChapterCount()}/4"
+            val jW = max(qMinW, (badgePaint.measureText(jLbl) + 20f * d).coerceIn(112f * d, w * 0.56f))
             stewardshipJournalBtnRect.set(w - jW - 10f * d, curTopY, w - 10f * d, curTopY + pillH)
-            drawMiniHudPill(stewardshipJournalBtnRect, jLbl, SanctuaryStewardshipQuestEngine.completedQuestCount() > 0)
+            drawMiniHudPill(stewardshipJournalBtnRect, jLbl, SanctuaryStewardshipQuestEngine.completedQuestCount() > 0 || SenviaStewardshipCraftAndScriptorium.completedCraftChapterCount() > 0)
             val nearAct = SanctuaryStewardshipQuestEngine.findNearestAction(
                 sim,
                 SenviaNoaaBiomeAndWorldManager.sectorX,
@@ -2137,10 +2137,10 @@ class GroveViewportCanvasView(
         }
         // Sierra-Style Steward Field Journal & Contextual Real-Tool Action Prompt!
         SanctuaryStewardshipQuestEngine.ensureLoaded(context)
-        val jLbl = "🎒 Journal ${SanctuaryStewardshipQuestEngine.completedQuestCount()}/4"
+        val jLbl = "🎒 Journal ${SanctuaryStewardshipQuestEngine.completedQuestCount()}/4 • Craft ${SenviaStewardshipCraftAndScriptorium.completedCraftChapterCount()}/4"
         val jW = (badgePaint.measureText(jLbl) + 18f * d).coerceAtLeast(zBtnW)
         stewardshipJournalBtnRect.set(w - jW - 10f * d, curTopY, w - 10f * d, curTopY + pillH)
-        drawMiniHudPill(stewardshipJournalBtnRect, jLbl, SanctuaryStewardshipQuestEngine.completedQuestCount() > 0)
+        drawMiniHudPill(stewardshipJournalBtnRect, jLbl, SanctuaryStewardshipQuestEngine.completedQuestCount() > 0 || SenviaStewardshipCraftAndScriptorium.completedCraftChapterCount() > 0)
         curTopY += pillH + 4f * d
 
         val nearAct = SanctuaryStewardshipQuestEngine.findNearestAction(
@@ -4925,7 +4925,7 @@ class GroveSimulationPanel(
                             android.app.AlertDialog.Builder(context)
                                 .setTitle("🏛 Place World Heritage Site")
                                 .setItems(opts.map { it.second }.toTypedArray()) { _, which ->
-                                    SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = opts[which].first
+                                    SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, opts[which].first)
                                     viewportView.invalidate()
                                 }
                                 .setNegativeButton("Cancel", null)

@@ -13,7 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Systemwide Activity Log (`v1.0.8`) feeding Terminal Space 1 in real time.
+ * Systemwide Activity Log (`v1.8.3`) feeding Terminal Space 1 in real time.
  * Aggregates Senvia subsystem events (SSH, Binary Stager, Network HTTP/TLS, Guard VPN,
  * Sentia LLM, EngineEar Arbitrator, Keypad Messaging) + live Android `logcat` stream.
  */
@@ -55,7 +55,7 @@ object SenviaActivityLog {
     fun start(context: Context) {
         if (!started.compareAndSet(false, true)) return
         val appCtx = context.applicationContext
-        emit(Tag.SYS, "SenviaOS v1.0.8 Systemwide Activity Log online (uid=${android.os.Process.myUid()})")
+        emit(Tag.SYS, "SenviaOS v1.8.3 Systemwide Activity Log online (uid=${android.os.Process.myUid()})")
         startLogcatCollector(appCtx)
     }
 

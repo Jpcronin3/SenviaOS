@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Files, Photo-to-OBJ / Braille Studio, SI Rigid-Body Bench & OCR (:8103).
+SenviaOS v1.8.3 — Files, Photo-to-OBJ / Braille Studio, SI Rigid-Body Bench & OCR (:8103).
 Ports SenviaFilesActivity, SentiaPixelAndObjStudio, and SenviaRigidBodyPhysicsEngine
 natively to Raspberry Pi ARM64 & Lighthouse Mariner XFCE4 with zero external dependencies!
 """
@@ -42,7 +42,7 @@ def heightmap_grid_to_obj(grid: list[list[float]], scale_xy: float = 0.25, scale
     """Converts any 2D grayscale/photo intensity matrix into a watertight Wavefront .OBJ relief mesh."""
     rows = len(grid)
     cols = len(grid[0]) if rows else 0
-    lines = [f"# SenviaOS v1.7.8 Photo-to-OBJ Heightfield ({cols}x{rows})", "o SenviaPhotoRelief"]
+    lines = [f"# SenviaOS v1.8.3 Photo-to-OBJ Heightfield ({cols}x{rows})", "o SenviaPhotoRelief"]
     for y in range(rows):
         for x in range(cols):
             vx = (x - cols * 0.5) * scale_xy
@@ -63,7 +63,7 @@ FILES_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.7.8 // Files, Photo-to-OBJ &amp; SI Physics Bench</title>
+<title>SenviaOS v1.8.3 // Files, Photo-to-OBJ &amp; SI Physics Bench</title>
 <style>
   body { background:#040d11; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:16px; }
   h1 { color:#22d3ee; font-size:16px; margin:0 0 10px 0; }

@@ -182,7 +182,68 @@ object SenviaSystemTts {
         "ji" -> "yi"
         "tl", "tgl" -> "fil"
         "swa" -> "sw"
+        "no", "nob", "nn", "no-no", "nor" -> "nb"
+        "gre", "ell" -> "el"
+        "dut", "nld" -> "nl"
+        "cze", "ces" -> "cs"
+        "rum", "ron" -> "ro"
+        "ukr" -> "uk"
+        "pol" -> "pl"
+        "swe" -> "sv"
+        "hun" -> "hu"
+        "fin" -> "fi"
         else -> raw.trim().lowercase(Locale.US)
+    }
+
+    /**
+     * Phonetic Greek-to-Latin romanizer used when the device TTS engine lacks an `el-GR` voice pack.
+     */
+    fun transliterateGreekForFallback(text: String): String {
+        val norm = text
+            .replace("ού", "ou").replace("ου", "ou").replace("Ού", "Ou").replace("ΟΥ", "OU")
+            .replace("αί", "ai").replace("αι", "e").replace("Αι", "E").replace("ΑΙ", "E")
+            .replace("εί", "i").replace("ει", "i").replace("Ει", "I").replace("ΕΙ", "I")
+            .replace("οί", "i").replace("οι", "i").replace("Οι", "I").replace("ΟΙ", "I")
+            .replace("αύ", "av").replace("αυ", "av").replace("εύ", "ev").replace("ευ", "ev")
+            .replace("μπ", "b").replace("Μπ", "B").replace("ντ", "d").replace("Ντ", "D")
+            .replace("γκ", "g").replace("γγ", "ng")
+        val map = mapOf(
+            'Α' to "A", 'Ά' to "A", 'α' to "a", 'ά' to "a", 'Β' to "V", 'β' to "v",
+            'Γ' to "G", 'γ' to "g", 'Δ' to "D", 'δ' to "d", 'Ε' to "E", 'Έ' to "E", 'ε' to "e", 'έ' to "e",
+            'Ζ' to "Z", 'ζ' to "z", 'Η' to "I", 'Ή' to "I", 'η' to "i", 'ή' to "i",
+            'Θ' to "Th", 'θ' to "th", 'Ι' to "I", 'Ί' to "I", 'ί' to "i", 'ι' to "i", 'ϊ' to "i", 'ΐ' to "i",
+            'Κ' to "K", 'κ' to "k", 'Λ' to "L", 'λ' to "l", 'Μ' to "M", 'μ' to "m",
+            'Ν' to "N", 'ν' to "n", 'Ξ' to "X", 'ξ' to "x", 'Ο' to "O", 'Ό' to "O", 'ο' to "o", 'ό' to "o",
+            'Π' to "P", 'π' to "p", 'Ρ' to "R", 'ρ' to "r", 'Σ' to "S", 'σ' to "s", 'ς' to "s",
+            'Τ' to "T", 'τ' to "t", 'Υ' to "Y", 'Ύ' to "Y", 'υ' to "i", 'ύ' to "i", 'ϋ' to "i", 'ΰ' to "i",
+            'Φ' to "F", 'φ' to "f", 'Χ' to "Ch", 'χ' to "ch", 'Ψ' to "Ps", 'ψ' to "ps",
+            'Ω' to "O", 'Ώ' to "O", 'ω' to "o", 'ώ' to "o",
+        )
+        return buildString(norm.length * 2) {
+            for (ch in norm) append(map[ch] ?: ch)
+        }
+    }
+
+    /**
+     * Phonetic Ukrainian Cyrillic-to-Latin romanizer used when the device TTS engine lacks `uk`/`ru`.
+     */
+    fun transliterateUkrainianCyrillicForFallback(text: String): String {
+        val map = mapOf(
+            'А' to "A", 'а' to "a", 'Б' to "B", 'б' to "b", 'В' to "V", 'в' to "v",
+            'Г' to "H", 'г' to "h", 'Ґ' to "G", 'ґ' to "g", 'Д' to "D", 'д' to "d",
+            'Е' to "E", 'е' to "e", 'Є' to "Ye", 'є' to "ye", 'Ж' to "Zh", 'ж' to "zh",
+            'З' to "Z", 'з' to "z", 'И' to "Y", 'и' to "y", 'І' to "I", 'і' to "i",
+            'Ї' to "Yi", 'ї' to "yi", 'Й' to "Y", 'й' to "y", 'К' to "K", 'к' to "k",
+            'Л' to "L", 'л' to "l", 'М' to "M", 'м' to "m", 'Н' to "N", 'н' to "n",
+            'О' to "O", 'о' to "o", 'П' to "P", 'п' to "p", 'Р' to "R", 'р' to "r",
+            'С' to "S", 'с' to "s", 'Т' to "T", 'т' to "t", 'У' to "U", 'у' to "u",
+            'Ф' to "F", 'ф' to "f", 'Х' to "Kh", 'х' to "kh", 'Ц' to "Ts", 'ц' to "ts",
+            'Ч' to "Ch", 'ч' to "ch", 'Ш' to "Sh", 'ш' to "sh", 'Щ' to "Shch", 'щ' to "shch",
+            'Ь' to "", 'ь' to "", 'Ю' to "Yu", 'ю' to "yu", 'Я' to "Ya", 'я' to "ya",
+        )
+        return buildString(text.length * 2) {
+            for (ch in text) append(map[ch] ?: ch)
+        }
     }
 
     /**
@@ -261,6 +322,16 @@ object SenviaSystemTts {
             "th" -> listOf("th-TH", "th")
             "vi" -> listOf("vi-VN", "vi")
             "ko" -> listOf("ko-KR", "ko")
+            "nl" -> listOf("nl-NL", "nl-BE", "nl")
+            "pl" -> listOf("pl-PL", "pl")
+            "el" -> listOf("el-GR", "el")
+            "sv" -> listOf("sv-SE", "sv")
+            "uk" -> listOf("uk-UA", "uk", "ru-RU")
+            "cs" -> listOf("cs-CZ", "cs")
+            "ro" -> listOf("ro-RO", "ro")
+            "hu" -> listOf("hu-HU", "hu")
+            "nb" -> listOf("nb-NO", "no-NO", "nn-NO", "nb")
+            "fi" -> listOf("fi-FI", "fi")
             else -> listOf(desired.language)
         }.map { Locale.forLanguageTag(it) }
         for (cand in candidates) {
@@ -388,12 +459,14 @@ object SenviaSystemTts {
             "-iom", "-iog", "-iol", "-tpd", "-rjs", "-gbd",
             "-eed", "-eef", "-frd", "-frb", "-ded", "-deb", "-ptd", "-itd",
             "-jad", "-jac", "-kod", "-koc", "-ccd", "-ccc", "-ard", "-arb", "-hid", "-rud",
+            "-nld", "-nlb", "-pld", "-plb", "-eld", "-svd", "-ukd", "-csd", "-rod", "-hud", "-nbd", "-fid",
         )
         val femaleMarkers = listOf(
             "#female", "gender=female", "_female", "-female",
             "-sfg", "-iob", "-tpf", "-tpc", "-tpg", "-gba", "-gbc",
             "-eea", "-eec", "-fra", "-frc", "-dea", "-pta", "-ita",
             "-jaa", "-jab", "-koa", "-kob", "-cca", "-ccb", "-ara", "-hia", "-rua",
+            "-nla", "-nlc", "-pla", "-plc", "-ela", "-sva", "-uka", "-csa", "-roa", "-hua", "-nba", "-fia",
         )
         return when {
             maleMarkers.any { it in low } -> SenviaPreferences.TTS_GENDER_MALE
@@ -495,6 +568,8 @@ object SenviaSystemTts {
                 val spoken = when {
                     activeSpec.code == "yi" && voiceLang == "he" -> transliterateYiddishForHebrewBridge(clean)
                     activeSpec.code == "am" && voiceLang != "am" -> transliterateEthiopicAmharicForFallback(clean)
+                    activeSpec.code == "el" && voiceLang != "el" -> transliterateGreekForFallback(clean)
+                    activeSpec.code == "uk" && voiceLang !in setOf("uk", "ru") -> transliterateUkrainianCyrillicForFallback(clean)
                     else -> clean
                 }
                 val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD

@@ -179,16 +179,17 @@ class SenviaSimAndLibraryUpgradesTest {
     @Test
     fun openWorldThreeByThreeCoversAllNineBiomes() {
         val seen = mutableSetOf<com.senvia.workspace.grove.GroveBiomeEnvironment>()
-        for (sx in -1..1) {
+        for (sx in -1..4) {
             for (sz in -1..1) {
                 seen += com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.deterministicSectorBiome(sx, sz)
             }
         }
         assertEquals(
-            "3x3 open-world grid around (0,0) must contain all 9 unique biomes",
+            "6x3 open-world grid around (0,0) must contain all 18 unique biomes",
             com.senvia.workspace.grove.GroveBiomeEnvironment.values().size,
             seen.size,
         )
+        assertEquals(18, seen.size)
     }
 
     @Test
@@ -335,7 +336,7 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Unified launcher script must exist", java.io.File(repoRoot, "linux/build_linux_distros.sh").isFile)
         assertTrue("Unified ISO/ZIP builder must exist", java.io.File(repoRoot, "linux/os_builder/build_all_isos_and_zip.py").isFile)
         val manifest = java.io.File(repoRoot, "linux/os_builder/senvia_os_manifest.json").readText(Charsets.UTF_8)
-        assertTrue("Manifest must target version 1.8.2", manifest.contains("\"version\": \"1.8.2\""))
+        assertTrue("Manifest must target version 1.8.3", manifest.contains("\"version\": \"1.8.3\""))
         for (tid in listOf("rpi-arm64", "macmini-lts-x64", "x86_64-l64-601", "x86-lhpup-503")) {
             assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
         }
@@ -1461,9 +1462,9 @@ class SenviaSimAndLibraryUpgradesTest {
         val srcMain = listOf(java.io.File(cwd, "src/main"), java.io.File(cwd, "app/src/main"), java.io.File(cwd, "SenviaOS/app/src/main")).first { it.isDirectory }
         assertTrue("field_guides.7.txt missing", java.io.File(srcMain, "assets/docs/man/field_guides.7.txt").isFile)
 
-        // 5) Hebrew (he-IL) & Yiddish (yi-001) RTL locales + iw/ji normalization + Yiddish->Hebrew phonetic bridge
+        // 5) Hebrew (he-IL) & Yiddish (yi-001) RTL locales + European expansion (33 total)
         val loc = com.senvia.workspace.config.SenviaLocaleManager
-        assertEquals(23, loc.ALL_LANGUAGES.size)
+        assertEquals(33, loc.ALL_LANGUAGES.size)
         assertEquals("he", loc.byCode("iw")?.code)
         assertEquals("yi", loc.byCode("ji")?.code)
         assertTrue(loc.byCode("he")!!.isRtl && loc.byCode("yi")!!.isRtl)
@@ -1523,18 +1524,120 @@ class SenviaSimAndLibraryUpgradesTest {
                     sim.thirdPersonRig.shouldCutawayStructureRoof(fp.centerX, fp.centerZ, fp.halfW, fp.halfD, fp.baseGroundY, fp.baseGroundY + fp.roofTopM, sim.steward),
                 )
             }
-            // Heritage: Giza King's Chamber & Cave Alcove + Stonehenge ring
-            for (hid in listOf("giza_pyramid_complex", "paleolithic_cave_fresco")) {
-                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = hid
-                val fp = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.GroveBiomeEnvironment.SONORAN_ARID_DESERT, hid)
+            // Heritage: all 6 monumental complexes (Giza, Cave, Maya, Doric, Stonehenge, Göbekli Tepe)
+            for (hid in listOf("giza_pyramid_complex", "paleolithic_cave_fresco", "maya_solstice_pyramid")) {
+                com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, hid)
+                val fp = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome, hid)
                 sim.steward.x = fp.centerX; sim.steward.z = fp.centerZ - fp.halfD + 0.08f
                 assertTrue("$hid rear wall must block", ent.resolveStewardCollisions(sim.floraAndCollisions, sim, fp.centerX, fp.centerZ - fp.halfD - 0.6f, 0.28f))
             }
-            com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = "stonehenge_sarsen_trilithon"
-            val sh = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST, "stonehenge_sarsen_trilithon")
-            val rRing = sh.halfW - 0.42f
+            com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, "classical_doric_sanctuary")
+            val dor = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome, "classical_doric_sanctuary")
+            sim.steward.x = dor.centerX; sim.steward.z = dor.centerZ - 2.75f + 0.08f
+            assertTrue("Doric naos rear wall must block", ent.resolveStewardCollisions(sim.floraAndCollisions, sim, dor.centerX, dor.centerZ - 3.3f, 0.28f))
+
+            com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, "stonehenge_sarsen_trilithon")
+            val sh = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome, "stonehenge_sarsen_trilithon")
+            val rRing = 5.40f
             sim.steward.x = sh.centerX + rRing; sim.steward.z = sh.centerZ
             assertTrue("Stonehenge upright must block Steward", ent.resolveStewardCollisions(sim.floraAndCollisions, sim, sh.centerX + rRing + 0.7f, sh.centerZ, 0.28f))
+
+            com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading.activateHeritageOrBiomeSite(sim, "gobekli_tepe_enclosure")
+            val gt = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome, "gobekli_tepe_enclosure")
+            sim.steward.x = gt.centerX + 5.60f; sim.steward.z = gt.centerZ
+            assertTrue("Gobekli Tepe ring wall must block Steward", ent.resolveStewardCollisions(sim.floraAndCollisions, sim, gt.centerX + 6.4f, gt.centerZ, 0.28f))
+        } finally {
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = prevBiome
+            com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = prevHeritage
+        }
+    }
+
+    @Test
+    fun worldHeritageGradingAndVersionContinuityAuditPasses() {
+        val prevBiome = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome
+        val prevHeritage = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId
+        try {
+            val sim = com.senvia.workspace.grove.SanctuaryGroveSimulation()
+            val reg = sim.fieldRegistry
+            val chrono = sim.solarTracker.chronometer
+            val grading = com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading
+            val ent = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors
+
+            // 1. Verify all 9 heritage locales switch host biome, sync ephemeris lat/lon, grade dry level pad, and restore biome on clear
+            val locales = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.WORLD_HERITAGE_LOCALES
+            assertEquals("Expected 9 structured World Heritage locales", 9, locales.size)
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST
+            for (loc in locales) {
+                grading.activateHeritageOrBiomeSite(sim, loc.id)
+                assertEquals("${loc.id} host biome mismatch", grading.hostBiomeForHeritage(loc.id), com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome)
+                assertEquals("${loc.id} ephemeris latitude mismatch", loc.latDeg.toDouble(), chrono.latitudeDeg.toDouble(), 0.05)
+                assertEquals("${loc.id} ephemeris longitude mismatch", loc.lonDeg.toDouble(), chrono.longitudeDeg.toDouble(), 0.05)
+                chrono.evaluateForDiurnalAndSeason(0.5f, com.senvia.workspace.grove.GroveSeason.SUMMER_CANOPY)
+                assertEquals("${loc.id} ephemeris latitude must persist after solar tick", loc.latDeg.toDouble(), chrono.latitudeDeg.toDouble(), 0.05)
+                assertEquals("${loc.id} ephemeris longitude must persist after solar tick", loc.lonDeg.toDouble(), chrono.longitudeDeg.toDouble(), 0.05)
+                val fp = ent.computePlacement(reg, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome, loc.id)
+                var minH = Float.MAX_VALUE; var maxH = -Float.MAX_VALUE
+                for (dx in floatArrayOf(-fp.halfW * 0.7f, 0f, fp.halfW * 0.7f)) {
+                    for (dz in floatArrayOf(-fp.halfD * 0.7f, 0f, fp.halfD * 0.7f)) {
+                        val wx = fp.centerX + dx; val wz = fp.centerZ + dz
+                        assertEquals("${loc.id} pad must be dry at ($wx,$wz)", 0f, reg.waterDepthAt(wx, wz), 0.001f)
+                        val h = reg.terrainHeightAt(wx, wz)
+                        if (h < minH) minH = h; if (h > maxH) maxH = h
+                    }
+                }
+                assertTrue("${loc.id} pad height spread too steep: ${maxH - minH}", (maxH - minH) < 0.12f)
+            }
+            grading.activateHeritageOrBiomeSite(sim, null)
+            assertEquals("Clearing heritage must restore prior biome", com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome)
+
+            // 2. Verify all 9 biomes have dry, flat graded pads under Pavilion, Library/Teahouse, and scaled vernacular building
+            for (biome in com.senvia.workspace.grove.GroveBiomeEnvironment.values()) {
+                grading.activateHeritageOrBiomeSite(sim, null, explicitBiome = biome)
+                val fp = ent.computePlacement(reg, biome, null)
+                val checks = mutableListOf(
+                    Triple("vernacular_${biome.id}", fp.centerX, fp.centerZ),
+                    Triple("pavilion_${biome.id}", reg.worldExtentX() * 0.5f, reg.worldExtentZ() * 0.5f),
+                )
+                for ((label, cx, cz) in checks) {
+                    var minH = Float.MAX_VALUE; var maxH = -Float.MAX_VALUE
+                    for (dx in floatArrayOf(-1.6f, 0f, 1.6f)) {
+                        for (dz in floatArrayOf(-1.6f, 0f, 1.6f)) {
+                            val wd = reg.waterDepthAt(cx + dx, cz + dz)
+                            assertEquals("$label must be dry at ($dx,$dz)", 0f, wd, 0.001f)
+                            val h = reg.terrainHeightAt(cx + dx, cz + dz)
+                            if (h < minH) minH = h; if (h > maxH) maxH = h
+                        }
+                    }
+                    assertTrue("$label pad spread too steep: ${maxH - minH}", (maxH - minH) < 0.12f)
+                }
+            }
+
+            // 3. Version continuity sweep: zero stale 1.2.2/1.2.9/1.7.8/1.8.2 tags in active v1.8.3 files + manifest SHA-256 parity
+            val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+            val repoRoot = listOf(cwd, cwd.parentFile, cwd.parentFile?.parentFile).firstOrNull {
+                it != null && java.io.File(it, "SenviaOS/app/build.gradle.kts").isFile
+            } ?: throw AssertionError("Could not locate repo root from $cwd")
+            val staleTargets = listOf(
+                "SenviaOS/app/src/main/assets/webui/index.html" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/assets/config/sentia_intro_script.md" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/assets/bin/engine-ear-ctl" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/assets/bin/senvia-ctl" to listOf("1.1.4", "1.7.8-universal", "1.8.2"),
+                "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/hardware/SenviaEmbeddedDisplaysAndCellRobot.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/audio/SenviaInstrumentPackManager.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/log/SenviaActivityLog.kt" to listOf("1.0.8", "1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+            )
+            for ((rel, badList) in staleTargets) {
+                val content = java.io.File(repoRoot, rel).readText(Charsets.UTF_8)
+                for (bad in badList) {
+                    assertFalse("Stale version '$bad' found in $rel", content.contains(bad))
+                }
+            }
+            val manifestTxt = java.io.File(repoRoot, "SenviaOS/app/src/main/assets/grove/manifest.json").readText(Charsets.UTF_8)
+            val scrollBytes = java.io.File(repoRoot, "SenviaOS/app/src/main/assets/grove/scrolls/SCROLL_CONSOLE_BARITONE_VOCALIZER.md").readBytes()
+            val scrollSha = java.security.MessageDigest.getInstance("SHA-256").digest(scrollBytes).joinToString("") { "%02x".format(it) }
+            assertTrue("grove/manifest.json SHA-256 mismatch for SCROLL_CONSOLE_BARITONE_VOCALIZER.md (expected $scrollSha)", manifestTxt.contains(scrollSha))
         } finally {
             com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = prevBiome
             com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = prevHeritage
@@ -1544,7 +1647,7 @@ class SenviaSimAndLibraryUpgradesTest {
     @Test
     fun twentyThreeLanguagesAsianAndAfricanLocalesAndTtsAliases() {
         val loc = com.senvia.workspace.config.SenviaLocaleManager
-        assertEquals(23, loc.ALL_LANGUAGES.size)
+        assertEquals(33, loc.ALL_LANGUAGES.size)
         val required = listOf("ko", "th", "vi", "fil", "sw", "am", "yo", "zu", "ha", "he", "yi")
         for (code in required) {
             val spec = loc.byCode(code)
@@ -1591,8 +1694,220 @@ class SenviaSimAndLibraryUpgradesTest {
             "linux/build_linux_distros.sh",
             "linux/senvia_cluster_mesh.py",
             "linux/os_builder/verify_os_builder.py",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/cad/SenviaCompositeImageModelingWorkflow.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaSavannaIndiaAndCompositeRelief.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaStewardshipCraftAndScriptorium.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/stylus/SenviaStylusCoreModelsAndEngine.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/stylus/SenviaStylusAdaptersAndBridges.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/stylus/SenviaStylusStudioOverlay.kt",
+            "linux/senvia_stylus_studio.py",
+            "docs/architecture/STYLUS_STUDIO_PLAN.md",
         )) {
             assertTrue("Documented file missing on disk: $relPath", java.io.File(repoRoot, relPath).isFile)
+        }
+    }
+
+    @Test
+    fun europeanLanguagesSavannaIndiaAndCompositeImageWorkflowAudit() {
+        // 1. 10 new European languages + ISO aliases + Greek & Ukrainian phonetic TTS fallbacks
+        val loc = com.senvia.workspace.config.SenviaLocaleManager
+        assertEquals(33, loc.ALL_LANGUAGES.size)
+        for (code in listOf("nl", "pl", "el", "sv", "uk", "cs", "ro", "hu", "nb", "fi")) {
+            val sp = loc.byCode(code)
+            assertTrue("Missing European language $code", sp != null)
+            assertTrue("$code greeting blank", sp!!.ttsReadyGreeting.isNotBlank())
+        }
+        assertEquals("nb", loc.byCode("no")?.code)
+        assertEquals("el", loc.byCode("gre")?.code)
+        assertEquals("nl", loc.byCode("dut")?.code)
+        val grLat = com.senvia.workspace.audio.SenviaSystemTts.transliterateGreekForFallback("Ελληνικά Καλημέρα")
+        val ukLat = com.senvia.workspace.audio.SenviaSystemTts.transliterateUkrainianCyrillicForFallback("Українська Доброго")
+        assertTrue("Greek romanizer must yield Latin text ($grLat)", grLat.any { it in 'a'..'z' || it in 'A'..'Z' })
+        assertTrue("Ukrainian romanizer must yield Latin text ($ukLat)", ukLat.any { it in 'a'..'z' || it in 'A'..'Z' })
+
+        // 2. Savanna, Meghalaya Living Root & Deccan Temple biomes + Ellora/Meghalaya heritage grading + adapted fauna gating
+        val prevBiome = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome
+        val prevHeritage = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId
+        try {
+            val sim = com.senvia.workspace.grove.SanctuaryGroveSimulation()
+            val grading = com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading
+            val gate = com.senvia.workspace.grove.GroveSanctuaryFaunaUpgrades
+
+            val coyote = sim.animalGraphs.firstOrNull { it.species.speciesId == "vulpes_canis_latrans" }
+            val impala = sim.animalGraphs.firstOrNull { it.species.speciesId == "odocoileus_aepyceros_impala" }
+            val chital = sim.animalGraphs.firstOrNull { it.species.speciesId == "odocoileus_axis_chital" }
+            val peafowl = sim.animalGraphs.firstOrNull { it.species.speciesId == "ardea_pavo_cristatus" }
+            assertTrue("Desert Coyote missing from simulation", coyote != null)
+            assertTrue("Savanna Impala missing from simulation", impala != null)
+            assertTrue("Indian Chital missing from simulation", chital != null)
+            assertTrue("Indian Peafowl missing from simulation", peafowl != null)
+
+            assertTrue(gate.isAnimalActiveInBiome(coyote!!, com.senvia.workspace.grove.GroveBiomeEnvironment.SONORAN_ARID_DESERT))
+            assertFalse(gate.isAnimalActiveInBiome(coyote, com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST))
+            assertFalse(gate.isAnimalActiveInBiome(coyote, com.senvia.workspace.grove.GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA))
+            assertTrue(gate.isAnimalActiveInBiome(impala!!, com.senvia.workspace.grove.GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA))
+            assertTrue(gate.isAnimalActiveInBiome(chital!!, com.senvia.workspace.grove.GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE))
+            assertTrue(gate.isAnimalActiveInBiome(peafowl!!, com.senvia.workspace.grove.GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST))
+
+            for (hid in listOf("ellora_kailasa_rock_temple", "meghalaya_living_root_sanctuary")) {
+                grading.activateHeritageOrBiomeSite(sim, hid)
+                val fp = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.computePlacement(
+                    sim.fieldRegistry,
+                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome,
+                    hid,
+                )
+                assertEquals("$hid center must be dry", 0f, sim.fieldRegistry.waterDepthAt(fp.centerX, fp.centerZ), 0.001f)
+            }
+        } finally {
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = prevBiome
+            com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = prevHeritage
+        }
+
+        // 3. Composite Image Modeling workflow across all 3 watertight layouts + CAB-01 multi-part assembly
+        val wf = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow
+        for (mode in com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.CompositeEmbossLayoutMode.values()) {
+            val res = wf.processCompositeImageWorkflow(
+                sourcePathOrPreset = if (mode == com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.CompositeEmbossLayoutMode.SOLID_DIFFUSION_BILATERAL_SHELL) "solid_diffusion_gear_housing" else "indian_temple_lotus_frieze",
+                layoutMode = mode,
+                materialId = "mat:basalt",
+                envelopeMm = 480f,
+                embossMm = 44f,
+            )
+            assertTrue("${mode.id} must have >= 4 CAB parts", res.cabAssembly.components.size >= 4)
+            assertTrue("${mode.id} embossed mesh must be watertight (open=${res.cabAssembly.cab01Audit.openBoundaryEdges})", res.cabAssembly.cab01Audit.watertight)
+            assertTrue("${mode.id} must pass CAB-01 audit", res.cabAssembly.cab01Audit.cab01Passed)
+            assertTrue("${mode.id} paint layer 0 must be populated", res.paintDoc.layers[0].any { (it ushr 24) > 0 })
+        }
+        val creativeSrc = java.io.File(
+            "src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt",
+        ).readText()
+        assertTrue(
+            "Sentia tool schema must expose composite_image_to_cab_cad_workflow",
+            creativeSrc.contains(".put(\"name\", \"composite_image_to_cab_cad_workflow\")"),
+        )
+    }
+
+    @Test
+    fun openWorldEighteenAreasCraftLineageAndStylusStudioSsd001Audit() {
+        val prevBiome = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome
+        val prevHeritage = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId
+        val prevSx = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX
+        val prevSz = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ
+        val prevWood = com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.carriedWoodLogs
+        try {
+            // 1. Auto-heritage gateway sync across all 9 heritage sectors inside the 6x3 world
+            val sim = com.senvia.workspace.grove.SanctuaryGroveSimulation()
+            val mgr = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager
+            val grading = com.senvia.workspace.grove.SenviaWorldHeritageAndSiteGrading
+            val hostBiomes = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.WORLD_HERITAGE_LOCALES
+                .map { grading.hostBiomeForHeritage(it.id) }.toSet()
+            assertEquals("Each of 9 heritage sites must have a unique dedicated host biome", 9, hostBiomes.size)
+
+            mgr.loadOrGenerateSectorEntity(null, sim, 3, 0) // Giza
+            assertEquals("giza_pyramid_complex", com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId)
+            mgr.loadOrGenerateSectorEntity(null, sim, 4, 0) // Stonehenge
+            assertEquals("stonehenge_sarsen_trilithon", com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId)
+            mgr.loadOrGenerateSectorEntity(null, sim, 4, 1) // Jiangnan Woodblock Scriptorium
+            assertEquals("jiangnan_woodblock_scriptorium", com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId)
+            mgr.loadOrGenerateSectorEntity(null, sim, 0, 0) // PNW Forest clears heritage
+            assertEquals(null, com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId)
+
+            // 2. Complete Time & Materials Craft Lineage (Ch. 5-8)
+            val craft = com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium
+            craft.resetAllForTests()
+            com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.carriedWoodLogs = 2
+            craft.executeCraftAction(null, "GATHER_FLAX") {}
+            craft.stepTimers(7.0f) // Retting timer reaches 100%
+            craft.executeCraftAction(null, "SPIN_FLAX_LINEN") {}
+            craft.executeCraftAction(null, "WEAVE_LINEN_CLOTH") {}
+            assertTrue("Flax -> linen weaving must complete", craft.linenWeavingCompleted && craft.wovenLinenCloth >= 1)
+
+            craft.executeCraftAction(null, "COLLECT_EAGLE_FEATHER") {}
+            craft.executeCraftAction(null, "CRAFT_QUILL_PEN") {}
+            craft.executeCraftAction(null, "GATHER_RIVER_REED") {}
+            craft.stepTimers(6.0f) // Reed curing timer reaches 100%
+            craft.executeCraftAction(null, "CRAFT_REED_PEN") {}
+            assertTrue("Both quill and reed qalam pens crafted", craft.hasQuillPen && craft.hasReedPen)
+
+            craft.executeCraftAction(null, "MAKE_PAPER_SHEETS") {}
+            craft.executeCraftAction(null, "BREW_CARBON_GALL_INK") {}
+            craft.executeCraftAction(null, "WRITE_MANUSCRIPT_FOLIO") {}
+            assertTrue("Manuscript folio written from crafted paper/ink/pen", craft.manuscriptFoliosWritten >= 1)
+
+            craft.executeCraftAction(null, "CARVE_WOODBLOCK_MATRIX") {}
+            craft.executeCraftAction(null, "COMPOSE_TYPESET_FORME") {}
+            craft.executeCraftAction(null, "PULL_PRINTED_BROADSHEET") {}
+            assertEquals("All 4 craft chapters complete", 4, craft.completedCraftChapterCount())
+
+            // 3. Pure-Kotlin Senvia Stylus Studio (SSD-001) coordinate, palm rejection, nib, undo/redo, codec, SVG, CAD & consent checks
+            val tfm = com.senvia.workspace.stylus.StylusViewportTransform(panXMm = 12f, panYMm = -8f, zoom = 1.5f, pxPerMm = 6f, worldMetersPerMm = 0.001f)
+            val (cmX, cmY) = tfm.rawPxToCanvasMm(180f, 90f)
+            val (pxBackX, pxBackY) = tfm.canvasMmToRawPx(cmX, cmY)
+            assertEquals(180f, pxBackX, 0.01f); assertEquals(90f, pxBackY, 0.01f)
+            val (wmX, wmY) = tfm.canvasMmToWorldM(cmX, cmY)
+            val (mmBackX, mmBackY) = tfm.worldMToCanvasMm(wmX, wmY)
+            assertEquals(cmX, mmBackX, 0.01f); assertEquals(cmY, mmBackY, 0.01f)
+
+            val inp = com.senvia.workspace.stylus.StylusInputEngine()
+            // Touch fallback works before any active stylus is seen
+            assertTrue(inp.shouldAcceptSample(com.senvia.workspace.stylus.StylusRawSample(10f, 10f, 0.6f, 0f, 0f, 16f, 1000L, com.senvia.workspace.stylus.StylusInputSource.TOUCH_FINGER)))
+            // Active stylus triggers palm holdoff rejecting finger ink inside 950ms window
+            assertTrue(inp.shouldAcceptSample(com.senvia.workspace.stylus.StylusRawSample(20f, 20f, 0.7f, 0.3f, 0f, 4f, 2000L, com.senvia.workspace.stylus.StylusInputSource.ACTIVE_STYLUS)))
+            assertFalse(inp.shouldAcceptSample(com.senvia.workspace.stylus.StylusRawSample(30f, 30f, 0.6f, 0f, 0f, 16f, 2200L, com.senvia.workspace.stylus.StylusInputSource.TOUCH_FINGER)))
+            // Large palm rejected even without stylus
+            val inp2 = com.senvia.workspace.stylus.StylusInputEngine()
+            assertFalse(inp2.shouldAcceptSample(com.senvia.workspace.stylus.StylusRawSample(30f, 30f, 0.6f, 0f, 0f, 95f, 500L, com.senvia.workspace.stylus.StylusInputSource.TOUCH_FINGER)))
+
+            val wThin = com.senvia.workspace.stylus.StylusInputEngine.computeNibStrokeWidthMm(com.senvia.workspace.stylus.StylusToolKind.RIVER_REED_QALAM, 0.25f, 0f, 0f, 0.66f)
+            val wThick = com.senvia.workspace.stylus.StylusInputEngine.computeNibStrokeWidthMm(com.senvia.workspace.stylus.StylusToolKind.RIVER_REED_QALAM, 0.95f, 0.5f, 0f, 2.23f)
+            assertTrue("Reed qalam broad edge must vary width ($wThin vs $wThick)", wThick > wThin * 2.0f)
+
+            val sess = com.senvia.workspace.stylus.StylusDocumentSession("unit_ssd001", "SSD-001 Test Sheet")
+            com.senvia.workspace.stylus.DefaultStylusGroveAdapter.loadCurriculumExercise(sess, "reed_qalam_flax_manuscript")
+            val crcBefore = sess.stateDigestCrc32()
+            sess.addGeometryEntity("dimension", 20f, 100f, 120f, 100f, 0.35f, 0xFF38BDF8.toInt())
+            val crcAfter = sess.stateDigestCrc32()
+            assertTrue(crcBefore != crcAfter)
+            assertTrue(sess.undo()); assertEquals(crcBefore, sess.stateDigestCrc32())
+            assertTrue(sess.redo()); assertEquals(crcAfter, sess.stateDigestCrc32())
+
+            val encoded = com.senvia.workspace.stylus.StylusDocumentCodec.encodePortableJson(sess.snapshotNow())
+            val decoded = com.senvia.workspace.stylus.StylusDocumentCodec.decodePortableJson(encoded)
+            assertEquals(com.senvia.workspace.stylus.StylusDocumentCodec.SCHEMA_VERSION, decoded.schemaVersion)
+            assertEquals(sess.totalStrokeCount(), decoded.layers.sumOf { it.strokes.size })
+            assertEquals(sess.totalEntityCount(), decoded.layers.sumOf { it.entities.size })
+            val svg = com.senvia.workspace.stylus.StylusDocumentCodec.exportSvg11(decoded)
+            assertTrue("SVG must be valid XML 1.1", svg.startsWith("<?xml") && svg.contains("<svg") && svg.contains("100.0 mm"))
+
+            // CAD adapter produces watertight 3D mesh passing CAB-01
+            val cadRes = com.senvia.workspace.stylus.DefaultStylusCadSpatialAdapter.buildCadMeshFromLayer(null, sess, "lathe")
+            assertTrue("Stylus -> CAD lathe must be watertight", cadRes.audit.watertight)
+
+            // Consent gate blocks Alpheu-Vision until user explicitly opts in
+            val vis = com.senvia.workspace.stylus.LocalConsentStylusVisionAdapter
+            vis.userConsentGranted = false
+            assertEquals("CONSENT_REQUIRED", vis.inspectDocument(sess).status)
+            vis.userConsentGranted = true
+            assertEquals("OK", vis.inspectDocument(sess).status)
+            vis.userConsentGranted = false
+
+            // Zero Android/org.json imports inside pure-Kotlin core
+            val coreSrc = java.io.File("src/main/java/com/senvia/workspace/stylus/SenviaStylusCoreModelsAndEngine.kt").readText()
+            assertFalse("Pure-Kotlin Stylus core must not import android.*", coreSrc.contains("import android."))
+            assertFalse("Pure-Kotlin Stylus core must not import org.json.*", coreSrc.contains("import org.json."))
+
+            // Sentia tool schema & QuickNav route check
+            val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+            assertTrue("QuickNav must include 'stylus'", "stylus" in routes)
+            val creativeSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
+            assertTrue("Sentia must expose stylus_studio_compose_document", creativeSrc.contains(".put(\"name\", \"stylus_studio_compose_document\")"))
+        } finally {
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = prevBiome
+            com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = prevHeritage
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX = prevSx
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ = prevSz
+            com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.carriedWoodLogs = prevWood
+            com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium.resetAllForTests()
         }
     }
 }

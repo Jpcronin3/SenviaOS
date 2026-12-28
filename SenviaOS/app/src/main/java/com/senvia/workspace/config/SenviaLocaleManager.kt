@@ -344,6 +344,136 @@ object SenviaLocaleManager {
             sampleTelemetryPhrase = "Na'urorin jin sauti suna aiki lafiya.",
             sampleMechanicPhrase = "An tabbatar da sakin clutch ba tare da karar bearing ba.",
         ),
+        HumanLanguageSpec(
+            code = "nl",
+            bcp47Tag = "nl-NL",
+            posixLocale = "nl_NL.UTF-8",
+            nativeName = "Nederlands",
+            englishName = "Dutch",
+            tesseractCode = "nld",
+            isRtl = false,
+            ttsReadyGreeting = "Nederlandse consolestem actief.",
+            sampleConsolePhrase = "Goedemorgen. Alle Senvia-diagnoses zijn online en nominaal.",
+            sampleTelemetryPhrase = "Akoestische sensoren actief. Systeemcoherentie is stabiel vergrendeld.",
+            sampleMechanicPhrase = "Koppeling vrijgegeven. Geen lagergeluid op de as waargenomen.",
+        ),
+        HumanLanguageSpec(
+            code = "pl",
+            bcp47Tag = "pl-PL",
+            posixLocale = "pl_PL.UTF-8",
+            nativeName = "Polski",
+            englishName = "Polish",
+            tesseractCode = "pol",
+            isRtl = false,
+            ttsReadyGreeting = "Polski głos konsoli aktywny.",
+            sampleConsolePhrase = "Dzień dobry. Wszystkie systemy diagnostyczne Senvia działają prawidłowo.",
+            sampleTelemetryPhrase = "Czujniki akustyczne aktywne. Spójność systemu ustabilizowana.",
+            sampleMechanicPhrase = "Rozłączenie sprzęgła potwierdzone. Brak szumu łożysk na wale.",
+        ),
+        HumanLanguageSpec(
+            code = "el",
+            bcp47Tag = "el-GR",
+            posixLocale = "el_GR.UTF-8",
+            nativeName = "Ελληνικά",
+            englishName = "Greek",
+            tesseractCode = "ell",
+            isRtl = false,
+            ttsReadyGreeting = "Η ελληνική φωνή κονσόλας είναι ενεργή.",
+            sampleConsolePhrase = "Καλημέρα. Όλα τα διαγνωστικά συστήματα Senvia είναι ενεργά και κανονικά.",
+            sampleTelemetryPhrase = "Οι ακουστικοί αισθητήρες είναι ενεργοί. Η συνοχή συστήματος είναι σταθερή.",
+            sampleMechanicPhrase = "Η αποσύμπλεξη επιβεβαιώθηκε. Δεν εντοπίστηκε θόρυβος ρουλεμάν.",
+        ),
+        HumanLanguageSpec(
+            code = "sv",
+            bcp47Tag = "sv-SE",
+            posixLocale = "sv_SE.UTF-8",
+            nativeName = "Svenska",
+            englishName = "Swedish",
+            tesseractCode = "swe",
+            isRtl = false,
+            ttsReadyGreeting = "Svensk konsolröst aktiverad.",
+            sampleConsolePhrase = "God morgon. Alla Senvia-diagnostiksystem är online och normala.",
+            sampleTelemetryPhrase = "Akustiska sensorer aktiva. Systemkoherensen är stabil.",
+            sampleMechanicPhrase = "Kopplingsfriktion frigjord. Inget lagerljud detekterat på axeln.",
+        ),
+        HumanLanguageSpec(
+            code = "uk",
+            bcp47Tag = "uk-UA",
+            posixLocale = "uk_UA.UTF-8",
+            nativeName = "Українська",
+            englishName = "Ukrainian",
+            tesseractCode = "ukr",
+            isRtl = false,
+            ttsReadyGreeting = "Український голос консолі активовано.",
+            sampleConsolePhrase = "Доброго ранку. Усі системи діагностики Senvia працюють штатно.",
+            sampleTelemetryPhrase = "Акустичні датчики активні. Когерентність системи стабільна.",
+            sampleMechanicPhrase = "Вимкнення зчеплення підтверджено. Шуму підшипників на валу немає.",
+        ),
+        HumanLanguageSpec(
+            code = "cs",
+            bcp47Tag = "cs-CZ",
+            posixLocale = "cs_CZ.UTF-8",
+            nativeName = "Čeština",
+            englishName = "Czech",
+            tesseractCode = "ces",
+            isRtl = false,
+            ttsReadyGreeting = "Český hlas konzole je aktivní.",
+            sampleConsolePhrase = "Dobré ráno. Všechny diagnostické systémy Senvia jsou online a v normě.",
+            sampleTelemetryPhrase = "Akustické senzory aktivní. Koherence systému je stabilní.",
+            sampleMechanicPhrase = "Vypnutí spojky potvrzeno. Na hřídeli není zjištěn hluk ložisek.",
+        ),
+        HumanLanguageSpec(
+            code = "ro",
+            bcp47Tag = "ro-RO",
+            posixLocale = "ro_RO.UTF-8",
+            nativeName = "Română",
+            englishName = "Romanian",
+            tesseractCode = "ron",
+            isRtl = false,
+            ttsReadyGreeting = "Vocea română a consolei este activă.",
+            sampleConsolePhrase = "Bună dimineața. Toate sistemele de diagnoză Senvia sunt online și nominale.",
+            sampleTelemetryPhrase = "Senzorii acustici sunt activi. Coerența sistemului este stabilă.",
+            sampleMechanicPhrase = "Decuplarea ambreiajului confirmată. Fără zgomot de rulment pe arbore.",
+        ),
+        HumanLanguageSpec(
+            code = "hu",
+            bcp47Tag = "hu-HU",
+            posixLocale = "hu_HU.UTF-8",
+            nativeName = "Magyar",
+            englishName = "Hungarian",
+            tesseractCode = "hun",
+            isRtl = false,
+            ttsReadyGreeting = "Magyar konzolhang aktív.",
+            sampleConsolePhrase = "Jó reggelt. Minden Senvia diagnosztikai rendszer online és névleges.",
+            sampleTelemetryPhrase = "Az akusztikus érzékelők aktívak. A rendszer stabilan működik.",
+            sampleMechanicPhrase = "Kuplungkioldás megerősítve. Nem észlelhető csapágyhang a tengelyen.",
+        ),
+        HumanLanguageSpec(
+            code = "nb",
+            bcp47Tag = "nb-NO",
+            posixLocale = "nb_NO.UTF-8",
+            nativeName = "Norsk Bokmål",
+            englishName = "Norwegian",
+            tesseractCode = "nor",
+            isRtl = false,
+            ttsReadyGreeting = "Norsk konsollstemme aktiv.",
+            sampleConsolePhrase = "God morgen. Alle Senvia-diagnosesystemer er tilkoblet og normale.",
+            sampleTelemetryPhrase = "Akustiske sensorer aktive. Systemkoherensen er stabil.",
+            sampleMechanicPhrase = "Clutchfrigjøring bekreftet. Ingen lagerlyd oppdaget på akselen.",
+        ),
+        HumanLanguageSpec(
+            code = "fi",
+            bcp47Tag = "fi-FI",
+            posixLocale = "fi_FI.UTF-8",
+            nativeName = "Suomi",
+            englishName = "Finnish",
+            tesseractCode = "fin",
+            isRtl = false,
+            ttsReadyGreeting = "Suomenkielinen konsoliääni käytössä.",
+            sampleConsolePhrase = "Hyvää huomenta. Kaikki Senvia-diagnostiikkajärjestelmät ovat linjalla ja kunnossa.",
+            sampleTelemetryPhrase = "Akustiset anturit aktiivisia. Järjestelmän tila on vakaa.",
+            sampleMechanicPhrase = "Kytkimen vapautus vahvistettu. Akselilla ei havaittu laakeriääntä.",
+        ),
     )
 
     fun normalizeIsoCode(code: String): String = when (code.trim().lowercase(Locale.US)) {
@@ -351,6 +481,16 @@ object SenviaLocaleManager {
         "ji", "yid" -> "yi"
         "tl", "tgl", "tl-ph" -> "fil"
         "swa" -> "sw"
+        "no", "nob", "nn", "no-no", "nor" -> "nb"
+        "gre", "ell" -> "el"
+        "dut", "nld" -> "nl"
+        "cze", "ces" -> "cs"
+        "rum", "ron" -> "ro"
+        "ukr" -> "uk"
+        "pol" -> "pl"
+        "swe" -> "sv"
+        "hun" -> "hu"
+        "fin" -> "fi"
         else -> code.trim()
     }
 

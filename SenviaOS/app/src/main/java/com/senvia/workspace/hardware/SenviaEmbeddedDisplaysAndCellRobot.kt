@@ -33,6 +33,7 @@ import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.senvia.workspace.config.SenviaAppVersion
 
 /**
  * Sub-480p Embedded / Arduino Display Ladder, 1-bit SSD1306 GDDRAM Renderer,
@@ -315,7 +316,7 @@ object SenviaEmbeddedDisplaysAndCellRobot {
         val cores = Runtime.getRuntime().availableProcessors()
         val abi = runCatching { Build.SUPPORTED_ABIS.firstOrNull() }.getOrNull() ?: "jvm-host"
         val devName = listOfNotNull(Build.MANUFACTURER, Build.MODEL).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Unknown Host" }
-        who.add(EpistemicFact("identity", "SenviaOS v1.8.2 Sentia Agent", EpistemicCertaintyTier.VERIFIED_PASSIVE, "build-manifest"))
+        who.add(EpistemicFact("identity", "SenviaOS ${if (context != null) SenviaAppVersion.bannerTag(context) else "v1.8.3"} Sentia Agent", EpistemicCertaintyTier.VERIFIED_PASSIVE, "build-manifest"))
         who.add(EpistemicFact("host_device", "$devName ($abi, $cores cores)", EpistemicCertaintyTier.VERIFIED_PASSIVE, "android.os.Build/Runtime"))
 
         if (context != null) {
@@ -426,7 +427,7 @@ object SenviaEmbeddedDisplaysAndCellRobot {
     /** Generates a safe, non-assuming Arduino Reflex Spine sketch: all pins start high-Z INPUT, 250ms deadman E-stop. */
     fun generateSafeArduinoReflexFirmwareIno(manifest: CellPhoneRobotManifest): String = buildString {
         appendLine("/*")
-        appendLine(" * SenviaOS v1.8.2 — Safe Non-Assuming Cell Phone Robot Reflex Spine")
+        appendLine(" * SenviaOS v1.8.3 — Safe Non-Assuming Cell Phone Robot Reflex Spine")
         appendLine(" * Chassis : ${manifest.chassisName}")
         appendLine(" * Target  : ${manifest.mcuBoard} | Display: ${manifest.displayProfile.label} (${manifest.displayProfile.widthPx}x${manifest.displayProfile.heightPx})")
         appendLine(" * Protocol: USB-OTG Serial @ ${manifest.serialBaud} baud | Deadman timeout: 250 ms")

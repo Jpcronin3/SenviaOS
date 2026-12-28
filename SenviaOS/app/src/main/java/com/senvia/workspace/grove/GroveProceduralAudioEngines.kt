@@ -621,6 +621,15 @@ object GroveSoundSynthesizer {
             GroveBiomeEnvironment.SONORAN_ARID_DESERT,
             GroveBiomeEnvironment.RED_ROCK_CANYON_MESA -> 0.94f
             GroveBiomeEnvironment.PATAGONIA_GLACIAL_FJORD -> 0.34f
+            GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> 0.88f
+            GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST -> 0.68f
+            GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> 0.52f
+            GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU -> 0.90f
+            GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE -> 0.86f
+            GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND -> 0.50f
+            GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS -> 0.36f
+            GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY -> 0.28f
+            GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY -> 0.58f
         }
         val windNorm = (windMps / 12.0f).coerceIn(0.08f, 1.0f)
         val waterNorm = max(rain01, if (biome.hasActiveRiverChannel || nearbyWaterDepthM > 0.04f) 0.58f else 0.18f).coerceIn(0f, 1f)

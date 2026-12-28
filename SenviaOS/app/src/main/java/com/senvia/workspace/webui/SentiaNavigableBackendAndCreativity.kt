@@ -25,9 +25,10 @@ import org.json.JSONObject
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Locale
+import com.senvia.workspace.config.SenviaAppVersion
 
 /**
- * Instructable Backend Instruction Layer & Grounded Creative Expression Engine for Sentia (`v1.8.2`).
+ * Instructable Backend Instruction Layer & Grounded Creative Expression Engine for Sentia (`v1.8.3`).
  *
  * Teaches the local LLM:
  *   1. Epistemic non-assumption rules ("Who Am I / Where Am I / What Could I Do").
@@ -45,7 +46,7 @@ object SentiaNavigableBackendAndCreativity {
     }
 
     fun buildInstructableBackendPromptBlock(context: Context): String = buildString {
-        appendLine("=== SENVIAOS v1.8.2 NAVIGABLE & INSTRUCTABLE BACKEND ===")
+        appendLine("=== SENVIAOS ${SenviaAppVersion.bannerTag(context).uppercase(Locale.US)} NAVIGABLE & INSTRUCTABLE BACKEND ===")
         appendLine("1. Epistemic Non-Assumption Rule: If uncertain, state UNDETERMINED_ABSTAIN. Never invent sensor values, toggle unmapped GPIO/PWM pins, or trust single-source OpenLibre OER without a primary witness.")
         appendLine("2. Self-Discovery: Call `epistemic_self_discover` to answer Who Am I / Where Am I / What Could I Do safely (passive read-only, includes sub-480p displays 16x2..480x320 & Cell Phone Robot safety manifest).")
         appendLine("3. Predicate Timelines & Contexts: Call `library_query_predicate_timeline(query,domain)` to retrieve cross-referenced Ethics, Psychology, History, Talos, Aesop, Glass, Chemistry, and Backyard Ecology facts framed across multiple contexts.")
@@ -56,6 +57,8 @@ object SentiaNavigableBackendAndCreativity {
         appendLine("8. Multi-Level CAB Assemblies: Call `cab_generative_assembly_walkthrough(archetype,explode01,refine_mode)` to choose L0..L4 hierarchy depth, synthesize disjoint parts, BOM CSV, Op 10..Op N manufacture plan & CAB-01 audit.")
         appendLine("9. Circuit Design & Callouts: Call `circuit_design_and_callout(template_id,inject_fault)` for DC MNA solve, IPC-2221 trace width, ERC/DFM checks, callouts ①..⑧, BOM/CPL/Netlist & 3D PCB handoff.")
         appendLine("10. Masters of Arts & Sciences, Engineering & Design: Call `masters_academy_guide(pillar_num)` to browse all 7 discipline pillars linking classics directly to live studios.")
+        appendLine("11. Composite Image → Textures/CAD/CAB: Call `composite_image_to_cab_cad_workflow(image_path_or_preset,layout_mode,material_id,envelope_mm,emboss_mm,explode01)` to convert Solid Diffusion/CGI/local images into 4-layer textures, watertight embossed CAD meshes, and CAB-01 multi-part assemblies.")
+        appendLine("12. Senvia Stylus Studio (SSD-001): Call `stylus_studio_compose_document(exercise_id,title,substrate)` to generate portable `.senvia-ink.json` + `.svg` technical diagrams, geometry studies, or calligraphic broadsheets without altering user raw ink files.")
     }.trim()
 
     fun appendNewToolSchemas(arr: JSONArray) {
@@ -136,6 +139,27 @@ object SentiaNavigableBackendAndCreativity {
                 .put("name", "masters_academy_guide")
                 .put("description", "Return the 7-pillar Masters of Arts and Sciences, Engineering and Design curriculum (or one specific pillar 1..7) linked to live SenviaOS studios.")
                 .put("parameters", JSONObject().put("pillar_num", "integer optional (1..7)")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "composite_image_to_cab_cad_workflow")
+                .put("description", "Process a Solid Diffusion, CGI, local image, or preset into composite Albedo/Height/Normal/Mask textures, a watertight embossed CAD mesh, and a CAB-01 multi-part assembly.")
+                .put("parameters", JSONObject()
+                    .put("image_path_or_preset", "indian_temple_lotus_frieze|ellora_elephants_and_pilasters|meghalaya_living_root_truss|savanna_acacia_sun_relief|solid_diffusion_gear_housing|absolute_path")
+                    .put("layout_mode", "planar_frieze|cylindrical_column|solid_shell optional")
+                    .put("material_id", "mat:basalt|mat:limestone|mat:6061|mat:c360|mat:cedar optional")
+                    .put("envelope_mm", "number optional")
+                    .put("emboss_mm", "number optional")
+                    .put("explode01", "number optional (0..1)")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "stylus_studio_compose_document")
+                .put("description", "Compose a portable senvia.stylus.document.v1 (.senvia-ink.json + .svg) diagram, geometry exercise, or calligraphic broadsheet inside Senvia Stylus Studio (SSD-001).")
+                .put("parameters", JSONObject()
+                    .put("exercise_id", "euclidean_perpendicular_bisector|golden_ratio_fibonacci_spiral|reed_qalam_flax_manuscript|woodblock_movable_type_broadsheet")
+                    .put("title", "string optional")
+                    .put("substrate", "ark_dark|flax_rag|nile_papyrus|mulberry_xuan optional")),
         )
     }
 
@@ -515,5 +539,61 @@ object SentiaNavigableBackendAndCreativity {
             .put("tool", "masters_academy_guide")
             .put("pillarCount", list.size)
             .put("summary", txt)
+    }
+
+    fun toolCompositeImageToCabCadWorkflow(context: Context, args: JSONObject): JSONObject {
+        val src = args.optString("image_path_or_preset", "indian_temple_lotus_frieze").trim().ifBlank { "indian_temple_lotus_frieze" }
+        val mode = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.CompositeEmbossLayoutMode.fromId(
+            args.optString("layout_mode", "planar_frieze"),
+        )
+        val matId = args.optString("material_id", "mat:basalt").trim().ifBlank { "mat:basalt" }
+        val envMm = args.optDouble("envelope_mm", 480.0).toFloat().coerceIn(100f, 12000f)
+        val embMm = args.optDouble("emboss_mm", 48.0).toFloat().coerceIn(8f, 400f)
+        val exp = args.optDouble("explode01", 0.08).toFloat().coerceIn(0f, 1f)
+        val res = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.processCompositeImageWorkflow(
+            sourcePathOrPreset = src,
+            layoutMode = mode,
+            materialId = matId,
+            envelopeMm = envMm,
+            embossMm = embMm,
+            explode01 = exp,
+            context = context,
+            applyToGrove = false,
+        )
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "composite_image_to_cab_cad_workflow")
+            .put("title", res.channels.title)
+            .put("layoutMode", res.layoutMode.id)
+            .put("triangles", res.cadMesh.triangleCount)
+            .put("parts", res.cabAssembly.components.size)
+            .put("watertight", res.cabAssembly.cab01Audit.watertight)
+            .put("cab01Passed", res.cabAssembly.cab01Audit.cab01Passed)
+            .put("summary", res.summaryMd)
+    }
+
+    fun toolStylusStudioComposeDocument(context: Context, args: JSONObject): JSONObject {
+        val exId = args.optString("exercise_id", "reed_qalam_flax_manuscript").trim().ifBlank { "reed_qalam_flax_manuscript" }
+        val customTitle = args.optString("title", "").trim()
+        val subId = args.optString("substrate", "").trim().lowercase(Locale.US)
+        val sess = com.senvia.workspace.stylus.StylusDocumentSession(
+            docId = "sentia_${exId}_${System.currentTimeMillis() % 10000L}",
+            title = customTitle.ifBlank { exId },
+        )
+        com.senvia.workspace.stylus.DefaultStylusGroveAdapter.loadCurriculumExercise(sess, exId)
+        if (customTitle.isNotBlank()) sess.title = customTitle
+        val subMatch = com.senvia.workspace.stylus.StylusPaperSubstrate.values().firstOrNull { it.id == subId }
+        if (subMatch != null) sess.substrate = subMatch
+        val (inkF, svgF) = com.senvia.workspace.stylus.DefaultStylusGroveAdapter.saveDocumentFiles(context, sess)
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "stylus_studio_compose_document")
+            .put("schema", com.senvia.workspace.stylus.StylusDocumentCodec.SCHEMA_VERSION)
+            .put("label", "CREATIVE_SYNTHESIS")
+            .put("title", sess.title)
+            .put("strokes", sess.totalStrokeCount())
+            .put("entities", sess.totalEntityCount())
+            .put("inkPath", inkF?.absolutePath ?: "")
+            .put("svgPath", svgF?.absolutePath ?: "")
     }
 }

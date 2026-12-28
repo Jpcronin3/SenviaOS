@@ -1,5 +1,5 @@
 ==============================================================================
-SENVIAOS v1.7.4 — PACKAGE, RUNTIME & LANGUAGE LICENSES
+SENVIAOS v1.8.3 — PACKAGE, RUNTIME & LANGUAGE LICENSES
 ==============================================================================
 1. SenviaOS Shell, Canopy, Shinbashira, Guard, Grove & Engine Ear
    Copyright (c) 2025-2026 John Patrick Cronin III. All rights reserved.

@@ -59,9 +59,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
+import com.senvia.workspace.config.SenviaAppVersion
 
 /**
- * Low-RAM Native Sentia Cognitive Console (`v1.2.9`) with Structured Runtime-State HUD UI.
+ * Low-RAM Native Sentia Cognitive Console (`v1.8.3`) with Structured Runtime-State HUD UI.
  * Converts all setup, provisioning, model-loading, and recovery conditions into clean
  * interactive Runtime-State Cards instead of raw error strings in chat history.
  */
@@ -1204,7 +1205,7 @@ class SenviaWebUiActivity : Activity() {
                     textSize = baseSize * 0.92f
                     setTextColor(SenviaUiChrome.MUTED_SLATE)
                     setPadding(8, 8, 8, 8)
-                    text = "SENTIA AI // Sovereign Cognitive Console (Local GGUF • Ollama • Grove Recall).\n" +
+                    text = "SENTIA AI ${SenviaAppVersion.bannerTag(this@SenviaWebUiActivity)} // Sovereign Cognitive Console (Local GGUF • Ollama • Grove Recall).\n" +
                         "• Tap 'Intro Script' -> 'Save & Run Intro' to customize Sentia's identity and trigger a greeting handshake.\n" +
                         "• Toggle 'Think' above to inspect Sentia's step-by-step process of thought in collapsible cards.\n" +
                         "• Tap '+ Ingest Grove' to feed notes, .md/.txt/.json/.csv files, or folders into Grove ACCEPTED_K (or prefix '@grove' to query)."

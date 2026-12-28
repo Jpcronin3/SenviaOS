@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.7.8 — Native C11 VDJ Quantized 16-Bar Sample Loop, Beat-Chop Sequencer,
+ * SenviaOS v1.8.3 — Native C11 VDJ Quantized 16-Bar Sample Loop, Beat-Chop Sequencer,
  * Unified Crossfader/EQ/CUT Mixer & Independent-Rate Polyphonic WAV DSP Engine.
  * Port of EngineEarVdjStudio.kt & EngineEarMidiEngine.
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_vdj_audio_dsp.c -lm
@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SENVIA_VER "1.7.8"
+#define SENVIA_VER "1.8.3"
 #define PI_D 3.14159265358979323846
 
 typedef struct {

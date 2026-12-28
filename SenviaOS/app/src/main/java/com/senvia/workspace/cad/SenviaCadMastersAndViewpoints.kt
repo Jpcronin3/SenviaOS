@@ -310,6 +310,16 @@ object SenviaCadMastersAndViewpoints {
             SenviaCadCab01PipelineBridge.showCab01CadAuditDialog(activity, tf, cadCanvas)
         })
         row.addView(chip("🏗 CAB Designer", 0xFF38BDF8.toInt(), active = true) { onOpenCabDesigner() })
+        row.addView(chip("🖼 Img→CAB", 0xFF2DD4BF.toInt(), active = true) {
+            SenviaCompositeImageModelingWorkflow.showCompositeModelingDialog(activity, tf) { res, bmp ->
+                cadCanvas.customAlbedoBitmap = bmp
+                SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(res.cabAssembly)
+                onModeUpdated()
+            }
+        })
+        row.addView(chip("✒ Stylus", 0xFFFDE047.toInt(), active = true) {
+            com.senvia.workspace.stylus.SenviaStylusStudioOverlay.open(activity)
+        })
         row.addView(chip("⚡ Circuit Lab", 0xFFFBBF24.toInt(), active = true) { onOpenCircuitLab() })
         row.addView(chip("🏛 Arts & Sci", 0xFFC084FC.toInt(), active = true) { onOpenAcademy() })
         row.addView(chip("Iso NE", SenviaUiChrome.PRIMARY_CYAN) { snapView(0.78f, 0.52f) })

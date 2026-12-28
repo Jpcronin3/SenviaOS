@@ -1,5 +1,5 @@
 #!/bin/sh
-# SenviaOS v1.7.8 — Unified Mariner SFS Layer & Pupsave Manager
+# SenviaOS v1.8.3 — Unified Mariner SFS Layer & Pupsave Manager
 # Supports:
 #   - Lighthouse 64 Mariner 6.01 (x86_64) via sfs_load / aufs
 #   - Lighthouse Pup Mariner 5.03 (x86 i686) via sfs_load / unionfs

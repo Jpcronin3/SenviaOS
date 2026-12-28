@@ -251,7 +251,7 @@ object SenviaDocsAndRegistry {
 
     private val DOC_TABS = listOf(
         "MAN(1) SENVIA" to "docs/man/senvia.1.txt",
-        "USER GUIDE (v1.8.2)" to "docs/man/user_guide.7.txt",
+        "USER GUIDE (v1.8.3)" to "docs/man/user_guide.7.txt",
         "HERITAGE COVENANT" to DOC_ASSET_HERITAGE_COVENANT,
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,
         "CREDITS" to DOC_ASSET_CREDITS,

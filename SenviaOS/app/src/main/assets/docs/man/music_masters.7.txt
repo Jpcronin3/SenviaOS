@@ -41,7 +41,7 @@ PART II — 6-STEP BASIC SONG WALKTHROUGH (ENGINE EAR MIDI STUDIO)
   Step 5/5 — Full 4-Bar Cadence (I–vi–IV–V, Saved as 00_masters_basic_song_etude.mid)
     Expand Page 1 into P1 (C Maj), P2 (A Min), P3 (F Maj), P4 (G Dominant + fill).
 
-ENGINE HYGIENE (v1.8.2)
+ENGINE HYGIENE (v1.8.3)
   - Fast-LUT trig/pitch/tanh DSP & hoisted loop invariants prevent CPU-starvation
     AudioTrack underruns; idle auto-sleep drops stopped DSP thread CPU to ~0%.
   - Continuous phase accumulators across all synth/bell/organ/rimshot voices;

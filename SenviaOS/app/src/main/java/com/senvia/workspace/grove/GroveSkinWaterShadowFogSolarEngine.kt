@@ -63,9 +63,9 @@ class GroveRealWorldSolarChronometer {
 
     /** Observer location of the active biome (defaults to Bellingham, WA). */
     var latitudeDeg: Float = BELLINGHAM_LAT_DEG
-        private set
+        internal set
     var longitudeDeg: Float = BELLINGHAM_LON_DEG
-        private set
+        internal set
 
     /** UTC instant the current solar/lunar/stellar state was evaluated for (real time, or the mapped sim time). */
     var epochMs: Long = System.currentTimeMillis()
@@ -146,8 +146,11 @@ class GroveRealWorldSolarChronometer {
 
     fun evaluateForDiurnalAndSeason(diurnalPhase: Float, season: GroveSeason) {
         val biome = SenviaNoaaBiomeAndWorldManager.activeBiome
-        latitudeDeg = biome.latitudeDeg
-        longitudeDeg = biome.longitudeDeg
+        val heritage = SenviaBiomeStructuresAndWorldHeritage.findHeritageLocale(
+            SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId,
+        )
+        latitudeDeg = heritage?.latDeg ?: biome.latitudeDeg
+        longitudeDeg = heritage?.lonDeg ?: biome.longitudeDeg
         val lonHours = longitudeDeg.toDouble() / 15.0
         val dayMs = 86_400_000L
         val effHours: Float
@@ -1960,8 +1963,18 @@ object GroveCc0ArticulatedFaunaMeshes {
             val palIdx = mesh.triPalIdx[t]
             val isPrimaryCoat = (palIdx == 0)
             var baseCol = mesh.paletteArgb[palIdx]
+            val adaptedId = SenviaSavannaIndiaAndCompositeRelief.isAdaptedSpeciesId(spId)
             if (tintOverride != 0 && isPrimaryCoat) {
                 baseCol = tintOverride
+            } else if (adaptedId && isPrimaryCoat) {
+                baseCol = ag.species.primaryCoatArgb
+                if (("axis_chital" in spId || "stigmochelys" in spId) && (t % 9 == 0) && vertNy[i0] > 0.22f) {
+                    baseCol = ag.species.accentCoatArgb
+                } else if ("lupulella" in spId && vertNy[i0] > 0.38f) {
+                    baseCol = ag.species.accentCoatArgb // ebony-silver dorsal saddle
+                }
+            } else if (adaptedId && palIdx == 1) {
+                baseCol = ag.species.accentCoatArgb
             } else if (isFawn && isPrimaryCoat && (t % 11 == 0) && vertNy[i0] > 0.24f) {
                 baseCol = 0xFFF4EDE0.toInt()
             }
@@ -2028,8 +2041,18 @@ object GroveCc0ArticulatedFaunaMeshes {
             val palIdx = mesh.triPalIdx[t]
             val isPrimaryCoat = (palIdx == 0)
             var baseCol = mesh.paletteArgb[palIdx]
+            val adaptedId = SenviaSavannaIndiaAndCompositeRelief.isAdaptedSpeciesId(spId)
             if (tintOverride != 0 && isPrimaryCoat) {
                 baseCol = tintOverride
+            } else if (adaptedId && isPrimaryCoat) {
+                baseCol = ag.species.primaryCoatArgb
+                if (("axis_chital" in spId || "stigmochelys" in spId) && (t % 9 == 0) && vertNy[i0] > 0.22f) {
+                    baseCol = ag.species.accentCoatArgb
+                } else if ("lupulella" in spId && vertNy[i0] > 0.38f) {
+                    baseCol = ag.species.accentCoatArgb
+                }
+            } else if (adaptedId && palIdx == 1) {
+                baseCol = ag.species.accentCoatArgb
             } else if (isFawn && isPrimaryCoat && (t % 11 == 0) && vertNy[i0] > 0.24f) {
                 // Sunlit dappled fawn spots directly on dorsal 3D facets
                 baseCol = 0xFFEFE4D2.toInt()

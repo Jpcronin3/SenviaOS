@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# SenviaOS v1.8.2 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
+# SenviaOS v1.8.3 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
 # Usage:
 #   ./tools/senvia_adb_ctl.sh nav <route> [cmd]
 #   ./tools/senvia_adb_ctl.sh cmd <cmd>
@@ -66,7 +66,21 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    ;;
+  img_model)
+    run_json_cmd "img_model:${2:-indian_temple_lotus_frieze:planar_frieze}" 2.0
+    ;;
+  stylus_demo)
+    run_json_cmd "stylus_demo:${2:-reed_qalam_flax_manuscript}" 1.5
+    ;;
+  craft)
+    sub="${2:-status}"
+    case "$sub" in
+      status) run_json_cmd "craft_status" 1.0 ;;
+      demo_all) run_json_cmd "craft_demo_all" 1.5 ;;
+      *) echo "Usage: $0 craft {status|demo_all}" >&2; exit 1 ;;
+    esac
     ;;
   guard)
     sub="${2:-status}"

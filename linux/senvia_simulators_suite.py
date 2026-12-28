@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Multi-Simulator Suite (Track Car + MechWarrior + Flight/Orbital + Salish Reef) (:8100).
+SenviaOS v1.8.3 — Multi-Simulator Suite (Track Car + MechWarrior + Flight/Orbital + Salish Reef) (:8100).
 Runs natively inside XFCE on Raspberry Pi ARM64, Lighthouse 64 6.01, and Lighthouse Pup 5.03!
 """
 import argparse
@@ -33,7 +33,7 @@ SIMS_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.7.8 // Multi-Simulator Suite</title>
+<title>SenviaOS v1.8.3 // Multi-Simulator Suite</title>
 <style>
   body { background:#030c10; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:14px; }
   h1 { color:#facc15; font-size:16px; margin:0 0 10px 0; }

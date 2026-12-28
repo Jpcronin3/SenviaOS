@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — OBD-II & SocketCAN Vehicle Telemetry Diagnostics Studio (:8101).
+SenviaOS v1.8.3 — OBD-II & SocketCAN Vehicle Telemetry Diagnostics Studio (:8101).
 Detects Bluetooth RFCOMM (/dev/rfcomm*), USB ELM327 (/dev/ttyUSB*, /dev/ttyACM*), and Linux
 SocketCAN (/sys/class/net/can*). Stays cleanly idle unless a vehicle adapter is attached!
 """
@@ -39,7 +39,7 @@ OBD_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.7.8 // OBD-II &amp; SocketCAN Studio</title>
+<title>SenviaOS v1.8.3 // OBD-II &amp; SocketCAN Studio</title>
 <style>
   body { background:#040d11; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:16px; }
   h1 { color:#fb923c; font-size:16px; margin:0 0 10px 0; }

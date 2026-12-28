@@ -53,4 +53,4 @@ INTERACTIVE 6-STAGE WALKTHROUGH (CAD STUDIO -> MASTERS)
 
 SEE ALSO
        user_guide(7), music_masters(7), engine_ear(1), senvia(1), senvia_registry(7)
-       SenviaOS v1.8.2 (versionCode = 212)
+       SenviaOS v1.8.3 (versionCode = 213)

@@ -1,27 +1,33 @@
-USER_GUIDE(7)           SenviaOS Operator Manual (v1.8.2)       USER_GUIDE(7)
+USER_GUIDE(7)           SenviaOS Operator Manual (v1.8.3)       USER_GUIDE(7)
 
 NAME
-  user_guide - Operating Instructions for SenviaOS v1.8.2 (versionCode = 212)
+  user_guide - Operating Instructions for SenviaOS v1.8.3 (versionCode = 213)
 
 QUICK NAVIGATION
   Tap [QuickNav] (Home top-right pill), [Nav] (Simple Home dock), or
   [Nav] (WorkspaceNavBar row 1), or launch with `--es senvia_nav <route>`:
     home | grove | timelines | cad | cad_sketch | cad_paint | cad_masters |
-    cab_designer | circuit_lab | masters | audio | vdj | midi_walkthrough |
-    flight | drive | space | mech | reef | cluster | nas | robot |
-    abstain_walkthrough | obd | obd_dtc | sentia | files | guard |
+    cab_designer | img_modeling | stylus | circuit_lab | masters | audio | vdj |
+    midi_walkthrough | flight | drive | space | mech | reef | cluster | nas |
+    robot | abstain_walkthrough | obd | obd_dtc | sentia | files | guard |
     apps | term | phone | cfg
 
 HOME & ECO SUSPEND
   - Tap the center SentiaCore hex (HEX_CORE) to toggle eco suspend ON/OFF.
   - OFF pauses Grove idle stepping, Glyphstream updates, sensors & fast /proc
     polling to cut background battery drain.
-  - CFG houses font/theme controls, CREDITS, and the Square Donate link.
+  - CFG houses font/theme controls, 33 Human Languages, CREDITS & Donate link.
 
-SANCTUARY GROVE (9-BIOME OPEN WORLD)
+SANCTUARY GROVE (18-BIOME 6x3 OPEN WORLD, 9 HERITAGE & CH. 5-8 CRAFTS)
   - Tap ground to walk with ripple target & tangential obstacle steering.
-  - Walk through any of the 4 cardinal overgrowth tunnel arches to cross biomes;
-    go South to reach the Salish Coastal Estuary pier -> boat -> Reef sim.
+  - Walk through cardinal overgrowth tunnels across 18 biomes & 9 heritage sites
+    (incl. Giza, Gobekli Tepe, Doric, Stonehenge, Cave Fresco, Ellora,
+    Meghalaya Living Root Bridge & Jiangnan Woodblock Scriptorium).
+  - Time & Materials Crafts (Ch. 5-8): Gather/ret/spin/weave flax linen;
+    molted eagle-feather quill & reed qalam; deckle paper & archival ink
+    manuscripts; pearwood woodblock carving & movable-type broadsheets.
+  - Desert fox adapts to Desert Coyote; Savanna & India host Impala, Jackal,
+    Crowned Crane, Chital Deer, Bengal Fox & Peafowl.
   - Brass Lantern uses tracked fuel (fuelLevel01); extinguish to save fuel.
 
 SIMULATORS
@@ -30,7 +36,7 @@ SIMULATORS
   - Space ISS: 2-DOF sun-tracking solar wings anchored laterally to Milky Way.
   - MechWarrior: extended terrain inside dense fog (no starfield bleed).
 
-ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.2)
+ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.3)
   - Fast-LUT DSP eliminates CPU-starvation underruns, fixes 413 kHz rimshot
     aliasing, smooths handclap bursts, and auto-sleeps after 20 silent blocks.
   - Tap [Packs] in MIDI Studio (next to All 18 Specs...) to switch between:
@@ -46,7 +52,10 @@ ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.2)
     FLV, and native C11 MPEG-1/2 (.mpg/.mpeg/.vob) + MP2 audio.
     Audio decks spin GLES3 vinyl platters with radial spectrum & cover art.
 
-CAD STUDIO, PAINT & MASTERS
+CAD STUDIO, STYLUS STUDIO (SSD-001), PAINT & MASTERS
+  - Stylus Studio (QuickNav: stylus): pressure/tilt vector ink, palm rejection,
+    quill/reed qalam, woodblock stamps, lossless .senvia-ink.json & SVG 1.1,
+    Linux parity (linux/senvia_stylus_studio.py), CAD bridge & opt-in Vision.
   - Sketch/Lathe: finger/stylus profile -> RDP/Chaikin -> Lathe/Extrude/Sweep.
   - Paint Suite: raster/vector layers, procedural textures, UV .MTL/.PNG export.
   - Masters Guide: 6-stage walkthrough from Vitruvius to watertight .OBJ props.

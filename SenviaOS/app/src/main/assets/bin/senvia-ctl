@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Universal SenviaOS v1.1.4 CLI (`senvia-ctl`) — self-staging llama.cpp across Root, Shell & App UIDs!
+# Universal SenviaOS v1.8.3 CLI (`senvia-ctl`) — self-staging llama.cpp across Root, Shell & App UIDs!
 set -eu
 
 if [ -n "${SENVIA_ROOT_OVERRIDE:-}" ]; then
@@ -46,7 +46,7 @@ write_default_llama_conf() {
     mkdir -p "$SENVIA_ROOT/config"
     if [ ! -f "$LLAMA_CONF" ]; then
         cat > "$LLAMA_CONF" <<'EOF'
-# SenviaOS Auto-Configured llama.cpp Profile (v1.1.4 Universal Android)
+# SenviaOS Auto-Configured llama.cpp Profile (v1.8.3 Universal Android)
 LLAMA_THREADS=4
 LLAMA_CTX=2048
 LLAMA_BATCH=256
@@ -257,7 +257,7 @@ cmd="${1:-status}"
 case "$cmd" in
     init-workspace)
         init_workspace_tree
-        echo "Initialized Senvia v1.1.4 Workspace ($SENVIA_ROOT) & llama.conf."
+        echo "Initialized Senvia v1.8.3 Workspace ($SENVIA_ROOT) & llama.conf."
         ;;
     webui-init)
         init_workspace_tree
@@ -575,7 +575,7 @@ case "$cmd" in
         UPD_DIR="$SHARED_SENVIA/Updates"
         mkdir -p "$UPD_DIR" 2>/dev/null || true
         STAGED_CNT="$(ls -1 "$UPD_DIR"/*.apk "$UPD_DIR"/*.zip 2>/dev/null | wc -l | tr -d ' ')"
-        echo "senvia_cli_release=v1.7.8-universal"
+        echo "senvia_cli_release=v1.8.3"
         echo "magisk_module_version=$MOD_VER"
         echo "updates_dir=$UPD_DIR"
         echo "staged_update_packages=$STAGED_CNT"

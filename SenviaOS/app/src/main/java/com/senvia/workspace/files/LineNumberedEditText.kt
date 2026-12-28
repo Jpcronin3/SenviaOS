@@ -14,7 +14,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Crash-Hardened Sovereign Line-Numbered Text & Code Editor View (`v1.2.9`).
+ * Crash-Hardened Sovereign Line-Numbered Text & Code Editor View (`v1.8.3`).
  *
  * NOTE ON ANDROID AOSP LIFECYCLE: `EditText(context)` -> `TextView(context)` invokes
  * `setText("")` -> `onTextChanged` / `onSelectionChanged` BEFORE subclass field initializers

@@ -1560,9 +1560,11 @@ def _is_transient_ide_path(rel_str: str) -> bool:
     parts = rel_norm.split("/")
     if any(p in (".git", ".idea", ".gradle", ".kotlin", "build", "__pycache__", ".cxx", "jniLibs") for p in parts):
         return True
+    if rel_norm.startswith(("linux/dist/", ".local_unstripped_debug/", ".senvia_patch_backup_")) or rel_norm == "RPI-SenviaOS.zip":
+        return True
     if parts[0] == "prebuilt" and rel_norm != "prebuilt/README_PREBUILT.txt":
         return True
-    return parts[-1] in (".DS_Store", "local.properties") or parts[-1].endswith((".pyc", ".bak")) or "_backup_" in parts[-1]
+    return parts[-1] in (".DS_Store", "local.properties", "kotlin_compile.log") or parts[-1].endswith((".pyc", ".bak", ".jks", ".p12", ".keystore")) or "_backup_" in parts[-1]
 
 actual = sorted(
     "./" + str(p.relative_to(kit))
@@ -8961,7 +8963,7 @@ with tempfile.TemporaryDirectory() as td:
     assert "SENVIA_RPI_PID_SELF_TEST_OK" in st_out
     js_out = subprocess.check_output([str(bin_out), "--json-status"], text=True)
     jdoc = json.loads(js_out)
-    assert jdoc["version"] in ("1.7.8", "1.8.0", "1.8.1", "1.8.2") and len(jdoc["pid"]) == 4 and len(jdoc["servos"]) == 8 and len(jdoc["motors"]) == 4
+    assert jdoc["version"] in ("1.7.8", "1.8.0", "1.8.1", "1.8.2", "1.8.3") and len(jdoc["pid"]) == 4 and len(jdoc["servos"]) == 8 and len(jdoc["motors"]) == 4
 
     # Copy to /tmp/senvia_rpi_motor_pid so senvia_rpi_server.py --self-test exercises the live C11 pipe
     tmp_bin = Path("/tmp/senvia_rpi_motor_pid")

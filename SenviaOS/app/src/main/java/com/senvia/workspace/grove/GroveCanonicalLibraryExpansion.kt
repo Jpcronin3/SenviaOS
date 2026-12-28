@@ -1516,7 +1516,7 @@ object GrovePublicDomainFullWorkCatalog {
                     connectTimeout = 15000
                     readTimeout = 30000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "SenviaOS-GroveLibrary/1.8.2")
+                    setRequestProperty("User-Agent", "SenviaOS-GroveLibrary/1.8.3")
                 }
                 val code = conn.responseCode
                 if (code !in 200..299) error("HTTP $code")

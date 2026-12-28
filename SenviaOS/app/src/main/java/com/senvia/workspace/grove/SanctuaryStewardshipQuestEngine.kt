@@ -178,6 +178,7 @@ object SanctuaryStewardshipQuestEngine {
                         }
                     }
                 }
+                SenviaStewardshipCraftAndScriptorium.loadFromJsonObject(o.optJSONObject("craftLineage"))
             }
         }
         loaded = true
@@ -206,6 +207,7 @@ object SanctuaryStewardshipQuestEngine {
             .put("creekBridgeRepaired", creekBridgeRepaired)
             .put("lessons", JSONArray(unlockedLessons.toList()))
             .put("wildlifeNotes", JSONArray(synchronized(observedWildlifeNotes) { observedWildlifeNotes.toList() }))
+            .put("craftLineage", SenviaStewardshipCraftAndScriptorium.toJsonObject())
         val text = o.toString()
         appCtx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_JSON, text).apply()
         runCatching {
@@ -391,6 +393,9 @@ object SanctuaryStewardshipQuestEngine {
                 offer("REBUILD_BRIDGE", lbl, wx, wz, 0xFFFACC15.toInt(), reach = 3.2f)
             }
         }
+
+        // --- TIME & MATERIALS CRAFT LINEAGE (Ch. 5–8: Flax, Quill/Reed Pen, Paper/Ink, Woodblock/Typesetting) ---
+        SenviaStewardshipCraftAndScriptorium.appendCraftPrompts(sim, ::offer)
 
         return cands.minByOrNull { it.distM }
     }
@@ -650,7 +655,16 @@ object SanctuaryStewardshipQuestEngine {
                     )
                 }
             }
-            else -> StewardshipActionResult("Sanctuary Field Note", "You pause and observe the grove.", "Observation is the first tool of stewardship.", "Observed")
+            else -> {
+                if (SenviaStewardshipCraftAndScriptorium.isCraftActionId(prompt.id)) {
+                    GroveSoundSynthesizer.triggerCeremonialDrumbeat(0.56f)
+                    SenviaStewardshipCraftAndScriptorium.executeCraftAction(context, prompt.id) { lesson ->
+                        unlockedLessons.add(lesson)
+                    }
+                } else {
+                    StewardshipActionResult("Sanctuary Field Note", "You pause and observe the grove.", "Observation is the first tool of stewardship.", "Observed")
+                }
+            }
         }
         saveState(context)
         return res
@@ -821,6 +835,7 @@ object SanctuaryStewardshipQuestEngine {
             val (bx, bz) = bridgeXZ(extX, extZ)
             drawGlowingItem(bx, bz, if (creekBridgeRepaired) 0xFF34D399.toInt() else 0xFFFACC15.toInt(), if (creekBridgeRepaired) "🌉 Creek Bridge ✓" else "🌉 Broken Footbridge")
         }
+        SenviaStewardshipCraftAndScriptorium.drawCraftStationsSw(canvas, sim, d, projector, fillPaint, badgePaint)
     }
 
     /**
@@ -913,6 +928,16 @@ object SanctuaryStewardshipQuestEngine {
             }
         })
 
+        col.addView(TextView(activity).apply {
+            typeface = tf; textSize = 9.8f; setTextColor(0xFFFDE68A.toInt())
+            text = SenviaStewardshipCraftAndScriptorium.statusSummaryText()
+            background = SenviaUiChrome.roundedPanel(0xFF1F170B.toInt(), SenviaUiChrome.ACCENT_GOLD, 9f * d, 1)
+            val p = (10 * d).roundToInt(); setPadding(p, p, p, p)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = (8 * d).roundToInt()
+            }
+        })
+
         if (unlockedLessons.isNotEmpty()) {
             col.addView(TextView(activity).apply {
                 typeface = tf; textSize = 9.4f; setTextColor(0xFFFDE68A.toInt())
@@ -933,6 +958,9 @@ object SanctuaryStewardshipQuestEngine {
 
         AlertDialog.Builder(activity)
             .setView(root)
+            .setNeutralButton("✒ Stylus Studio") { _, _ ->
+                com.senvia.workspace.stylus.SenviaStylusStudioOverlay.open(activity)
+            }
             .setPositiveButton("Close Journal", null)
             .show()
     }

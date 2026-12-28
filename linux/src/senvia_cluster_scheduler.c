@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.2 — Native C11 Sovereign Cluster Scheduler, CIDR Guard & Edge Auth Engine.
+ * SenviaOS v1.8.3 — Native C11 Sovereign Cluster Scheduler, CIDR Guard & Edge Auth Engine.
  * Zero external dependencies (strict C11 + FIPS 180-4 SHA-256 + Hamilton apportionment).
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_cluster_scheduler.c -lm
  */
@@ -15,7 +15,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define SENVIA_VER "1.8.2"
+#define SENVIA_VER "1.8.3"
 #define MAX_CLUSTER_NODES 32
 #define MAX_CLUSTER_SHARDS 256
 

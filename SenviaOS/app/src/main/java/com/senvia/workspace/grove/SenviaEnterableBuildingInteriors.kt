@@ -54,16 +54,16 @@ object SenviaEnterableBuildingInteriors {
     ): EnterableBuildingFootprint {
         val extX = reg.worldExtentX()
         val extZ = reg.worldExtentZ()
-        val baseX = (extX * 0.72f).coerceIn(6.0f, extX - 6.0f)
-        val baseZ = (extZ * 0.72f).coerceIn(6.0f, extZ - 6.5f)
+        val baseX = (extX * 0.68f).coerceIn(9.5f, extX - 9.5f)
+        val baseZ = (extZ * 0.70f).coerceIn(9.5f, extZ - 10.5f)
         var cx = baseX
         var cz = baseZ
         if (reg.waterDepthAt(cx, cz) > 0.03f) {
             for (step in 1..12) {
                 val ang = step * 0.78f
                 val r = 0.9f + step * 0.45f
-                val tx = (baseX + cos(ang) * r).coerceIn(6.0f, extX - 6.0f)
-                val tz = (baseZ + sin(ang) * r).coerceIn(6.0f, extZ - 6.5f)
+                val tx = (baseX + cos(ang) * r).coerceIn(9.5f, extX - 9.5f)
+                val tz = (baseZ + sin(ang) * r).coerceIn(9.5f, extZ - 10.5f)
                 if (reg.waterDepthAt(tx, tz) <= 0.03f) {
                     cx = tx; cz = tz; break
                 }
@@ -76,34 +76,74 @@ object SenviaEnterableBuildingInteriors {
                 "giza_pyramid_complex" -> EnterableBuildingFootprint(
                     id = "giza_pyramid_complex",
                     title = "Great Pyramid — King's Chamber",
-                    interiorNote = "Dressed nummulitic ashlar, rose-granite sarcophagus & twin oil lamps",
-                    centerX = cx, centerZ = cz, halfW = 3.15f, halfD = 2.85f,
-                    baseGroundY = gy, plinthRiseM = 0.16f, wallHeightM = 2.65f, roofTopM = 4.55f,
-                    wallThickM = 0.34f, doorHalfWidthM = 1.06f, hasEnclosedWalls = true,
+                    interiorNote = "Stepped limestone tiers, Sphinx, causeway, Queen's pyramid & rose-granite sarcophagus",
+                    centerX = cx, centerZ = cz, halfW = 5.80f, halfD = 5.40f,
+                    baseGroundY = gy, plinthRiseM = 0.24f, wallHeightM = 3.35f, roofTopM = 8.20f,
+                    wallThickM = 0.40f, doorHalfWidthM = 1.25f, hasEnclosedWalls = true,
                 )
                 "stonehenge_sarsen_trilithon" -> EnterableBuildingFootprint(
                     id = "stonehenge_sarsen_trilithon",
                     title = "Stonehenge Inner Solstice Ring",
-                    interiorNote = "Solid sarsen uprights, mortise-and-tenon trilithon & Altar Stone",
-                    centerX = cx, centerZ = cz, halfW = 3.30f, halfD = 3.30f,
-                    baseGroundY = gy, plinthRiseM = 0.08f, wallHeightM = 2.45f, roofTopM = 2.95f,
-                    wallThickM = 0.32f, doorHalfWidthM = 1.45f, hasEnclosedWalls = false,
+                    interiorNote = "12-upright sarsen circle, 3 inner trilithons, bluestone arc, Altar & Heel Stone",
+                    centerX = cx, centerZ = cz, halfW = 6.80f, halfD = 6.80f,
+                    baseGroundY = gy, plinthRiseM = 0.12f, wallHeightM = 3.45f, roofTopM = 4.95f,
+                    wallThickM = 0.36f, doorHalfWidthM = 1.65f, hasEnclosedWalls = false,
                 )
                 "gobekli_tepe_enclosure" -> EnterableBuildingFootprint(
                     id = "gobekli_tepe_enclosure",
-                    title = "Göbekli Tepe T-Pillar Sanctuary",
-                    interiorNote = "Carved monolithic T-pillars & central south-aligned twins",
-                    centerX = cx, centerZ = cz, halfW = 3.20f, halfD = 3.20f,
-                    baseGroundY = gy, plinthRiseM = 0.08f, wallHeightM = 2.40f, roofTopM = 2.85f,
-                    wallThickM = 0.32f, doorHalfWidthM = 1.40f, hasEnclosedWalls = false,
+                    title = "Göbekli Tepe T-Pillar Enclosure D",
+                    interiorNote = "Dry-stone bench wall, South portal, 10 radial & twin 4.5 m central T-pillars",
+                    centerX = cx, centerZ = cz, halfW = 6.20f, halfD = 6.20f,
+                    baseGroundY = gy, plinthRiseM = 0.14f, wallHeightM = 2.25f, roofTopM = 4.65f,
+                    wallThickM = 0.36f, doorHalfWidthM = 1.50f, hasEnclosedWalls = false,
+                )
+                "maya_solstice_pyramid" -> EnterableBuildingFootprint(
+                    id = "maya_solstice_pyramid",
+                    title = "Maya Solstice Temple-Pyramid",
+                    interiorNote = "4-tiered serpent balustrade, corbelled chamber & jade equinox brazier",
+                    centerX = cx, centerZ = cz, halfW = 5.60f, halfD = 5.20f,
+                    baseGroundY = gy, plinthRiseM = 0.28f, wallHeightM = 3.40f, roofTopM = 7.40f,
+                    wallThickM = 0.38f, doorHalfWidthM = 1.25f, hasEnclosedWalls = true,
+                )
+                "classical_doric_sanctuary" -> EnterableBuildingFootprint(
+                    id = "classical_doric_sanctuary",
+                    title = "Classical Doric Sanctuary",
+                    interiorNote = "14-column peripteral colonnade, marble stylobate, naos & bronze tripod brazier",
+                    centerX = cx, centerZ = cz, halfW = 5.40f, halfD = 4.40f,
+                    baseGroundY = gy, plinthRiseM = 0.28f, wallHeightM = 3.55f, roofTopM = 4.95f,
+                    wallThickM = 0.34f, doorHalfWidthM = 1.28f, hasEnclosedWalls = true,
+                )
+                "ellora_kailasa_rock_temple" -> EnterableBuildingFootprint(
+                    id = "ellora_kailasa_rock_temple",
+                    title = "Ellora Kailasa Rock-Cut Stone Temple",
+                    interiorNote = "Monolithic basalt courtyard, dhvajastambha pillars, composite relief friezes & shikhara",
+                    centerX = cx, centerZ = cz, halfW = 5.35f, halfD = 4.55f,
+                    baseGroundY = gy, plinthRiseM = 0.34f, wallHeightM = 3.55f, roofTopM = 7.80f,
+                    wallThickM = 0.40f, doorHalfWidthM = 1.32f, hasEnclosedWalls = true,
+                )
+                "meghalaya_living_root_sanctuary" -> EnterableBuildingFootprint(
+                    id = "meghalaya_living_root_sanctuary",
+                    title = "Meghalaya Living Root Sanctuary",
+                    interiorNote = "Four Ficus elastica root anchors, woven root roof & double-decker gorge bridge",
+                    centerX = cx, centerZ = cz, halfW = 5.10f, halfD = 4.10f,
+                    baseGroundY = gy, plinthRiseM = 0.20f, wallHeightM = 3.25f, roofTopM = 4.40f,
+                    wallThickM = 0.34f, doorHalfWidthM = 1.65f, hasEnclosedWalls = false,
+                )
+                "jiangnan_woodblock_scriptorium" -> EnterableBuildingFootprint(
+                    id = "jiangnan_woodblock_scriptorium",
+                    title = "Jiangnan Woodblock & Paper Scriptorium",
+                    interiorNote = "Huizhou whitewashed gables, mulberry paper drying rack, pearwood carving bench & movable-type press",
+                    centerX = cx, centerZ = cz, halfW = 5.10f, halfD = 4.10f,
+                    baseGroundY = gy, plinthRiseM = 0.26f, wallHeightM = 3.40f, roofTopM = 4.85f,
+                    wallThickM = 0.34f, doorHalfWidthM = 1.28f, hasEnclosedWalls = true,
                 )
                 else -> EnterableBuildingFootprint(
                     id = "paleolithic_cave_fresco",
                     title = "Paleolithic Painted Cave Alcove",
-                    interiorNote = "Ochre aurochs, steppe horse & stag frescoes lit by tallow lamp",
-                    centerX = cx, centerZ = cz, halfW = 3.10f, halfD = 2.55f,
-                    baseGroundY = gy, plinthRiseM = 0.06f, wallHeightM = 2.60f, roofTopM = 3.15f,
-                    wallThickM = 0.32f, doorHalfWidthM = 2.65f, hasEnclosedWalls = true, openFrontMouth = true,
+                    interiorNote = "Karst cliff massif, stalagmites, ochre aurochs, steppe horse & stag frescoes",
+                    centerX = cx, centerZ = cz, halfW = 5.20f, halfD = 4.10f,
+                    baseGroundY = gy, plinthRiseM = 0.10f, wallHeightM = 3.30f, roofTopM = 5.35f,
+                    wallThickM = 0.42f, doorHalfWidthM = 1.65f, hasEnclosedWalls = true, openFrontMouth = false,
                 )
             }
         }
@@ -111,39 +151,60 @@ object SenviaEnterableBuildingInteriors {
             GroveBiomeEnvironment.SONORAN_ARID_DESERT, GroveBiomeEnvironment.RED_ROCK_CANYON_MESA -> EnterableBuildingFootprint(
                 id = biome.id.lowercase(),
                 title = SenviaBiomeStructuresAndWorldHeritage.profileForBiome(biome).structureName,
-                interiorNote = "Thermal-mass adobe walls, pine vigas, woven rug, ollas & corner fogón hearth",
-                centerX = cx, centerZ = cz, halfW = 2.95f, halfD = 2.55f,
-                baseGroundY = gy, plinthRiseM = 0.16f, wallHeightM = 2.55f, roofTopM = 3.10f,
-                wallThickM = 0.32f, doorHalfWidthM = 1.06f, hasEnclosedWalls = true,
+                interiorNote = "Thermal-mass adobe walls, vigas, shaded portal porch, horno, rug & corner fogón",
+                centerX = cx, centerZ = cz, halfW = 4.10f, halfD = 3.35f,
+                baseGroundY = gy, plinthRiseM = 0.22f, wallHeightM = 3.15f, roofTopM = 3.75f,
+                wallThickM = 0.38f, doorHalfWidthM = 1.20f, hasEnclosedWalls = true,
             )
             GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW,
             GroveBiomeEnvironment.PNW_SANCTUARY_FOREST,
-            GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU,
             -> EnterableBuildingFootprint(
                 id = biome.id.lowercase(),
                 title = SenviaBiomeStructuresAndWorldHeritage.profileForBiome(biome).structureName,
-                interiorNote = "Split-cedar planks, central stone hearth under smoke vent & sleeping benches",
-                centerX = cx, centerZ = cz, halfW = 3.45f, halfD = 2.75f,
-                baseGroundY = gy,
-                plinthRiseM = if (biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU) 0.42f else 0.16f,
-                wallHeightM = 2.60f, roofTopM = 3.25f,
-                wallThickM = 0.28f, doorHalfWidthM = 1.10f, hasEnclosedWalls = true,
+                interiorNote = "Communal split-cedar planks, carved portal posts, twin hearths & sleeping platforms",
+                centerX = cx, centerZ = cz, halfW = 5.20f, halfD = 3.75f,
+                baseGroundY = gy, plinthRiseM = 0.22f, wallHeightM = 3.45f, roofTopM = 4.25f,
+                wallThickM = 0.32f, doorHalfWidthM = 1.35f, hasEnclosedWalls = true,
+            )
+            GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> EnterableBuildingFootprint(
+                id = biome.id.lowercase(),
+                title = SenviaBiomeStructuresAndWorldHeritage.profileForBiome(biome).structureName,
+                interiorNote = "Raised cypress pier pilings, front porch stairs, hearth & cedar rafters",
+                centerX = cx, centerZ = cz, halfW = 4.25f, halfD = 3.40f,
+                baseGroundY = gy, plinthRiseM = 0.56f, wallHeightM = 3.15f, roofTopM = 3.90f,
+                wallThickM = 0.30f, doorHalfWidthM = 1.22f, hasEnclosedWalls = true,
             )
             GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> EnterableBuildingFootprint(
                 id = biome.id.lowercase(),
                 title = "Peten Corbel-Vaulted Limestone Shrine",
                 interiorNote = "Dressed limestone courses, equinox altar brazier & inner sanctum",
-                centerX = cx, centerZ = cz, halfW = 3.00f, halfD = 2.55f,
-                baseGroundY = gy, plinthRiseM = 0.22f, wallHeightM = 2.60f, roofTopM = 3.65f,
-                wallThickM = 0.32f, doorHalfWidthM = 1.06f, hasEnclosedWalls = true,
+                centerX = cx, centerZ = cz, halfW = 4.35f, halfD = 3.50f,
+                baseGroundY = gy, plinthRiseM = 0.36f, wallHeightM = 3.45f, roofTopM = 4.75f,
+                wallThickM = 0.36f, doorHalfWidthM = 1.22f, hasEnclosedWalls = true,
+            )
+            GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> EnterableBuildingFootprint(
+                id = biome.id.lowercase(),
+                title = SenviaBiomeStructuresAndWorldHeritage.profileForBiome(biome).structureName,
+                interiorNote = "Packed earth-ash cylinder, acacia-wattle door posts, woven mat & central hearth",
+                centerX = cx, centerZ = cz, halfW = 4.25f, halfD = 3.85f,
+                baseGroundY = gy, plinthRiseM = 0.22f, wallHeightM = 3.10f, roofTopM = 4.65f,
+                wallThickM = 0.34f, doorHalfWidthM = 1.22f, hasEnclosedWalls = true,
+            )
+            GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> EnterableBuildingFootprint(
+                id = biome.id.lowercase(),
+                title = SenviaBiomeStructuresAndWorldHeritage.profileForBiome(biome).structureName,
+                interiorNote = "Carved basalt mandapa, stepped shikhara, embossed lotus friezes & brass diya lamp",
+                centerX = cx, centerZ = cz, halfW = 4.95f, halfD = 4.25f,
+                baseGroundY = gy, plinthRiseM = 0.32f, wallHeightM = 3.45f, roofTopM = 7.15f,
+                wallThickM = 0.38f, doorHalfWidthM = 1.28f, hasEnclosedWalls = true,
             )
             else -> EnterableBuildingFootprint(
                 id = biome.id.lowercase(),
                 title = SenviaBiomeStructuresAndWorldHeritage.profileForBiome(biome).structureName,
-                interiorNote = "Warm brazier hearth, timber table, sleeping bench & exposed rafters",
-                centerX = cx, centerZ = cz, halfW = 2.90f, halfD = 2.45f,
-                baseGroundY = gy, plinthRiseM = 0.16f, wallHeightM = 2.50f, roofTopM = 3.05f,
-                wallThickM = 0.26f, doorHalfWidthM = 1.04f, hasEnclosedWalls = true,
+                interiorNote = "Stone wainscot, warm brazier hearth, timber table, bench & exposed rafters",
+                centerX = cx, centerZ = cz, halfW = 4.15f, halfD = 3.35f,
+                baseGroundY = gy, plinthRiseM = 0.22f, wallHeightM = 3.20f, roofTopM = 3.95f,
+                wallThickM = 0.30f, doorHalfWidthM = 1.20f, hasEnclosedWalls = true,
             )
         }
     }
@@ -232,17 +293,8 @@ object SenviaEnterableBuildingInteriors {
         val hw = fp.halfW; val hd = fp.halfD
         val wt = fp.wallThickM
 
-        if (!fp.hasEnclosedWalls) {
-            // Stonehenge / Gobekli Tepe: solid uprights around ring + trilithon + central altar stone
-            val ringR = hw - 0.42f
-            for (k in 0 until 7) {
-                val ang = k * (2.0 * PI / 7.0).toFloat()
-                cyl(cx + cos(ang) * ringR, cz + sin(ang) * ringR, 0.36f)
-            }
-            aabb(cx - 1.25f, cx - 0.65f, cz - 0.32f, cz + 0.32f)
-            aabb(cx + 0.65f, cx + 1.25f, cz - 0.32f, cz + 0.32f)
-            aabb(cx - 0.36f, cx + 0.36f, cz - 0.85f, cz - 0.35f)
-            return hit
+        if (SenviaBiomeStructuresAndWorldHeritage.findHeritageLocale(SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId) != null) {
+            return SenviaWorldHeritageAndSiteGrading.resolveHeritageComplexCollisions(collisions, sim, fp, prevX, prevZ, radiusM, wallOut)
         }
 
         for (pass in 0 until 3) {
@@ -422,31 +474,46 @@ object SenviaEnterableBuildingInteriors {
         }
 
         val plinthCol = tex(profile.plinthTexture, 1.04f)
-        if (!fp.hasEnclosedWalls) {
-            // Walkable Stonehenge / Gobekli Tepe ring
-            box(cx, gy, cz, hw + 0.15f, fp.plinthRiseM, hd + 0.15f, tex(CadTexGenPreset.SARSEN_MEGALITH_LICHEN, 0.98f))
-            val stonePreset = heritage?.primaryTexture ?: CadTexGenPreset.SARSEN_MEGALITH_LICHEN
-            val ringR = hw - 0.42f
-            for (k in 0 until 7) {
-                val ang = k * (2.0 * PI / 7.0).toFloat()
-                box(cx + cos(ang) * ringR, fy, cz + sin(ang) * ringR, 0.34f, 2.05f, 0.26f, tex(stonePreset, 1.02f))
-            }
-            box(cx - 0.95f, fy, cz, 0.30f, 2.45f, 0.28f, tex(stonePreset, 1.08f))
-            box(cx + 0.95f, fy, cz, 0.30f, 2.45f, 0.28f, tex(stonePreset, 1.08f))
-            box(cx, fy + 2.45f, cz, 1.38f, 0.38f, 0.34f, tex(stonePreset, 1.12f, roofAlpha))
-            box(cx, fy, cz - 0.60f, 0.36f, 0.38f, 0.24f, tex(CadTexGenPreset.BASALT_MARBLE, 0.95f))
+        val t = sim.solver.simTimeSec
+        val flicker = 0.85f + 0.15f * sin(t * 7.2f)
+        if (heritage != null) {
+            SenviaWorldHeritageAndSiteGrading.emitWorldHeritageComplex(
+                sim = sim,
+                fp = fp,
+                roofAlpha = roofAlpha,
+                flicker = flicker,
+                box = { x, by, z, hx, h, hz, col -> box(x, by, z, hx, h, hz, col) },
+                emitFlame = { fx, fyB, fz, sc, fl -> emitFlameCluster(fx, fyB, fz, sc, fl) },
+                tex = { p, sh, al -> tex(p, sh, al) },
+                emitCourses = { p, c, zf, iW, cH, br ->
+                    val stepH = cH / c.toFloat()
+                    for (r in 0 until c) {
+                        val mod = if (r % 2 == 0) 1.07f else 0.90f
+                        val band = SenviaProceduralSurfaceTextures.sampleFaceColor(p, 0.25f + r * 0.11f, 0.18f + (r % 3) * 0.27f, br * mod)
+                        box(cx, fy + r * stepH + 0.015f, zf, iW - 0.02f, stepH - 0.03f, 0.022f, band)
+                    }
+                },
+            )
             return
         }
 
-        val wallPreset = heritage?.primaryTexture ?: profile.wallTexture
-        val trimPreset = heritage?.accentTexture ?: profile.roofOrTrimTexture
+        val wallPreset = profile.wallTexture
+        val trimPreset = profile.roofOrTrimTexture
         val wallCol = tex(wallPreset, 1.06f)
         val wallDark = tex(wallPreset, 0.92f)
         val trimCol = tex(trimPreset, 1.05f)
         val roofCol = tex(trimPreset, 1.02f, roofAlpha)
 
-        // Plinth floor deck
-        box(cx, gy, cz, hw + 0.20f, fp.plinthRiseM, hd + 0.20f, plinthCol)
+        // Sub-terrain plinth foundation deck (-0.95m skirt so nothing ever floats on slopes)
+        box(cx, gy - 0.95f, cz, hw + 0.26f, fp.plinthRiseM + 0.95f, hd + 0.26f, plinthCol)
+        if (fp.id == "cypress_swamp_bayou") {
+            for (px in intArrayOf(-1, 0, 1)) {
+                for (pz in intArrayOf(-1, 0, 1)) {
+                    box(cx + px * (hw - 0.35f), gy - 0.95f, cz + pz * (hd - 0.35f), 0.16f, fp.plinthRiseM + 0.95f, 0.16f, 0xFF4A321E.toInt())
+                }
+            }
+            box(cx, gy - 0.15f, cz + hd + 0.65f, fp.doorHalfWidthM + 0.25f, 0.42f, 0.48f, tex(CadTexGenPreset.CEDAR_WOOD, 0.94f))
+        }
         // Rear (-Z), Left (-X), Right (+X) hollow perimeter walls
         box(cx, fy, cz - hd + wt * 0.5f, hw, wh, wt * 0.5f, wallDark)
         box(cx - hw + wt * 0.5f, fy, cz, wt * 0.5f, wh, hd, wallCol)
@@ -458,12 +525,9 @@ object SenviaEnterableBuildingInteriors {
             val pierXOff = fp.doorHalfWidthM + pierHalfW
             box(cx - pierXOff, fy, cz + hd - wt * 0.5f, pierHalfW, wh, wt * 0.5f, wallCol)
             box(cx + pierXOff, fy, cz + hd - wt * 0.5f, pierHalfW, wh, wt * 0.5f, wallCol)
-            val lintelH = 0.38f
-            box(cx, fy + wh - lintelH, cz + hd - wt * 0.5f, fp.doorHalfWidthM + 0.14f, lintelH, wt * 0.52f, trimCol)
+            val lintelH = 0.44f
+            box(cx, fy + wh - lintelH, cz + hd - wt * 0.5f, fp.doorHalfWidthM + 0.18f, lintelH, wt * 0.55f, trimCol)
         }
-
-        val t = sim.solver.simTimeSec
-        val flicker = 0.85f + 0.15f * sin(t * 7.2f)
         val innerRearZ = cz - hd + wt + 0.024f
         when (fp.id) {
             "giza_pyramid_complex" -> {
@@ -544,6 +608,32 @@ object SenviaEnterableBuildingInteriors {
                 box(cx, fy + wh + 0.22f, cz - hd + 0.08f, hw + 0.16f, 0.28f, 0.14f, tex(CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, 1.12f, roofAlpha))
                 // Exterior beehive horno oven
                 box(cx + hw + 0.72f, gy, cz + 0.65f, 0.54f, 0.78f, 0.54f, tex(CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, 1.06f))
+            }
+            "india_carved_temple" -> {
+                SenviaSavannaIndiaAndCompositeRelief.emitCarvedTempleAndEmbossedFriezes3D(
+                    fp = fp,
+                    isElloraHeritage = false,
+                    roofAlpha = roofAlpha,
+                    flicker = flicker,
+                    box = { x, by, z, hx, h, hz, col -> box(x, by, z, hx, h, hz, col) },
+                    emitFlame = { fx, fyB, fz, sc, fl -> emitFlameCluster(fx, fyB, fz, sc, fl) },
+                    tex = { p, sh, al -> tex(p, sh, al) },
+                )
+            }
+            "african_savanna" -> {
+                emitWallCourses(CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, 6, innerRearZ, 1.20f)
+                box(cx, fy, cz, hw - wt, 0.03f, hd - wt, 0xFFB8925A.toInt())
+                box(cx, fy + 0.03f, cz - 0.15f, 0.55f, 0.22f, 0.55f, 0xFF786858.toInt())
+                emitFlameCluster(cx, fy + 0.25f, cz - 0.15f, 1.25f, flicker)
+                // Conical grass-thatch tiered crown
+                for (t in 0..3) {
+                    val f = (1.10f - t * 0.24f).coerceAtLeast(0.24f)
+                    box(cx, fy + wh + t * 0.36f, cz, hw * f, 0.38f, hd * f, tex(CadTexGenPreset.CEDAR_WOOD, 1.18f + t * 0.04f, roofAlpha))
+                }
+                // Acacia boma thorn-rail flanking entrance
+                for (s in intArrayOf(-1, 1)) {
+                    box(cx + s * (hw + 0.95f), gy - 0.35f, cz + hd - 0.35f, 0.85f, 1.20f, 0.16f, 0xFF6B5335.toInt())
+                }
             }
             else -> {
                 // Salish Cedar Longhouse / Cascadia / Bayou / Kyoto / Alpine / Patagonia / Peten Shrine

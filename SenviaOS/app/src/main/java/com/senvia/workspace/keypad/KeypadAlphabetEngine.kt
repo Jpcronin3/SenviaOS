@@ -12,7 +12,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * SenviaOS v1.2.9 Adaptive T9 & Predictive Text Engine powered by `TrigramKneserNey`
+ * SenviaOS v1.8.3 Adaptive T9 & Predictive Text Engine powered by `TrigramKneserNey`
  * (`D = 0.75` interpolated Kneser-Ney smoothing with unique-predecessor continuation counts)
  * and `PathwayMemory` / `PathwayBias` reinforcement & decay (`senvia_t9_kneser_ney.json`).
  */

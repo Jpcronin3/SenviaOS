@@ -1,6 +1,6 @@
 LANGUAGES(7)           SenviaOS Languages & Runtime Reference     LANGUAGES(7)
 
-1. HUMAN LANGUAGES & REGIONAL LOCALES (23 LANGUAGES + RTL & TTS BRIDGES)
+1. HUMAN LANGUAGES & REGIONAL LOCALES (33 LANGUAGES + RTL & TTS BRIDGES)
   Managed via `SenviaLocaleManager` (`Cfg -> Section 0A`), with `System Auto`
   or explicit selection driving App UI labels, RTL layout direction, Google
   Speech Services (`com.google.android.tts`) Male/Female voices, Tesseract OCR
@@ -29,6 +29,16 @@ LANGUAGES(7)           SenviaOS Languages & Runtime Reference     LANGUAGES(7)
   - Yorùbá (`yo` / `yo-NG` / POSIX `yo_NG.UTF-8` / OCR `yor`)
   - isiZulu (`zu` / `zu-ZA` / POSIX `zu_ZA.UTF-8` / OCR `zul`)
   - Hausa (`ha` / `ha-NG` / POSIX `ha_NG.UTF-8` / OCR `hau`)
+  - Nederlands (`nl` / `nl-NL` / alias `dut`/`nld` / POSIX `nl_NL.UTF-8` / OCR `nld`)
+  - Polski (`pl` / `pl-PL` / POSIX `pl_PL.UTF-8` / OCR `pol`)
+  - Ελληνικά (`el` / `el-GR` / alias `gre`/`ell` / POSIX `el_GR.UTF-8` / OCR `ell` / Greek phonetic TTS fallback)
+  - Svenska (`sv` / `sv-SE` / POSIX `sv_SE.UTF-8` / OCR `swe`)
+  - Українська (`uk` / `uk-UA` / POSIX `uk_UA.UTF-8` / OCR `ukr` / Cyrillic phonetic TTS fallback)
+  - Čeština (`cs` / `cs-CZ` / alias `cze`/`ces` / POSIX `cs_CZ.UTF-8` / OCR `ces`)
+  - Română (`ro` / `ro-RO` / alias `rum`/`ron` / POSIX `ro_RO.UTF-8` / OCR `ron`)
+  - Magyar (`hu` / `hu-HU` / POSIX `hu_HU.UTF-8` / OCR `hun`)
+  - Norsk Bokmål (`nb` / `nb-NO` / alias `no`/`nob`/`nn`/`nor` / POSIX `nb_NO.UTF-8` / OCR `nor`)
+  - Suomi (`fi` / `fi-FI` / POSIX `fi_FI.UTF-8` / OCR `fin`)
 
   OCR Bilingual Mode: When `Bilingual + English` is enabled and `eng.traineddata`
   is staged alongside the active language pack, `SenviaOcrEngine` invokes

@@ -98,7 +98,7 @@ object SenviaInstrumentPackManager {
         private set
     @Volatile var activeBank: LoadedSf2Bank? = null
         private set
-    @Volatile var lastStatusMessage: String = "Using built-in Fast-LUT Synth (v1.8.2)"
+    @Volatile var lastStatusMessage: String = "Using built-in Fast-LUT Synth (v1.8.3)"
         private set
 
     private val drumSampleZone = arrayOfNulls<Sf2SampleZone>(8)
@@ -119,7 +119,7 @@ object SenviaInstrumentPackManager {
         activeBank = null
         activePackName = PACK_BUILTIN_SYNTH
         drumSampleActive.fill(false)
-        lastStatusMessage = "Active: Built-in Fast-LUT Synth (v1.8.2)"
+        lastStatusMessage = "Active: Built-in Fast-LUT Synth (v1.8.3)"
         context?.getSharedPreferences(PREFS_PACK, Context.MODE_PRIVATE)?.edit()
             ?.putString(KEY_ACTIVE_PACK, PACK_BUILTIN_SYNTH)?.apply()
     }
@@ -598,7 +598,7 @@ object SenviaInstrumentPackManager {
                         instanceFollowRedirects = true
                         connectTimeout = 8000
                         readTimeout = 30000
-                        setRequestProperty("User-Agent", "SenviaOS/1.8.2")
+                        setRequestProperty("User-Agent", "SenviaOS/1.8.3")
                     }
                     if (conn.responseCode !in 200..299) {
                         conn.disconnect()
@@ -633,7 +633,7 @@ object SenviaInstrumentPackManager {
     fun showInstrumentPacksDialog(context: Context, tf: Typeface, onChanged: () -> Unit) {
         val localFiles = discoverLocalSf2Files(context)
         val labels = ArrayList<String>().apply {
-            add("⚡ Built-in Fast-LUT Synth (v1.8.2, Zero Latency)")
+            add("⚡ Built-in Fast-LUT Synth (v1.8.3, Zero Latency)")
             add("🎹 Bake & Activate Offline Studio Pack (Instant, 0 Network)")
             add("⬇ Download VintageDreamsWaves-v2.sf2 (315 KB, Synths + 808/909)")
             add("⬇ Download TimGM6mb.sf2 (5.7 MB, 128 GM Acoustic Instruments)")

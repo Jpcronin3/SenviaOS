@@ -8,33 +8,45 @@ SYNOPSIS
 
 DESCRIPTION
     Offline, cross-referenced field guides and technical handbooks paired with
-    procedural surface textures, 9 open-world biomes, CAB live assembly builds,
-    and collective World Heritage locales.
+    procedural surface textures, 18 open-world biomes (6x3), CAB live assembly
+    builds, Ch. 5-8 Time & Materials crafts, and 9 collective World Heritage locales.
 
 VOLUMES
     1. Dendrology & Flora
        Western Red Cedar (Thuja plicata), Douglas-Fir (Pseudotsuga menziesii),
-       Saguaro / Joshua Tree (CAM photosynthesis), Moso Bamboo & Hinoki Cypress.
+       Saguaro / Joshua Tree (CAM), Umbrella Thorn Acacia, African Baobab,
+       Indian Rubber Fig (Ficus elastica), Peepal, Moso Bamboo, White Mulberry
+       (Morus alba), Huizhou Pearwood & Hinoki Cypress.
 
-    2. Biome Fauna & Tracks (All 9 Biomes)
+    2. Biome Fauna & Tracks (All 18 Biomes)
        Track dimensions (mm), gait, foraging niche, and ethical buffer distances
-       for Sonoran Desert, Salish Coastal Estuary, PNW Sanctuary Forest, Red Rock
-       Canyon Mesa, Alpine Mountain River, Patagonia Glacial Fjord, Kyoto Bamboo
-       Grove, Cypress Swamp Bayou, and Tropical Jungle Pyramid.
+       for Sonoran Desert (Coyote, Jackrabbit, Roadrunner), Salish Coastal Estuary,
+       PNW Sanctuary Forest, Red Rock Canyon Mesa, Alpine Mountain River, Patagonia
+       Glacial Fjord, Kyoto Bamboo Grove, Cypress Swamp Bayou, Tropical Jungle
+       Pyramid, Serengeti Acacia Savanna (Impala, Jackal, Crowned Crane), Khasi
+       Hills Living Root Forest, Deccan Carved Stone Temple (Chital, Peafowl),
+       Nile Giza Plateau, Anatolian Steppe, Aegean Olive Headland, Salisbury
+       Chalk Downs, Dordogne Karst Valley & Jiangnan Mulberry Print Valley.
 
-    3. Vernacular Earthen & Timber Architecture
+    3. Vernacular Earthen, Timber & Paper/Print Crafts
        - Sun-Dried Adobe Mudbrick: 65-75% sand, 15-22% clay, 10-15% silt + straw;
          2.1-3.4 MPa dry compressive strength; 10-12 hr thermal flywheel lag;
          vigas, latillas, parapet, canales waterspouts, corner horno.
        - Coast Salish Cedar Longhouse: wedge-split Thuja plicata planks, carved
          house-posts, sliding roof boards for Bernoulli smoke-vent draft.
-       - Dry-Stone Masonry: 1:6 inward batter, running bond, full-depth tie stones.
+       - Flax->Linen Weaving, Molted Feather Quill & Reed Qalam, Deckle Rag /
+         Mulberry Paper, Carbon/Gall Ink, Woodblock Carving & Movable Type.
 
-    4. Collective World Heritage & Archaeoastronomy
+    4. Collective World Heritage & Archaeoastronomy (9 Locales)
        - Paleolithic Cave Paintings (Chauvet / Lascaux): hematite, goethite & charcoal.
        - Stonehenge Sarsen Trilithon: mortise-and-tenon lintels, 51.2 deg NE solstice.
        - Great Pyramids at Giza: nummulitic limestone, seked 5.5 (51.84 deg slope).
        - Gobekli Tepe: carved monolithic limestone T-pillars.
+       - Maya Solstice Temple-Pyramid: equinox serpent balustrade & corbel vault.
+       - Classical Doric Sanctuary: peripteral colonnade & marble naos.
+       - Ellora Kailasa Rock-Cut Temple: Deccan basalt shikhara & embossed friezes.
+       - Meghalaya Living Root Sanctuary: double-decker Ficus elastica root bridge.
+       - Jiangnan Mulberry Paper & Movable-Type Scriptorium (Bi Sheng / Huizhou).
 
     5. Celestial Navigation & Psychrometric Weather
        Magnus-Tetens dew point Td depression and S3 Glome latitude/azimuth bearings.

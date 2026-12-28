@@ -118,6 +118,15 @@ object GroveOpenWorldGatewaysAndBorders {
         GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW -> 0x616B68
         GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> 0x4E5B4C
         GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> 0x526149
+        GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> 0x9C7845
+        GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST -> 0x3D5B42
+        GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> 0x6D635B
+        GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU -> 0xC9A875
+        GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE -> 0xB69D7A
+        GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND -> 0xB9B8B0
+        GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS -> 0x8F968A
+        GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY -> 0x837B70
+        GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY -> 0x6E786E
         GroveBiomeEnvironment.PNW_SANCTUARY_FOREST -> 0x4F5E56
     }
 

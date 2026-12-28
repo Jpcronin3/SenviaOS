@@ -1653,6 +1653,141 @@ enum class GroveBiomeEnvironment(
         longitudeDeg = -73.4068f,
         elevationM = 248,
         utcOffsetHours = -3,
+    ),
+    AFRICAN_ACACIA_SAVANNA(
+        id = "AFRICAN_SAVANNA",
+        title = "🦁 Serengeti Acacia & Baobab Savanna (HTKJ)",
+        noaaStationId = "HTKJ",
+        defaultTempC = 27.6f,
+        defaultHumidity01 = 0.42f,
+        defaultWindMps = 3.8f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Serengeti Plains, Tanzania",
+        latitudeDeg = -2.3333f,
+        longitudeDeg = 34.8333f,
+        elevationM = 1520,
+        utcOffsetHours = 3,
+    ),
+    MEGHALAYA_LIVING_ROOT_FOREST(
+        id = "INDIA_ROOT_BRIDGE",
+        title = "🌿 Khasi Hills Living Root Bridge Gorge (VEBI)",
+        noaaStationId = "VEBI",
+        defaultTempC = 21.8f,
+        defaultHumidity01 = 0.92f,
+        defaultWindMps = 2.2f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Nongriat / Cherrapunji, Meghalaya, India",
+        latitudeDeg = 25.2522f,
+        longitudeDeg = 91.7161f,
+        elevationM = 920,
+        utcOffsetHours = 5,
+    ),
+    DECCAN_CARVED_STONE_TEMPLE(
+        id = "INDIA_CARVED_TEMPLE",
+        title = "🛕 Deccan Carved Stone Temple & Banyan Plateau (VAAU)",
+        noaaStationId = "VAAU",
+        defaultTempC = 26.4f,
+        defaultHumidity01 = 0.54f,
+        defaultWindMps = 2.7f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Ellora Escarpment, Maharashtra, India",
+        latitudeDeg = 20.0238f,
+        longitudeDeg = 75.1792f,
+        elevationM = 610,
+        utcOffsetHours = 5,
+    ),
+    NILE_GIZA_LIMESTONE_PLATEAU(
+        id = "NILE_GIZA_PLATEAU",
+        title = "🏺 Nile Flax-Papyrus Bank & Giza Plateau (HECA)",
+        noaaStationId = "HECA",
+        defaultTempC = 27.6f,
+        defaultHumidity01 = 0.34f,
+        defaultWindMps = 3.6f,
+        hasActiveRiverChannel = true,
+        isAridDesert = true,
+        localeName = "Giza Plateau & Nile Bank, Egypt",
+        latitudeDeg = 29.9792f,
+        longitudeDeg = 31.1342f,
+        elevationM = 64,
+        utcOffsetHours = 2,
+    ),
+    ANATOLIAN_LIMESTONE_STEPPE(
+        id = "ANATOLIAN_STEPPE",
+        title = "🏛 Upper Mesopotamian Flax Steppe & Göbekli Ridge (LTCS)",
+        noaaStationId = "LTCS",
+        defaultTempC = 21.4f,
+        defaultHumidity01 = 0.36f,
+        defaultWindMps = 3.5f,
+        hasActiveRiverChannel = false,
+        isAridDesert = true,
+        localeName = "Şanlıurfa Limestone Ridge, Türkiye",
+        latitudeDeg = 37.2233f,
+        longitudeDeg = 38.9225f,
+        elevationM = 760,
+        utcOffsetHours = 3,
+    ),
+    AEGEAN_OLIVE_MARBLE_HEADLAND(
+        id = "AEGEAN_HEADLAND",
+        title = "🫒 Aegean Olive Grove & Marble Sanctuary (LGAV)",
+        noaaStationId = "LGAV",
+        defaultTempC = 20.8f,
+        defaultHumidity01 = 0.56f,
+        defaultWindMps = 4.1f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Delphi / Sunion Headland, Greece",
+        latitudeDeg = 38.4824f,
+        longitudeDeg = 22.5010f,
+        elevationM = 570,
+        utcOffsetHours = 2,
+    ),
+    SALISBURY_CHALK_MEGALITH_DOWNS(
+        id = "SALISBURY_DOWNS",
+        title = "🪨 Salisbury Chalk Downs & Solstice Avenue (EGDM)",
+        noaaStationId = "EGDM",
+        defaultTempC = 12.6f,
+        defaultHumidity01 = 0.79f,
+        defaultWindMps = 4.4f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Salisbury Plain, Wiltshire, UK",
+        latitudeDeg = 51.1789f,
+        longitudeDeg = -1.8262f,
+        elevationM = 102,
+        utcOffsetHours = 0,
+    ),
+    DORDOGNE_KARST_CAVE_VALLEY(
+        id = "DORDOGNE_KARST",
+        title = "🦌 Dordogne Limestone Gorge & Painted Karst (LFBE)",
+        noaaStationId = "LFBE",
+        defaultTempC = 14.4f,
+        defaultHumidity01 = 0.76f,
+        defaultWindMps = 2.5f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Vézère / Ardèche Gorge, France",
+        latitudeDeg = 44.3880f,
+        longitudeDeg = 4.4160f,
+        elevationM = 185,
+        utcOffsetHours = 1,
+    ),
+    JIANGNAN_MULBERRY_PRINT_VALLEY(
+        id = "JIANGNAN_MULBERRY",
+        title = "📜 Jiangnan Mulberry Stream & Woodblock Valley (ZSHC)",
+        noaaStationId = "ZSHC",
+        defaultTempC = 18.6f,
+        defaultHumidity01 = 0.78f,
+        defaultWindMps = 2.2f,
+        hasActiveRiverChannel = true,
+        isAridDesert = false,
+        localeName = "Hangzhou / Huizhou Valley, China",
+        latitudeDeg = 30.2741f,
+        longitudeDeg = 120.1551f,
+        elevationM = 48,
+        utcOffsetHours = 8,
     );
 
     fun localeSummary(): String {
@@ -1737,7 +1872,7 @@ object SenviaNoaaBiomeAndWorldManager {
     private val pRiv1 = FloatArray(4)
 
     fun deterministicSectorBiome(sx: Int, sz: Int): GroveBiomeEnvironment {
-        val rx = ((sx + 1) % 3 + 3) % 3 - 1
+        val rx = ((sx + 1) % 6 + 6) % 6 - 1
         val rz = ((sz + 1) % 3 + 3) % 3 - 1
         return when {
             rx == 0 && rz == 0 -> GroveBiomeEnvironment.PNW_SANCTUARY_FOREST
@@ -1748,6 +1883,15 @@ object SenviaNoaaBiomeAndWorldManager {
             rx == 1 && rz == -1 -> GroveBiomeEnvironment.RED_ROCK_CANYON_MESA
             rx == -1 && rz == -1 -> GroveBiomeEnvironment.PATAGONIA_GLACIAL_FJORD
             rx == 1 && rz == 1 -> GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID
+            rx == 2 && rz == 0 -> GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA
+            rx == 2 && rz == 1 -> GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST
+            rx == 2 && rz == -1 -> GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE
+            rx == 3 && rz == 0 -> GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU
+            rx == 3 && rz == -1 -> GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE
+            rx == 3 && rz == 1 -> GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND
+            rx == 4 && rz == 0 -> GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS
+            rx == 4 && rz == -1 -> GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY
+            rx == 4 && rz == 1 -> GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY
             else -> GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU
         }
     }
@@ -1764,6 +1908,15 @@ object SenviaNoaaBiomeAndWorldManager {
         GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW -> 0x4E8068
         GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE -> 0x4E7C44
         GroveBiomeEnvironment.PATAGONIA_GLACIAL_FJORD -> 0x7A8D9A
+        GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> 0xC6A254
+        GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST -> 0x295F38
+        GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> 0x9B846B
+        GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU -> 0xDFBF84
+        GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE -> 0xC8B088
+        GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND -> 0x949C68
+        GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS -> 0x638850
+        GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY -> 0x5B7B54
+        GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY -> 0x497A50
         GroveBiomeEnvironment.PNW_SANCTUARY_FOREST -> 0x3B6E3E
     }
 
@@ -2393,32 +2546,22 @@ object SenviaNoaaBiomeAndWorldManager {
                         }
                     }
                     GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> {
-                        // Humid jungle basin with stepped ceremonial stone pyramid rise
-                        val pyrCx = extX * 0.68f
-                        val pyrCz = extZ * 0.34f
-                        val cheb = max(abs(wx - pyrCx), abs(wz - pyrCz))
+                        // Humid jungle basin with flat graded plaza prepared for stepped limestone temple-pyramid
                         val jungleRoll = (0.28f * sin(wx * 0.17f + seedPhaseX) * cos(wz * 0.16f + seedPhaseZ) +
                             0.14f * cos((wx - wz) * 0.22f)) * reliefAmplitudeScale
-                        val pyramidRise = when {
-                            cheb < 1.8f -> 2.15f
-                            cheb < 3.4f -> 1.55f
-                            cheb < 5.0f -> 0.98f
-                            cheb < 6.6f -> 0.45f
-                            else -> 0f
-                        }
                         val jungleRivCx = rivCx * 0.85f + 1.35f * sin(wz * 0.24f)
                         val streamDist = abs(wx - jungleRivCx)
-                        if (pyramidRise <= 0f && streamDist < 2.05f) {
+                        if (streamDist < 2.05f) {
                             val chanNorm = streamDist / 2.05f
                             val bed = (1f - chanNorm * chanNorm) * 0.38f
                             reg.terrainElevationM[i2] = (0.42f - bed).coerceAtLeast(0.05f)
                             reg.waterDepthM[i2] = (0.44f - reg.terrainElevationM[i2]).coerceAtLeast(0.08f)
                         } else {
-                            reg.terrainElevationM[i2] = (0.46f + jungleRoll + pyramidRise).coerceIn(0.14f, 3.10f)
+                            reg.terrainElevationM[i2] = (0.46f + jungleRoll).coerceIn(0.14f, 2.25f)
                             reg.waterDepthM[i2] = 0f
                         }
                         for (sl in 0 until reg.soilLayers) {
-                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (pyramidRise > 0f) 0.42f else 0.78f
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = 0.78f
                         }
                     }
                     GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> {
@@ -2494,6 +2637,142 @@ object SenviaNoaaBiomeAndWorldManager {
                             reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (fjordDist < 5.0f) 0.88f else 0.54f
                         }
                     }
+                    GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> {
+                        val savDist = abs(wx - rivCx)
+                        val swell = (0.24f * sin(wx * 0.12f + seedPhaseX) * cos(wz * 0.11f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (savDist < 2.25f) {
+                            val cn = savDist / 2.25f
+                            val bed = (1f - cn * cn) * 0.36f
+                            reg.terrainElevationM[i2] = (0.40f - bed).coerceAtLeast(0.05f)
+                            reg.waterDepthM[i2] = (0.39f - reg.terrainElevationM[i2]).coerceAtLeast(0.07f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.46f + swell).coerceIn(0.18f, 1.95f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (savDist < 4.0f) 0.72f else 0.28f
+                        }
+                    }
+                    GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST -> {
+                        val gorgeDist = abs(wx - rivCx)
+                        val bank = ((gorgeDist - 2.65f).coerceAtLeast(0f) * 0.14f)
+                        val mossRoll = (0.30f * sin(wx * 0.18f + seedPhaseX) + 0.20f * cos(wz * 0.19f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (gorgeDist < 2.65f) {
+                            val cn = gorgeDist / 2.65f
+                            val bed = (1f - cn * cn) * 0.56f
+                            reg.terrainElevationM[i2] = (0.52f - bed).coerceAtLeast(0.05f)
+                            reg.waterDepthM[i2] = (0.50f - reg.terrainElevationM[i2]).coerceAtLeast(0.12f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.58f + bank + mossRoll).coerceIn(0.18f, 2.90f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = 0.88f
+                        }
+                    }
+                    GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> {
+                        val tankDist = abs(wx - rivCx)
+                        val terrace = (0.28f * sin(wx * 0.13f + seedPhaseX) * cos(wz * 0.12f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (tankDist < 1.95f) {
+                            val cn = tankDist / 1.95f
+                            val bed = (1f - cn * cn) * 0.34f
+                            reg.terrainElevationM[i2] = (0.42f - bed).coerceAtLeast(0.05f)
+                            reg.waterDepthM[i2] = (0.40f - reg.terrainElevationM[i2]).coerceAtLeast(0.07f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.48f + terrace).coerceIn(0.16f, 2.35f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (tankDist < 3.6f) 0.74f else 0.38f
+                        }
+                    }
+                    GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU -> {
+                        val nileDist = abs(wx - rivCx)
+                        val drift = (0.24f * sin(wx * 0.11f + seedPhaseX) * cos(wz * 0.10f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (nileDist < 2.55f) {
+                            val cn = nileDist / 2.55f
+                            val bed = (1f - cn * cn) * 0.44f
+                            reg.terrainElevationM[i2] = (0.38f - bed).coerceAtLeast(0.04f)
+                            reg.waterDepthM[i2] = (0.37f - reg.terrainElevationM[i2]).coerceAtLeast(0.09f)
+                        } else {
+                            val shelf = if (nileDist > 5.5f) 0.34f else 0.0f
+                            reg.terrainElevationM[i2] = (0.42f + shelf + drift).coerceIn(0.14f, 2.20f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (nileDist < 4.5f) 0.84f else 0.14f
+                        }
+                    }
+                    GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE -> {
+                        val ridge = (0.36f * sin(wx * 0.10f + seedPhaseX) * cos(wz * 0.11f + seedPhaseZ)) * reliefAmplitudeScale
+                        val crown = if (hypot(wx - extX * 0.65f, wz - extZ * 0.65f) < 9.5f) 0.32f else 0.0f
+                        reg.terrainElevationM[i2] = (0.48f + crown + ridge).coerceIn(0.16f, 2.40f)
+                        reg.waterDepthM[i2] = 0f
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = 0.22f
+                        }
+                    }
+                    GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND -> {
+                        val stDist = abs(wx - rivCx)
+                        val terrace = (0.32f * sin(wx * 0.14f + seedPhaseX) + 0.18f * cos(wz * 0.15f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (stDist < 1.85f) {
+                            val cn = stDist / 1.85f
+                            reg.terrainElevationM[i2] = (0.42f - (1f - cn * cn) * 0.32f).coerceAtLeast(0.06f)
+                            reg.waterDepthM[i2] = (0.40f - reg.terrainElevationM[i2]).coerceAtLeast(0.08f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.50f + terrace).coerceIn(0.18f, 2.55f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (stDist < 3.4f) 0.72f else 0.40f
+                        }
+                    }
+                    GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS -> {
+                        val avDist = abs(wx - rivCx)
+                        val roll = (0.26f * sin(wx * 0.10f + seedPhaseX) * cos(wz * 0.10f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (avDist < 2.05f) {
+                            val cn = avDist / 2.05f
+                            reg.terrainElevationM[i2] = (0.42f - (1f - cn * cn) * 0.34f).coerceAtLeast(0.05f)
+                            reg.waterDepthM[i2] = (0.40f - reg.terrainElevationM[i2]).coerceAtLeast(0.08f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.48f + roll).coerceIn(0.16f, 2.10f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = 0.66f
+                        }
+                    }
+                    GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY -> {
+                        val gDist = abs(wx - rivCx)
+                        val cliff = ((gDist - 2.35f).coerceAtLeast(0f) * 0.15f)
+                        val karst = (0.34f * sin(wx * 0.16f + seedPhaseX) + 0.22f * cos(wz * 0.15f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (gDist < 2.35f) {
+                            val cn = gDist / 2.35f
+                            reg.terrainElevationM[i2] = (0.48f - (1f - cn * cn) * 0.44f).coerceAtLeast(0.05f)
+                            reg.waterDepthM[i2] = (0.46f - reg.terrainElevationM[i2]).coerceAtLeast(0.09f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.52f + cliff + karst).coerceIn(0.16f, 2.85f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = if (gDist < 4.0f) 0.80f else 0.56f
+                        }
+                    }
+                    GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY -> {
+                        val mDist = abs(wx - rivCx)
+                        val bank = (0.26f * sin(wx * 0.15f + seedPhaseX) * cos(wz * 0.14f + seedPhaseZ)) * reliefAmplitudeScale
+                        if (mDist < 2.25f) {
+                            val cn = mDist / 2.25f
+                            reg.terrainElevationM[i2] = (0.44f - (1f - cn * cn) * 0.38f).coerceAtLeast(0.05f)
+                            reg.waterDepthM[i2] = (0.42f - reg.terrainElevationM[i2]).coerceAtLeast(0.09f)
+                        } else {
+                            reg.terrainElevationM[i2] = (0.48f + bank).coerceIn(0.15f, 2.20f)
+                            reg.waterDepthM[i2] = 0f
+                        }
+                        for (sl in 0 until reg.soilLayers) {
+                            reg.soilMoistureW[reg.idxSoil(x, sl, z)] = 0.78f
+                        }
+                    }
                     GroveBiomeEnvironment.PNW_SANCTUARY_FOREST -> {
                         val pondCx = extX * 0.26f
                         val pondCz = extZ * 0.27f
@@ -2563,6 +2842,15 @@ object SenviaNoaaBiomeAndWorldManager {
             GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> 32
             GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> 34
             GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE -> 38
+            GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> 18
+            GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST -> 34
+            GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> 22
+            GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU -> 16
+            GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE -> 14
+            GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND -> 22
+            GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS -> 18
+            GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY -> 28
+            GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY -> 32
             GroveBiomeEnvironment.PNW_SANCTUARY_FOREST -> 36
         }
         sim.treeEntities.clear()
@@ -2687,8 +2975,9 @@ object SenviaNoaaBiomeAndWorldManager {
             }
         }
         // Keep enterable biome vernacular / World Heritage courtyard & doorway clear of trees and boulders
+        SenviaWorldHeritageAndSiteGrading.gradeAllSanctuaryStructurePadsAndSyncObjects(sim)
         sim.treeEntities.removeAll { te ->
-            SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, activeBiome, te.baseX, te.baseZ, 3.80f)
+            SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, activeBiome, te.baseX, te.baseZ, 4.50f)
         }
         for (bIdx in sim.volumetricCycle.basaltBoulders.indices) {
             val b = sim.volumetricCycle.basaltBoulders[bIdx]
@@ -2732,6 +3021,7 @@ object SenviaNoaaBiomeAndWorldManager {
         sim.activeSprites.seedSprites(reg, sim.treeEntities)
         sim.resolutionHierarchy.evaluateWorld(reg, sim.steward, sim.treeEntities, sim.animalGraphs, dt = 0.05f)
         sim.fractalGrowthSolver.step(reg, sim.treeEntities, sim.steward, dt = 0.08f, forceFullRebuild = true, rhpManager = sim.resolutionHierarchy)
+        SenviaWorldHeritageAndSiteGrading.gradeAllSanctuaryStructurePadsAndSyncObjects(sim)
         applyAtmosphericStateToSim(sim)
     }
 
@@ -2866,6 +3156,156 @@ object SenviaNoaaBiomeAndWorldManager {
                 TreeArchitectureType.CONICAL_EXCURRENT, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
             ),
         )
+        GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA -> arrayOf(
+            TreeSpeciesGenome(
+                "vachellia_tortilis", "Umbrella Thorn Acacia", false,
+                0.28f, 3.65f, 0.72f, 0.74f, 0.62f, 0.88f, 0.90f,
+                0xFF5D7A36.toInt(), 0xFF7B8E38.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+            TreeSpeciesGenome(
+                "adansonia_digitata", "African Baobab", true,
+                0.76f, 4.45f, 0.62f, 0.66f, 0.78f, 0.86f, 0.84f,
+                0xFF4F7A42.toInt(), 0xFF9E9244.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.PALMATE_FIVE_LOBE,
+            ),
+            TreeSpeciesGenome(
+                "vachellia_xanthophloea", "Fever-Tree Acacia", false,
+                0.24f, 3.30f, 0.68f, 0.70f, 0.60f, 0.82f, 0.86f,
+                0xFF7FA348.toInt(), 0xFF97AE4A.toInt(),
+                TreeArchitectureType.MULTI_STEM_ARCHING, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+        )
+        GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST -> arrayOf(
+            TreeSpeciesGenome(
+                "ficus_elastica", "Indian Rubber Fig", false,
+                0.48f, 4.60f, 0.74f, 0.76f, 0.78f, 0.84f, 0.88f,
+                0xFF1F6F3D.toInt(), 0xFF287D44.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "ficus_benghalensis", "Khasi Sacred Banyan", false,
+                0.56f, 4.30f, 0.76f, 0.78f, 0.80f, 0.88f, 0.90f,
+                0xFF256D41.toInt(), 0xFF2E7D4A.toInt(),
+                TreeArchitectureType.MULTI_STEM_ARCHING, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "areca_catechu", "Khasi Betel Areca Palm", false,
+                0.15f, 4.85f, 0.56f, 0.60f, 0.50f, 0.58f, 0.94f,
+                0xFF3A9D54.toInt(), 0xFF3A9D54.toInt(),
+                TreeArchitectureType.MONOPODIAL_WHORLED, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+        )
+        GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE -> arrayOf(
+            TreeSpeciesGenome(
+                "ficus_religiosa", "Peepal Bodhi Fig", true,
+                0.46f, 4.25f, 0.72f, 0.74f, 0.76f, 0.84f, 0.86f,
+                0xFF3B7D44.toInt(), 0xFFD99A3A.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "ficus_benghalensis", "Temple Banyan", false,
+                0.54f, 4.10f, 0.76f, 0.76f, 0.78f, 0.86f, 0.88f,
+                0xFF2E7542.toInt(), 0xFF2E7542.toInt(),
+                TreeArchitectureType.MULTI_STEM_ARCHING, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "azadirachta_indica", "Indian Neem", false,
+                0.28f, 3.65f, 0.66f, 0.70f, 0.66f, 0.78f, 0.76f,
+                0xFF4C8A4E.toInt(), 0xFF4C8A4E.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+        )
+        GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU -> arrayOf(
+            TreeSpeciesGenome(
+                "phoenix_dactylifera", "Nile Date Palm", false,
+                0.26f, 4.65f, 0.62f, 0.64f, 0.56f, 0.68f, 0.90f,
+                0xFF4E8242.toInt(), 0xFF6B8A3C.toInt(),
+                TreeArchitectureType.MONOPODIAL_WHORLED, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+            TreeSpeciesGenome(
+                "cyperus_papyrus", "Nile Papyrus Clump", false,
+                0.12f, 2.55f, 0.54f, 0.58f, 0.48f, 0.60f, 0.82f,
+                0xFF5D964E.toInt(), 0xFF7CA648.toInt(),
+                TreeArchitectureType.MULTI_STEM_ARCHING, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+        )
+        GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE -> arrayOf(
+            TreeSpeciesGenome(
+                "pistacia_terebinthus", "Anatolian Terebinth", true,
+                0.28f, 3.15f, 0.62f, 0.64f, 0.58f, 0.74f, 0.76f,
+                0xFF5A7342.toInt(), 0xFF9C7E3B.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "prunus_amygdalus", "Wild Steppe Almond", true,
+                0.22f, 2.85f, 0.60f, 0.62f, 0.56f, 0.70f, 0.72f,
+                0xFF6E8852.toInt(), 0xFFD9987A.toInt(),
+                TreeArchitectureType.MULTI_STEM_ARCHING, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+        )
+        GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND -> arrayOf(
+            TreeSpeciesGenome(
+                "olea_europaea", "Aegean Silver Olive", false,
+                0.38f, 3.25f, 0.68f, 0.70f, 0.64f, 0.80f, 0.82f,
+                0xFF6E8366.toInt(), 0xFF81927A.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "cupressus_sempervirens", "Mediterranean Cypress", false,
+                0.24f, 5.10f, 0.58f, 0.62f, 0.68f, 0.84f, 0.44f,
+                0xFF284F36.toInt(), 0xFF284F36.toInt(),
+                TreeArchitectureType.CONICAL_EXCURRENT, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+        )
+        GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS -> arrayOf(
+            TreeSpeciesGenome(
+                "quercus_robur", "English Chalk-Down Oak", true,
+                0.48f, 4.10f, 0.70f, 0.72f, 0.74f, 0.84f, 0.82f,
+                0xFF3E703A.toInt(), 0xFFC28C32.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.PALMATE_FIVE_LOBE,
+            ),
+            TreeSpeciesGenome(
+                "crataegus_monogyna", "Wiltshire Hawthorn", true,
+                0.22f, 2.75f, 0.60f, 0.62f, 0.58f, 0.72f, 0.70f,
+                0xFF4F7E42.toInt(), 0xFFB85C3A.toInt(),
+                TreeArchitectureType.MULTI_STEM_ARCHING, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+        )
+        GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY -> arrayOf(
+            TreeSpeciesGenome(
+                "fagus_sylvatica", "Karst Limestone Beech", true,
+                0.44f, 4.45f, 0.68f, 0.70f, 0.72f, 0.82f, 0.74f,
+                0xFF3C7A3D.toInt(), 0xFFD1862C.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "juniperus_communis", "Gorge Cliff Juniper", false,
+                0.22f, 3.10f, 0.56f, 0.60f, 0.64f, 0.78f, 0.50f,
+                0xFF2E5C45.toInt(), 0xFF2E5C45.toInt(),
+                TreeArchitectureType.CONICAL_EXCURRENT, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+        )
+        GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY -> arrayOf(
+            TreeSpeciesGenome(
+                "morus_alba", "White Paper Mulberry", true,
+                0.34f, 3.85f, 0.68f, 0.70f, 0.70f, 0.80f, 0.80f,
+                0xFF3F8442.toInt(), 0xFFD9B23B.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "pyrus_calleryana", "Huizhou Carving Pearwood", true,
+                0.28f, 3.60f, 0.64f, 0.66f, 0.68f, 0.78f, 0.72f,
+                0xFF4B8E4E.toInt(), 0xFFD16A36.toInt(),
+                TreeArchitectureType.DECURRENT_SYMPODIAL, SpeciesLeafMorphology.SERRATED_ELLIPTIC,
+            ),
+            TreeSpeciesGenome(
+                "phyllostachys_edulis", "Jiangnan Moso Bamboo", false,
+                0.14f, 4.95f, 0.56f, 0.60f, 0.52f, 0.64f, 0.90f,
+                0xFF3D914E.toInt(), 0xFF3D914E.toInt(),
+                TreeArchitectureType.MONOPODIAL_WHORLED, SpeciesLeafMorphology.FLATTENED_SCALE_SPRAYS,
+            ),
+        )
         GroveBiomeEnvironment.PNW_SANCTUARY_FOREST -> arrayOf(
             TreeSpeciesGenome(
                 "pseudotsuga_menziesii", "Douglas-Fir", false,
@@ -2940,6 +3380,24 @@ object SenviaNoaaBiomeAndWorldManager {
                 listOf("Arashiyama Toro Stone Lantern", 0xFFFBBF24.toInt(), "Vermilion Torii Stream Pillar", "kyoto_torii", 0xFFEF4444.toInt())
             GroveBiomeEnvironment.PATAGONIA_GLACIAL_FJORD ->
                 listOf("Torres Fjord Wind-Brazier", 0xFF7DD3FC.toInt(), "Blue-Ice Moraine Monolith", "fjord_moraine", 0xFFBAE6FD.toInt())
+            GroveBiomeEnvironment.AFRICAN_ACACIA_SAVANNA ->
+                listOf("Serengeti Kraal Hearth", 0xFFF59E0B.toInt(), "Granite Kopje Cairn", "savanna_kopje", 0xFFD97706.toInt())
+            GroveBiomeEnvironment.MEGHALAYA_LIVING_ROOT_FOREST ->
+                listOf("Khasi Bamboo Oil-Lamp", 0xFF34D399.toInt(), "Khasi Megalith Trail Stone", "khasi_monolith", 0xFF6EE7B7.toInt())
+            GroveBiomeEnvironment.DECCAN_CARVED_STONE_TEMPLE ->
+                listOf("Garbhagriha Brass Diya", 0xFFFACC15.toInt(), "Carved Basalt Nandi Stele", "deccan_stele", 0xFFA8A29E.toInt())
+            GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU ->
+                listOf("Giza Limestone Lamp", 0xFFFDE047.toInt(), "Carved Limestone Benben Marker", "nile_marker", 0xFFE2C38B.toInt())
+            GroveBiomeEnvironment.ANATOLIAN_LIMESTONE_STEPPE ->
+                listOf("Anatolian Stone Hearth", 0xFFF59E0B.toInt(), "Carved T-Pillar Fox Stele", "gobekli_stele", 0xFFD4B990.toInt())
+            GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND ->
+                listOf("Doric Bronze Tripod", 0xFFFBBF24.toInt(), "Pentelic Marble Horos Stone", "aegean_stele", 0xFFD6DAE0.toInt())
+            GroveBiomeEnvironment.SALISBURY_CHALK_MEGALITH_DOWNS ->
+                listOf("Solstice Chalk Brazier", 0xFF7DD3FC.toInt(), "Weathered Sarsen Waystone", "sarsen_marker", 0xFF94A3B8.toInt())
+            GroveBiomeEnvironment.DORDOGNE_KARST_CAVE_VALLEY ->
+                listOf("Karst Tallow Lamp", 0xFFFB923C.toInt(), "Ochre Handprint Limestone Cairn", "karst_cairn", 0xFFC2410C.toInt())
+            GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY ->
+                listOf("Scriptorium Ink Lantern", 0xFFFDE68A.toInt(), "Carved Pearwood Colophon Stele", "jiangnan_stele", 0xFFB47B46.toInt())
             GroveBiomeEnvironment.PNW_SANCTUARY_FOREST ->
                 listOf("Sanctuary Cedar Candle Lantern", 0xFFFFB74D.toInt(), "Moss-Grown Basalt Stele", "forest_stele", 0xFF6EE7B7.toInt())
         }
@@ -2966,6 +3424,7 @@ object SenviaNoaaBiomeAndWorldManager {
     fun saveCurrentSectorEntity(context: Context, sim: SanctuaryGroveSimulation): File {
         val out = sectorEntityFile(context, sectorX, sectorZ)
         val obj = JSONObject().apply {
+            this.put("sectorSchemaVersion", 184)
             this.put("worldId", activeWorldId)
             this.put("sectorX", sectorX)
             this.put("sectorZ", sectorZ)
@@ -3006,21 +3465,50 @@ object SenviaNoaaBiomeAndWorldManager {
         sectorZ = targetSz
         val existing = if (context != null) sectorEntityFile(context, targetSx, targetSz) else null
         if (existing != null && existing.isFile) {
+            var migrated = false
             runCatching {
                 val o = JSONObject(existing.readText(Charsets.UTF_8))
-                activeBiome = GroveBiomeEnvironment.fromId(o.optString("biomeId", activeBiome.id))
-                sectorSeed = o.optInt("sectorSeed", (targetSx * 73856093) xor (targetSz * 19349663) xor 0x5E17A0)
-                reliefAmplitudeScale = o.optDouble("reliefAmplitudeScale", 1.0).toFloat()
-                riverDischargeM3ps = o.optDouble("riverDischargeM3ps", 4.8).toFloat()
-                rockOutcropDensity = o.optDouble("rockOutcropDensity", 1.0).toFloat()
-                floraCompositionScale = o.optDouble("floraCompositionScale", 1.0).toFloat()
-                noaaTempC = o.optDouble("noaaTempC", activeBiome.defaultTempC.toDouble()).toFloat()
-                noaaHumidity01 = o.optDouble("noaaHumidity01", activeBiome.defaultHumidity01.toDouble()).toFloat()
-                noaaWindSpeedMps = o.optDouble("noaaWindSpeedMps", activeBiome.defaultWindMps.toDouble()).toFloat()
+                val schemaVer = o.optInt("sectorSchemaVersion", 0)
+                if (schemaVer < 184) {
+                    migrated = true
+                    val hash = ((targetSx * 73856093) xor (targetSz * 19349663) xor 0x5E17A0) and 0x7FFFFFFF
+                    activeBiome = deterministicSectorBiome(targetSx, targetSz)
+                    sectorSeed = hash
+                    reliefAmplitudeScale = 0.80f + ((hash % 65) / 100f)
+                    riverDischargeM3ps = 3.2f + (((hash ushr 6) % 50) / 10f)
+                    rockOutcropDensity = if (activeBiome.isAridDesert || activeBiome.hasActiveRiverChannel) 1.32f else 0.95f
+                    floraCompositionScale = if (activeBiome.isAridDesert) 0.74f else 1.08f
+                    noaaStationCode = activeBiome.noaaStationId
+                    noaaTempC = activeBiome.defaultTempC
+                    noaaHumidity01 = activeBiome.defaultHumidity01
+                    noaaWindSpeedMps = activeBiome.defaultWindMps
+                } else {
+                    activeBiome = GroveBiomeEnvironment.fromId(o.optString("biomeId", activeBiome.id))
+                    sectorSeed = o.optInt("sectorSeed", (targetSx * 73856093) xor (targetSz * 19349663) xor 0x5E17A0)
+                    reliefAmplitudeScale = o.optDouble("reliefAmplitudeScale", 1.0).toFloat()
+                    riverDischargeM3ps = o.optDouble("riverDischargeM3ps", 4.8).toFloat()
+                    rockOutcropDensity = o.optDouble("rockOutcropDensity", 1.0).toFloat()
+                    floraCompositionScale = o.optDouble("floraCompositionScale", 1.0).toFloat()
+                    noaaTempC = o.optDouble("noaaTempC", activeBiome.defaultTempC.toDouble()).toFloat()
+                    noaaHumidity01 = o.optDouble("noaaHumidity01", activeBiome.defaultHumidity01.toDouble()).toFloat()
+                    noaaWindSpeedMps = o.optDouble("noaaWindSpeedMps", activeBiome.defaultWindMps.toDouble()).toFloat()
+                }
                 com.senvia.workspace.cad.SenviaGroveObjStudioBridge.restorePropsFromJson(context, o.optJSONArray("customObjProps"))
             }
+            val autoHeritage = SenviaWorldHeritageAndSiteGrading.defaultHeritageLocaleForBiome(activeBiome)
+            SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = autoHeritage
+            val hSpec = SenviaBiomeStructuresAndWorldHeritage.findHeritageLocale(autoHeritage)
+            sim.solarTracker.chronometer.latitudeDeg = hSpec?.latDeg ?: activeBiome.latitudeDeg
+            sim.solarTracker.chronometer.longitudeDeg = hSpec?.lonDeg ?: activeBiome.longitudeDeg
             applyProceduralSectorToSimulation(sim, targetSx, targetSz)
-            lastTransitionBanner = "Loaded Saved Sector ($targetSx, $targetSz) • ${activeBiome.title}"
+            if (migrated && context != null) {
+                saveCurrentSectorEntity(context, sim)
+            }
+            lastTransitionBanner = if (migrated) {
+                "Migrated Sector ($targetSx, $targetSz) → v1.8.3 (6×3) • ${activeBiome.title}"
+            } else {
+                "Loaded Saved Sector ($targetSx, $targetSz) • ${activeBiome.title}"
+            }
         } else {
             // Automatic Procedural Generation Script for newly discovered out-of-bounds sector!
             val hash = ((targetSx * 73856093) xor (targetSz * 19349663) xor 0x5E17A0) and 0x7FFFFFFF
@@ -3034,6 +3522,11 @@ object SenviaNoaaBiomeAndWorldManager {
             noaaTempC = activeBiome.defaultTempC
             noaaHumidity01 = activeBiome.defaultHumidity01
             noaaWindSpeedMps = activeBiome.defaultWindMps
+            val autoHeritage = SenviaWorldHeritageAndSiteGrading.defaultHeritageLocaleForBiome(activeBiome)
+            SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = autoHeritage
+            val hSpec = SenviaBiomeStructuresAndWorldHeritage.findHeritageLocale(autoHeritage)
+            sim.solarTracker.chronometer.latitudeDeg = hSpec?.latDeg ?: activeBiome.latitudeDeg
+            sim.solarTracker.chronometer.longitudeDeg = hSpec?.lonDeg ?: activeBiome.longitudeDeg
             com.senvia.workspace.cad.SenviaGroveObjStudioBridge.interactiveProps.clear()
             applyProceduralSectorToSimulation(sim, targetSx, targetSz)
             if (context != null) {

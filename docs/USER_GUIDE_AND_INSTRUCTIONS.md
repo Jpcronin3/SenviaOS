@@ -24,8 +24,10 @@ The build script automatically locates JDK 17–21 and Gradle 8.9 (`~/.senvia-an
 - **Live CAB Builds:** Open `QuickNav -> CAD & CAB -> Live Build: Desert Adobe Hut / Salish Longhouse / Giza Pyramid`, tap `▶ Watch Live Build` inside CAB Designer, or trigger via ADB: `--es senvia_cmd "cab_live_build:sonoran_desert_adobe_hut"`.
 - **Field Guides & World Heritage:** Open `QuickNav -> World & Guides -> Field Guides & Handbooks (6 Vols)` or place a heritage monument in Sanctuary Grove (`--es senvia_cmd "heritage:giza_pyramid_complex"` / `stonehenge_sarsen_trilithon` / `paleolithic_cave_fresco` / `none`).
 - **Foldable & Watch Homescreen Modes:** Switch under `QuickNav -> Sys & Form` or `--es senvia_cmd "form_factor:foldable"` / `watch` / `auto`.
-- **Hebrew, Yiddish, Asian & African Locales (23 Languages):** Select from 23 languages in `CFG` Language Picker (including enriched Korean `ko-KR`, Thai `th-TH`, Vietnamese `vi-VN`, Filipino `fil-PH`/`tl`, Swahili `sw-KE`, Amharic `am-ET` with Ge'ez TTS fallback, Yoruba `yo-NG`, Zulu `zu-ZA`, Hausa `ha-NG`, Hebrew `he-IL` & Yiddish `yi-001` RTL with Hebrew phonetic bridge).
-- **Enterable Vernacular & World Heritage Interiors:** All 9 biome structures (e.g., Desert Adobe Hut, Salish Cedar Longhouse) and 4 World Heritage monuments now have solid perimeter walls, `2.04 m` `+Z` open doorways, automatic roof cutaway, and furnished interiors (hearths, vigas, woven rugs, benches, sarcophagus, cave frescoes). Test quickly via `--es senvia_cmd "enter_building:outside"` or `"enter_building:inside"`.
+- **33 Human Languages (European, RTL, Asian & African):** Adds `nl-NL`, `pl-PL`, `el-GR` (Greek phonetic fallback), `sv-SE`, `uk-UA` (Ukrainian Cyrillic phonetic fallback), `cs-CZ`, `ro-RO`, `hu-HU`, `nb-NO` (`no`/`nob` alias), and `fi-FI` alongside Hebrew `he-IL`, Yiddish `yi-001`, Korean, Thai, Vietnamese, Filipino, Swahili, Amharic, Yoruba, Zulu & Hausa.
+- **12 Connected Biomes (`4×3`), 8 World Heritage Locales & Adapted Fauna:** Adds **African Acacia & Baobab Savanna**, **Khasi Hills Living *Ficus elastica* Root Bridge Forest**, and **Deccan Carved Stone Temple** (`biome:african_savanna`, `biome:india_root_bridge`, `biome:india_carved_temple`), plus **Ellora Kailasa Rock-Cut Temple** & **Meghalaya Double-Decker Living Root Sanctuary** (`heritage:ellora_kailasa_rock_temple`, `heritage:meghalaya_living_root_sanctuary`). Desert fox adapts to **Desert Coyote**; Savanna & India spawn Impala, Jackal, Crowned Crane, Chital Deer, Bengal Fox & Peafowl.
+- **Composite Image Modeling (`Img→CAB/CAD`):** Open `QuickNav -> CAD & CAB -> Img→CAB/CAD Modeling`, tap **`🖼 Img→CAB`** inside CAD Studio, call Sentia tool `composite_image_to_cab_cad_workflow`, or run `./tools/senvia_adb_ctl.sh img_model indian_temple_lotus_frieze:planar_frieze`. Supports `planar_frieze`, `cylindrical_column`, and `solid_shell` watertight layouts.
+- **Enterable Vernacular & World Heritage Interiors:** All 12 biome structures and 8 World Heritage monuments have solid perimeter walls/pillars, open `+Z` doorways, automatic roof cutaway, and furnished interiors. Test quickly via `--es senvia_cmd "enter_building:outside|inside|wide|pavilion|bridge"`.
 - **SentiaCore 0-Hz Eco Pause:** Toggling SentiaCore OFF halts `SenviaTelemetry` `/proc` polling (`0 Hz`), stops idle VDJ clock & Cluster workers, and reduces procedural texture resolution via `AdaptiveEnvironmentGovernor`.
 
 ### Linux / Raspberry Pi / Mac mini / Legacy x86 (`linux/`)
@@ -91,7 +93,7 @@ Earlier builds ran `sin()`/`tanh()`/`exp()`/`Math.pow()` per sample across 18 sy
 
 ### Using SoundFont2 (`.SF2`) Instrument Packs
 Tap **`📦 Packs`** inside the Engine Ear MIDI Workstation (next to `All 18 Specs...`):
-1. **Built-in Fast-LUT Synth (v1.8.2):** Zero-network, ultra-low-latency synthesized voices & drums.
+1. **Built-in Fast-LUT Synth (v1.8.3):** Zero-network, ultra-low-latency synthesized voices & drums.
 2. **Bake & Activate Offline Studio Pack:** Instant local generation of `senvia_studio_baked.sf2` (zero network required) with looped pads/organ, piano/bass/lead zones, and 8 drum voices.
 3. **Download `VintageDreamsWaves-v2.sf2` (315 KB):** Classic synth bank with 136 presets including GM TR-808 & TR-909 drumsets.
 4. **Download `TimGM6mb.sf2` (5.7 MB):** Complete 128-instrument General MIDI acoustic bank (MuseScore / pretty-midi mirror).
@@ -115,7 +117,7 @@ Both dual decks (Deck A & Deck B) use a 4-tier decoder stack shared with `Senvia
 ## 7. Sentia AI, RAG & Heritage Library
 - **WebUI (`sentia`):** Persistent chat sessions, unsent draft saving, optional Thinking cards, and Phase 0 provider routing (local llama.cpp / LAN Ollama / optional web providers under Guard trust boundaries).
 - **QuickNav RAG Map:** `SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap()` exposes live routes, manuals, lantern fuel, MIDI RMS/peak/underruns, active `.sf2` pack, and cluster node count directly to Sentia.
-- **In-App Manuals:** Open Docs to read `MAN(1) SENVIA`, `USER GUIDE (v1.8.2)`, `MAN(1) EAR/MIDI`, `MAN(7) MUSIC MASTERS`, `MAN(7) CAD & DESIGN MASTERS`, `MAN(8) GUARD`, `CREDITS`, and the Heritage Covenant.
+- **In-App Manuals:** Open Docs to read `MAN(1) SENVIA`, `USER GUIDE (v1.8.3)`, `MAN(1) EAR/MIDI`, `MAN(7) MUSIC MASTERS`, `MAN(7) CAD & DESIGN MASTERS`, `MAN(8) GUARD`, `CREDITS`, and the Heritage Covenant.
 
 ---
 
@@ -192,7 +194,15 @@ Key JSON fields on `SENVIA_STREAM`: `midi_underruns`, `midi_pack`, `midi_rms_dbf
 
 ---
 
-## 15. Troubleshooting & Known Limits
+## 15. 18-Area (`6×3`) Open World, Craft Lineage (Ch. 5–8) & Senvia Stylus Studio (`SSD-001`)
+- **18 Connected Biomes & 9 World Heritage Locales:** Walk East past Savanna/India into **Nile Giza Plateau**, **Anatolian Limestone Steppe**, **Aegean Olive Headland**, **Salisbury Chalk Downs**, **Dordogne Karst Valley**, and **Jiangnan Mulberry Paper & Woodblock Scriptorium** — crossing gateways auto-activates each sector's heritage monument and real sky ephemeris.
+- **Time & Materials Craft Lineage (Ch. 5–8):** Gather flax → ret → spin → weave linen; collect naturally molted eagle feathers & cut river reeds into quill/qalam pens; pull deckle rag/mulberry paper & grind archival carbon ink to write manuscript folios; carve pearwood relief blocks, lock movable type, and pull printed broadsheets (`Grove/Manuscripts/`, `Grove/Broadsheets/`).
+- **Senvia Stylus Studio (`stylus` / `✒ Stylus Studio`):** Pure-Kotlin vector ink workspace (`senvia.stylus.document.v1` `.senvia-ink.json` + `.svg`), active stylus pressure/tilt/palm rejection with touch/mouse fallback, 4 historical paper substrates, 4 Grove curriculum exercises, 2D→3D CAD export, strictly opt-in local Alpheu-Vision inspection, and portable Linux companion `python3 linux/senvia_stylus_studio.py --self-test`. See [`docs/architecture/STYLUS_STUDIO_PLAN.md`](architecture/STYLUS_STUDIO_PLAN.md).
+- **Zero-Screenshot ADB Craft & Stylus Commands:** `./tools/senvia_adb_ctl.sh cmd craft_status`, `cmd craft_demo_all`, `cmd stylus_demo`.
+
+---
+
+## 16. Troubleshooting & Known Limits
 - **MIDI crackle after updating:** Verify `pack` / `midi_underruns` via `SENVIA_STREAM`; ensure no background battery-saver app restricts CPU frequency on `senvia-midi-dsp`. Tap **`■ Silence`** or switch to **`Built-in Fast-LUT Synth`**.
 - **Linux ISOs vs. Proven Boot:** ISO-9660 images are checked for size & `CD001` signature; hardware/QEMU boot verification is tracked as a priority roadmap item in [`docs/ARCHITECTURE_AND_ROADMAP.md`](ARCHITECTURE_AND_ROADMAP.md).
 - **SF2 Download Fails Offline:** Use **Bake & Activate Offline Studio Pack** or copy a `.sf2` file into `/sdcard/Download/`.
