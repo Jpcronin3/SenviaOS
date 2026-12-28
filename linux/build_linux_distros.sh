@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# SenviaOS v1.8.1 — Unified Linux Multi-Distribution ISO & Downloadable ZIP Builder
+# SenviaOS v1.8.2 — Unified Linux Multi-Distribution ISO & Downloadable ZIP Builder
 #
 # Builds all 4 distinct SenviaOS Linux distributions from linux/:
-#   - rpi-arm64       -> linux/dist/releases/SenviaOS-v1.8.1-RPi-ARM64.iso
-#   - macmini-lts-x64 -> linux/dist/releases/SenviaOS-v1.8.1-MacMini-LTS-x86_64.iso
-#   - x86_64-l64-601  -> linux/dist/releases/SenviaOS-v1.8.1-Lighthouse64-Mariner-x86_64.iso
-#   - x86-lhpup-503   -> linux/dist/releases/SenviaOS-v1.8.1-LighthousePup503-x86.iso
+#   - rpi-arm64       -> linux/dist/releases/SenviaOS-v1.8.2-RPi-ARM64.iso
+#   - macmini-lts-x64 -> linux/dist/releases/SenviaOS-v1.8.2-MacMini-LTS-x86_64.iso
+#   - x86_64-l64-601  -> linux/dist/releases/SenviaOS-v1.8.2-Lighthouse64-Mariner-x86_64.iso
+#   - x86-lhpup-503   -> linux/dist/releases/SenviaOS-v1.8.2-LighthousePup503-x86.iso
 # and packages them into:
-#   - linux/dist/releases/SenviaOS-v1.8.1-Linux-Distros.zip
+#   - linux/dist/releases/SenviaOS-v1.8.2-Linux-Distros.zip
 #
 # Usage:
 #   ./linux/build_linux_distros.sh [--target all|rpi-arm64|macmini-lts-x64|x86_64-l64-601|x86-lhpup-503]

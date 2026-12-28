@@ -402,6 +402,16 @@ class GroveDewAndTopographicRainEngine {
     companion object {
         const val MAX_FLOWER_DEW_BEADS = 240
         const val MAX_MULTI_SURFACE_DEW_BEADS = 360
+
+        /**
+         * Surface-tension circle (`radiusMm < 0.45`) smoothly elongating into a gravity-pulled
+         * vertical oval (`radiusMm >= 0.45`) for both Canvas and OpenGL ES 2.0 dew renderers.
+         */
+        fun dewAspectAxes(radiusMm: Float, baseRadius: Float, outRxRy: FloatArray) {
+            val elong01 = ((radiusMm - 0.45f) / 0.95f).coerceIn(0f, 1f)
+            outRxRy[0] = baseRadius * (1.0f - 0.14f * elong01)
+            outRxRy[1] = baseRadius * (1.0f + 0.24f * elong01)
+        }
     }
 
     val dewBeads = ArrayList<FlowerDewBead3D>(MAX_MULTI_SURFACE_DEW_BEADS)
@@ -1170,9 +1180,10 @@ class GroveDewAndTopographicRainEngine {
             }
         }
 
-        // 2) Reflective Concentric-Ring Flower & Foliage Dew Drops (outer meniscus rim + sky dome + concentric inner caustic ring + Fresnel glint!)
+        // 2) Relatable Outlined Circle/Oval Dew Drops (subtle translucent meniscus + crisp soft-ice rim + gentle glint)
         if (activeClingingDewCount > 0) {
-            val sunGlintGain = if (isDay) (0.62f + 0.38f * sin(solar.solarElevationRad).coerceIn(0f, 1f)) else 0.42f
+            val sunGlintGain = if (isDay) (0.58f + 0.34f * sin(solar.solarElevationRad).coerceIn(0f, 1f)) else 0.44f
+            val axes = FloatArray(2)
             linePaint.style = Paint.Style.STROKE
             for (i in dewBeads.indices) {
                 val b = dewBeads[i]
@@ -1183,37 +1194,27 @@ class GroveDewAndTopographicRainEngine {
                 if (sc * cameraZoom < 0.36f && (i and 1) == 1) continue
 
                 val rPx = ((1.05f + b.radiusMm * 1.45f) * d * sc.coerceIn(0.58f, 3.6f)).coerceIn(1.35f * d, 6.2f * d)
+                dewAspectAxes(b.radiusMm, rPx, axes)
+                val rx = axes[0]
+                val ry = axes[1]
                 val sx = projScratch[0]
                 val sy = projScratch[1]
-                val shimmer = 0.76f + 0.24f * sin(simTimeSec * 3.4f + b.glintPhaseRad)
+                val shimmer = 0.80f + 0.20f * sin(simTimeSec * 3.0f + b.glintPhaseRad)
 
-                // Layer 1: Dark teal refractive shadow rim
-                fillPaint.color = if (isDay) Color.argb(150, 22, 68, 86) else Color.argb(145, 14, 38, 62)
-                canvas.drawCircle(sx, sy, rPx * 1.12f, fillPaint)
+                // Layer 1: Very subtle translucent water interior so host leaf/petal shows through
+                fillPaint.color = if (isDay) Color.argb(32, 196, 230, 242) else Color.argb(24, 152, 200, 224)
+                canvas.drawOval(sx - rx, sy - ry, sx + rx, sy + ry, fillPaint)
 
-                // Layer 2: Translucent sky-tinted refractive lens dome
-                fillPaint.color = when (b.substrateKind) {
-                    DewSubstrateKind.CLOVER_PETAL ->
-                        if (b.pinkCorollaHost) Color.argb(185, 212, 238, 255) else Color.argb(190, 186, 236, 255)
-                    DewSubstrateKind.GRASS_BLADE -> Color.argb(185, 178, 240, 234)
-                    DewSubstrateKind.WOODLAND_BUSH_LEAF -> Color.argb(185, 172, 236, 240)
-                    DewSubstrateKind.BOULDER_CREST_MOSS -> Color.argb(180, 184, 224, 248)
-                    DewSubstrateKind.FALLEN_LOG_BARK -> Color.argb(176, 206, 228, 244)
-                }
-                canvas.drawCircle(sx, sy, rPx, fillPaint)
+                // Layer 2: Crisp soft-ice droplet outline (circle when tiny, oval when larger)
+                linePaint.strokeWidth = max(0.80f * d, rPx * 0.21f)
+                val rimA = ((if (isDay) 118f else 94f) * (0.85f + 0.15f * sunGlintGain)).toInt().coerceIn(72, 128)
+                linePaint.color = Color.argb(rimA, 192, 228, 242)
+                canvas.drawOval(sx - rx, sy - ry, sx + rx, sy + ry, linePaint)
 
-                // Layer 3: Concentric internal refraction rings (nested luminous circles within the dot!)
-                linePaint.strokeWidth = max(0.65f * d, rPx * 0.14f)
-                linePaint.color = Color.argb((195f * sunGlintGain).toInt().coerceIn(80, 225), 228, 250, 255)
-                canvas.drawCircle(sx, sy, rPx * 0.72f, linePaint)
-                linePaint.strokeWidth = max(0.55f * d, rPx * 0.11f)
-                linePaint.color = Color.argb((165f * sunGlintGain * shimmer).toInt().coerceIn(70, 210), 125, 211, 252)
-                canvas.drawCircle(sx, sy, rPx * 0.42f, linePaint)
-
-                // Layer 4: Crisp offset upper-sunward Fresnel specular catchlight
-                val glintA = (250f * sunGlintGain * shimmer).toInt().coerceIn(130, 255)
-                fillPaint.color = Color.argb(glintA, 255, 255, 255)
-                canvas.drawCircle(sx - rPx * 0.28f, sy - rPx * 0.30f, max(0.60f * d, rPx * 0.28f), fillPaint)
+                // Layer 3: Restrained upper-left meniscus catchlight (never blinding white)
+                val glintA = (78f * sunGlintGain * shimmer).toInt().coerceIn(48, 96)
+                fillPaint.color = Color.argb(glintA, 228, 246, 255)
+                canvas.drawCircle(sx - rx * 0.34f, sy - ry * 0.34f, max(0.45f * d, rPx * 0.16f), fillPaint)
             }
         }
     }

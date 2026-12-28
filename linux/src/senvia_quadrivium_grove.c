@@ -14,7 +14,7 @@
 #include <string.h>
 #include <time.h>
 
-#define SENVIA_VER "1.8.1"
+#define SENVIA_VER "1.8.2"
 #define QUADRIVIUM_MAX_DEPTH 12
 #define QUADRIVIUM_MAX_NODES 2048
 #define QUADRIVIUM_MAX_EDGES 2048

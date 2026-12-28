@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.1 — Lighthouse 64 Mariner 6.01 (x86_64) Direct ISO / USB Remasterer
+# SenviaOS v1.8.2 — Lighthouse 64 Mariner 6.01 (x86_64) Direct ISO / USB Remasterer
 #
 # Usage:
 #   ./remaster_lighthouse64_601.sh                         (builds standalone SFS + Frugal USB kit)
@@ -12,7 +12,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 RPI_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
 OUT_DIR="$RPI_DIR/dist/x86_64_lighthouse64_601"
 SRC_ISO="${1:-}"
-SENVIA_VER="1.8.1"
+SENVIA_VER="1.8.2"
 
 "$SCRIPT_DIR/build_senvia_sfs.sh" x86_64-l64-601
 

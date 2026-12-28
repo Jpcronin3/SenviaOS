@@ -99,8 +99,8 @@ android {
         applicationId = "com.senvia.workspace"
         minSdk = 28
         targetSdk = 35
-        versionCode = 211
-        versionName = "1.8.1"
+        versionCode = 212
+        versionName = "1.8.2"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")

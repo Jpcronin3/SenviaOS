@@ -496,6 +496,30 @@ object SenviaMidiCodec {
                 }
             }
 
+            val extStreamNotes = LinkedHashMap<Int, MutableMap<Int, Int>>()
+            val extStreamGates = LinkedHashMap<Int, MutableMap<Int, Int>>()
+            val extStreamStartTick = LinkedHashMap<Int, LongArray>()
+            val extStreamStartStep = LinkedHashMap<Int, IntArray>()
+            val extStreamProgram = LinkedHashMap<Int, Int>()
+            var trackIndex = 0
+
+            fun commitStreamNoteDuration(streamKey: Int, note: Int, endTick: Long) {
+                val ticks = extStreamStartTick[streamKey] ?: return
+                val steps = extStreamStartStep[streamKey] ?: return
+                val startTick = ticks[note]
+                val startStep = steps[note]
+                ticks[note] = -1L
+                steps[note] = -1
+                if (startTick >= 0L && startStep in 0 until EngineEarMidiEngine.TOTAL_STEPS &&
+                    extStreamNotes[streamKey]?.get(startStep) == note
+                ) {
+                    val durTicks = (endTick - startTick).coerceAtLeast(1L)
+                    val holdSteps = ((durTicks + (stepTicks / 2)) / stepTicks).toInt()
+                        .coerceIn(1, EngineEarMidiEngine.STEPS_PER_PAGE)
+                    extStreamGates.getOrPut(streamKey) { LinkedHashMap() }[startStep] = holdSteps
+                }
+            }
+
             var pos = (8L + hdrLen).toInt()
             while (pos.toLong() + 8L <= data.size.toLong()) {
                 val isMTrk = data[pos] == 'M'.code.toByte() && data[pos + 1] == 'T'.code.toByte() &&
@@ -505,6 +529,7 @@ object SenviaMidiCodec {
                 if (chunkEnd < pos + 8) return null
 
                 if (isMTrk) {
+                    val curTrackIdx = trackIndex++
                     sawMTrk = true
                     var p = pos + 8
                     var absTick = 0L
@@ -653,6 +678,8 @@ object SenviaMidiCodec {
                                 val prog = data[p++].toInt() and 0x7F
                                 val ch = status and 0x0F
                                 if (!restoredExactTag && ch != 9) {
+                                    val streamKey = (curTrackIdx shl 4) or ch
+                                    extStreamProgram.putIfAbsent(streamKey, prog)
                                     val targetLayer = if (ch in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) ch else 0
                                     val preset = EngineEarMidiEngine.InstrumentPreset.fromGmProgram(prog)
                                     val rawStep = ((absTick + stepTicks / 2) / stepTicks).toInt()
@@ -682,6 +709,8 @@ object SenviaMidiCodec {
                                 val ch = status and 0x0F
                                 if (vel == 0) {
                                     if (ch != 9) {
+                                        val streamKey = (curTrackIdx shl 4) or ch
+                                        commitStreamNoteDuration(streamKey, note, absTick)
                                         val targetLayer = if (ch in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) ch else 0
                                         commitExternalNoteDuration(targetLayer, note, absTick)
                                     }
@@ -702,6 +731,11 @@ object SenviaMidiCodec {
                                             }
                                             parsedGrid[dIdx][rawStep] = true
                                         } else {
+                                            val streamKey = (curTrackIdx shl 4) or ch
+                                            commitStreamNoteDuration(streamKey, note, absTick)
+                                            extStreamNotes.getOrPut(streamKey) { LinkedHashMap() }[rawStep] = note
+                                            extStreamStartTick.getOrPut(streamKey) { LongArray(128) { -1L } }[note] = absTick
+                                            extStreamStartStep.getOrPut(streamKey) { IntArray(128) { -1 } }[note] = rawStep
                                             val targetLayer = if (ch in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) ch else 0
                                             commitExternalNoteDuration(targetLayer, note, absTick)
                                             parsedLayerNotes[targetLayer][rawStep] = note
@@ -717,6 +751,8 @@ object SenviaMidiCodec {
                                 p++ // release velocity
                                 val ch = status and 0x0F
                                 if (ch != 9) {
+                                    val streamKey = (curTrackIdx shl 4) or ch
+                                    commitStreamNoteDuration(streamKey, note, absTick)
                                     val targetLayer = if (ch in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) ch else 0
                                     commitExternalNoteDuration(targetLayer, note, absTick)
                                 }
@@ -748,6 +784,40 @@ object SenviaMidiCodec {
             }
 
             if (!sawMTrk) return null
+            // External SMF Type-1 multi-track register separation: prevents tracks sharing channel 0 from overwriting V1 BASS!
+            if (!restoredExactTag && extStreamNotes.size > 1) {
+                for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                    parsedLayerNotes[l].fill(-1)
+                    parsedLayerGates[l].fill(1)
+                }
+                val topStreams = extStreamNotes.entries
+                    .filter { it.value.isNotEmpty() }
+                    .sortedByDescending { it.value.size }
+                    .take(EngineEarMidiEngine.SYNTH_VOICE_COUNT)
+                    .sortedBy { (_, notesMap) ->
+                        val sortedPitches = notesMap.values.sorted()
+                        sortedPitches[sortedPitches.size / 2]
+                    }
+                for ((layerIdx, entry) in topStreams.withIndex()) {
+                    val streamKey = entry.key
+                    val gatesMap = extStreamGates[streamKey]
+                    for ((step, note) in entry.value) {
+                        if (step in 0 until EngineEarMidiEngine.TOTAL_STEPS) {
+                            parsedLayerNotes[layerIdx][step] = note
+                            val g = gatesMap?.get(step) ?: 1
+                            parsedLayerGates[layerIdx][step] = g.coerceIn(1, EngineEarMidiEngine.STEPS_PER_PAGE)
+                        }
+                    }
+                    extStreamProgram[streamKey]?.let { prog ->
+                        val preset = EngineEarMidiEngine.InstrumentPreset.fromGmProgram(prog)
+                        for (pg in 0 until EngineEarMidiEngine.NUM_PAGES) {
+                            parsedLayerPages[layerIdx][pg] = preset
+                            if (layerIdx == 0) parsedPages[pg] = preset
+                        }
+                        if (layerIdx == 0) parsedInst = preset
+                    }
+                }
+            }
             if (!restoredExactTag && !gmProgramSeenPerLayer[0]) {
                 for (k in 0 until EngineEarMidiEngine.NUM_PAGES) {
                     parsedPages[k] = parsedInst

@@ -406,8 +406,9 @@ object SanctuaryStewardshipQuestEngine {
         val res = when (prompt.id) {
             "PICK_LANTERN" -> {
                 hasBrassLantern = true
+                StewardLanternLighting.refillFuel(1.0f)
                 sim.steward.lanternLit = true
-                StewardLanternLighting.lanternEnabled = true
+                StewardLanternLighting.stepFuelAndSyncState(sim.steward, hasEquippedLantern = true, dtSec = 0f, simTimeSec = sim.solver.simTimeSec)
                 unlockedLessons.add("Lantern Optics: A wide hexagonal brass lantern diffuses warm candle light softly across 15m without blinding night-adapted vision.")
                 GroveSoundSynthesizer.triggerCeremonialDrumbeat(0.58f)
                 StewardshipActionResult(

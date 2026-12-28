@@ -265,6 +265,13 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             setTextColor(Color.parseColor("#FCA5A5"))
         })
         addView(topTransportRow)
+        addView(
+            EngineEarMastersWalkthrough.buildMastersWalkthroughCard(context) { targetVoice ->
+                selectedVoice = targetVoice
+                onActivated()
+                syncAllUiFromEngine()
+            },
+        )
 
         // Production Cycle 4-Stage Guided Bar: 1. Beat -> 2. Bass -> 3. Voice -> 4. Record Loop & Extend Page -> Song
         val prodCycleRow = LinearLayout(context).apply {
@@ -812,6 +819,15 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
         }
         instActionRow.addView(miniBtn("All 18 Specs...", tf) { showInstrumentCatalogDialog() }.apply {
             layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = (4 * d).roundToInt() }
+        })
+        instActionRow.addView(miniBtn("📦 Packs", tf) {
+            com.senvia.workspace.audio.SenviaInstrumentPackManager.showInstrumentPacksDialog(context, tf) {
+                refreshInstrumentStrip()
+            }
+        }.apply {
+            background = SenviaUiChrome.roundedPanel(0xFF102A36.toInt(), SenviaUiChrome.PRIMARY_CYAN, 10f * d, 1)
+            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+            layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = (4 * d).roundToInt() }
         })
         instActionRow.addView(miniBtn("■ Silence", tf) {
             EngineEarMidiEngine.stopAllAvSynthAndVoices()
@@ -2017,7 +2033,12 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
         val curLayer = EngineEarMidiEngine.activeSynthLayer
         val layerLabel = EngineEarMidiEngine.SYNTH_LAYER_LABELS[curLayer]
         if (::instMenuBtn.isInitialized) {
-            instMenuBtn.text = "🎹 $layerLabel: ${cur.shortTitle} ▾"
+            val packBadge = if (com.senvia.workspace.audio.SenviaInstrumentPackManager.hasActiveSamplePack()) {
+                " [${com.senvia.workspace.audio.SenviaInstrumentPackManager.activePackName.removeSuffix(".sf2").take(12)}]"
+            } else {
+                ""
+            }
+            instMenuBtn.text = "🎹 $layerLabel: ${cur.shortTitle}$packBadge ▾"
             instMenuBtn.background = SenviaUiChrome.roundedPanel(
                 if (melodyArmed) 0xFF17444C.toInt() else 0xFF0C2026.toInt(),
                 if (melodyArmed) SenviaUiChrome.ACCENT_GOLD else layerColors[curLayer],

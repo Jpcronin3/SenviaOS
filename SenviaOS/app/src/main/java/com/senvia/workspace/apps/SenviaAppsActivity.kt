@@ -280,6 +280,9 @@ class SenviaAppsActivity : Activity() {
         studiosRow.addView(studioChip("🤖 RPi PID & Servo", SenviaUiChrome.PRIMARY_CYAN) {
             SenviaRpiHardwareControlOverlay.open(this)
         })
+        studiosRow.addView(studioChip("🖧 Cluster Mesh", SenviaUiChrome.ACCENT_GOLD) {
+            com.senvia.workspace.net.SenviaClusterMeshOverlay.open(this)
+        })
         studiosRow.addView(studioChip("🧭 Limits & Catalog", SenviaUiChrome.ACCENT_GOLD) {
             SenviaHardwareCatalogOverlay.open(this)
         })

@@ -1,31 +1,26 @@
 ENGINE_EAR(1)               SenviaOS Audio & MIDI Manual          ENGINE_EAR(1)
 
 NAME
-  engine_ear - Collapsible Auto-Promoting EQ, Recorder, Player & MIDI Studio
+  engine_ear - Fast-LUT MIDI Studio, .SF2 Packs, LR2 Limiter & EQ/Recorder
 
 DESCRIPTION
-  Every module on the Ear page is collapsible, and whichever module enters active
-  use automatically promotes to index 0 (Top) while surfacing live transport
-  controls inside Cognitive Core on the Home screen:
-    - MIDI Workstation: 2D (X,Y) Formant Pad ([I],[E],[A],[O],[U]), Pade Drive,
-      LFO Flanger, Damped Delay, 2x4 Velocity Drum Pads, 16-Step Sequencer & .MID.
-    - 16-Band EQ Spectrum Analyzer & 16/48 kHz WAV Recorder.
-    - Multi-Codec Folder Queue Music Player & System/Formant TTS.
-    - v1.2.9 COMP_092 Spoof Arbitration: Aural-primary C11 detection with
-      deterministic 64-bit Q15.16 Lucas-Kanade optical flow confirmation.
-    - v1.2.9 4-Page / 18-Key MIDI Upgrade: 18-key black-and-white piano keyboard
-      (11 white + 7 black, C..F) with OCT - / OCT + buttons, 4 pattern pages
-      (64 steps, melody + 8 drums), pure .MID pattern save, and .MID file playback.
-    - v1.2.9 Instrument Pack: 10 playable synth/physical-modeled voices
-      (Vox Choir, Grand Piano, Tine E-Piano, Acid 303, Warm Pad, Koto Harp,
-      Drawbar Organ, Brass Lead, Crystal Bell, Chiptune) + 4 Drum Kits
-      (808 Sub, 909 Punch, Studio, Chip CR-78) + 4 demo .MID grooves.
-    - v1.2.9 Acoustic Learning & Importance Valuation (v2.0): Quantitative
-      importance score I = clamp(0.35*U + 0.25*S + 0.20*N + 0.20*P - H(t), 0, 1)
-      with exponential HVAC/fan habituation H(t) = 0.65*(1 - exp(-t/6s)), Canopy
-      reticule glyph mapping, and Bayesian CAcousticEngram consolidation (N >= 3)
-      plus periodic 0.85x dreaming retention decay (pruning E < 0.35).
-    - v1.2.9 Circle-of-Fifths Arpeggiator & Per-Step Filter Cutoff Matrix:
-      12-root Circle-of-Fifths progression ([0,7,2,9,4,11,6,1,8,3,10,5]) with m7,
-      Maj9, Sus4, and Octave voicings, Bake 5ths->4P generator, and 64-step
-      touch-draggable 200..4200 Hz resonant SVF cutoff lane saved as MIDI CC74.
+  Every module on the Ear page is collapsible, and active playback surfaces
+  live transport controls inside Cognitive Core on the Home screen:
+    - MIDI Workstation: 18 synth presets, 4 drum kits (808/909/Studio/Chip),
+      18-key piano keyboard, 4-page (64-step) sequencer, Circle-of-Fifths
+      arpeggiator, per-step SVF cutoff lane (CC74), 2D (X,Y) Formant pad,
+      and 6-stage Masters of Music walkthrough.
+    - v1.8.2 Fast-LUT DSP & Zero-Aliasing Fix: Lookup-table sine/pitch/tanh
+      eliminates CPU-starvation underruns, fixes 413 kHz rimshot aliasing with
+      continuous phase accumulators, smooths handclap bursts, and pauses the
+      AudioTrack automatically after 20 silent blocks (idle auto-sleep).
+    - v1.8.2 SoundFont2 (.sf2) Instrument Packs: Tap [Packs] to select Built-in
+      Fast-LUT Synth, bake an instant offline Studio .sf2 bank, download
+      VintageDreamsWaves-v2.sf2 (315 KB) or TimGM6mb.sf2 (5.7 MB, 128 GM
+      instruments), or load local .sf2 files from Audio/InstrumentPacks/ or
+      /sdcard/Download/. Both MIDI Studio and SenviaAudioPlayer share the pack.
+    - Dynamics & Limiter: Clean low-FX defaults (Drive 0%, Phaser 0%, Flanger
+      0%, Delay 3%, Reverb 6%), 48 Hz subsonic HPF, polarity-aligned LR2 3-band
+      limiter (230 Hz / 2.8 kHz), and 20 Hz stereo DC blocker.
+    - 16-Band EQ Spectrum Analyzer, Waveform Scope & WAV Recorder.
+    - SENVIA_STREAM reports midi_underruns, midi_pack, RMS/Peak dBFS & sparkline.

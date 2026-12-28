@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.1 — Raspberry Pi 3/4/5/Zero2W Mariner 6.01 Boot & SD/USB Builder
+# SenviaOS v1.8.2 — Raspberry Pi 3/4/5/Zero2W Mariner 6.01 Boot & SD/USB Builder
 #
 # Creates a complete Raspberry Pi ARM64 FAT32 boot staging directory in:
 #   linux/dist/rpi_mariner601_boot/
@@ -8,7 +8,7 @@
 #   - config.txt (arm_64bit=1, KMS, I2C, SPI, 2-ch hardware PWM, UART, Audio)
 #   - cmdline.txt (Mariner 6.01 RAM-boot + layered .sfs + senviasave.4fs)
 #   - initrd_senvia_mariner_init.sh (layered SquashFS + OverlayFS /init)
-#   - SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs (built via build_senvia_sfs.sh)
+#   - SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs (built via build_senvia_sfs.sh)
 #   - install_box64_mariner_compat.sh (optional x86_64 Mariner user-space layer)
 #   - DEPLOY_TO_SD.txt (exact flashing / kernel drop-in guide)
 # ==============================================================================
@@ -26,7 +26,7 @@ mkdir -p "$BOOT_STAGE/senvia"
 # 1) Raspberry Pi Firmware config.txt tuned for Pi 3/4/5/Zero 2 W + SenviaOS Hardware PID
 cat > "$BOOT_STAGE/config.txt" <<'EOF'
 # ==============================================================================
-# SenviaOS v1.8.1 // Raspberry Pi ARM64 Mariner 6.01 Firmware Configuration
+# SenviaOS v1.8.2 // Raspberry Pi ARM64 Mariner 6.01 Firmware Configuration
 # Supports Raspberry Pi 5, Pi 4B/400, Pi 3B+, and Pi Zero 2 W
 # ==============================================================================
 arm_64bit=1
@@ -70,8 +70,8 @@ EOF
 # 3) Copy early-boot init script + compiled ARM64 SenviaOS Mariner SquashFS module
 cp "$SCRIPT_DIR/initrd_senvia_mariner_init.sh" "$BOOT_STAGE/senvia/init"
 chmod 755 "$BOOT_STAGE/senvia/init"
-if [ -f "$RPI_DIR/dist/SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs" ]; then
-    cp "$RPI_DIR/dist/SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs" "$BOOT_STAGE/senvia/"
+if [ -f "$RPI_DIR/dist/SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs" ]; then
+    cp "$RPI_DIR/dist/SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs" "$BOOT_STAGE/senvia/"
 fi
 
 # 4) Optional Box64 Compatibility Installer (for running x86_64 Lighthouse64 Mariner tools on Pi 4/5)
@@ -96,7 +96,7 @@ chmod 755 "$BOOT_STAGE/senvia/install_box64_mariner_compat.sh"
 
 # 5) Deployment guide right inside the boot bundle
 cat > "$BOOT_STAGE/DEPLOY_TO_SD.txt" <<'EOF'
-SenviaOS v1.8.1 — Raspberry Pi ARM64 (Lighthouse 64 Mariner 6.01 Architecture)
+SenviaOS v1.8.2 — Raspberry Pi ARM64 (Lighthouse 64 Mariner 6.01 Architecture)
 ==============================================================================
 Why ARM64 Native + Mariner 6.01 Architecture?
   Official Lighthouse 64 Mariner 6.01 is compiled for x86_64 CPUs, while
@@ -105,7 +105,7 @@ Why ARM64 Native + Mariner 6.01 Architecture?
   natively to Raspberry Pi hardware!
 
 Option A — Drop-In Overlay on Raspberry Pi OS 64-bit / Puppy ARM64 (Fastest):
-  1. Copy `senvia/SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs` to your Pi.
+  1. Copy `senvia/SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs` to your Pi.
   2. Mount or extract into `/` via `senvia-sfs-ctl load` (or `unsquashfs -f -d /`).
   3. Enable I2C/SPI/PWM in `/boot/firmware/config.txt` using the lines in `config.txt`.
   4. Run `/etc/init.d/senvia-os start` -> Browse http://<pi-ip>:8096 (Desktop) & :8095 (PID).

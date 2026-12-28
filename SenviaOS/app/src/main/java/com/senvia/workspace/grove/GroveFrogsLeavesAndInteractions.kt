@@ -1001,8 +1001,9 @@ object SanctuaryInteractiveWorldDirector {
                     return "Walking to Brass Lantern"
                 }
                 SanctuaryStewardshipQuestEngine.hasBrassLantern = true
+                StewardLanternLighting.refillFuel(1.0f)
                 sim.steward.lanternLit = true
-                StewardLanternLighting.lanternEnabled = true
+                StewardLanternLighting.stepFuelAndSyncState(sim.steward, hasEquippedLantern = true, dtSec = 0f, simTimeSec = sim.solver.simTimeSec)
                 GroveSoundSynthesizer.triggerCeremonialDrumbeat(0.58f)
                 auraWorldX = lx
                 auraWorldY = sim.fieldRegistry.terrainHeightAt(lx, lz) + 0.45f
@@ -1086,8 +1087,9 @@ object SanctuaryInteractiveWorldDirector {
                 val msg = when {
                     !SanctuaryStewardshipQuestEngine.hasBrassLantern && (art.id == "sanctuary_candle_lantern" || art.isLit) -> {
                         SanctuaryStewardshipQuestEngine.hasBrassLantern = true
+                        StewardLanternLighting.refillFuel(1.0f)
                         sim.steward.lanternLit = true
-                        StewardLanternLighting.lanternEnabled = true
+                        StewardLanternLighting.stepFuelAndSyncState(sim.steward, hasEquippedLantern = true, dtSec = 0f, simTimeSec = sim.solver.simTimeSec)
                         GroveSoundSynthesizer.triggerCeremonialDrumbeat(0.58f)
                         auraLabel = "🏮 Brass Lantern Taken"
                         auraColorArgb = 0xFFFDE047.toInt()

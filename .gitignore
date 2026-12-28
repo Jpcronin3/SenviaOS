@@ -29,7 +29,9 @@ kotlin_compile.log
 /linux/*.zip
 /SenviaOS-Linux-*.zip
 
-# Prebuilt staging: track stripped SenviaOS-1.8.1-debug.apk (~42 MB) & tools, ignore >100 MB legacy/dev APKs & local GGUF weights
+# Prebuilt staging: track stripped SenviaOS-1.8.2-debug.apk (~42 MB) & tools, ignore >100 MB legacy/dev APKs & local GGUF weights
 /prebuilt/SenviaShell-*.apk
+/prebuilt/SenviaOS-1.8.0-*.apk
+/prebuilt/SenviaOS-1.8.1-*.apk
 /prebuilt/*-dev-*.apk
 /prebuilt/models/*.gguf

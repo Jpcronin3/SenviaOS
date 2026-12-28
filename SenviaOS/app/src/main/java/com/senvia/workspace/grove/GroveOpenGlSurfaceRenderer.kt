@@ -1620,32 +1620,43 @@ class GroveOpenGlRenderer(
             }
         }
 
-        // Reflective Concentric-Ring Multi-Surface Dew Drops (outer refraction rim -> sky meniscus -> concentric inner ring -> Fresnel glint!)
+        // Relatable Outlined Circle/Oval Dew Drops (camera-facing thin 3D rings, low brightness, zero glaring dots)
         val dewList = sim.dewAndRainEngine.dewBeads
-        val rimCol = if (isDay) Color.argb(195, 28, 86, 112) else Color.argb(180, 18, 48, 76)
-        val innerRingCol = if (isDay) Color.argb(228, 165, 235, 255) else Color.argb(200, 120, 195, 240)
-        val glintCol = if (isDay) Color.argb(252, 255, 255, 255) else Color.argb(215, 224, 246, 255)
+        val dewRimCol = if (isDay) Color.argb(124, 194, 228, 242) else Color.argb(98, 152, 200, 226)
+        val dewGlintCol = if (isDay) Color.argb(92, 230, 248, 255) else Color.argb(72, 206, 234, 250)
+        val camRx = camHorizRightX
+        val camRz = camHorizRightZ
+        val dewAxes = FloatArray(2)
+        val dewSegs = 8
         for (i in dewList.indices) {
             val b = dewList[i]
             if (b.radiusMm < 0.09f) continue
-            val col = when (b.substrateKind) {
-                DewSubstrateKind.CLOVER_PETAL -> when {
-                    isDay && b.pinkCorollaHost -> Color.argb(215, 224, 246, 255)
-                    isDay -> Color.argb(222, 200, 246, 255)
-                    else -> Color.argb(195, 162, 220, 250)
-                }
-                DewSubstrateKind.GRASS_BLADE -> Color.argb(214, 186, 246, 236)
-                DewSubstrateKind.WOODLAND_BUSH_LEAF -> Color.argb(214, 182, 244, 242)
-                DewSubstrateKind.BOULDER_CREST_MOSS -> Color.argb(210, 194, 230, 248)
-                DewSubstrateKind.FALLEN_LOG_BARK -> Color.argb(206, 214, 234, 246)
+            val baseM = (0.0048f + b.radiusMm * 0.0056f).coerceIn(0.0052f, 0.0155f)
+            GroveDewAndTopographicRainEngine.dewAspectAxes(b.radiusMm, baseM, dewAxes)
+            val rxM = dewAxes[0]
+            val ryM = dewAxes[1] * 0.88f
+            val innerScale = 0.72f
+            val wy = b.worldY + 0.010f
+            for (s in 0 until dewSegs) {
+                val a0 = s * (2.0f * PI.toFloat() / dewSegs)
+                val a1 = (s + 1) * (2.0f * PI.toFloat() / dewSegs)
+                val c0 = cos(a0); val s0 = sin(a0)
+                val c1 = cos(a1); val s1 = sin(a1)
+                val colSeg = if (s == 2 || s == 3) dewGlintCol else dewRimCol
+                val o0x = b.worldX + camRx * (c0 * rxM)
+                val o0y = wy + s0 * ryM
+                val o0z = b.worldZ + camRz * (c0 * rxM)
+                val o1x = b.worldX + camRx * (c1 * rxM)
+                val o1y = wy + s1 * ryM
+                val o1z = b.worldZ + camRz * (c1 * rxM)
+                val i0x = b.worldX + camRx * (c0 * rxM * innerScale)
+                val i0y = wy + s0 * ryM * innerScale
+                val i0z = b.worldZ + camRz * (c0 * rxM * innerScale)
+                val i1x = b.worldX + camRx * (c1 * rxM * innerScale)
+                val i1y = wy + s1 * ryM * innerScale
+                val i1z = b.worldZ + camRz * (c1 * rxM * innerScale)
+                pushQuadAutoNormal(false, o0x, o0y, o0z, colSeg, o1x, o1y, o1z, colSeg, i1x, i1y, i1z, colSeg, i0x, i0y, i0z, colSeg)
             }
-            val sizePx = (3.4f + b.radiusMm * 3.8f).coerceIn(3.2f, 9.4f)
-            val wy = b.worldY + 0.009f
-            // Concentric nested point sprites (outer refraction rim -> sky lens -> inner caustic ring -> bright white Fresnel core)
-            pushPoint(b.worldX, wy, b.worldZ, rimCol, sizePx * 1.32f)
-            pushPoint(b.worldX, wy + 0.001f, b.worldZ, col, sizePx)
-            pushPoint(b.worldX, wy + 0.002f, b.worldZ, innerRingCol, sizePx * 0.64f)
-            pushPoint(b.worldX - 0.003f, wy + 0.003f, b.worldZ - 0.002f, glintCol, sizePx * 0.34f)
         }
     }
 
@@ -2447,7 +2458,7 @@ class GroveOpenGlRenderer(
                 val staffTopZ = handZ - fwdZ * 0.05f - rightZ * 0.03f
                 pushTaperedPrism3D(true, staffTipX, staffBaseY, staffTipZ, staffTopX, staffTopY, staffTopZ, 0.024f, 0.020f, staffCol)
                 pushEllipsoid3DGl(true, staffTopX + fwdX * 0.03f, staffTopY + 0.035f, staffTopZ + fwdZ * 0.03f, 0.052f, 0.042f, 0.052f, 0xFFD7A86E.toInt(), 6, 3)
-            } else if (SanctuaryStewardshipQuestEngine.hasBrassLantern) {
+            } else if (SanctuaryStewardshipQuestEngine.hasBrassLantern || lanternLit) {
                 val swingX = handX + windU * (0.022f + 0.020f * stormGust) + 0.015f * stormGust * sin(tSecSt * 8.2f)
                 val swingZ = handZ + windW * (0.022f + 0.020f * stormGust) + 0.015f * stormGust * cos(tSecSt * 7.6f)
                 val ly = handY - 0.12f + 0.03f * stormGust

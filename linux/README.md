@@ -1,13 +1,13 @@
-# SenviaOS v1.8.1 (`linux/`) — Multi-Distribution Mariner & LTS OS Suite
+# SenviaOS v1.8.2 (`linux/`) — Multi-Distribution Mariner & LTS OS Suite
 
 Complete modular SquashFS (`.sfs`) OS builder, hardware PID daemon, ISO-9660 release generator, and Sovereign Desktop shell spanning **four distinct Linux distributions** (formerly `rpi_edition/`, reorganized under `linux/`):
 
 | Target ID | Hardware / Arch | Base / Blueprint | SquashFS Codec | ISO Release Image |
 | :--- | :--- | :--- | :--- | :--- |
-| `rpi-arm64` | Raspberry Pi 3/4/5/Zero2W (`aarch64`) | Lighthouse 64 Mariner 6.01 layered-SFS + RAM-boot architecture ported natively to ARM64 (+ optional `box64` hook) | `xz` | `dist/releases/SenviaOS-v1.8.1-RPi-ARM64.iso` |
-| `macmini-lts-x64` | **Mac mini Late 2014 i5/i7 (`Macmini7,1`) & Intel UEFI Macs/PCs (`x86_64`)** | **Linux 6.6 LTS** (`vmlinuz-lts` + `intel-ucode` + `i915`/`brcm` firmware + Apple EFI GPT GRUB2 `BOOTX64.EFI` + Mariner Layered-SFS) | `xz` | `dist/releases/SenviaOS-v1.8.1-MacMini-LTS-x86_64.iso` |
-| `x86_64-l64-601` | 64-bit PC / Intel Mac (`x86_64`) | Official **Lighthouse 64 Mariner 6.01** ISO | `xz` | `dist/releases/SenviaOS-v1.8.1-Lighthouse64-Mariner-x86_64.iso` |
-| `x86-lhpup-503` | 32-bit Legacy x86 (`i686`) | Official **Lighthouse Pup 5.03 Mariner** ISO (Linux kernel `2.6.33.2`) | `gzip` (`-no-xattrs`) | `dist/releases/SenviaOS-v1.8.1-LighthousePup503-x86.iso` |
+| `rpi-arm64` | Raspberry Pi 3/4/5/Zero2W (`aarch64`) | Lighthouse 64 Mariner 6.01 layered-SFS + RAM-boot architecture ported natively to ARM64 (+ optional `box64` hook) | `xz` | `dist/releases/SenviaOS-v1.8.2-RPi-ARM64.iso` |
+| `macmini-lts-x64` | **Mac mini Late 2014 i5/i7 (`Macmini7,1`) & Intel UEFI Macs/PCs (`x86_64`)** | **Linux 6.6 LTS** (`vmlinuz-lts` + `intel-ucode` + `i915`/`brcm` firmware + Apple EFI GPT GRUB2 `BOOTX64.EFI` + Mariner Layered-SFS) | `xz` | `dist/releases/SenviaOS-v1.8.2-MacMini-LTS-x86_64.iso` |
+| `x86_64-l64-601` | 64-bit PC / Intel Mac (`x86_64`) | Official **Lighthouse 64 Mariner 6.01** ISO | `xz` | `dist/releases/SenviaOS-v1.8.2-Lighthouse64-Mariner-x86_64.iso` |
+| `x86-lhpup-503` | 32-bit Legacy x86 (`i686`) | Official **Lighthouse Pup 5.03 Mariner** ISO (Linux kernel `2.6.33.2`) | `gzip` (`-no-xattrs`) | `dist/releases/SenviaOS-v1.8.2-LighthousePup503-x86.iso` |
 
 > **Why Raspberry Pi uses a Native ARM64 Port of the Mariner 6.01 Architecture:**  
 > Official Lighthouse 64 Mariner 6.01 is built for `x86_64` CPUs, while Raspberry Pi 3/4/5 hardware is `ARM64` (`aarch64`). The `rpi-arm64` target preserves Lighthouse 64 Mariner 6.01's exact RAM-loaded layered SquashFS + `pupsave` + SysV `/etc/init.d` + `/root/Startup` architecture natively on Raspberry Pi firmware (`config.txt`, `cmdline.txt`, OverlayFS `init`), with an optional `box64` user-space helper for x86_64 Mariner tools.
@@ -33,7 +33,7 @@ Complete modular SquashFS (`.sfs`) OS builder, hardware PID daemon, ISO-9660 rel
 
 ## Build All 4 Distribution ISOs & Downloadable Release `.zip`
 ```sh
-./linux/build_linux_distros.sh                  # Portable ISOs + linux/dist/releases/SenviaOS-v1.8.1-Linux-Distros.zip
+./linux/build_linux_distros.sh                  # Portable ISOs + linux/dist/releases/SenviaOS-v1.8.2-Linux-Distros.zip
 ./linux/build_linux_distros.sh --with-base-iso  # Remaster full cached 636 MB Lighthouse64 base ISO into x86_64-l64-601
 ./linux/build_linux_distros.sh --target rpi-arm64
 ```

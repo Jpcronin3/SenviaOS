@@ -1,6 +1,16 @@
-# SenviaOS (`v1.8.1`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
+# SenviaOS (`v1.8.2`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
 
 Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -Wextra -Werror -O2`) + modular Magisk/KernelSU systemless runtime & on-demand multi-resolution boot-animation suite supporting **Motorola Moto G Stylus (2025) (`1220x2712` Super HD 1.5K pOLED)**, **NUU X7 (`720x1612` HD+)**, and universal ARM64 Android 9–16 devices.
+
+> **Documentation:** [`docs/USER_GUIDE_AND_INSTRUCTIONS.md`](docs/USER_GUIDE_AND_INSTRUCTIONS.md) • [`docs/ARCHITECTURE_AND_ROADMAP.md`](docs/ARCHITECTURE_AND_ROADMAP.md) • In-app `USER GUIDE (v1.8.2)` (`docs/man/user_guide.7.txt`)
+
+## What's New in `v1.8.2` (`versionCode = 212`)
+
+- **Engine Ear MIDI Static Root-Cause Fix (Fast-LUT DSP + Idle Auto-Sleep):** Eliminates the live `93.1%` CPU starvation underruns (`+21,561` frames/s on Moto G Stylus) using lookup tables (`FAST_SIN_4096`, `MIDI_HZ_128`, `SEMI_RATIO_49`), rational Padé `fastTanh`, cached LR2 3-band limiter coefficients, hoisted loop invariants, 4th-sample spectrum diagnostics, and a `4×` AudioTrack buffer. After 20 silent blocks, `senvia-midi-dsp` pauses `AudioTrack` and sleeps (~0% idle CPU).
+- **Zero-Aliasing Drum Voices & De-Click:** Replaces the `RIMSHOT` envelope-rate sine (`~413 kHz` alias) with continuous phase accumulators, smooths the multi-burst `HANDCLAP` envelope, and applies `declickGain` universally across all 18 presets and chords.
+- **Downloadable SoundFont2 (`.sf2`) Instrument Packs (`SenviaInstrumentPackManager`):** Adds a pure-Kotlin RIFF `sfbk` parser, looped linear-interpolating sampler, instant offline studio pack baker (`senvia_studio_baked.sf2`), HTTPS downloader (`VintageDreamsWaves-v2.sf2` 315 KB & `TimGM6mb.sf2` 5.7 MB), local `.sf2` discovery, a **`📦 Packs`** button in the MIDI Workstation, automatic `.mid` routing in `SenviaAudioPlayer` when a pack is active, and `SENVIA_STREAM` telemetry (`midi_underruns`, `midi_pack`).
+- **Comprehensive Operator Documentation & In-App Manuals:** Adds `docs/USER_GUIDE_AND_INSTRUCTIONS.md`, `docs/ARCHITECTURE_AND_ROADMAP.md`, and the in-app `USER GUIDE (v1.8.2)` manual tab while refreshing `senvia.1.txt`, `engine_ear.1.txt`, `music_masters.7.txt`, `cad_masters.7.txt`, and `credits.7.txt`.
+- **Previous `v1.8.1` Highlights Also Included:** LR2 3-band limiter + lowered FX defaults, CAD 2D→3D Sketch/Lathe Studio, Corel/Adobe Raster/Vector/Texture Suite, 6-Stage CAD Masters Guide, Grove Brass Lantern fuel state machine, Flight Sim De-Icer, Cluster Mesh (`:8105`) deterministic IP / RFC 1002 NBNS / 16 MB confined NAS, and `SenviaQuickNavAndAdbStream` / `tools/senvia_adb_ctl.sh`.
 
 ## What's New in `v1.8.1` (`versionCode = 211`)
 

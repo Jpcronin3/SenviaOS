@@ -251,11 +251,14 @@ object SenviaDocsAndRegistry {
 
     private val DOC_TABS = listOf(
         "MAN(1) SENVIA" to "docs/man/senvia.1.txt",
+        "USER GUIDE (v1.8.2)" to "docs/man/user_guide.7.txt",
         "HERITAGE COVENANT" to DOC_ASSET_HERITAGE_COVENANT,
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,
         "CREDITS" to DOC_ASSET_CREDITS,
         "MAN(8) GUARD" to "docs/man/guard.8.txt",
         "MAN(1) EAR/MIDI" to "docs/man/engine_ear.1.txt",
+        "MAN(7) MUSIC MASTERS" to "docs/man/music_masters.7.txt",
+        "MAN(7) CAD & DESIGN MASTERS" to "docs/man/cad_masters.7.txt",
         "MAN(7) REGISTRY" to "docs/man/senvia_registry.7.txt",
         "LANGUAGES" to "docs/man/languages_reference.txt",
         "LICENSES" to "docs/licenses/THIRD_PARTY_AND_LANG_LICENSES.txt",

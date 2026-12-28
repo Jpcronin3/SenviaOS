@@ -1759,6 +1759,22 @@ class FlightSimOpenGlRenderer(
                     jx(v[b][0], v[b][1], v[b][2]), jy(v[b][0], v[b][1], v[b][2]), jz(v[b][0], v[b][1], v[b][2]), crease,
                 )
             }
+            if (!isHostile && (engine.wingIceAccum01 > 0.05f || engine.wingDeIceEnabled)) {
+                val bootCol = if (engine.wingDeIceEnabled) {
+                    if (engine.deIceBootPulse01 > 0.5f) 0xFFF59E0B.toInt() else 0xFF38BDF8.toInt()
+                } else {
+                    0xFFE0F2FE.toInt()
+                }
+                val rEdge = 0.08f + 0.14f * engine.wingIceAccum01
+                for ((a, b) in arrayOf(6 to 8, 7 to 10)) {
+                    batch.pushTaperedPrism(
+                        true,
+                        jx(v[a][0], v[a][1], v[a][2]), jy(v[a][0], v[a][1], v[a][2]), jz(v[a][0], v[a][1], v[a][2]),
+                        jx(v[b][0], v[b][1], v[b][2]), jy(v[b][0], v[b][1], v[b][2]), jz(v[b][0], v[b][1], v[b][2]),
+                        rEdge, rEdge * 0.72f, 6, bootCol, bootCol, capEnds = true,
+                    )
+                }
+            }
             val exhaustCol = 0xCC38BDF8.toInt()
             batch.pushOrientedBox(true, jx(-4.48f, 0.06f, 0f), jy(-4.48f, 0.06f, 0f), jz(-4.48f, 0.06f, 0f), fx, fy, fz, rx, ry, rz, ux, uy, uz, 0.18f, 1.02f, 0.065f, 0xFF0A141E.toInt(), 0xFF334155.toInt(), hullBelly)
             batch.pushLine(jx(v[4][0], v[4][1], v[4][2]), jy(v[4][0], v[4][1], v[4][2]), jz(v[4][0], v[4][1], v[4][2]), exhaustCol, jx(v[14][0], v[14][1], v[14][2]), jy(v[14][0], v[14][1], v[14][2]), jz(v[14][0], v[14][1], v[14][2]), exhaustCol)
@@ -1902,6 +1918,22 @@ class FlightSimOpenGlRenderer(
             )
             val navCol = if (side < 0) 0xFFEE4444.toInt() else 0xFF22C55E.toInt()
             batch.pushPoint(jx(-0.95f, 0.06f, s * 5.55f), jy(-0.95f, 0.06f, s * 5.55f), jz(-0.95f, 0.06f, s * 5.55f), navCol, 5.4f)
+            if (!isHostile && (engine.wingIceAccum01 > 0.05f || engine.wingDeIceEnabled)) {
+                val bootCol = if (engine.wingDeIceEnabled) {
+                    if (engine.deIceBootPulse01 > 0.5f) 0xFFF59E0B.toInt() else 0xFF38BDF8.toInt()
+                } else {
+                    0xFFE0F2FE.toInt()
+                }
+                val rEdge = 0.08f + 0.14f * engine.wingIceAccum01
+                val i0 = if (side < 0) f[5] else f[6]
+                val i1 = if (side < 0) f[9] else f[11]
+                batch.pushTaperedPrism(
+                    true,
+                    jx(i0[0], i0[1], i0[2]), jy(i0[0], i0[1], i0[2]), jz(i0[0], i0[1], i0[2]),
+                    jx(i1[0], i1[1], i1[2]), jy(i1[0], i1[1], i1[2]), jz(i1[0], i1[1], i1[2]),
+                    rEdge, rEdge * 0.72f, 6, bootCol, bootCol, capEnds = true,
+                )
+            }
         }
 
         // Twin afterburner exhausts on Aggressor bandits vs single large F135 nozzle on F-35A

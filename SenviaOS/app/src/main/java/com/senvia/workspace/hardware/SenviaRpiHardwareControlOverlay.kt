@@ -1265,6 +1265,9 @@ object SenviaRpiHardwareControlOverlay {
             val res = SenviaRpiControlEngine.runLocalHilTelemetryValidation()
             edgeStatusTv.text = "${SenviaRpiControlEngine.lastEdgeLlmStatus}\n${res.optString("summary")}"
         })
+        edgeBtnRow.addView(pill("🖧 Cluster Mesh (:8105)", SenviaUiChrome.PRIMARY_CYAN) {
+            com.senvia.workspace.net.SenviaClusterMeshOverlay.open(activity)
+        })
         edgeCard.addView(edgeBtnRow)
 
         val bundleRow = LinearLayout(activity).apply {

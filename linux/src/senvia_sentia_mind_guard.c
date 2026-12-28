@@ -31,7 +31,7 @@ static bool guard_evaluate_policy(const char *host, int port, bool saved_allow, 
         *reason_out = "DESTINATION_CONTAINMENT_BLOCK";
         return false;
     }
-    if (strcmp(host, "127.0.0.1") == 0 && port >= 8095 && port <= 8103) {
+    if (strcmp(host, "127.0.0.1") == 0 && port >= 8095 && port <= 8105) {
         *reason_out = "SENVIA_LOCAL_LOOPBACK_ALLOW";
         return true;
     }

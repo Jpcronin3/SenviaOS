@@ -163,6 +163,7 @@ object SenviaAudioPlayer {
     @Volatile private var workerThread: Thread? = null
     @Volatile private var activeVideoSurface: Surface? = null
     @Volatile private var activeMediaPlayer: android.media.MediaPlayer? = null
+    @Volatile internal var internalSmfFallbackActive: Boolean = false
     @Volatile var playbackSpeed: Float = 1.0f
         private set
     @Volatile private var speedChangePending: Boolean = false
@@ -449,6 +450,9 @@ object SenviaAudioPlayer {
         onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? = null,
     ) {
         if (queue.isEmpty()) return
+        if (!internalSmfFallbackActive && EngineEarMidiEngine.hasActiveSoundOrHold()) {
+            EngineEarMidiEngine.stopSequencerAndPad()
+        }
         var oldWorker: Thread? = null
         var token = -1L
         var snapshot: List<File> = emptyList()
@@ -539,6 +543,9 @@ object SenviaAudioPlayer {
             return
         }
         val nextPause = !paused.get()
+        if (!nextPause && !internalSmfFallbackActive && EngineEarMidiEngine.hasActiveSoundOrHold()) {
+            EngineEarMidiEngine.stopSequencerAndPad()
+        }
         paused.set(nextPause)
         state = state.copy(playing = !nextPause, paused = nextPause)
         EngineEarActiveBus.setPlayerState(!nextPause, state.trackTitle, keepPinnedWhenPaused = true)
@@ -823,9 +830,12 @@ object SenviaAudioPlayer {
         canReadDirect: Boolean,
         onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
     ): Boolean {
-        // 1) First try Android's built-in GM Wavetable MediaPlayer for full multi-track .MID files
+        // 1) Try Android's built-in GM Wavetable MediaPlayer unless a SoundFont2 (.sf2) pack is active
         var mp: android.media.MediaPlayer? = null
         try {
+            if (SenviaInstrumentPackManager.hasActiveSamplePack()) {
+                throw IllegalStateException("Active SF2 instrument pack routes SMF playback through EngineEarMidiEngine")
+            }
             val player = android.media.MediaPlayer()
             mp = player
             player.setAudioAttributes(
@@ -926,35 +936,40 @@ object SenviaAudioPlayer {
                 }
             }.getOrNull() ?: return false
             val snap = SenviaMidiCodec.decode(rawBytes) ?: return false
-            appContextRef?.let { EngineEarMidiEngine.ensureStarted(it) }
-            EngineEarMidiEngine.loadAndPlayDecodedSnapshot(snap, file.name, appContextRef, autoStart = true)
-            val cycleSec = ((60.0 / snap.bpm.coerceAtLeast(60)) * 16.0).toInt().coerceAtLeast(4)
-            val startMs = System.currentTimeMillis()
-            while (sessionAlive()) {
-                while (paused.get() && sessionAlive()) {
-                    if (EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.stopSequencerAndPad()
-                    Thread.sleep(65)
+            internalSmfFallbackActive = true
+            try {
+                appContextRef?.let { EngineEarMidiEngine.ensureStarted(it) }
+                EngineEarMidiEngine.loadAndPlayDecodedSnapshot(snap, file.name, appContextRef, autoStart = true)
+                val cycleSec = ((60.0 / snap.bpm.coerceAtLeast(60)) * 16.0).toInt().coerceAtLeast(4)
+                val startMs = System.currentTimeMillis()
+                while (sessionAlive()) {
+                    while (paused.get() && sessionAlive()) {
+                        if (EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.stopSequencerAndPad()
+                        Thread.sleep(65)
+                    }
+                    if (!sessionAlive()) break
+                    if (!EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.startPlayback()
+                    val elapsedSec = ((System.currentTimeMillis() - startMs) / 1000L).toInt()
+                    if (elapsedSec >= cycleSec) break
+                    state = PlayerState(
+                        playing = true,
+                        paused = false,
+                        trackTitle = file.name,
+                        codecInfo = "SENVIA MIDI DSP • ${snap.bpm} BPM",
+                        positionSec = elapsedSec,
+                        durationSec = cycleSec,
+                        currentIndex = currentIndex,
+                        queueSize = queue.size,
+                        repeatMode = repeatMode,
+                        shuffled = shuffled,
+                    )
+                    onFrame?.invoke(state, null)
+                    Thread.sleep(70)
                 }
-                if (!sessionAlive()) break
-                if (!EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.startPlayback()
-                val elapsedSec = ((System.currentTimeMillis() - startMs) / 1000L).toInt()
-                if (elapsedSec >= cycleSec) break
-                state = PlayerState(
-                    playing = true,
-                    paused = false,
-                    trackTitle = file.name,
-                    codecInfo = "SENVIA MIDI DSP • ${snap.bpm} BPM",
-                    positionSec = elapsedSec,
-                    durationSec = cycleSec,
-                    currentIndex = currentIndex,
-                    queueSize = queue.size,
-                    repeatMode = repeatMode,
-                    shuffled = shuffled,
-                )
-                onFrame?.invoke(state, null)
-                Thread.sleep(70)
+                EngineEarMidiEngine.stopSequencerAndPad()
+            } finally {
+                internalSmfFallbackActive = false
             }
-            EngineEarMidiEngine.stopSequencerAndPad()
             return sessionAlive()
         } finally {
             runCatching { mp?.stop() }

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
@@ -366,6 +367,10 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
     private val currentBands = FloatArray(16)
     private val peakHolds = FloatArray(16)
     private val peakHoldVel = FloatArray(16)
+    private val scopeWave = FloatArray(128)
+    private val wavePath = Path()
+    private var scopePeakAbs: Float = 0f
+    var showOscilloscopeTrace: Boolean = true
     var latestMusicGenre: SenviaMusicGenreDetector.MusicGenreSnapshot = SenviaMusicGenreDetector.latest
         private set
     var diagnosticsModeEnabled: Boolean = false
@@ -398,8 +403,40 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
         textAlign = Paint.Align.LEFT
     }
     private val bmpPaint = Paint().apply { isFilterBitmap = true }
+    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        color = 0xEE38F8FF.toInt()
+    }
+    private val zeroLinePaint = Paint().apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f
+        color = 0x55E2E8F0
+    }
     private val tmpRect = RectF()
     private val dstRect = Rect()
+
+    init {
+        isClickable = true
+        setOnClickListener {
+            showOscilloscopeTrace = !showOscilloscopeTrace
+            invalidate()
+        }
+    }
+
+    fun pushWaveformSnapshot(samples128: FloatArray) {
+        val n = min(scopeWave.size, samples128.size)
+        var pk = 0f
+        for (i in 0 until n) {
+            val s = samples128[i].coerceIn(-1f, 1f)
+            scopeWave[i] = s
+            val av = abs(s)
+            if (av > pk) pk = av
+        }
+        scopePeakAbs = pk
+        postInvalidateOnAnimation()
+    }
 
     fun pushSpectrum(bandsPermille: IntArray) {
         for (i in 0 until 16) {
@@ -420,6 +457,10 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
         }
 
         latestMusicGenre = SenviaMusicGenreDetector.analyzeFrame(currentBands)
+        if (!EngineEarBridge.isCapturing && latestMidiScopePeak > 0.002f) {
+            for (wi in 0 until 128) scopeWave[wi] = latestMidiScopeWave128[wi].coerceIn(-1f, 1f)
+            scopePeakAbs = latestMidiScopePeak
+        }
 
         wfBitmap.getPixels(wfShiftPixels, 0, wfCols, 0, 0, wfCols, wfRows - 1)
         wfBitmap.setPixels(wfShiftPixels, 0, wfCols, 0, 1, wfCols, wfRows - 1)
@@ -522,6 +563,30 @@ class EqSpectrumAnalyzerView(context: Context) : View(context) {
         dstRect.set(pad.toInt(), wfTop.toInt(), (w - pad).toInt(), wfBottom.toInt())
         canvas.drawBitmap(wfBitmap, null, dstRect, bmpPaint)
         canvas.drawRect(pad, wfTop, w - pad, wfBottom, gridPaint)
+
+        // Live PCM Oscilloscope Waveform Trace overlaid on waterfall viewport (tap analyzer to toggle)
+        if (showOscilloscopeTrace && (wfBottom - wfTop) > 16f * d) {
+            val wfMidY = (wfTop + wfBottom) * 0.5f
+            val wfHalfH = (wfBottom - wfTop) * 0.44f
+            canvas.drawLine(pad, wfMidY, w - pad, wfMidY, zeroLinePaint)
+            wavePaint.strokeWidth = 1.6f * d
+            wavePath.reset()
+            val usableW = max(1f, (w - pad * 2f))
+            for (i in 0 until 128) {
+                val wx = pad + usableW * (i / 127f)
+                val wy = wfMidY - scopeWave[i].coerceIn(-1f, 1f) * wfHalfH
+                if (i == 0) wavePath.moveTo(wx, wy) else wavePath.lineTo(wx, wy)
+            }
+            canvas.drawPath(wavePath, wavePaint)
+            val pkDb = if (scopePeakAbs > 1e-4f) (20.0 * ln(scopePeakAbs.toDouble()) / ln(10.0)).toFloat().coerceIn(-96f, 0f) else -96f
+            val bassLimDb = latestMbLowGrDb
+            val scopeLabel = String.format(Locale.US, "SCOPE PK %.1fdB • BASS-LIM %.1fdB", pkDb, bassLimDb)
+            genrePaint.color = if (scopePeakAbs > 0.96f) 0xFFEF4444.toInt() else 0xCC38F8FF.toInt()
+            val prevAlign = genrePaint.textAlign
+            genrePaint.textAlign = Paint.Align.RIGHT
+            canvas.drawText(scopeLabel, w - pad - 6f * d, wfTop + 10.5f * d, genrePaint)
+            genrePaint.textAlign = prevAlign
+        }
     }
 
     private fun spectrumWaterfallColor(v: Float): Int = when {

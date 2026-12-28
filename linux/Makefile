@@ -12,7 +12,8 @@ C11_BINS := \
 	$(BUILD_DIR)/senvia_photo_obj_braille \
 	$(BUILD_DIR)/senvia_glyphstream_ledger \
 	$(BUILD_DIR)/senvia_theme_engine \
-	$(BUILD_DIR)/senvia_media_player_dsp
+	$(BUILD_DIR)/senvia_media_player_dsp \
+	$(BUILD_DIR)/senvia_cluster_scheduler
 
 .PHONY: all test os-rpi os-l64-601 os-lhpup-503 os-macmini os-all os-verify isos release-zip sd-list sd-poll sd-stage-rpi sd-stage-601 sd-stage-503 sd-stage-macmini oss-poll oss-fetch-rpi oss-fetch-601 oss-fetch-503 clean
 
@@ -33,9 +34,11 @@ test: $(C11_BINS)
 	./$(BUILD_DIR)/senvia_glyphstream_ledger --self-test
 	./$(BUILD_DIR)/senvia_theme_engine --self-test
 	./$(BUILD_DIR)/senvia_media_player_dsp --self-test
+	./$(BUILD_DIR)/senvia_cluster_scheduler --self-test
 	python3 senvia_rpi_server.py --self-test
 	python3 senvia_os_shell.py --self-test
 	python3 senvia_media_player.py --self-test
+	python3 senvia_cluster_mesh.py --self-test
 
 os-rpi:
 	sh os_builder/build_rpi_mariner601_img.sh

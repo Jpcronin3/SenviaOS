@@ -368,6 +368,12 @@ class SenviaFlightSimulatorEngine {
     // Stage 131: Wing Icing, De-Ice Heater, Low-Altitude Turbulence & Above-Cloud Clear-Air Separation
     var wingIceAccum01: Float = 0.0f
         private set
+    var canopyFrost01: Float = 0.0f
+        private set
+    var pitotIce01: Float = 0.0f
+        private set
+    var deIceBootPulse01: Float = 0.0f
+        private set
     var wingDeIceEnabled: Boolean = false
     var lowAltTurbulence01: Float = 0.0f
         private set
@@ -466,18 +472,29 @@ class SenviaFlightSimulatorEngine {
         aboveStormCloudDeck01 = ((posY - CLOUD_TOP_ALT_M) / 115.0f).coerceIn(0.0f, 1.0f)
         val belowTopsFactor = (1.0f - aboveStormCloudDeck01).coerceIn(0.0f, 1.0f)
 
-        // Stage 131: Thermodynamic Wing Icing inside freezing clouds or freezing precipitation below cloud tops
-        val inFreezingCloud = inCloudImmersion01 > 0.14f && outsideAirTempC in -28.0f..1.2f
+        // Stage 131: Thermodynamic Wing Icing, Canopy Frost & Pitot Ice inside freezing clouds or precipitation below cloud tops
+        val inFreezingCloud = inCloudImmersion01 > 0.14f && outsideAirTempC in -38.0f..1.2f
         val inFreezingPrecip = flightPrecipIntensity01 > 0.12f && belowTopsFactor > 0.25f && (outsideAirTempC <= 1.8f || flightIsSnowing)
         if (wingDeIceEnabled) {
-            wingIceAccum01 = (wingIceAccum01 - 0.14f * dtC).coerceIn(0.0f, 1.0f)
-        } else if (inFreezingCloud || inFreezingPrecip) {
-            val cloudIceRate = if (inFreezingCloud) (0.045f * inCloudImmersion01) else 0.0f
-            val precipIceRate = if (inFreezingPrecip) (0.038f * flightPrecipIntensity01 * belowTopsFactor) else 0.0f
-            wingIceAccum01 = (wingIceAccum01 + (cloudIceRate + precipIceRate) * dtC).coerceIn(0.0f, 0.92f)
-        } else if (outsideAirTempC > 2.2f || aboveStormCloudDeck01 > 0.75f) {
-            val meltRate = if (outsideAirTempC > 2.2f) (0.028f + 0.015f * ((outsideAirTempC - 2.2f) / 10f).coerceIn(0f, 1.5f)) else 0.014f
-            wingIceAccum01 = (wingIceAccum01 - meltRate * dtC).coerceIn(0.0f, 1.0f)
+            wingIceAccum01 = (wingIceAccum01 - 0.18f * dtC).coerceIn(0.0f, 1.0f)
+            canopyFrost01 = (canopyFrost01 - 0.28f * dtC).coerceIn(0.0f, 1.0f)
+            pitotIce01 = (pitotIce01 - 0.34f * dtC).coerceIn(0.0f, 1.0f)
+            deIceBootPulse01 = (0.5f + 0.5f * sin(simTimeSec * 5.2f)).coerceIn(0.0f, 1.0f)
+        } else {
+            deIceBootPulse01 = (deIceBootPulse01 - 2.5f * dtC).coerceAtLeast(0.0f)
+            if (inFreezingCloud || inFreezingPrecip) {
+                val cloudIceRate = if (inFreezingCloud) (0.045f * inCloudImmersion01) else 0.0f
+                val precipIceRate = if (inFreezingPrecip) (0.038f * flightPrecipIntensity01 * belowTopsFactor) else 0.0f
+                val accRate = cloudIceRate + precipIceRate
+                wingIceAccum01 = (wingIceAccum01 + accRate * dtC).coerceIn(0.0f, 0.92f)
+                canopyFrost01 = (canopyFrost01 + accRate * 0.72f * dtC).coerceIn(0.0f, 0.85f)
+                pitotIce01 = (pitotIce01 + accRate * 0.85f * dtC).coerceIn(0.0f, 0.90f)
+            } else if (outsideAirTempC > 2.2f || aboveStormCloudDeck01 > 0.75f) {
+                val meltRate = if (outsideAirTempC > 2.2f) (0.028f + 0.015f * ((outsideAirTempC - 2.2f) / 10f).coerceIn(0f, 1.5f)) else 0.014f
+                wingIceAccum01 = (wingIceAccum01 - meltRate * dtC).coerceIn(0.0f, 1.0f)
+                canopyFrost01 = (canopyFrost01 - meltRate * 1.15f * dtC).coerceIn(0.0f, 1.0f)
+                pitotIce01 = (pitotIce01 - meltRate * 1.25f * dtC).coerceIn(0.0f, 1.0f)
+            }
         }
 
         // Crosswind gust turbulence when flying in Storm Gale / Blizzard strictly below cloud tops
@@ -980,9 +997,16 @@ class SenviaFlightSimulatorEngine {
     private val fluidWindScratch = FloatArray(3)
 
     private fun step6DofAerodynamics(dt: Float) {
-        // ISA Troposphere model (0 .. 8,500 m)
+        // ISA Troposphere model (0 .. 8,500 m) coupled to synoptic weather air-mass offset
         val altClamped = posY.coerceIn(0.0f, 8500.0f)
-        val tempK = (288.15f - 0.0065f * altClamped).coerceAtLeast(216.65f)
+        val weatherTempOffsetK = when (weatherPreset) {
+            FlightWeatherPreset.BLIZZARD_STORM -> -15.5f
+            FlightWeatherPreset.LIGHT_SNOW -> -12.0f
+            FlightWeatherPreset.STORM_GALE_LIGHTNING -> -5.5f
+            FlightWeatherPreset.NOAA_SYNC -> if (flightIsSnowing) -12.5f else -3.0f * flightStormGale01
+            else -> 0.0f
+        }
+        val tempK = (288.15f + weatherTempOffsetK - 0.0065f * altClamped).coerceAtLeast(216.65f)
         outsideAirTempC = tempK - 273.15f
         airDensityKgM3 = (1.225f * (tempK / 288.15f).pow(4.25588f)).coerceIn(0.35f, 1.25f)
         val speedOfSound = sqrt(1.4f * 287.05f * tempK)
@@ -1226,7 +1250,10 @@ class SenviaFlightSimulatorEngine {
         val fz = fwdZ * thrustN + lzDir * liftN - uzV * dragN + rightZ * rudderSideForceN
 
         velX += (fx / effMassKg) * dt
-        velY += (fy / effMassKg) * dt
+        val rimeBuffetFy = if (wingIceAccum01 > 0.32f && !wingDeIceEnabled) {
+            sin(simTimeSec * 23f) * (wingIceAccum01 - 0.32f) * 1.4f
+        } else 0f
+        velY += (fy / effMassKg + rimeBuffetFy) * dt
         velZ += (fz / effMassKg) * dt
 
         // Gentle aerodynamic flight-path alignment toward nose when cruising fast so velocity never lags 30° behind attitude
@@ -1848,6 +1875,7 @@ class SenviaFlightSimulatorView(
     private val ejectBtnRect = RectF()
     private val cleanBtnRect = RectF()
     private val streamlineBtnRect = RectF()
+    private val deIceBtnRect = RectF()
     private val fireMissileBtnRect = RectF()
     private val gunBtnRect = RectF()
     private val gunAutoBtnRect = RectF()
@@ -3077,6 +3105,18 @@ class SenviaFlightSimulatorView(
         linePaint.color = 0xBB38BDF8.toInt()
         canvas.drawLine(planeScreen[1 * 4], planeScreen[1 * 4 + 1], planeScreen[2 * 4], planeScreen[2 * 4 + 1], linePaint)
 
+        // Leading-Edge Wing Rime Ice Glaze & Electro-Thermal De-Ice Boot Glow
+        if (engine.wingDeIceEnabled || engine.wingIceAccum01 > 0.06f) {
+            linePaint.strokeWidth = (if (engine.wingDeIceEnabled) 2.8f else 2.2f + engine.wingIceAccum01 * 2.2f) * d
+            linePaint.color = if (engine.wingDeIceEnabled) {
+                lerpArgb(0xFF38BDF8.toInt(), 0xFFF59E0B.toInt(), engine.deIceBootPulse01)
+            } else {
+                Color.argb((120 + engine.wingIceAccum01 * 130f).roundToInt().coerceIn(80, 250), 224, 242, 254)
+            }
+            canvas.drawLine(planeScreen[4 * 4], planeScreen[4 * 4 + 1], planeScreen[8 * 4], planeScreen[8 * 4 + 1], linePaint)
+            canvas.drawLine(planeScreen[5 * 4], planeScreen[5 * 4 + 1], planeScreen[10 * 4], planeScreen[10 * 4 + 1], linePaint)
+        }
+
         // Port wingtip Red (`#EF4444`), Starboard wingtip Green (`#22C55E`), and 1.2 Hz anti-collision White Strobe!
         fillPaint.color = 0xFFEF4444.toInt()
         canvas.drawCircle(planeScreen[8 * 4], planeScreen[8 * 4 + 1], 2.4f * d, fillPaint)
@@ -3305,7 +3345,49 @@ class SenviaFlightSimulatorView(
         val flwL2 = if (anyFlowOn) "FLOW ON" else "FLOW OFF"
         canvas.drawText(flwL1, streamlineBtnRect.centerX() - smallPaint.measureText(flwL1) * 0.5f, streamlineBtnRect.centerY() - 2.5f * d, smallPaint)
         canvas.drawText(flwL2, streamlineBtnRect.centerX() - smallPaint.measureText(flwL2) * 0.5f, streamlineBtnRect.centerY() + 9.5f * d, smallPaint)
+
+        // Direct 1-Tap Cockpit Wing De-Icer Button stacked cleanly below EJECT (zero overlap with GYRO label!)
+        val deTop = cleanBtnRect.bottom + 62f * d
+        deIceBtnRect.set(cleanBtnRect.left, deTop, cleanBtnRect.right, deTop + sqSize)
+        val icePctHud = (engine.wingIceAccum01 * 100f).roundToInt()
+        val iceAlert = engine.wingIceAccum01 > 0.08f && !engine.wingDeIceEnabled
+        fillPaint.color = when {
+            engine.wingDeIceEnabled -> 0xEE59320C.toInt()
+            iceAlert -> 0xEE11405C.toInt()
+            else -> 0xD80A1F28.toInt()
+        }
+        canvas.drawRoundRect(deIceBtnRect, 4f * d, 4f * d, fillPaint)
+        linePaint.color = when {
+            engine.wingDeIceEnabled -> lerpArgb(0xFF38BDF8.toInt(), 0xFFF59E0B.toInt(), engine.deIceBootPulse01)
+            iceAlert -> 0xFFFACC15.toInt()
+            else -> SenviaUiChrome.BORDER_TEAL
+        }
+        linePaint.strokeWidth = (if (engine.wingDeIceEnabled || iceAlert) 2.0f else 1.4f) * d
+        canvas.drawRoundRect(deIceBtnRect, 4f * d, 4f * d, linePaint)
+        smallPaint.color = when {
+            engine.wingDeIceEnabled -> 0xFFFDE047.toInt()
+            iceAlert -> 0xFFBAE6FD.toInt()
+            else -> 0xFFE2F8FB.toInt()
+        }
+        val deL1 = if (engine.wingDeIceEnabled) "🔥" else "❄"
+        val deL2 = if (iceAlert) "ICE $icePctHud%" else "DE-ICE"
+        canvas.drawText(deL1, deIceBtnRect.centerX() - smallPaint.measureText(deL1) * 0.5f, deIceBtnRect.centerY() - 2.5f * d, smallPaint)
+        canvas.drawText(deL2, deIceBtnRect.centerX() - smallPaint.measureText(deL2) * 0.5f, deIceBtnRect.centerY() + 9.5f * d, smallPaint)
         smallPaint.textSize = prevSmallSz
+
+        // Subtle peripheral canopy frost glaze & active warm defroster rim tint
+        if (engine.canopyFrost01 > 0.04f) {
+            val frostA = (engine.canopyFrost01 * 135f).roundToInt().coerceIn(8, 145)
+            val rimCol = if (engine.wingDeIceEnabled) Color.argb((frostA * 0.65f).roundToInt(), 251, 191, 36) else Color.argb(frostA, 224, 242, 254)
+            fillPaint.shader = RadialGradient(
+                w * 0.5f, h * 0.5f, max(w, h) * 0.62f,
+                intArrayOf(0x00E0F2FE, 0x00E0F2FE, rimCol),
+                floatArrayOf(0f, 0.64f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(0f, 0f, w, h, fillPaint)
+            fillPaint.shader = null
+        }
 
         // Always-visible HUD Horizon, Telemetry Card, Compass Gimbal & Tactical Map (only floating world labels toggle in Clean View)
         run {
@@ -3353,7 +3435,7 @@ class SenviaFlightSimulatorView(
             val clkMin = ((engine.localClockHours - engine.localClockHours.toInt()) * 60f).toInt().coerceIn(0, 59)
 
             val isWideHud = w >= 540f * d
-            hudBoxRect.set(8f * d, 8f * d, min(w - 178f * d, 326f * d), 66f * d)
+            hudBoxRect.set(8f * d, 8f * d, min(w - 178f * d, 358f * d), 66f * d)
             fillPaint.color = 0xC605131A.toInt()
             canvas.drawRoundRect(hudBoxRect, 10f * d, 10f * d, fillPaint)
             linePaint.color = SenviaUiChrome.BORDER_TEAL
@@ -3389,13 +3471,19 @@ class SenviaFlightSimulatorView(
             com.senvia.workspace.ui.SenviaHudText.drawFitted(canvas, row1, hudBoxRect.left + 8f * d, hudBoxRect.top + 16.5f * d, hudPaint, hudBoxRect.width() - 16f * d)
 
             smallPaint.color = SenviaUiChrome.PRIMARY_CYAN
+            val iceTag = when {
+                engine.wingDeIceEnabled -> " • 🔥DE-ICE"
+                engine.wingIceAccum01 > 0.08f -> " • ❄${(engine.wingIceAccum01 * 100f).roundToInt()}%"
+                else -> ""
+            }
             val row2 = String.format(
                 Locale.US,
-                "%s • %02d:%02d (%s)",
+                "%s • %02d:%02d • %+.0f°C%s",
                 engine.cloudStratumStatusLabel(),
                 clkHr,
                 clkMin,
-                if (engine.starVisibility01 > 0.45f) "★ NIGHT" else if (engine.sunElevationDeg < 6f) "DUSK" else "DAY",
+                engine.outsideAirTempC,
+                iceTag,
             )
             com.senvia.workspace.ui.SenviaHudText.drawFitted(canvas, row2, hudBoxRect.left + 8f * d, hudBoxRect.top + 33f * d, smallPaint, hudBoxRect.width() - 16f * d)
 
@@ -3698,6 +3786,13 @@ class SenviaFlightSimulatorView(
                     engine.showAirfoilStreamlines = nextOn
                     if (!nextOn) engine.showFluidStreamlines = false
                     SenviaSimulatorConfig.setFlightStreamlines(context, nextOn)
+                    onControlsChanged?.invoke()
+                    invalidate()
+                    return true
+                }
+                if (!deIceBtnRect.isEmpty && deIceBtnRect.contains(x, y)) {
+                    this.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    engine.toggleWingDeIce()
                     onControlsChanged?.invoke()
                     invalidate()
                     return true
@@ -4179,6 +4274,16 @@ class SenviaFlightSimulatorPanel(
             engine.flapsDeployed = !engine.flapsDeployed
             rebuildControlStrip()
         })
+        val deIceLabel = when {
+            engine.wingDeIceEnabled -> "🔥 De-Ice"
+            engine.wingIceAccum01 > 0.08f -> "❄ Ice ${(engine.wingIceAccum01 * 100f).roundToInt()}%"
+            else -> "❄ De-Ice"
+        }
+        r1.addView(flexChip(deIceLabel, engine.wingDeIceEnabled, 0xFF38BDF8.toInt()) {
+            engine.toggleWingDeIce()
+            rebuildControlStrip()
+            flightView.invalidate()
+        })
         r1.addView(flexChip(if (engine.cleanViewMode) "✦ Clean" else "✦ Labels", engine.cleanViewMode, SenviaUiChrome.ACCENT_GOLD) {
             engine.cleanViewMode = !engine.cleanViewMode
             rebuildControlStrip()
@@ -4319,7 +4424,7 @@ class SenviaFlightSimulatorPanel(
         for (i in 0 until r1.childCount) r1Children.add(r1.getChildAt(i))
         r1.removeAllViews()
         for (i in r1Children.indices) {
-            if (i < 3) r1.addView(r1Children[i]) else r2.addView(r1Children[i])
+            if (i < 4) r1.addView(r1Children[i]) else r2.addView(r1Children[i])
         }
         r2.addView(toolboxBtn)
         controlsHost.addView(r1)
@@ -4332,9 +4437,11 @@ class SenviaFlightSimulatorPanel(
         val aoaDeg = engine.angleOfAttackRad * (180.0f / PI.toFloat())
         readoutTv.text = String.format(
             Locale.US,
-            "%s [%s] • NS |u|=%.1fm/s T=%+.1f°C P=%.1fkPa ρc=%.2fg/m³ Δρ=%+.3f • CL=%.2f (AoA %+.1f°) • Lock=%s • Fox-2=%d • WPT %d/%d",
+            "%s [%s] • OAT %+.0f°C %s • NS |u|=%.1fm/s T=%+.1f°C P=%.1fkPa ρc=%.2fg/m³ Δρ=%+.3f • CL=%.2f (AoA %+.1f°) • Lock=%s • Fox-2=%d • WPT %d/%d",
             df.playerAirframe.shortCode,
             df.activeStrategy.shortLabel,
+            engine.outsideAirTempC,
+            if (engine.wingDeIceEnabled) "DE-ICE" else "ICE ${(engine.wingIceAccum01 * 100f).roundToInt()}%",
             fs.localFluidSpeedMps,
             fs.localFluidTempC,
             fs.localFluidPressureKpa,

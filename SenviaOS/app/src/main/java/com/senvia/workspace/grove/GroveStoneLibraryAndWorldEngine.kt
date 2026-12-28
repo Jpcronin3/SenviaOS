@@ -119,7 +119,19 @@ object GroveSceneDepthBuffer {
  * stone masonry, and nearby animals with smooth inverse-square warm amber radiance!
  */
 object StewardLanternLighting {
+    enum class LanternState {
+        UNLIT_STANDBY,
+        LIT_STEADY,
+        LOW_FUEL_FLICKER,
+        EMPTY_NEEDS_FUEL,
+    }
+
+    const val FUEL_BURN_PER_SEC: Float = 1.0f / 360.0f // ~6 minutes continuous botanical oil burn
+    const val LOW_FUEL_THRESHOLD01: Float = 0.18f
+
     @Volatile var lanternEnabled: Boolean = false
+    @Volatile var state: LanternState = LanternState.UNLIT_STANDBY
+    @Volatile var fuelLevel01: Float = 0.85f
     @Volatile var worldX: Float = 18.0f
     @Volatile var worldY: Float = 1.15f
     @Volatile var worldZ: Float = 18.0f
@@ -136,6 +148,70 @@ object StewardLanternLighting {
     val wispB = FloatArray(5)
     val wispGain = FloatArray(5)
 
+    fun refillFuel(target01: Float = 1.0f) {
+        fuelLevel01 = max(fuelLevel01, target01.coerceIn(0f, 1f))
+        if (!lanternEnabled && state == LanternState.EMPTY_NEEDS_FUEL && fuelLevel01 > 0.001f) {
+            state = LanternState.UNLIT_STANDBY
+        }
+    }
+
+    fun stepFuelAndSyncState(
+        steward: StewardTraversalState,
+        hasEquippedLantern: Boolean,
+        dtSec: Float,
+        simTimeSec: Float,
+    ) {
+        if (!hasEquippedLantern || !steward.lanternLit) {
+            lanternEnabled = false
+            state = if (fuelLevel01 <= 0.001f) LanternState.EMPTY_NEEDS_FUEL else LanternState.UNLIT_STANDBY
+            flickerGain = 0f
+            updateFromSteward(steward, simTimeSec)
+            return
+        }
+        if (dtSec > 0f) {
+            fuelLevel01 = (fuelLevel01 - dtSec * FUEL_BURN_PER_SEC).coerceAtLeast(0f)
+        }
+        if (fuelLevel01 <= 0.001f) {
+            fuelLevel01 = 0f
+            steward.lanternLit = false
+            lanternEnabled = false
+            state = LanternState.EMPTY_NEEDS_FUEL
+            flickerGain = 0f
+        } else if (fuelLevel01 <= LOW_FUEL_THRESHOLD01) {
+            lanternEnabled = true
+            state = LanternState.LOW_FUEL_FLICKER
+        } else {
+            lanternEnabled = true
+            state = LanternState.LIT_STEADY
+        }
+        updateFromSteward(steward, simTimeSec)
+    }
+
+    fun chipLabel(): String {
+        val pct = (fuelLevel01 * 100f).roundToInt().coerceIn(0, 100)
+        return when (state) {
+            LanternState.LIT_STEADY -> "🏮 Lit ${pct}%"
+            LanternState.LOW_FUEL_FLICKER -> "🏮 Low ${pct}%"
+            LanternState.EMPTY_NEEDS_FUEL -> "🏮 Empty (Refill)"
+            LanternState.UNLIT_STANDBY -> "🏮 Off ${pct}%"
+        }
+    }
+
+    fun toggleOrRefillFromUi(sim: SanctuaryGroveSimulation): String {
+        // Explicit user toggle equips the Steward's traveling brass lantern so UI & 3D state NEVER diverge.
+        SanctuaryStewardshipQuestEngine.hasBrassLantern = true
+        if (fuelLevel01 <= 0.005f || state == LanternState.EMPTY_NEEDS_FUEL) {
+            refillFuel(1.0f)
+            sim.steward.lanternLit = true
+            stepFuelAndSyncState(sim.steward, hasEquippedLantern = true, dtSec = 0f, simTimeSec = sim.solver.simTimeSec)
+            return "🏮 Refilled lantern oil (100%) & lit"
+        }
+        val nextLit = !lanternEnabled
+        sim.steward.lanternLit = nextLit
+        stepFuelAndSyncState(sim.steward, hasEquippedLantern = true, dtSec = 0f, simTimeSec = sim.solver.simTimeSec)
+        return chipLabel()
+    }
+
     fun updateFromSteward(steward: StewardTraversalState, simTimeSec: Float) {
         val fwdX = cos(steward.headingRad)
         val fwdZ = sin(steward.headingRad)
@@ -144,7 +220,14 @@ object StewardLanternLighting {
         worldX = steward.x + rightX * 0.25f + fwdX * 0.22f
         worldY = steward.y + 1.06f
         worldZ = steward.z + rightZ * 0.25f + fwdZ * 0.22f
-        flickerGain = 0.92f + 0.08f * sin(simTimeSec * 8.4f) + 0.04f * cos(simTimeSec * 13.7f)
+        flickerGain = when {
+            !lanternEnabled -> 0f
+            state == LanternState.LOW_FUEL_FLICKER -> {
+                val lowFrac = (fuelLevel01 / LOW_FUEL_THRESHOLD01).coerceIn(0f, 1f)
+                (0.52f + 0.48f * lowFrac) * (0.76f + 0.24f * sin(simTimeSec * 17.5f) * cos(simTimeSec * 23.1f))
+            }
+            else -> 0.94f + 0.06f * sin(simTimeSec * 8.4f) + 0.03f * cos(simTimeSec * 13.7f)
+        }
     }
 
     fun updateWispLights(entities: List<KeystoneEntityState>, simTimeSec: Float) {

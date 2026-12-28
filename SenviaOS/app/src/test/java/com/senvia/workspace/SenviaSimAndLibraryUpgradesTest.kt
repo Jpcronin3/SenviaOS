@@ -1,12 +1,27 @@
 package com.senvia.workspace
 
+import com.senvia.workspace.audio.EngineEarMastersWalkthrough
+import com.senvia.workspace.audio.EngineEarMidiEngine
+import com.senvia.workspace.audio.SenviaMidiCodec
+import com.senvia.workspace.audio.SynthVoiceDspState
+import com.senvia.workspace.audio.primeVoiceWaveguide
+import com.senvia.workspace.audio.renderSynthPresetSample
 import com.senvia.workspace.grove.GroveCanonicalLibraryExpansion
 import com.senvia.workspace.grove.GroveFirstPrinciplesEncyclopedia
+import com.senvia.workspace.cad.CadSketchProcessMode
+import com.senvia.workspace.cad.SenviaCadSketchAndLatheStudio
+import com.senvia.workspace.grove.GroveDewAndTopographicRainEngine
+import com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine
+import com.senvia.workspace.grove.StewardLanternLighting
+import com.senvia.workspace.grove.StewardTraversalState
 import com.senvia.workspace.render.SenviaAtmospherePalette
 import com.senvia.workspace.render.SenviaFrustum3D
 import com.senvia.workspace.sims.IssDockingMissionPhase
 import com.senvia.workspace.sims.OrbitalIssSpaceEngine
+import com.senvia.workspace.sims.SenviaFlightSimulatorEngine
 import com.senvia.workspace.sims.ShuttleReentryPhase
+import com.senvia.workspace.sims.SimLodPreset
+import com.senvia.workspace.sims.SimPredictorMode
 import com.senvia.workspace.sims.SpaceSimMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -320,9 +335,491 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Unified launcher script must exist", java.io.File(repoRoot, "linux/build_linux_distros.sh").isFile)
         assertTrue("Unified ISO/ZIP builder must exist", java.io.File(repoRoot, "linux/os_builder/build_all_isos_and_zip.py").isFile)
         val manifest = java.io.File(repoRoot, "linux/os_builder/senvia_os_manifest.json").readText(Charsets.UTF_8)
-        assertTrue("Manifest must target version 1.8.1", manifest.contains("\"version\": \"1.8.1\""))
+        assertTrue("Manifest must target version 1.8.2", manifest.contains("\"version\": \"1.8.2\""))
         for (tid in listOf("rpi-arm64", "macmini-lts-x64", "x86_64-l64-601", "x86-lhpup-503")) {
             assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
+        }
+    }
+
+    @Test
+    fun clusterMeshCidrGuardSignatureAndWeightedShardPlan() {
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("127.0.0.1:8105"))
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("192.168.1.42:8105"))
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("10.0.0.8:8105"))
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("172.16.4.9:8105"))
+        assertFalse(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("8.8.8.8:8105"))
+        assertFalse(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("172.32.0.1:8105"))
+
+        val sig = com.senvia.workspace.net.SenviaClusterMeshEngine.computeEdgeV1Sig("senvia-edge-lan-v175", "GET:/api/cluster/node")
+        assertEquals(64, sig.length)
+
+        val mix = listOf(
+            com.senvia.workspace.net.ClusterNodeInfo("macmini", "192.168.1.10:8105", "macmini-lts-x64", "x86_64", 4, 6144, 0.2f, 2f, true, "http://192.168.1.10:8080/v1", false),
+            com.senvia.workspace.net.ClusterNodeInfo("rpi5", "192.168.1.11:8105", "rpi-arm64", "aarch64", 4, 3072, 0.4f, 4f, false, "", true),
+            com.senvia.workspace.net.ClusterNodeInfo("l64", "192.168.1.12:8105", "x86_64-l64-601", "x86_64", 8, 8192, 0.3f, 3f, true, "http://192.168.1.12:8080/v1", false),
+            com.senvia.workspace.net.ClusterNodeInfo("lhp503", "192.168.1.13:8105", "x86-lhpup-503", "i686", 2, 1024, 0.7f, 8f, false, "", false),
+        )
+        val plan9 = com.senvia.workspace.net.SenviaClusterMeshEngine.planWeightedShards(mix, 9)
+        assertEquals(9, plan9.sumOf { it.shardIndices.size })
+        val plan32 = com.senvia.workspace.net.SenviaClusterMeshEngine.planWeightedShards(mix, 32)
+        assertEquals(32, plan32.sumOf { it.shardIndices.size })
+        val l64Count = plan32.first { it.node.nodeId == "l64" }.shardIndices.size
+        val legacyCount = plan32.first { it.node.nodeId == "lhp503" }.shardIndices.size
+        assertTrue("Stronger x86_64 node must receive more shards than legacy i686 ($l64Count vs $legacyCount)", l64Count > legacyCount)
+    }
+
+    @Test
+    fun midiDspCleanHeadroomWalkthroughAndMultiTrackRegisterSplit() {
+        // 1) Masters of Music & 6-stage basic song walkthrough invariants
+        assertEquals(5, EngineEarMastersWalkthrough.MASTERS_OF_MUSIC_STUDY.size)
+        assertEquals(6, EngineEarMastersWalkthrough.WALKTHROUGH_STEPS.size)
+        for (st in 0..5) {
+            val msg = EngineEarMastersWalkthrough.applyWalkthroughStage(st, context = null, startPlayback = false)
+            assertTrue("Walkthrough stage $st message should be non-blank", msg.isNotBlank())
+        }
+        assertEquals(0.0f, EngineEarMidiEngine.driveAmount, 1e-4f)
+        assertEquals(0.0f, EngineEarMidiEngine.phaserAmount, 1e-4f)
+        assertEquals(0.0f, EngineEarMidiEngine.flangerAmount, 1e-4f)
+        assertEquals(EngineEarMidiEngine.SynthChordVoicing.OPEN_FIFTH, EngineEarMidiEngine.synthLayerVoicing[1])
+        val bassNotes = EngineEarMidiEngine.synthLayerNotes[0].filter { it >= 12 }
+        val keyNotes = EngineEarMidiEngine.synthLayerNotes[1].filter { it >= 12 }
+        val leadNotes = EngineEarMidiEngine.synthLayerNotes[2].filter { it >= 12 }
+        assertTrue("Bass register must stay <= 48 (got $bassNotes)", bassNotes.isNotEmpty() && bassNotes.all { it <= 48 })
+        assertTrue("Keys register must stay in 50..67 (got $keyNotes)", keyNotes.isNotEmpty() && keyNotes.all { it in 50..67 })
+        assertTrue("Lead register must stay >= 69 (got $leadNotes)", leadNotes.isNotEmpty() && leadNotes.all { it >= 69 })
+        // Verify no intra-track overlapping step gates on Stage 5
+        for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+            for (p in 0 until EngineEarMidiEngine.NUM_PAGES) {
+                val pOff = p * EngineEarMidiEngine.STEPS_PER_PAGE
+                var busyUntil = -1
+                for (s in 0 until EngineEarMidiEngine.STEPS_PER_PAGE) {
+                    val g = pOff + s
+                    if (EngineEarMidiEngine.synthLayerNotes[l][g] >= 12) {
+                        assertTrue("Layer $l page $p step $s overlaps prior note ending at $busyUntil", s >= busyUntil)
+                        busyUntil = s + EngineEarMidiEngine.synthLayerStepGates[l][g]
+                    }
+                }
+            }
+        }
+        // Verify step-edit tie trimming prevents future overlaps
+        EngineEarMidiEngine.activeSynthLayer = 0
+        EngineEarMidiEngine.setSynthStepNote(0, 36, 4)
+        EngineEarMidiEngine.setSynthStepNote(2, 43, 2)
+        assertEquals("Upstream gate must trim to 2 when note placed at step 2", 2, EngineEarMidiEngine.synthLayerStepGates[0][0])
+        assertEquals("Step 3 covered by step 2 hold must stay cleared", -1, EngineEarMidiEngine.synthLayerNotes[0][3])
+        // Reset back to clean quiet slate
+        EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)
+
+        // 2) Render continuous-phase presets with zero NaN/Inf and bounded amplitude
+        val presetsToAudit = listOf(
+            EngineEarMidiEngine.InstrumentPreset.KOSHI_BELL,
+            EngineEarMidiEngine.InstrumentPreset.CRYSTAL_BELL,
+            EngineEarMidiEngine.InstrumentPreset.DRAWBAR_ORGAN,
+            EngineEarMidiEngine.InstrumentPreset.PLUCK_HARP,
+            EngineEarMidiEngine.InstrumentPreset.GRAND_PIANO,
+            EngineEarMidiEngine.InstrumentPreset.TINE_EPIANO,
+            EngineEarMidiEngine.InstrumentPreset.DEEP_SUB_BASS,
+        )
+        with(EngineEarMidiEngine) {
+            for (preset in presetsToAudit) {
+                val st = SynthVoiceDspState()
+                primeVoiceWaveguide(st, 261.63, 0.5f, preset)
+                var maxAbs = 0f
+                for (i in 0 until 2048) {
+                    val s = renderSynthPresetSample(
+                        st = st,
+                        inst = preset,
+                        voicing = EngineEarMidiEngine.SynthChordVoicing.MONO,
+                        midiNote = 60,
+                        gateOn = i < 1200,
+                        fx = 0.5f,
+                        fy = 0.5f,
+                        bypassFormant = false,
+                        noise = 0f,
+                        svf1 = 0.08f,
+                        svf2 = 0.22f,
+                        svf3 = 0.36f,
+                        qDamp = 0.095f,
+                    )
+                    assertTrue("Preset ${preset.name} produced non-finite sample", s.isFinite())
+                    val a = kotlin.math.abs(s)
+                    if (a > maxAbs) maxAbs = a
+                }
+                assertTrue("Preset ${preset.name} exceeded safe peak bound ($maxAbs)", maxAbs < 2.0f)
+            }
+        }
+
+        // 3) Synthetic 3-MTrk SMF Type-1 file where all 3 tracks share channel 0 -> must register-split to L0/L1/L2!
+        fun makeSingleCh0Track(midiNote: Int, program: Int): ByteArray {
+            val out = java.io.ByteArrayOutputStream()
+            out.write(byteArrayOf(0x00, 0xC0.toByte(), program.toByte())) // Program change ch 0
+            out.write(byteArrayOf(0x00, 0x90.toByte(), midiNote.toByte(), 96)) // Note On @ tick 0
+            out.write(byteArrayOf(0x83.toByte(), 0x60, 0x80.toByte(), midiNote.toByte(), 0)) // Note Off @ tick 480 (1 beat)
+            out.write(byteArrayOf(0x00, 0xFF.toByte(), 0x2F, 0x00)) // End of track
+            val body = out.toByteArray()
+            val len = body.size
+            val trk = java.io.ByteArrayOutputStream(8 + len)
+            trk.write("MTrk".toByteArray(Charsets.US_ASCII))
+            trk.write(byteArrayOf(((len ushr 24) and 0xFF).toByte(), ((len ushr 16) and 0xFF).toByte(), ((len ushr 8) and 0xFF).toByte(), (len and 0xFF).toByte()))
+            trk.write(body)
+            return trk.toByteArray()
+        }
+        val smfOut = java.io.ByteArrayOutputStream()
+        smfOut.write("MThd".toByteArray(Charsets.US_ASCII))
+        smfOut.write(byteArrayOf(0, 0, 0, 6, 0, 1, 0, 3, 0x01, 0xE0.toByte())) // Type 1, 3 tracks, 480 PPQ
+        smfOut.write(makeSingleCh0Track(76, 0))  // High melody placed FIRST in file
+        smfOut.write(makeSingleCh0Track(36, 38)) // Bass placed SECOND
+        smfOut.write(makeSingleCh0Track(60, 4))  // Mid chords placed THIRD
+        val decoded = SenviaMidiCodec.decode(smfOut.toByteArray())
+        assertTrue("SMF Type-1 3-track file must decode", decoded != null)
+        assertEquals("Lowest pitch stream must route to V1 BASS (Layer 0)", 36, decoded!!.synthLayerNotes[0][0])
+        assertEquals("Middle pitch stream must route to V2 KEYS (Layer 1)", 60, decoded.synthLayerNotes[1][0])
+        assertEquals("Highest pitch stream must route to V3 LEAD (Layer 2)", 76, decoded.synthLayerNotes[2][0])
+    }
+
+    @Test
+    fun flightSimDeIcerCoolsInBlizzardAccumulatesAndShedsWingIce() {
+        val eng = SenviaFlightSimulatorEngine()
+        eng.resetFlightScenario("CLIMB_THROUGH_CLOUDS")
+        eng.weatherPreset = SenviaFlightSimulatorEngine.FlightWeatherPreset.BLIZZARD_STORM
+        assertFalse("Wing de-icer must default OFF", eng.wingDeIceEnabled)
+
+        repeat(45) {
+            Thread.sleep(22L)
+            eng.stepFrame(SimLodPreset.LOD_MEDIUM, SimPredictorMode.LOCKED_EVERY_FRAME)
+        }
+        assertTrue("Blizzard air mass must drop OAT below freezing (got ${eng.outsideAirTempC})", eng.outsideAirTempC < 0f)
+        val peakIce = eng.wingIceAccum01
+        assertTrue("Freezing blizzard must accumulate wing ice (got $peakIce)", peakIce > 0.003f)
+        assertTrue("Freezing blizzard must accumulate canopy frost (got ${eng.canopyFrost01})", eng.canopyFrost01 > 0f)
+
+        val enabled = eng.toggleWingDeIce()
+        assertTrue("toggleWingDeIce must enable de-icer", enabled && eng.wingDeIceEnabled)
+        repeat(25) {
+            Thread.sleep(22L)
+            eng.stepFrame(SimLodPreset.LOD_MEDIUM, SimPredictorMode.LOCKED_EVERY_FRAME)
+        }
+        assertTrue("Active de-icer must reduce wing ice (before=$peakIce after=${eng.wingIceAccum01})", eng.wingIceAccum01 < peakIce)
+        assertTrue("Active de-icer boot pulse must remain in [0, 1]", eng.deIceBootPulse01 in 0f..1f)
+    }
+
+    @Test
+    fun lanternFuelStateMachineAndDewAspectAxesStayConsistent() {
+        val st = StewardTraversalState()
+        val prevEquipped = SanctuaryStewardshipQuestEngine.hasBrassLantern
+        try {
+            // 1) Turning on without alcove pickup must NOT disagree with state (stepFuelAndSyncState keeps UNLIT_STANDBY)
+            SanctuaryStewardshipQuestEngine.hasBrassLantern = false
+            st.lanternLit = true
+            StewardLanternLighting.refillFuel(0.85f)
+            StewardLanternLighting.stepFuelAndSyncState(st, hasEquippedLantern = false, dtSec = 0f, simTimeSec = 1f)
+            assertFalse("Un-equipped lantern must stay off", StewardLanternLighting.lanternEnabled)
+            assertEquals(StewardLanternLighting.LanternState.UNLIT_STANDBY, StewardLanternLighting.state)
+            assertTrue("Chip label must match unlit state", StewardLanternLighting.chipLabel().startsWith("🏮 Off"))
+
+            // 2) Equipped lit lantern burns fuel -> enters LOW_FUEL_FLICKER -> extinguishes cleanly at EMPTY_NEEDS_FUEL
+            SanctuaryStewardshipQuestEngine.hasBrassLantern = true
+            st.lanternLit = true
+            StewardLanternLighting.fuelLevel01 = 0.50f
+            StewardLanternLighting.stepFuelAndSyncState(st, hasEquippedLantern = true, dtSec = 10f, simTimeSec = 2f)
+            assertTrue("Lit lantern with fuel must be enabled", StewardLanternLighting.lanternEnabled)
+            assertEquals(StewardLanternLighting.LanternState.LIT_STEADY, StewardLanternLighting.state)
+            assertTrue("Fuel must decrease while lit", StewardLanternLighting.fuelLevel01 < 0.50f)
+
+            StewardLanternLighting.fuelLevel01 = 0.10f
+            StewardLanternLighting.stepFuelAndSyncState(st, hasEquippedLantern = true, dtSec = 0.1f, simTimeSec = 3f)
+            assertEquals(StewardLanternLighting.LanternState.LOW_FUEL_FLICKER, StewardLanternLighting.state)
+            assertTrue("Low fuel label must say Low", StewardLanternLighting.chipLabel().startsWith("🏮 Low"))
+
+            StewardLanternLighting.stepFuelAndSyncState(st, hasEquippedLantern = true, dtSec = 60f, simTimeSec = 4f)
+            assertFalse("Empty lantern must extinguish", StewardLanternLighting.lanternEnabled)
+            assertFalse("Steward flag must sync off when fuel empty", st.lanternLit)
+            assertEquals(StewardLanternLighting.LanternState.EMPTY_NEEDS_FUEL, StewardLanternLighting.state)
+            assertTrue("Empty chip must invite refill", StewardLanternLighting.chipLabel().contains("Refill"))
+
+            StewardLanternLighting.refillFuel(1.0f)
+            assertEquals(1.0f, StewardLanternLighting.fuelLevel01, 1e-4f)
+            assertEquals(StewardLanternLighting.LanternState.UNLIT_STANDBY, StewardLanternLighting.state)
+        } finally {
+            SanctuaryStewardshipQuestEngine.hasBrassLantern = prevEquipped
+            StewardLanternLighting.fuelLevel01 = 0.85f
+            StewardLanternLighting.lanternEnabled = false
+            StewardLanternLighting.state = StewardLanternLighting.LanternState.UNLIT_STANDBY
+        }
+
+        // 3) Small dew drops are circular; larger dew drops elongate smoothly into vertical ovals
+        val smallAxes = FloatArray(2)
+        val largeAxes = FloatArray(2)
+        GroveDewAndTopographicRainEngine.dewAspectAxes(0.25f, 10f, smallAxes)
+        GroveDewAndTopographicRainEngine.dewAspectAxes(1.15f, 10f, largeAxes)
+        assertEquals("Small droplet must be circular rx==ry", smallAxes[0], smallAxes[1], 1e-4f)
+        assertTrue("Larger droplet must elongate into an oval (ry > rx)", largeAxes[1] > largeAxes[0] * 1.2f)
+    }
+
+    @Test
+    fun cadSketchStudioBuildsLatheExtrudeAndSweptTubeMeshes() {
+        val vesselProfile = listOf(
+            0.0f to -0.8f,
+            0.28f to -0.78f,
+            0.18f to -0.5f,
+            0.46f to 0.0f,
+            0.24f to 0.55f,
+            0.34f to 0.78f,
+            0.0f to 0.78f,
+        )
+        val lathe = SenviaCadSketchAndLatheStudio.buildLatheMesh("Test_Vessel", vesselProfile, radialSegments = 24, smoothIterations = 1)
+        assertTrue("Lathe mesh must have >100 tris (got ${lathe.triangleCount})", lathe.triangleCount > 100)
+        assertTrue("Lathe vertices must be finite", lathe.verticesXYZ.all { it.isFinite() })
+
+        // Concave L-shape contour checks ear-clipping triangulation
+        val lShape = listOf(
+            -0.6f to -0.6f,
+            0.6f to -0.6f,
+            0.6f to -0.1f,
+            -0.1f to -0.1f,
+            -0.1f to 0.6f,
+            -0.6f to 0.6f,
+        )
+        val extruded = SenviaCadSketchAndLatheStudio.buildExtrudedContourMesh("Test_L_Bracket", lShape, depthNorm = 0.25f, bevelNorm = 0.03f)
+        assertTrue("Extruded contour must have >=40 tris (got ${extruded.triangleCount})", extruded.triangleCount >= 40)
+
+        val arch = listOf(
+            -0.5f to 0.0f,
+            -0.35f to 0.5f,
+            0.0f to 0.7f,
+            0.35f to 0.5f,
+            0.5f to 0.0f,
+        )
+        val tube = SenviaCadSketchAndLatheStudio.buildSweptTubeMesh("Test_Handle", arch, tubeRadiusNorm = 0.05f, ringSides = 12, smoothIterations = 1)
+        assertTrue("Swept tube must have >=120 tris (got ${tube.triangleCount})", tube.triangleCount >= 120)
+        val viaDispatch = SenviaCadSketchAndLatheStudio.buildSketchLayerMesh(
+            "Dispatch_Test",
+            CadSketchProcessMode.TUBE_PATH_SWEEP,
+            arch,
+            smoothIterations = 1,
+            normalize = true,
+        )
+        assertEquals(tube.triangleCount, viaDispatch.triangleCount)
+    }
+
+    @Test
+    fun multibandFrequencyLimiterLimitsHeavyBassWhilePreservingMid() {
+        val bassState = com.senvia.workspace.audio.MultibandFrequencyLimiterState()
+        var bassMaxAbs = 0f
+        for (i in 0 until 8820) { // 200ms @ 44.1kHz
+            val x = (1.2 * kotlin.math.sin(2.0 * kotlin.math.PI * 65.0 * i / 44100.0)).toFloat()
+            val y = com.senvia.workspace.audio.stepMultibandFrequencyLimiter(bassState, x, 0.52f, 44100)
+            if (i > 4410) {
+                val ay = kotlin.math.abs(y)
+                if (ay > bassMaxAbs) bassMaxAbs = ay
+            }
+        }
+        assertTrue("Heavy 65 Hz bass must be limited below 0.31f (got $bassMaxAbs)", bassMaxAbs < 0.31f)
+        assertTrue("Low-band GR dB must engage > 2 dB (got ${bassState.lowGrDb})", bassState.lowGrDb > 2.0f)
+
+        val midState = com.senvia.workspace.audio.MultibandFrequencyLimiterState()
+        var midMaxAbs = 0f
+        for (i in 0 until 4410) {
+            val x = (0.25 * kotlin.math.sin(2.0 * kotlin.math.PI * 1200.0 * i / 44100.0)).toFloat()
+            val y = com.senvia.workspace.audio.stepMultibandFrequencyLimiter(midState, x, 0.52f, 44100)
+            if (i > 1000) {
+                val ay = kotlin.math.abs(y)
+                if (ay > midMaxAbs) midMaxAbs = ay
+            }
+        }
+        assertTrue("Clean 1.2 kHz mid must stay uncrushed (midGrDb=${midState.midGrDb}, peak=$midMaxAbs)", midState.midGrDb < 0.2f && midMaxAbs > 0.18f)
+    }
+
+    @Test
+    fun cadMastersDigitizerAndTextureSuiteWorkPureKotlin() {
+        // 1) CAD Masters 6-stage walkthrough builds valid meshes
+        assertEquals(6, com.senvia.workspace.cad.SenviaCadMastersAndViewpoints.STAGES.size)
+        for (st in com.senvia.workspace.cad.SenviaCadMastersAndViewpoints.STAGES) {
+            val m = st.buildMesh()
+            assertTrue("${st.masterTitle} must have triangles", m.triangleCount >= 12)
+            assertTrue("${st.masterTitle} verts must be finite", m.verticesXYZ.all { it.isFinite() })
+        }
+
+        // 2) Geometric digitizer: RDP simplification, circle recognition, contour trace & bas-relief
+        val linePts = (0..10).map { it * 0.1f to 0.2f }
+        val rdpLine = com.senvia.workspace.cad.CadGeometricDigitizer.simplifyRdp(linePts, 0.01f)
+        assertEquals(2, rdpLine.size)
+
+        val circlePts = (0..24).map { k ->
+            val a = (k * 2.0 * kotlin.math.PI / 24.0).toFloat()
+            (0.5f + kotlin.math.cos(a) * 0.3f) to (0.5f + kotlin.math.sin(a) * 0.3f)
+        }
+        val rec = com.senvia.workspace.cad.CadGeometricDigitizer.recognizeAndRegularizePrimitive(circlePts)
+        assertEquals("CIRCLE", rec.primitiveKind)
+
+        val doc = com.senvia.workspace.cad.CadArtStudioDocument(size = 64)
+        doc.generateProceduralTexture(com.senvia.workspace.cad.CadTexGenPreset.CEDAR_WOOD)
+        doc.applyFilter(com.senvia.workspace.cad.CadImageFilterKind.EMBOSS_NORMAL)
+        val relief = com.senvia.workspace.cad.CadGeometricDigitizer.buildBasReliefMesh("Test_Relief", doc.compositePixels(), 64, 64, grid = 16)
+        assertTrue("Bas-relief mesh must have >400 tris (got ${relief.triangleCount})", relief.triangleCount > 400)
+
+        val mask = IntArray(32 * 32)
+        for (y in 8..24) for (x in 10..22) mask[y * 32 + x] = 0xFFFFFFFF.toInt()
+        val contour = com.senvia.workspace.cad.CadGeometricDigitizer.traceBitmapSilhouetteContour(mask, 32, 32, maxPts = 24)
+        assertEquals(24, contour.size)
+    }
+
+    @Test
+    fun clusterDeterministicIpAndRfc1002NetbiosRoundTrip() {
+        val net = com.senvia.workspace.net.SenviaClusterNetworkAndNas
+        assertEquals("MASTER_NAS_COORDINATOR", net.interpretDeterministicIp("192.168.1.12").roleCode)
+        assertEquals("DESKTOP_CAD_WORKSTATION", net.interpretDeterministicIp("192.168.1.24").roleCode)
+        assertEquals("EDGE_GPIO_ROBOTICS", net.interpretDeterministicIp("192.168.1.33").roleCode)
+        assertEquals("LEGACY_COMPANION", net.interpretDeterministicIp("192.168.1.44").roleCode)
+        assertEquals("MOBILE_SENTIA_STYLUS", net.interpretDeterministicIp("192.168.1.55").roleCode)
+        assertEquals("192.168.1.50", net.recommendDeterministicIp("android-arm64"))
+        assertEquals(49, net.deterministicSubnetCandidates("192.168.1.50").size)
+
+        val enc = net.encodeRfc1002Name("SENVIA-CLUSTER", 0x20)
+        assertEquals(32, enc.size)
+        assertEquals("SENVIA-CLUSTER" to 0x20, net.decodeRfc1002Name(enc))
+
+        val q = net.buildNbnsQuery("SENVIA-CLUSTER", 0x5E7A)
+        assertEquals(50, q.size)
+    }
+
+    @Test
+    fun fastLutDspMeetsRealTimeBudgetAndRimshotHasNoAliasing() {
+        val sr = 44100
+        val vst = com.senvia.workspace.audio.SynthVoiceDspState()
+        val dst = com.senvia.workspace.audio.DrumSynthState()
+        val rev = com.senvia.workspace.audio.SchroederReverbState()
+        val lim = com.senvia.workspace.audio.MultibandFrequencyLimiterState()
+        val dEnv = FloatArray(8)
+        val dPitch = FloatArray(8)
+        val dVel = FloatArray(8) { 0.85f }
+        dEnv[0] = 1f; dPitch[0] = 1f; dEnv[4] = 1f; dEnv[5] = 1f
+
+        val t0 = System.nanoTime()
+        var rimMaxDelta = 0f
+        var prevRim = 0f
+        var rimPeak = 0f
+        for (i in 0 until sr) {
+            if (i % 11025 == 0) { dEnv[0] = 1f; dPitch[0] = 1f }
+            if (i == 0) dEnv[5] = 1f
+            val synth = with(EngineEarMidiEngine) {
+                renderSynthPresetSample(
+                    st = vst,
+                    inst = EngineEarMidiEngine.InstrumentPreset.TINE_EPIANO,
+                    voicing = EngineEarMidiEngine.SynthChordVoicing.OPEN_FIFTH,
+                    midiNote = 60,
+                    gateOn = (i % 22050) < 12000,
+                    fx = 0.35f,
+                    fy = 0.50f,
+                    bypassFormant = false,
+                    noise = 0f,
+                    svf1 = 0.08f,
+                    svf2 = 0.22f,
+                    svf3 = 0.36f,
+                    qDamp = 0.095f,
+                )
+            }
+            val drums = com.senvia.workspace.audio.renderDrumKitSample(
+                st = dst,
+                kit = EngineEarMidiEngine.DrumKitPreset.KIT_STUDIO,
+                drumEnv = dEnv,
+                drumPitchEnv = dPitch,
+                drumVel = dVel,
+                noise = ((i * 1103515245 + 12345) ushr 16 and 0x7FFF) / 16384f - 1f,
+                sampleRate = sr,
+            )
+            val limS = com.senvia.workspace.audio.stepMultibandFrequencyLimiter(lim, synth * 0.5f + drums * 0.5f, 0.52f, sr)
+            com.senvia.workspace.audio.stepSchroederStereoReverb(rev, limS, limS, 0.06f)
+            assertTrue("Non-finite DSP sample @ $i", rev.outL.isFinite() && rev.outR.isFinite())
+        }
+        val elapsedMs = (System.nanoTime() - t0) / 1_000_000.0
+        assertTrue("1s Fast-LUT DSP render must complete in < 250ms on JVM (took ${elapsedMs}ms)", elapsedMs < 250.0)
+
+        // Isolate KIT_STUDIO Rimshot voice to verify continuous phase (no 413 kHz Nyquist toggle!)
+        val rimSt = com.senvia.workspace.audio.DrumSynthState()
+        val rEnv = FloatArray(8); val rPitch = FloatArray(8); val rVel = FloatArray(8) { 1f }
+        rEnv[5] = 1f
+        for (i in 0 until 2000) {
+            val s = com.senvia.workspace.audio.renderDrumKitSample(
+                rimSt, EngineEarMidiEngine.DrumKitPreset.KIT_STUDIO, rEnv, rPitch, rVel, 0f, sr,
+            )
+            assertTrue("Rimshot must be finite", s.isFinite())
+            if (i > 0) {
+                val d = kotlin.math.abs(s - prevRim)
+                if (d > rimMaxDelta) rimMaxDelta = d
+            }
+            val a = kotlin.math.abs(s)
+            if (a > rimPeak) rimPeak = a
+            prevRim = s
+        }
+        assertTrue("Rimshot must be audible (peak=$rimPeak)", rimPeak > 0.1f)
+        assertTrue("Rimshot adjacent sample delta must stay smooth (< 0.25f, got $rimMaxDelta)", rimMaxDelta < 0.25f)
+    }
+
+    @Test
+    fun instrumentPackManagerBakesParsesAndRendersSampledSf2() {
+        val mgr = com.senvia.workspace.audio.SenviaInstrumentPackManager
+        try {
+            val bank = mgr.bakeOfflineStudioPack(null)
+            assertTrue("Offline SF2 pack must contain >= 6 presets (got ${bank.presetCount})", bank.presetCount >= 6)
+            assertTrue("Offline SF2 pack must contain >= 8 samples (got ${bank.sampleCount})", bank.sampleCount >= 8)
+            assertTrue("Offline SF2 PCM must be non-empty", bank.pcm16.size > 10000)
+
+            mgr.activateBank(bank, null)
+            assertTrue("Active sample pack flag must be true", mgr.hasActiveSamplePack())
+
+            val vst = com.senvia.workspace.audio.SynthVoiceDspState()
+            val pianoPeak = with(EngineEarMidiEngine) {
+                var pk = 0f
+                for (i in 0 until 2000) {
+                    val s = renderSynthPresetSample(
+                        st = vst,
+                        inst = EngineEarMidiEngine.InstrumentPreset.GRAND_PIANO,
+                        voicing = EngineEarMidiEngine.SynthChordVoicing.MONO,
+                        midiNote = 60,
+                        gateOn = true,
+                        fx = 0.35f,
+                        fy = 0.50f,
+                        bypassFormant = false,
+                        noise = 0f,
+                        svf1 = 0.08f,
+                        svf2 = 0.22f,
+                        svf3 = 0.36f,
+                        qDamp = 0.095f,
+                    )
+                    assertTrue("Sampled piano sample must be finite", s.isFinite())
+                    val a = kotlin.math.abs(s)
+                    if (a > pk) pk = a
+                }
+                pk
+            }
+            assertTrue("Sampled SF2 piano must produce audible output (peak=$pianoPeak)", pianoPeak > 0.05f)
+
+            val padSt = com.senvia.workspace.audio.SynthVoiceDspState()
+            var padPeak = 0f
+            for (i in 0 until 26000) { // Cross loop boundary on 1s pad sample
+                val s = mgr.renderSampledInstrumentVoice(
+                    padSt, EngineEarMidiEngine.InstrumentPreset.WARM_PAD, EngineEarMidiEngine.SynthChordVoicing.MONO, 60,
+                    ampEnv = 1.0f, declickGain = 1.0f, outSampleRate = 44100,
+                ) ?: error("Expected active SF2 WARM_PAD sample")
+                assertTrue("Sampled pad sample must be finite", s.isFinite())
+                val a = kotlin.math.abs(s)
+                if (a > padPeak) padPeak = a
+            }
+            assertTrue("Looped SF2 pad must remain audible past loop end (peak=$padPeak)", padPeak > 0.05f)
+
+            mgr.triggerSampledDrumVoice(0, 1.0f, EngineEarMidiEngine.DrumKitPreset.KIT_STUDIO)
+            mgr.triggerSampledDrumVoice(5, 1.0f, EngineEarMidiEngine.DrumKitPreset.KIT_STUDIO)
+            var drumPeak = 0f
+            for (i in 0 until 1000) {
+                val ds = mgr.renderSampledDrumsMix() ?: error("Expected active SF2 drum mix")
+                assertTrue("Sampled drum mix must be finite", ds.isFinite())
+                val a = kotlin.math.abs(ds)
+                if (a > drumPeak) drumPeak = a
+            }
+            assertTrue("Sampled SF2 drums must produce audible output (peak=$drumPeak)", drumPeak > 0.05f)
+        } finally {
+            mgr.activateBuiltinSynth(null)
         }
     }
 }

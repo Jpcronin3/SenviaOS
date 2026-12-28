@@ -1,6 +1,6 @@
 {
   "os_name": "SenviaOS",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "architecture_family": "Puppy Linux Mariner Layered SquashFS + RAM-First Overlay",
   "desktop_overlay": {
     "environment": "XFCE4 (startxfce4)",
@@ -17,7 +17,7 @@
       "boards": ["Raspberry Pi 5", "Raspberry Pi 4B", "Raspberry Pi 400", "Raspberry Pi 3B+", "Raspberry Pi Zero 2 W"],
       "mariner_blueprint": "Lighthouse 64 Mariner 6.01",
       "squashfs_compression": "xz",
-      "sfs_filename": "SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs",
+      "sfs_filename": "SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs",
       "boot_filesystem": "FAT32 (/boot/firmware) + layered .sfs + senviasave.4fs",
       "init_system": "Puppy/Mariner SysV (/etc/init.d/senvia-os + /root/Startup/01_senvia_os.sh)",
       "x86_64_compat_bridge": "optional box64 user-space layer for x86_64 Mariner utilities",
@@ -42,7 +42,7 @@
       "mariner_base_iso": "Lighthouse64-6.01-Mariner.iso",
       "base_kernel_series": "Linux 3.7.x / 3.8.x (Slackware64 14.0/14.1 userland)",
       "squashfs_compression": "xz",
-      "sfs_filename": "SenviaOS-v1.8.1-L64-601-x86_64.sfs",
+      "sfs_filename": "SenviaOS-v1.8.2-L64-601-x86_64.sfs",
       "union_fs": "aufs / overlayfs + L64-601.sfs + Mariner-601.sfs",
       "init_system": "Puppy/Mariner SysV (/etc/init.d/senvia-os + /root/Startup/01_senvia_os.sh)",
       "services": {
@@ -73,9 +73,9 @@
       "boards": ["Mac mini Late 2014 Core i5 (Macmini7,1)", "Mac mini Late 2014 Core i7 (Macmini7,1)", "Intel Haswell/Broadwell/Skylake UEFI x86_64 Macs & PCs"],
       "base_kernel_series": "Linux 6.6 LTS (Alpine v3.20 linux-lts + intel-ucode + linux-firmware-i915 + linux-firmware-brcm)",
       "squashfs_compression": "xz",
-      "sfs_filename": "SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs",
+      "sfs_filename": "SenviaOS-v1.8.2-MacMini-LTS-x86_64.sfs",
       "boot_filesystem": "Apple EFI GPT FAT32 (EFI/BOOT/BOOTX64.EFI + GRUB2 + vmlinuz-lts + intel-ucode.img + initrd.senvia.xz)",
-      "union_fs": "overlayfs + senvia_base_macmini_x64.sfs + SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs + senviasave.4fs",
+      "union_fs": "overlayfs + senvia_base_macmini_x64.sfs + SenviaOS-v1.8.2-MacMini-LTS-x86_64.sfs + senviasave.4fs",
       "init_system": "Puppy/Mariner SysV (/etc/init.d/senvia-os + /root/Startup/01_senvia_os.sh)",
       "hardware_features": [
         "Intel Haswell Iris 5100 / HD 5000 i915 KMS (HDMI & Mini DisplayPort)",

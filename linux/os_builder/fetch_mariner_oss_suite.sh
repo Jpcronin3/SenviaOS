@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.1 — Multi-Arch Open-Source Suite, llama.cpp, Ollama & GGUF Builder
+# SenviaOS v1.8.2 — Multi-Arch Open-Source Suite, llama.cpp, Ollama & GGUF Builder
 #
 # Fetches pinned static OSS tools (GNU Bash 5.2, jq 1.7.1, ripgrep 14.1.1, fd 10.2.0),
 # llama.cpp (llama-server + llama-cli), Ollama, and optional starter GGUF models, then

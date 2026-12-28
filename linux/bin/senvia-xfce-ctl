@@ -98,6 +98,7 @@ case "$cmd" in
             guard)    open_web_app "http://127.0.0.1:8102/" ;;
             files)    open_web_app "http://127.0.0.1:8103/" ;;
             media|themes) open_web_app "http://127.0.0.1:8104/" ;;
+            cluster)  open_web_app "http://127.0.0.1:8105/" ;;
             sfs)      open_terminal_cmd "senvia-sfs-ctl list; echo; senvia-sfs-ctl pupsave-status" ;;
             display)  open_terminal_cmd "senvia-display-ctl list; echo; senvia-display-ctl status" ;;
             terminal)
@@ -108,7 +109,7 @@ case "$cmd" in
                 fi
                 ;;
             *)
-                echo "Unknown app: $app (use: hud|lock|hub|pid|grove|vdj|media|themes|sentia|sims|obd|guard|files|sfs|display|terminal)" >&2
+                echo "Unknown app: $app (use: hud|lock|hub|pid|grove|vdj|media|themes|cluster|sentia|sims|obd|guard|files|sfs|display|terminal)" >&2
                 exit 1
                 ;;
         esac
@@ -118,7 +119,7 @@ case "$cmd" in
         echo "Window Manager : $(cat /etc/windowmanager 2>/dev/null || echo 'startxfce4 (staged)')"
         echo "Themes (7)     : SenviaOS-Canopy, HotPink, DarkRed, NaturalGreens, AfterDusk, RetroAmber, RetroGreen"
         echo "Resolutions    : 480p-touch, 720p, 1080p, 1440p, 4k (HiDPI)"
-        echo "All 11 Modules : :8095 PID | :8096 Hub | :8097 Grove | :8098 VDJ | :8099 Sentia | :8100 Sims | :8101 OBD | :8102 Guard | :8103 Files/CAD | :8104 Media+Themes"
+        echo "All 12 Modules : :8095 PID | :8096 Hub | :8097 Grove | :8098 VDJ | :8099 Sentia | :8100 Sims | :8101 OBD | :8102 Guard | :8103 Files/CAD | :8104 Media+Themes | :8105 Cluster"
         ;;
     *)
         echo "Usage: senvia-xfce-ctl {boot-autostart|apply-theme [theme_id]|start-session|launch <hub|media|themes|sentia|pid|grove|vdj|sfs|terminal>|status}" >&2

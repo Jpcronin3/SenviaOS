@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.1 — Complete 10-Module Mariner + Full-Resolution XFCE4 + Direct SD Card Verifier.
+SenviaOS v1.8.2 — Complete 10-Module Mariner + Full-Resolution XFCE4 + Direct SD Card Verifier.
 Verifies:
   1. Strict C11 compile (-Wall -Wextra -Werror), --self-test & --hil-test of senvia_rpi_motor_pid.c
   2. Self-tests of ALL 10 Python desktop/system modules + display & XFCE controllers
@@ -52,6 +52,7 @@ def main() -> None:
         "senvia_glyphstream_ledger",
         "senvia_theme_engine",
         "senvia_media_player_dsp",
+        "senvia_cluster_scheduler",
     )
     for eng in c11_engines:
         b = RPI_DIR / "build" / eng
@@ -73,6 +74,7 @@ def main() -> None:
         "senvia_files_cad_studio.py",
         "senvia_glyphstream_bus.py",
         "senvia_media_player.py",
+        "senvia_cluster_mesh.py",
     ):
         out = run([sys.executable, str(RPI_DIR / py_mod), "--self-test"]).splitlines()[-1]
         print(" ", out)
@@ -175,10 +177,10 @@ def main() -> None:
 
     print("=== [5/6] Verify All-In-One SquashFS Codecs & Embedded 4K + 10-Module Payloads ===")
     expected_sfs = [
-        ("SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs", "xz"),
-        ("SenviaOS-v1.8.1-L64-601-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs", "xz"),
+        ("SenviaOS-v1.8.2-L64-601-x86_64.sfs", "xz"),
         ("SenviaOS_503_x86.sfs", "gzip"),
-        ("SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.2-MacMini-LTS-x86_64.sfs", "xz"),
     ]
     unsquash = shutil.which("unsquashfs")
     for fname, codec in expected_sfs:
@@ -206,14 +208,19 @@ def main() -> None:
                 "senvia_guard_console.py",
                 "senvia_files_cad_studio.py",
                 "senvia_glyphstream_bus.py",
+                "senvia_cluster_scheduler.c",
+                "senvia_cluster_mesh.py",
             ):
                 assert must_have in listing, f"Missing {must_have} inside {fname}"
             print(f"  [VERIFIED FULL SFS] {fname} ({sfs_path.stat().st_size // 1024} KB, Codec: {codec})")
 
-    print("=== [6/6] Direct SD Card Builder & Safety-Gate Self-Test ===")
+    print("=== [6/7] Direct SD Card Builder & Safety-Gate Self-Test ===")
     sd_out = run([sys.executable, str(BUILDER_DIR / "build_sd_card_os.py"), "--self-test"])
     print(" ", sd_out.splitlines()[-1])
-    print("\nALL 10 SENVIAOS MODULES + FULL 480P-4K RESOLUTION SET + MODULAR MARINER SFS CHECKS PASSED!")
+    print("=== [7/7] Boot Image Tools (FAT16/32 + El Torito + PE32+ Verifier) Self-Test ===")
+    bt_out = run([sys.executable, str(BUILDER_DIR / "senvia_boot_image_tools.py"), "--self-test"])
+    print(" ", bt_out.splitlines()[-1])
+    print("\nALL 10 SENVIAOS MODULES + FULL 480P-4K RESOLUTION SET + BOOT IMAGE TOOLS PASSED!")
 
 
 if __name__ == "__main__":

@@ -717,6 +717,7 @@ class SenviaHomeActivity : Activity() {
                 7101,
             )
         }
+        SenviaQuickNavAndAdbStream.handleIncomingIntent(this, intent)
     }
 
     private fun copyCalculatorResultToClipboard() {
@@ -1145,6 +1146,7 @@ class SenviaHomeActivity : Activity() {
             if (isHomeButton) {
                 collapseHomeOverlaysToCleanCanopy()
             }
+            SenviaQuickNavAndAdbStream.handleIncomingIntent(this, intent)
         }
     }
 

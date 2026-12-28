@@ -1,27 +1,28 @@
 SENVIA(1)                   SenviaOS System Manual                   SENVIA(1)
 
 NAME
-  senvia - SenviaOS v1.7.4 Canopy, Sanctuary Grove 4D, Guard, Cognitive Core & Engine Ear Suite
+  senvia - SenviaOS v1.8.2 Canopy, Sanctuary Grove 4D, Simulators, CAD,
+           Engine Ear MIDI/.SF2, Cluster Mesh & Sentia AI Suite
 
 SYNOPSIS
-  com.senvia.workspace [Shell | Phone | Apps | Files | Grove | Term | Web | Ear | Guard | Cfg]
+  com.senvia.workspace [Home | Grove | CAD | Ear | Sim | Cluster | Web | Files | Guard | Cfg]
 
 DESCRIPTION
-  SenviaOS v1.7.4 unifies the widescreen Canopy shell with 0xFF opaque hardware
-  meters (CPU, RAM, DISK), cfg-removable Home branding, static-dimension custom
-  page tiles, Dual-Surface Guard [app : port] auto-rules, System TTS, predictive
-  T9 stem/bigram autocomplete, and the collapsible Engine Ear MIDI/Formant studio.
+  SenviaOS v1.8.2 (versionCode = 212) unifies the widescreen Canopy shell with
+  1-tap SentiaCore eco suspend, Sanctuary Grove 9-biome open world with S³
+  glome sky & fuel-tracked brass lantern, 5 simulators on a shared render core,
+  Wavefront .OBJ CAD Studio (Sketch/Lathe, Corel/Adobe Paint Suite, Masters of
+  CAD), Engine Ear Fast-LUT MIDI DSP with downloadable SoundFont2 (.sf2) packs,
+  Dual-Surface Guard [app : port] auto-rules, persistent Sentia WebUI/RAG,
+  and Sovereign Compute Cluster Mesh (:8105) with deterministic IP & NAS.
 
-  v1.4.1 adds SenviaWebUiSessionStore so Sentia WebUI dialogues, unsent
-  composer drafts, and background LLM generations persist across tab navigation
-  and device restarts, alongside the 10-voice Engine Ear Instrument Pack.
+  Full instructions: see USER GUIDE (v1.8.2) tab (`docs/man/user_guide.7.txt`)
+  and `docs/USER_GUIDE_AND_INSTRUCTIONS.md`.
 
-  v1.4.1 adds live in-tile WEBCAM_TILE feeds, editable Sentia AI introduction
-  script (sentia_intro_script.md), toggleable 'Thinking...' process-of-thought
-  cards, and multi-source Grove knowledgebase ingestion & ranked recall.
+QUICKNAV & ADB STREAM
+  Use the QuickNav compass or ADB extras `--es senvia_nav <route>` and
+  `--es senvia_cmd <cmd>`. Telemetry streams JSON + ASCII EQ/waveform frames
+  over `adb logcat -s SENVIA_STREAM:I` via `./tools/senvia_adb_ctl.sh`.
 
-PREFERRED APPS, DIALER CONCIERGE, ARK-64 CAMERA & HARDWARE CATALOG
-  Tap [?] inside the Homepage Slide-Up Phone Dialer (or 'Intro & Roles' in
-  Phone/Cfg) to walk through 123/ABC/T9 dialing, CALC fx, Preferred Home
-  Screen (ROLE_HOME), Preferred Phone App (ROLE_DIALER), and permissions.
-  CLI helpers: `senvia-ctl roles-status` and `senvia-ctl update-check`.
+LEGACY FALLBACK
+  SenviaShellApp/ remains preserved at v1.7.8-universal (versionCode = 208).

@@ -248,6 +248,10 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
     private var touchDownY = 0f
     var yawRad: Float = 0.62f
     var pitchRad: Float = 0.42f
+    var forceOrthographic3D: Boolean = false
+    var turntableActive: Boolean = false
+    var lastUserTouchMs: Long = 0L
+    var customAlbedoBitmap: android.graphics.Bitmap? = null
     var zoomScale: Float = 1.0f
     var sectionCutEnabled: Boolean = false
     var sectionCutZ: Float = 0.15f
@@ -463,7 +467,8 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                val nowMs = System.currentTimeMillis()
+                lastUserTouchMs = System.currentTimeMillis()
+                val nowMs = lastUserTouchMs
                 touchDownX = event.x
                 touchDownY = event.y
                 lastTouchX = event.x
@@ -589,11 +594,15 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
         val fs = SenviaPreferences.fontScale(context)
         textPaint.typeface = liveTf
         textPaint.textSize = 10.2f * d * fs
-        val useGlForCurrentMode = openGlHardwareActive && assemblyExplodeFactor01 <= 0.001f && !showMoldedRubberCavityPreview && (
-            renderMode == CadRenderMode.LIT_PHONG_SOLID ||
-                renderMode == CadRenderMode.PI_TESSELLATED_WIRE ||
-                renderMode == CadRenderMode.CAM_GCODE_TOOLPATH
-            )
+        val useGlForCurrentMode = openGlHardwareActive &&
+            assemblyExplodeFactor01 <= 0.001f &&
+            !showMoldedRubberCavityPreview &&
+            !forceOrthographic3D &&
+            customAlbedoBitmap == null && (
+                renderMode == CadRenderMode.LIT_PHONG_SOLID ||
+                    renderMode == CadRenderMode.PI_TESSELLATED_WIRE ||
+                    renderMode == CadRenderMode.CAM_GCODE_TOOLPATH
+                )
         if (useGlForCurrentMode) {
             onRequestGlSync?.invoke()
         } else {
@@ -613,7 +622,7 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
             canvas.drawLine(hw, 0f, hw, h, visibleLinePaint)
             canvas.drawLine(0f, hh, w, hh, visibleLinePaint)
         } else {
-            renderViewport(canvas, 0f, 0f, w, h, d, yawRad, pitchRad, ortho = false, badge = "${mesh.title} • ${renderMode.shortLabel}")
+            renderViewport(canvas, 0f, 0f, w, h, d, yawRad, pitchRad, ortho = forceOrthographic3D, badge = "${mesh.title} • ${renderMode.shortLabel}${if (forceOrthographic3D) " [ORTHO]" else ""}")
         }
     }
 
@@ -733,7 +742,7 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
         }
 
         val useHiddenLine = (renderMode == CadRenderMode.ISO_128_HIDDEN_LINE || renderMode == CadRenderMode.FOUR_VIEW_BLUEPRINT)
-        val skipCpuMeshFillForOpenGl = openGlHardwareActive && !useHiddenLine && !ortho && assemblyExplodeFactor01 <= 0.001f
+        val skipCpuMeshFillForOpenGl = openGlHardwareActive && !useHiddenLine && !ortho && assemblyExplodeFactor01 <= 0.001f && customAlbedoBitmap == null
 
         if (skipCpuMeshFillForOpenGl) {
             // Hardware OpenGL ES 2.0 Z-buffered mesh & 3D CAM toolpath rendered underneath on CadObjOpenGlSurfaceView!
@@ -753,7 +762,18 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
                 val spec = ndotl * ndotl * ndotl * 0.35f
                 val shade = (0.24f + 0.72f * ndotl + spec).coerceIn(0.18f, 1.32f)
                 val matTint = if (t < faceMaterialArgb.size && faceMaterialArgb[t] != 0) faceMaterialArgb[t] else 0xFF1F7A8C.toInt()
-                val baseArgb = if (triFront[t]) matTint else 0xFF7A3E26.toInt()
+                val texBmp = customAlbedoBitmap
+                val baseArgb = if (!triFront[t]) {
+                    0xFF7A3E26.toInt()
+                } else if (texBmp != null && texBmp.width > 1 && texBmp.height > 1) {
+                    val cxU = ((verts[i0 * 3] + verts[i1 * 3] + verts[i2 * 3]) / 3f + 1f) * 0.5f
+                    val cyV = (1f - ((verts[i0 * 3 + 1] + verts[i1 * 3 + 1] + verts[i2 * 3 + 1]) / 3f + 1f) * 0.5f)
+                    val tx = (cxU * (texBmp.width - 1)).roundToInt().coerceIn(0, texBmp.width - 1)
+                    val ty = (cyV * (texBmp.height - 1)).roundToInt().coerceIn(0, texBmp.height - 1)
+                    texBmp.getPixel(tx, ty)
+                } else {
+                    matTint
+                }
                 val col = GrovePiTessellationMath.scaleColorRgb(baseArgb, shade, 255)
                 GrovePiTessellationMath.pushTriangle(scrX[i0], scrY[i0], col, scrX[i1], scrY[i1], col, scrX[i2], scrY[i2], col)
             }
@@ -1365,7 +1385,7 @@ object SenviaWavefrontObjCadStudioOverlay {
 
         fun syncCadOpenGlBackend() {
             com.senvia.workspace.sims.SenviaSimulatorConfig.sync(activity)
-            val glSupportedMode = (
+            val glSupportedMode = !cadCanvas.forceOrthographic3D && cadCanvas.customAlbedoBitmap == null && (
                 cadCanvas.renderMode == CadRenderMode.LIT_PHONG_SOLID ||
                     cadCanvas.renderMode == CadRenderMode.PI_TESSELLATED_WIRE ||
                     cadCanvas.renderMode == CadRenderMode.CAM_GCODE_TOOLPATH
@@ -2441,6 +2461,25 @@ object SenviaWavefrontObjCadStudioOverlay {
             accentArgb = 0xFF38BDF8.toInt(),
             items = buildList {
                 add(SenviaTwoLayerToolboxPopup.ToolboxItem(
+                    labelProvider = { "✏ Draw 2D → 3D (Lathe / Extrude / Tube)…" },
+                    activeProvider = { true },
+                    accentArgb = 0xFF34D399.toInt(),
+                    closeOnSelect = true,
+                ) {
+                    SenviaCadSketchAndLatheStudio.showSketchTo3dStudioDialog(activity, tfCad) { built, append ->
+                        pushUndoSnapshot(); activePreset = null
+                        if (append) {
+                            val off = offsetCoords[offsetPresetIdx]
+                            val (merged, addedV) = SenviaWavefrontObjIo.mergeMeshes(cadCanvas.mesh, built, off[0], off[1], off[2], 0.62f)
+                            cadCanvas.mesh = merged
+                            cadCanvas.subcomponents.firstOrNull { it.vertexIndices.any { v -> v in addedV } }?.let { cadCanvas.selectSubcomponent(it) }
+                        } else {
+                            cadCanvas.mesh = built
+                        }
+                        rebuildModeRow(); rebuildPresetRow(); cadCanvas.invalidate()
+                    }
+                })
+                add(SenviaTwoLayerToolboxPopup.ToolboxItem(
                     labelProvider = { "🔩 ISO Metric & ANSI Imperial Screws / Nuts…" },
                     activeProvider = { true },
                     accentArgb = SenviaUiChrome.ACCENT_GOLD,
@@ -2857,6 +2896,20 @@ object SenviaWavefrontObjCadStudioOverlay {
             setPadding(0, 0, 0, (3 * d).roundToInt())
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
+        cadRow1.addView(cadBoxBtn("✏ Draw 2D→3D", 0xFF34D399.toInt()) {
+            SenviaCadSketchAndLatheStudio.showSketchTo3dStudioDialog(activity, tfCad) { built, append ->
+                pushUndoSnapshot(); activePreset = null
+                if (append) {
+                    val off = offsetCoords[offsetPresetIdx]
+                    val (merged, addedV) = SenviaWavefrontObjIo.mergeMeshes(cadCanvas.mesh, built, off[0], off[1], off[2], 0.62f)
+                    cadCanvas.mesh = merged
+                    cadCanvas.subcomponents.firstOrNull { it.vertexIndices.any { v -> v in addedV } }?.let { cadCanvas.selectSubcomponent(it) }
+                } else {
+                    cadCanvas.mesh = built
+                }
+                rebuildModeRow(); rebuildPresetRow(); cadCanvas.invalidate()
+            }
+        })
         cadRow1.addView(cadBoxBtn("➕ Create & Parts ▾", 0xFF38BDF8.toInt()) { anchor ->
             SenviaTwoLayerToolboxPopup.show(activity, anchor, "CAD // Create & Parts", listOf(createPartsCat, viewSelectCat)) {
                 rebuildModeRow(); cadCanvas.invalidate()
@@ -2902,6 +2955,36 @@ object SenviaWavefrontObjCadStudioOverlay {
         cadCanvas.onSelectionChanged = { rebuildCadToolbox() }
         panel.addView(cadRow1)
         panel.addView(cadRow2)
+        panel.addView(
+            SenviaCadMastersAndViewpoints.buildViewpointExplorerStrip(
+                activity = activity,
+                tf = tf,
+                cadCanvas = cadCanvas,
+                onOpenMasters = {
+                    SenviaCadMastersAndViewpoints.showMastersOfCadDialog(activity, tf) { stage, mesh ->
+                        pushUndoSnapshot()
+                        activePreset = null
+                        cadCanvas.mesh = mesh
+                        cadCanvas.renderMode = stage.recommendedMode
+                        cadCanvas.setStandardCameraView(stage.recommendedYaw, stage.recommendedPitch, 1.0f)
+                        rebuildModeRow(); rebuildPresetRow(); cadCanvas.invalidate()
+                    }
+                },
+                onOpenPaintStudio = {
+                    SenviaCorelAdobeRasterVectorTextureStudio.showPaintAndTextureStudioDialog(activity, tf) { maybeMesh, texBmp, _ ->
+                        cadCanvas.customAlbedoBitmap = texBmp
+                        if (maybeMesh != null) {
+                            pushUndoSnapshot()
+                            activePreset = null
+                            cadCanvas.mesh = maybeMesh
+                        }
+                        cadCanvas.renderMode = CadRenderMode.LIT_PHONG_SOLID
+                        rebuildModeRow(); rebuildPresetRow(); cadCanvas.invalidate()
+                    }
+                },
+                onModeUpdated = { rebuildModeRow() },
+            ),
+        )
 
 
         sectionBarWrap.addView(TextView(activity).apply {

@@ -4152,6 +4152,9 @@ class GroveSimulationPanel(
     }
 
     private var openGlHardware3dEnabled: Boolean = SenviaSimulatorConfig.shouldUseOpenGlHardware()
+    private var lanternChipView: TextView? = null
+    private var lastLanternChipText: String = ""
+    private var lastLanternLitRendered: Boolean = StewardLanternLighting.lanternEnabled
     private val openGlSurfaceView: GroveOpenGlSurfaceView? = runCatching {
         GroveOpenGlSurfaceView(context, sim)
     }.getOrNull()
@@ -4282,6 +4285,16 @@ class GroveSimulationPanel(
                 }
                 if (shouldStepPhysics && telemCardRef?.visibility == View.VISIBLE && sim.solver.stepCount % 12L == 0L) {
                     refreshReadouts()
+                }
+                if (shouldStepPhysics && sim.solver.stepCount % 10L == 0L) {
+                    val curLanLbl = StewardLanternLighting.chipLabel()
+                    val curLanLit = StewardLanternLighting.lanternEnabled
+                    if (curLanLit != lastLanternLitRendered) {
+                        rebuildControlRows()
+                    } else if (curLanLbl != lastLanternChipText) {
+                        lastLanternChipText = curLanLbl
+                        lanternChipView?.text = curLanLbl
+                    }
                 }
             }
 
@@ -4720,12 +4733,26 @@ class GroveSimulationPanel(
             }
             rebuildControlRows()
         })
-        topVisRow1.addView(flexChip(if (StewardLanternLighting.lanternEnabled) "🏮 Lit" else "🏮 Off", StewardLanternLighting.lanternEnabled, SenviaUiChrome.ACCENT_GOLD) {
-            StewardLanternLighting.lanternEnabled = !StewardLanternLighting.lanternEnabled
-            sim.steward.lanternLit = StewardLanternLighting.lanternEnabled
+        val lanternLbl = StewardLanternLighting.chipLabel()
+        val lanternLitNow = StewardLanternLighting.lanternEnabled
+        val lanternAccent = if (StewardLanternLighting.state == StewardLanternLighting.LanternState.EMPTY_NEEDS_FUEL) {
+            0xFFEF4444.toInt()
+        } else {
+            SenviaUiChrome.ACCENT_GOLD
+        }
+        val lanternChip = flexChip(lanternLbl, lanternLitNow, lanternAccent) {
+            val statusMsg = StewardLanternLighting.toggleOrRefillFromUi(sim)
+            if (statusMsg.contains("Refilled")) {
+                Toast.makeText(context, statusMsg, Toast.LENGTH_SHORT).show()
+            }
             rebuildControlRows()
+            openGlSurfaceView?.requestRender()
             viewportView.invalidate()
-        })
+        }
+        lanternChipView = lanternChip
+        lastLanternChipText = lanternLbl
+        lastLanternLitRendered = lanternLitNow
+        topVisRow1.addView(lanternChip)
         topVisRow1.addView(flexChip(if (viewportView.cleanViewMode) "✦ Clean View" else "✦ Labels ON", viewportView.cleanViewMode, SenviaUiChrome.ACCENT_GOLD) {
             viewportView.cleanViewMode = !viewportView.cleanViewMode
             applyCleanViewPanelVisibility()
@@ -4798,6 +4825,18 @@ class GroveSimulationPanel(
                             accentArgb = SenviaUiChrome.PRIMARY_CYAN,
                         ) {
                             viewportView.showAnimalNames = !viewportView.showAnimalNames
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🛢 Refill Lantern Oil (${(StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}% → 100%)" },
+                            activeProvider = { StewardLanternLighting.fuelLevel01 < 0.99f },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                        ) {
+                            SanctuaryStewardshipQuestEngine.hasBrassLantern = true
+                            StewardLanternLighting.refillFuel(1.0f)
+                            StewardLanternLighting.stepFuelAndSyncState(sim.steward, hasEquippedLantern = true, dtSec = 0f, simTimeSec = sim.solver.simTimeSec)
+                            rebuildControlRows()
+                            viewportView.invalidate()
+                            Toast.makeText(context, "🛢 Lantern oil refilled to 100%", Toast.LENGTH_SHORT).show()
                         },
                         SenviaTwoLayerToolboxPopup.ToolboxItem(
                             labelProvider = { "🧭 Walk → Landmark..." },

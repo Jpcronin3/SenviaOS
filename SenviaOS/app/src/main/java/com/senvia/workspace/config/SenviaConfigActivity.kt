@@ -234,6 +234,11 @@ class SenviaConfigActivity : Activity() {
                                 closeOnSelect = true,
                             ) { SenviaRpiHardwareControlOverlay.open(this) },
                             SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🖧 Compute Cluster Mesh (:8105)" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { com.senvia.workspace.net.SenviaClusterMeshOverlay.open(this) },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
                                 labelProvider = { "🧭 Limit Stops & Component Catalog" },
                                 accentArgb = SenviaUiChrome.BORDER_TEAL,
                                 closeOnSelect = true,

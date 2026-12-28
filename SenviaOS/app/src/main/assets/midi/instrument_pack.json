@@ -1,6 +1,6 @@
 {
   "pack": "SenviaOS Engine Ear HD Studio Soundbank v2",
-  "version": "1.7.8",
+  "version": "1.8.2",
   "sampleRateHz": 44100,
   "instruments": [
     {
@@ -145,25 +145,105 @@
     }
   ],
   "extendedVoices": [
-    { "id": 10, "code": "JUNGLE_MARIMBA", "name": "Jungle Marimba HD", "gmProgram": 12 },
-    { "id": 11, "code": "KOSHI_BELL", "name": "Koshi Wind Bell HD", "gmProgram": 14 },
-    { "id": 12, "code": "ELECTRIC_GUITAR", "name": "Electric Guitar HD", "gmProgram": 29 },
-    { "id": 13, "code": "DEEP_SUB_BASS", "name": "Deep Sub Bass HD", "gmProgram": 39 },
-    { "id": 14, "code": "FM_ORGAN_BASS", "name": "FM Organ Bass HD", "gmProgram": 36 },
-    { "id": 15, "code": "REESE_BASS", "name": "Reese Bass HD", "gmProgram": 38 },
-    { "id": 16, "code": "MOOG_LADDER_BASS", "name": "Moog Ladder Bass HD", "gmProgram": 38 },
-    { "id": 17, "code": "PLUCK_HOUSE_BASS", "name": "Pluck House Bass HD", "gmProgram": 34 }
+    {
+      "id": 10,
+      "code": "JUNGLE_MARIMBA",
+      "name": "Jungle Marimba HD",
+      "gmProgram": 12
+    },
+    {
+      "id": 11,
+      "code": "KOSHI_BELL",
+      "name": "Koshi Wind Bell HD",
+      "gmProgram": 14
+    },
+    {
+      "id": 12,
+      "code": "ELECTRIC_GUITAR",
+      "name": "Electric Guitar HD",
+      "gmProgram": 29
+    },
+    {
+      "id": 13,
+      "code": "DEEP_SUB_BASS",
+      "name": "Deep Sub Bass HD",
+      "gmProgram": 39
+    },
+    {
+      "id": 14,
+      "code": "FM_ORGAN_BASS",
+      "name": "FM Organ Bass HD",
+      "gmProgram": 36
+    },
+    {
+      "id": 15,
+      "code": "REESE_BASS",
+      "name": "Reese Bass HD",
+      "gmProgram": 38
+    },
+    {
+      "id": 16,
+      "code": "MOOG_LADDER_BASS",
+      "name": "Moog Ladder Bass HD",
+      "gmProgram": 38
+    },
+    {
+      "id": 17,
+      "code": "PLUCK_HOUSE_BASS",
+      "name": "Pluck House Bass HD",
+      "gmProgram": 34
+    }
   ],
   "drumKits": [
-    { "id": 0, "code": "KIT_808", "name": "808 Sub Kit HD", "gmChannel": 10 },
-    { "id": 1, "code": "KIT_909", "name": "909 Punch Kit HD", "gmChannel": 10 },
-    { "id": 2, "code": "KIT_STUDIO", "name": "Acoustic Studio Kit HD", "gmChannel": 10 },
-    { "id": 3, "code": "KIT_CHIP", "name": "Chip CR-78 Kit HD", "gmChannel": 10 }
+    {
+      "id": 0,
+      "code": "KIT_808",
+      "name": "808 Sub Kit HD",
+      "gmChannel": 10
+    },
+    {
+      "id": 1,
+      "code": "KIT_909",
+      "name": "909 Punch Kit HD",
+      "gmChannel": 10
+    },
+    {
+      "id": 2,
+      "code": "KIT_STUDIO",
+      "name": "Acoustic Studio Kit HD",
+      "gmChannel": 10
+    },
+    {
+      "id": 3,
+      "code": "KIT_CHIP",
+      "name": "Chip CR-78 Kit HD",
+      "gmChannel": 10
+    }
   ],
   "arpeggiator": {
-    "circleOfFifthsPitchClasses": [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5],
-    "independentGenerativeRateHz": { "min": 0.50, "default": 4.50, "max": 16.00 },
+    "circleOfFifthsPitchClasses": [
+      0,
+      7,
+      2,
+      9,
+      4,
+      11,
+      6,
+      1,
+      8,
+      3,
+      10,
+      5
+    ],
+    "independentGenerativeRateHz": {
+      "min": 0.5,
+      "default": 4.5,
+      "max": 16.0
+    },
     "midiCc": 74,
-    "cutoffRangeHz": [200, 4200]
+    "cutoffRangeHz": [
+      200,
+      4200
+    ]
   }
 }

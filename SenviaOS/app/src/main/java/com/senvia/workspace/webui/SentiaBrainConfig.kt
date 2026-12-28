@@ -182,7 +182,7 @@ object SentiaBrainConfig {
             .replace("{{EAR_MODE}}", earMode)
             .replace("{{GUARD_RULES}}", guardCount.toString())
             .replace("{{LANGUAGE}}", SenviaLocaleManager.activeLanguageSpec(appCtx).let { "${it.nativeName} (${it.bcp47Tag})" })
-            .trim()
+            .trim() + "\n\n" + com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap(appCtx)
     }
 
     private val DEGENERATE_NULL_ONLY_REGEX = Regex(

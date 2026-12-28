@@ -1960,8 +1960,20 @@ class SanctuaryGroveSimulation(
             prevStewardZ = prevStewZ,
             dt = visualKinematicsDt,
         )
-        StewardLanternLighting.lanternEnabled = steward.lanternLit && SanctuaryStewardshipQuestEngine.hasBrassLantern
-        StewardLanternLighting.updateFromSteward(steward, solver.simTimeSec)
+        if (StewardLanternLighting.fuelLevel01 < 0.95f) {
+            val (lxAlc, lzAlc) = SanctuaryStewardshipQuestEngine.lanternPickupXZ(fieldRegistry.worldExtentX(), fieldRegistry.worldExtentZ())
+            val nearAlcove = kotlin.math.hypot(steward.x - lxAlc, steward.z - lzAlc) <= 2.4f
+            val nearHearth = kotlin.math.hypot(steward.x - sanctuaryArchitecture.centerX, steward.z - sanctuaryArchitecture.centerZ) <= 2.4f
+            if (nearAlcove || nearHearth) {
+                StewardLanternLighting.refillFuel(1.0f)
+            }
+        }
+        StewardLanternLighting.stepFuelAndSyncState(
+            steward = steward,
+            hasEquippedLantern = SanctuaryStewardshipQuestEngine.hasBrassLantern,
+            dtSec = visualKinematicsDt,
+            simTimeSec = solver.simTimeSec,
+        )
         StewardLanternLighting.updateWispLights(entities, solver.simTimeSec)
         if (perfSubstepCounter % 2L == 0L) {
             MushroomFootfallAndBirdPerchSystem.stepPresenceInteractions(
@@ -3040,6 +3052,7 @@ object GroveSimulationHub {
     fun setSentiaCoreActive(active: Boolean) {
         backgroundSimPausedByCore = !active
         GlyphstreamBus.livePaused = !active
+        runCatching { com.senvia.workspace.net.SenviaClusterMeshEngine.onSentiaCoreStateChanged(active) }
         if (!active) {
             runCatching { GroveSoundSynthesizer.onSanctuaryPanelVisibilityChanged(false) }
         }

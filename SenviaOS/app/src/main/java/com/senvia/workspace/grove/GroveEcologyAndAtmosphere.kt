@@ -2007,21 +2007,29 @@ object GroveEcologyViewportRenderer {
                 paint = fillPaint,
             )
 
-            // Dispersed condensed micro-droplets glistening across individual rose petals (evaporating incrementally)
+            // Dispersed condensed micro-droplets: soft outlined circles/ovals across rose petals
             if (rose.dewDropMassMg > 0.12f) {
                 val beadCount = (rose.dewDropMassMg / 1.35f).toInt().coerceIn(1, 7)
-                val beadRadPx = ((0.60f + rose.dewDropRadiusMm * 0.92f) * d * sc).coerceIn(0.85f * d, 4.4f * d)
+                val beadRadPx = ((0.70f + rose.dewDropRadiusMm * 0.92f) * d * sc).coerceIn(0.95f * d, 4.4f * d)
+                val axes = FloatArray(2)
+                GroveDewAndTopographicRainEngine.dewAspectAxes(rose.dewDropRadiusMm, beadRadPx, axes)
+                val rxB = axes[0]
+                val ryB = axes[1]
                 val fallOffOffsetY = if (rose.rollOffPulseSec > 0f) (1f - rose.rollOffPulseSec) * 4.5f * d * sc else 0f
                 fillPaint.shader = null
+                linePaint.style = Paint.Style.STROKE
+                linePaint.strokeWidth = max(0.70f * d, beadRadPx * 0.22f)
                 for (bIdx in 0 until beadCount) {
                     val az = rose.id * 1.9f + bIdx * 2.39996f
                     val dist = bloomRad * (0.28f + 0.46f * ((bIdx % 4) / 3.0f))
                     val dxPetal = projA[0] + cos(az) * dist
                     val dyPetal = projA[1] + sin(az) * dist * 0.68f + fallOffOffsetY
-                    fillPaint.color = 0xCCE0F7FA.toInt()
-                    canvas.drawCircle(dxPetal, dyPetal, beadRadPx, fillPaint)
-                    fillPaint.color = 0xF4FFFFFF.toInt()
-                    canvas.drawCircle(dxPetal - beadRadPx * 0.28f, dyPetal - beadRadPx * 0.28f, max(0.55f * d, beadRadPx * 0.40f), fillPaint)
+                    fillPaint.color = Color.argb(28, 196, 230, 242)
+                    canvas.drawOval(dxPetal - rxB, dyPetal - ryB, dxPetal + rxB, dyPetal + ryB, fillPaint)
+                    linePaint.color = Color.argb(112, 192, 228, 242)
+                    canvas.drawOval(dxPetal - rxB, dyPetal - ryB, dxPetal + rxB, dyPetal + ryB, linePaint)
+                    fillPaint.color = Color.argb(80, 228, 246, 255)
+                    canvas.drawCircle(dxPetal - rxB * 0.34f, dyPetal - ryB * 0.34f, max(0.45f * d, beadRadPx * 0.16f), fillPaint)
                 }
                 if (showLabels && sc >= 1.15f && cameraMode != GroveCameraMode.TOP_DOWN_ORTHO) {
                     badgePaint.color = 0xEEB2EBF2.toInt()
@@ -2145,23 +2153,32 @@ object GroveEcologyViewportRenderer {
         )
         val rLodBlend = GroveObjectProcessPipeline.evaluateContinuousLod(projA[3], 1.0f)
         val dewFade = rLodBlend.midDetail01.coerceIn(0f, 1f)
-        // Dew micro-beads smoothly faded via continuous smoothstep LOD across distance bands
+        // Dew micro-beads smoothly faded via continuous smoothstep LOD: soft outlined circles/ovals
         if (rose.dewDropMassMg > 0.12f && dewFade > 0.02f) {
             val beadCount = (rose.dewDropMassMg / 1.35f).toInt().coerceIn(1, 7)
-            val beadRadPx = ((0.60f + rose.dewDropRadiusMm * 0.92f) * d * sc * (0.65f + 0.35f * dewFade)).coerceIn(0.65f * d, 4.4f * d)
+            val beadRadPx = ((0.70f + rose.dewDropRadiusMm * 0.92f) * d * sc * (0.65f + 0.35f * dewFade)).coerceIn(0.75f * d, 4.4f * d)
+            val axes = FloatArray(2)
+            GroveDewAndTopographicRainEngine.dewAspectAxes(rose.dewDropRadiusMm, beadRadPx, axes)
+            val rxB = axes[0]
+            val ryB = axes[1]
             val fallOffOffsetY = if (rose.rollOffPulseSec > 0f) (1f - rose.rollOffPulseSec) * 4.5f * d * sc else 0f
-            val bodyA = (0xCC * dewFade).toInt().coerceIn(0, 210)
-            val specA = (0xF4 * dewFade).toInt().coerceIn(0, 244)
+            val bodyA = (28f * dewFade).toInt().coerceIn(0, 32)
+            val rimA = (112f * dewFade).toInt().coerceIn(0, 120)
+            val specA = (80f * dewFade).toInt().coerceIn(0, 88)
             fillPaint.shader = null
+            linePaint.style = Paint.Style.STROKE
+            linePaint.strokeWidth = max(0.70f * d, beadRadPx * 0.22f)
             for (bIdx in 0 until beadCount) {
                 val az = rose.id * 1.9f + bIdx * 2.39996f
                 val dist = bloomRad * (0.28f + 0.46f * ((bIdx % 4) / 3.0f))
                 val dxPetal = projA[0] + cos(az) * dist
                 val dyPetal = projA[1] + sin(az) * dist * 0.68f + fallOffOffsetY
-                fillPaint.color = (bodyA shl 24) or 0x00E0F7FA
-                canvas.drawCircle(dxPetal, dyPetal, beadRadPx, fillPaint)
-                fillPaint.color = (specA shl 24) or 0x00FFFFFF
-                canvas.drawCircle(dxPetal - beadRadPx * 0.28f, dyPetal - beadRadPx * 0.28f, max(0.55f * d, beadRadPx * 0.40f), fillPaint)
+                fillPaint.color = Color.argb(bodyA, 196, 230, 242)
+                canvas.drawOval(dxPetal - rxB, dyPetal - ryB, dxPetal + rxB, dyPetal + ryB, fillPaint)
+                linePaint.color = Color.argb(rimA, 192, 228, 242)
+                canvas.drawOval(dxPetal - rxB, dyPetal - ryB, dxPetal + rxB, dyPetal + ryB, linePaint)
+                fillPaint.color = Color.argb(specA, 228, 246, 255)
+                canvas.drawCircle(dxPetal - rxB * 0.34f, dyPetal - ryB * 0.34f, max(0.45f * d, beadRadPx * 0.16f), fillPaint)
             }
         }
     }
@@ -2566,7 +2583,7 @@ object GroveEcologyViewportRenderer {
                         canvas, projB[0], projB[1], -999f, -999f, sc, d, fillPaint, linePaint,
                     )
                 }
-            } else if (SanctuaryStewardshipQuestEngine.hasBrassLantern) {
+            } else if (SanctuaryStewardshipQuestEngine.hasBrassLantern || StewardLanternLighting.lanternEnabled) {
                 // Wind-tilted swinging handheld brass lantern (only once found in Sanctuary!)
                 val swingWorldX = handX + windU * (0.022f + 0.020f * stormGust) + 0.015f * stormGust * sin(simTimeSec * 8.2f)
                 val swingWorldZ = handZ + windW * (0.022f + 0.020f * stormGust) + 0.015f * stormGust * cos(simTimeSec * 7.6f)

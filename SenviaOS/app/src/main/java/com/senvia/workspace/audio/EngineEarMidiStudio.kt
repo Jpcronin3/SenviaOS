@@ -173,7 +173,8 @@ object EngineEarMidiEngine {
         MIN7_STAB(1, "m7 Stab", intArrayOf(0, 3, 7, 10)),
         MAJ7_STAB(2, "M7 Stab", intArrayOf(0, 4, 7, 11)),
         SUS9_PAD(3, "Sus9", intArrayOf(0, 5, 7, 14)),
-        OCTAVE_STACK(4, "Oct+12", intArrayOf(0, 12));
+        OCTAVE_STACK(4, "Oct+12", intArrayOf(0, 12)),
+        OPEN_FIFTH(5, "5th+8v", intArrayOf(0, 7, 12));
 
         fun next(): SynthChordVoicing = values()[(ordinal + 1) % values().size]
 
@@ -270,6 +271,7 @@ object EngineEarMidiEngine {
     private var openDevice: MidiDevice? = null
     internal var midiPort: MidiInputPort? = null
     internal val midiBuf = ByteArray(3)
+    internal val midiIoLock = Any()
     internal val uiHandler = Handler(Looper.getMainLooper())
 
     @Volatile var activeInstrument: InstrumentPreset = InstrumentPreset.MOOG_LADDER_BASS
@@ -283,7 +285,7 @@ object EngineEarMidiEngine {
     }
     val pageInstruments: Array<InstrumentPreset> = pageLayerInstruments[0]
     val synthLayerMuted: BooleanArray = BooleanArray(SYNTH_VOICE_COUNT) { false }
-    val synthLayerVolume: FloatArray = floatArrayOf(0.95f, 0.78f, 0.70f)
+    val synthLayerVolume: FloatArray = floatArrayOf(0.68f, 0.66f, 0.64f)
     val synthLayerVoicing: Array<SynthChordVoicing> = Array(SYNTH_VOICE_COUNT) { layer -> defaultLayerVoicing(layer) }
     val synthLayerLastSeqNote: IntArray = IntArray(SYNTH_VOICE_COUNT) { -1 }
     @Volatile var liveSequencerMidiNote: Int = -1
@@ -353,15 +355,15 @@ object EngineEarMidiEngine {
     @Volatile var activePage: Int = 0
     @Volatile var loadedPatternName: String = "Deep House — Midnight Sanctuary"
 
-    @Volatile var driveAmount: Float = 0.20f
-    @Volatile var phaserAmount: Float = 0.24f
+    @Volatile var driveAmount: Float = 0.0f
+    @Volatile var phaserAmount: Float = 0.0f
     @Volatile var phaserRateHz: Float = 0.42f
     @Volatile var phaserFeedback: Float = 0.46f
-    @Volatile var flangerAmount: Float = 0.14f
-    @Volatile var delayAmount: Float = 0.26f
-    @Volatile var sidechainAmount: Float = 0.36f
-    @Volatile var compressorAmount: Float = 0.28f
-    @Volatile var reverbAmount: Float = 0.22f
+    @Volatile var flangerAmount: Float = 0.0f
+    @Volatile var delayAmount: Float = 0.03f
+    @Volatile var sidechainAmount: Float = 0.14f
+    @Volatile var compressorAmount: Float = 0.52f
+    @Volatile var reverbAmount: Float = 0.06f
     @Volatile var stereoPan: Float = 0.0f // -1.0 (L) .. 0.0 (C) .. +1.0 (R)
     @Volatile var playbackRateScale: Float = 1.0f // Legacy compatibility field (Song Sequencer is locked to song BPM)
     @Volatile var generativeRateHz: Float = 4.50f // Independent Generative AV Synth rate (0.50 .. 16.00 Hz, decoupled from song BPM)
@@ -706,8 +708,27 @@ object EngineEarMidiEngine {
     fun setSynthStepNote(globalStep: Int, midiNote: Int, gateSteps: Int = 1) {
         if (globalStep in 0 until TOTAL_STEPS) {
             val l = activeSynthLayer.coerceIn(0, SYNTH_VOICE_COUNT - 1)
+            val pageStart = (globalStep / STEPS_PER_PAGE) * STEPS_PER_PAGE
+            val pageEnd = pageStart + STEPS_PER_PAGE
+            val clampedGate = if (midiNote >= 0) gateSteps.coerceIn(1, STEPS_PER_PAGE) else 1
+            if (midiNote >= 0) {
+                for (prev in (globalStep - 1) downTo pageStart) {
+                    if (synthLayerNotes[l][prev] >= 12) {
+                        val maxAllowed = globalStep - prev
+                        if (synthLayerStepGates[l][prev] > maxAllowed) {
+                            synthLayerStepGates[l][prev] = maxAllowed.coerceAtLeast(1)
+                        }
+                        break
+                    }
+                }
+                val endClear = minOf(pageEnd, globalStep + clampedGate)
+                for (clr in (globalStep + 1) until endClear) {
+                    synthLayerNotes[l][clr] = -1
+                    synthLayerStepGates[l][clr] = 1
+                }
+            }
             synthLayerNotes[l][globalStep] = midiNote
-            synthLayerStepGates[l][globalStep] = if (midiNote >= 0) gateSteps.coerceIn(1, STEPS_PER_PAGE) else 1
+            synthLayerStepGates[l][globalStep] = clampedGate
             publishPatternSnapshot()
         }
     }
@@ -1012,14 +1033,18 @@ object EngineEarMidiEngine {
         activeDrumKit = DrumKitPreset.KIT_808
         arpMode = ArpMode.OFF
         cutoffLaneEnabled = false
-        sidechainAmount = 0.22f
-        delayAmount = 0.14f
+        sidechainAmount = 0.14f
+        delayAmount = 0.03f
         phaserAmount = 0.0f
         flangerAmount = 0.0f
-        driveAmount = 0.12f
+        driveAmount = 0.0f
+        compressorAmount = 0.52f
+        reverbAmount = 0.06f
         chainAll4Pages = false
         loopMode = MidiLoopMode.LOOP_PAGE
         activePage = 0
+        activeSongBank = 0
+        songLengthBars = 16
         loadedPatternName = "Simple 1-2 Clap & Bass Riff"
 
         for (v in 0 until 8) {
@@ -1031,22 +1056,24 @@ object EngineEarMidiEngine {
             synthLayerStepGates[l].fill(1)
             synthLayerMuted[l] = false
         }
-        synthLayerVolume[0] = 0.96f
-        synthLayerVolume[1] = 0.72f
-        synthLayerVolume[2] = 0.65f
+        synthLayerVolume[0] = 0.68f
+        synthLayerVolume[1] = 0.66f
+        synthLayerVolume[2] = 0.64f
         synthLayerVoicing[0] = SynthChordVoicing.MONO
         synthLayerVoicing[1] = SynthChordVoicing.MONO
         synthLayerVoicing[2] = SynthChordVoicing.MONO
 
-        pageLayerInstruments[0][0] = InstrumentPreset.MOOG_LADDER_BASS
-        pageLayerInstruments[1][0] = InstrumentPreset.TINE_EPIANO
-        pageLayerInstruments[2][0] = InstrumentPreset.PLUCK_HARP
+        for (p in 0 until NUM_PAGES) {
+            pageLayerInstruments[0][p] = InstrumentPreset.MOOG_LADDER_BASS
+            pageLayerInstruments[1][p] = InstrumentPreset.TINE_EPIANO
+            pageLayerInstruments[2][p] = InstrumentPreset.PLUCK_HARP
+        }
 
         // Simple 1, 2 Drum & Clap (Kick on 1 & 3, Clap on 2 & 4)
-        pattern[0][0] = true; patternVelocity[0][0] = 0.96f
-        pattern[0][8] = true; patternVelocity[0][8] = 0.92f
-        pattern[4][4] = true; patternVelocity[4][4] = 0.90f
-        pattern[4][12] = true; patternVelocity[4][12] = 0.90f
+        pattern[0][0] = true; patternVelocity[0][0] = 0.92f
+        pattern[0][8] = true; patternVelocity[0][8] = 0.88f
+        pattern[4][4] = true; patternVelocity[4][4] = 0.84f
+        pattern[4][12] = true; patternVelocity[4][12] = 0.84f
 
         // Short punchy bass riff with held counts (C2 x3, Eb2 x1, F2 x2, C2 x2, G1 x1, Bb1 x2)
         synthLayerNotes[0][0] = 36; synthLayerStepGates[0][0] = 3
@@ -1061,7 +1088,7 @@ object EngineEarMidiEngine {
         rootMidiNote = 36
         keyboardOctave = 2
         if (banksInitialized) {
-            saveWorkingBuffersToBank(activeSongBank)
+            saveWorkingBuffersToBank(0)
         }
         publishPatternSnapshot()
         publishBus()
@@ -1074,13 +1101,18 @@ object EngineEarMidiEngine {
         activeDrumKit = DrumKitPreset.KIT_909
         arpMode = ArpMode.OFF
         cutoffLaneEnabled = true
-        sidechainAmount = 0.36f
-        delayAmount = 0.26f
-        phaserAmount = 0.22f
-        flangerAmount = 0.14f
-        driveAmount = 0.20f
+        sidechainAmount = 0.14f
+        delayAmount = 0.03f
+        phaserAmount = 0.0f
+        flangerAmount = 0.0f
+        driveAmount = 0.0f
+        compressorAmount = 0.52f
+        reverbAmount = 0.06f
         chainAll4Pages = true
         loopMode = MidiLoopMode.LOOP_SONG
+        activePage = 0
+        activeSongBank = 0
+        songLengthBars = 16
         loadedPatternName = "Deep House — Midnight Sanctuary"
 
         for (v in 0 until 8) {
@@ -1092,9 +1124,9 @@ object EngineEarMidiEngine {
             synthLayerStepGates[l].fill(1)
             synthLayerMuted[l] = false
         }
-        synthLayerVolume[0] = 0.96f
-        synthLayerVolume[1] = 0.76f
-        synthLayerVolume[2] = 0.68f
+        synthLayerVolume[0] = 0.68f
+        synthLayerVolume[1] = 0.66f
+        synthLayerVolume[2] = 0.64f
         synthLayerVoicing[0] = SynthChordVoicing.MONO
         synthLayerVoicing[1] = SynthChordVoicing.MIN7_STAB
         synthLayerVoicing[2] = SynthChordVoicing.MONO
@@ -1531,7 +1563,12 @@ object EngineEarMidiEngine {
     fun toggleSequencer(): Boolean {
         ensureRenderThreadRunning()
         seqPlaying = !seqPlaying
-        if (!seqPlaying) {
+        if (seqPlaying) {
+            avGenerativeArpPlaying = false
+            if (!SenviaAudioPlayer.internalSmfFallbackActive && SenviaAudioPlayer.state.playing) {
+                SenviaAudioPlayer.stop()
+            }
+        } else {
             seqNoteGateSamples = 0
             liveSequencerMidiNote = -1
         }
@@ -1541,6 +1578,10 @@ object EngineEarMidiEngine {
 
     fun startPlayback() {
         ensureRenderThreadRunning()
+        avGenerativeArpPlaying = false
+        if (!SenviaAudioPlayer.internalSmfFallbackActive && SenviaAudioPlayer.state.playing) {
+            SenviaAudioPlayer.stop()
+        }
         seqPlaying = true
         commitCurrentSongState(immediate = false)
         publishBus()
@@ -1629,6 +1670,9 @@ object EngineEarMidiEngine {
         drumEnv[voiceIdx] = 1.0f
         drumPitchEnv[voiceIdx] = 1.0f
         if (voiceIdx == 2) drumEnv[3] = 0f
+        if (SenviaInstrumentPackManager.hasActiveSamplePack()) {
+            SenviaInstrumentPackManager.triggerSampledDrumVoice(voiceIdx, v, activeDrumKit)
+        }
         sendMidi(0x99, gmDrumNotes[voiceIdx], (v * 127f).roundToInt())
         if (userTriggered) {
             EngineEarActiveBus.setMidiState(true, "${activeDrumKit.shortTitle} + ${activeInstrument.shortTitle} ($bpm BPM)")
@@ -1675,6 +1719,8 @@ object EngineEarMidiEngine {
 
     fun loadMidPatternFile(context: Context, file: File, startPlay: Boolean): Boolean = runCatching {
         val decoded = SenviaMidiCodec.decode(file.readBytes()) ?: return false
+        activeSongBank = 0
+        songLengthBars = 16
         applyPatternSnapshot(decoded)
         val firstPlayableNote = decoded.synthLayerNotes.asSequence().flatMap { it.asSequence() }.firstOrNull { it in 12..108 }
             ?: decoded.synthNotes.firstOrNull { it in 12..108 }
@@ -1684,13 +1730,17 @@ object EngineEarMidiEngine {
         loadedPatternName = file.name
         activePage = 0
         activeInstrument = pageLayerInstruments[activeSynthLayer.coerceIn(0, SYNTH_VOICE_COUNT - 1)][0]
-        saveWorkingBuffersToBank(activeSongBank)
+        saveWorkingBuffersToBank(0)
         publishPatternSnapshot()
         autoFrameOctaveForPage(0, context)
         chainAll4Pages = true
         ensureStarted(context)
         sendMidiProgramChange(activeInstrument.gmProgram)
         if (startPlay) {
+            avGenerativeArpPlaying = false
+            if (!SenviaAudioPlayer.internalSmfFallbackActive && SenviaAudioPlayer.state.playing) {
+                SenviaAudioPlayer.stop()
+            }
             seqPlaying = true
             publishBus()
         }
@@ -1698,6 +1748,8 @@ object EngineEarMidiEngine {
     }.getOrDefault(false)
 
     fun loadAndPlayDecodedSnapshot(decoded: MidiPatternSnapshot, trackName: String, context: Context?, autoStart: Boolean): Boolean = runCatching {
+        activeSongBank = 0
+        songLengthBars = 16
         applyPatternSnapshot(decoded)
         val firstPlayableNote = decoded.synthLayerNotes.asSequence().flatMap { it.asSequence() }.firstOrNull { it in 12..108 }
             ?: decoded.synthNotes.firstOrNull { it in 12..108 }
@@ -1707,7 +1759,7 @@ object EngineEarMidiEngine {
         loadedPatternName = trackName
         activePage = 0
         activeInstrument = pageLayerInstruments[activeSynthLayer.coerceIn(0, SYNTH_VOICE_COUNT - 1)][0]
-        saveWorkingBuffersToBank(activeSongBank)
+        saveWorkingBuffersToBank(0)
         publishPatternSnapshot()
         if (context != null) {
             autoFrameOctaveForPage(0, context)

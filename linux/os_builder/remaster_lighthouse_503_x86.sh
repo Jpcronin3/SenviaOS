@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.1 — Lighthouse Pup 5.03 Mariner (32-bit x86 / i686) ISO Remasterer
+# SenviaOS v1.8.2 — Lighthouse Pup 5.03 Mariner (32-bit x86 / i686) ISO Remasterer
 #
 # Usage:
 #   ./remaster_lighthouse_503_x86.sh                            (builds gzip SFS + Frugal USB kit)
@@ -15,7 +15,7 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 RPI_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
 OUT_DIR="$RPI_DIR/dist/x86_lighthouse_503"
 SRC_ISO="${1:-}"
-SENVIA_VER="1.8.1"
+SENVIA_VER="1.8.2"
 
 "$SCRIPT_DIR/build_senvia_sfs.sh" x86-lhpup-503
 

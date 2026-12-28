@@ -560,6 +560,26 @@ object SenviaLocalShellServer {
             onOut(com.senvia.workspace.sims.SenviaSimulatorsStudioOverlay.formatCliReport(context))
             return 0
         }
+        if (trimmed == "quicknav" || trimmed.startsWith("quicknav ") || trimmed == "stream-status" || trimmed.startsWith("stream-status ")) {
+            val parts = trimmed.split(Regex("\\s+"))
+            when (parts.first()) {
+                "stream-status" -> {
+                    val sub = parts.getOrNull(1)?.lowercase()
+                    if (sub == "on") com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.setTelemetryStreamEnabled(context, true)
+                    else if (sub == "off") com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.setTelemetryStreamEnabled(context, false)
+                    onOut(com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.emitAdbTelemetryFrame(context, "shell") + "\n")
+                }
+                else -> {
+                    val cmd = parts.getOrNull(1)
+                    if (cmd.isNullOrBlank() || cmd == "map") {
+                        onOut(com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap(context) + "\n")
+                    } else {
+                        onOut(com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.executeDebugCommand(context, cmd) + "\n")
+                    }
+                }
+            }
+            return 0
+        }
         if (trimmed == "cd" || trimmed.startsWith("cd ")) {
             val arg = if (trimmed == "cd") (env["HOME"] ?: "/") else trimmed.removePrefix("cd ").trim().trim('"', '\'')
             val target = when {

@@ -9,8 +9,8 @@ SKIP_LLAMA=0
 KEEP_PICKUP_WAKE=0
 INSTALL_BOOTANIM="auto"
 APK_PATH=""
-if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.1-debug.apk" ]]; then
-    APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.1-debug.apk"
+if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk" ]]; then
+    APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk"
 elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.0-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.0-debug.apk"
 else
@@ -105,4 +105,4 @@ elif [[ "$INSTALL_BOOTANIM" == "auto" ]]; then
     "$SCRIPT_DIR/install_bootanimation_adb.sh" --if-present
 fi
 
-printf '\nSenviaOS v1.8.1 Universal Install Complete!\n'
+printf '\nSenviaOS v1.8.2 Universal Install Complete!\n'
