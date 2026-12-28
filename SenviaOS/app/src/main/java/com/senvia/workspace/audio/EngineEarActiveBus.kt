@@ -220,12 +220,13 @@ class CognitiveCoreHomeBarView(context: Context) : LinearLayout(context) {
             gravity = Gravity.CENTER_VERTICAL
             if (hasVideoPopup) setPadding(14, 0, 14, 0)
         }
+        val uiLang = com.senvia.workspace.config.SenviaLocaleManager.effectiveLanguageCode(context)
         hdrRow.addView(
             TextView(context).apply {
                 typeface = tf
                 textSize = 9.4f
                 setTextColor(SenviaUiChrome.ACCENT_GOLD)
-                text = when {
+                val rawHdr = when {
                     (showSentiaMind || showUserState) && !showObd && !hasAudio && pendingNet.isEmpty() ->
                         "COGNITIVE CORE // SENTIA MIND & USER STATE"
                     showObd && !hasAudio && pendingNet.isEmpty() ->
@@ -233,6 +234,7 @@ class CognitiveCoreHomeBarView(context: Context) : LinearLayout(context) {
                     else ->
                         "COGNITIVE CORE // TELEMETRY, AUDIO & NETWORK"
                 }
+                text = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(uiLang, rawHdr) ?: rawHdr
                 layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             }
         )
@@ -277,7 +279,10 @@ class CognitiveCoreHomeBarView(context: Context) : LinearLayout(context) {
         val showCorePanel = showSentiaMind || showUserState
         hdrRow.addView(
             makeDecisionBtn(
-                if (showCorePanel) "💓 Core ON" else "💓 Core OFF",
+                run {
+                    val rawCoreBtn = if (showCorePanel) "💓 Core ON" else "💓 Core OFF"
+                    com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.translateUiText(uiLang, rawCoreBtn) ?: rawCoreBtn
+                },
                 if (showCorePanel) 0xFF0F2D33.toInt() else 0xFF0A181E.toInt(),
                 if (showCorePanel) 0xFF34D399.toInt() else SenviaUiChrome.BORDER_TEAL,
                 tf,
