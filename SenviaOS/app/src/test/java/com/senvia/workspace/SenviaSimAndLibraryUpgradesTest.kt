@@ -969,4 +969,173 @@ class SenviaSimAndLibraryUpgradesTest {
         val digest = com.senvia.workspace.grove.GrovePredicateTimelinesAndFoundations.formatCompactDigest("talos")
         assertTrue("Talos digest must include predicate timeline & composite frame", digest.contains("Talos") && digest.contains("COMPOSITE CONTEXT FRAMES"))
     }
+
+    @Test
+    fun vdjMediaFormatCatalogProbesAllMajorAudioAndVideoContainers() {
+        val cat = com.senvia.workspace.audio.VdjMediaFormatCatalog
+        val cases = listOf(
+            Triple("ID3\u0003\u0000\u0000\u0000\u0000\u0000\u0000".toByteArray(Charsets.ISO_8859_1), "mp3", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.MP3_ID3_OR_SYNC),
+            Triple(byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0x00), "mp3", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.MP3_ID3_OR_SYNC),
+            Triple(("OggS\u0000\u0002" + "\u0000".repeat(22) + "\u0001vorbis").toByteArray(Charsets.ISO_8859_1), "ogg", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.OGG_CONTAINER),
+            Triple(("OggS\u0000\u0002" + "\u0000".repeat(22) + "OpusHead").toByteArray(Charsets.ISO_8859_1), "opus", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.OGG_CONTAINER),
+            Triple("fLaC\u0000\u0000\u0000\"".toByteArray(Charsets.ISO_8859_1), "flac", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.FLAC_NATIVE),
+            Triple("RIFF\u0024\u0000\u0000\u0000WAVEfmt ".toByteArray(Charsets.ISO_8859_1), "wav", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.RIFF_WAV),
+            Triple("RIFF\u0024\u0000\u0000\u0000AVI LIST".toByteArray(Charsets.ISO_8859_1), "avi", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.RIFF_AVI),
+            Triple(byteArrayOf(0x00, 0x00, 0x01, 0xBA.toByte(), 0x44, 0x00, 0x04, 0x00), "mpg", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.MPEG_PS_OR_ES),
+            Triple("FORM\u0000\u0000\u0000 AIFFCOMM".toByteArray(Charsets.ISO_8859_1), "aiff", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.FORM_AIFF),
+            Triple(".snd\u0000\u0000\u0000\u0018\u0000\u0000\u0000\u0000".toByteArray(Charsets.ISO_8859_1), "au", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.SUN_AU),
+            Triple("FLV\u0001\u0005\u0000\u0000\u0000\u0009".toByteArray(Charsets.ISO_8859_1), "flv", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.FLV_CONTAINER),
+            Triple(byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte()) + "webm".toByteArray(Charsets.ISO_8859_1), "webm", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.EBML_MKV_WEBM),
+            Triple(byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte()) + "matroska".toByteArray(Charsets.ISO_8859_1), "mkv", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.EBML_MKV_WEBM),
+            Triple("\u0000\u0000\u0000\u0018ftypisom\u0000\u0000\u0002\u0000".toByteArray(Charsets.ISO_8859_1), "mp4", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.ISOBMFF_MP4_M4A_MOV),
+            Triple("\u0000\u0000\u0000\u0018ftypM4A \u0000\u0000\u0002\u0000".toByteArray(Charsets.ISO_8859_1), "m4a", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.ISOBMFF_MP4_M4A_MOV),
+            Triple("MThd\u0000\u0000\u0000\u0006\u0000\u0001\u0000\u0001".toByteArray(Charsets.ISO_8859_1), "mid", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.MIDI_SMF),
+            Triple(ByteArray(192).also { it[0] = 0x47; it[188] = 0x47 }, "ts", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.MPEG_TS),
+            Triple(byteArrayOf(0x30, 0x26, 0xB2.toByte(), 0x75, 0x8E.toByte(), 0x66), "wmv", com.senvia.workspace.audio.VdjMediaFormatCatalog.ContainerKind.ASF_WMV),
+        )
+        for ((hdr, ext, expected) in cases) {
+            val probed = cat.probeBytes(hdr, hdr.size, ext)
+            assertEquals("Failed magic probe for .$ext", expected, probed.kind)
+        }
+        assertTrue(cat.extensionForMime("audio/mpeg") == "mp3")
+        assertTrue(cat.extensionForMime("audio/flac") == "flac")
+        assertTrue(cat.extensionForMime("audio/ogg") == "ogg")
+        assertTrue(cat.extensionForMime("video/mpeg") == "mpg")
+        assertTrue(cat.extensionForMime("video/x-msvideo") == "avi")
+    }
+
+    @Test
+    fun vdjAviRiffAndUniversalPcmDemuxersParseSyntheticMedia() {
+        val tmpDir = java.io.File(System.getProperty("java.io.tmpdir"), "vdj_test_${System.nanoTime()}").apply { mkdirs() }
+        try {
+            fun le32(v: Int): ByteArray = java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(v).array()
+            fun le16(v: Int): ByteArray = java.nio.ByteBuffer.allocate(2).order(java.nio.ByteOrder.LITTLE_ENDIAN).putShort(v.toShort()).array()
+            fun be32(v: Int): ByteArray = java.nio.ByteBuffer.allocate(4).order(java.nio.ByteOrder.BIG_ENDIAN).putInt(v).array()
+            fun be16(v: Int): ByteArray = java.nio.ByteBuffer.allocate(2).order(java.nio.ByteOrder.BIG_ENDIAN).putShort(v.toShort()).array()
+            fun chunk(id: String, body: ByteArray): ByteArray {
+                val pad = if ((body.size and 1) == 1) byteArrayOf(0) else ByteArray(0)
+                return id.toByteArray(Charsets.ISO_8859_1) + le32(body.size) + body + pad
+            }
+            fun listChunk(tag: String, body: ByteArray): ByteArray =
+                chunk("LIST", tag.toByteArray(Charsets.ISO_8859_1) + body)
+
+            // 1) Synthetic RIFF AVI with 1 RGB 2x2 video frame + 4 stereo PCM16 frames
+            val vStrh = ByteArray(56).also { b ->
+                "vids".toByteArray(Charsets.ISO_8859_1).copyInto(b, 0)
+                "RGB ".toByteArray(Charsets.ISO_8859_1).copyInto(b, 4)
+                le32(1).copyInto(b, 20) // dwScale
+                le32(25).copyInto(b, 24) // dwRate
+                le32(1).copyInto(b, 32) // dwLength
+            }
+            val bmi = ByteArray(40).also { b ->
+                le32(40).copyInto(b, 0)
+                le32(2).copyInto(b, 4)
+                le32(2).copyInto(b, 8)
+                le16(1).copyInto(b, 12)
+                le16(24).copyInto(b, 14)
+            }
+            val aStrh = ByteArray(56).also { b ->
+                "auds".toByteArray(Charsets.ISO_8859_1).copyInto(b, 0)
+                le32(4).copyInto(b, 20)
+                le32(176400).copyInto(b, 24)
+            }
+            val wf = ByteArray(18).also { b ->
+                le16(1).copyInto(b, 0) // PCM
+                le16(2).copyInto(b, 2) // stereo
+                le32(44100).copyInto(b, 4)
+                le32(176400).copyInto(b, 8)
+                le16(4).copyInto(b, 12)
+                le16(16).copyInto(b, 14)
+            }
+            val hdrl = listChunk("hdrl", listChunk("strl", chunk("strh", vStrh) + chunk("strf", bmi)) + listChunk("strl", chunk("strh", aStrh) + chunk("strf", wf)))
+            val rgbFrame = ByteArray(16) { 0x40 } // 2 rows * stride 8 (2*3 aligned to 4)
+            val pcmFrame = ByteArray(16) { 0x10 }
+            val movi = listChunk("movi", chunk("00dc", rgbFrame) + chunk("01wb", pcmFrame))
+            val aviFile = java.io.File(tmpDir, "synth.avi")
+            val aviBody = "AVI ".toByteArray(Charsets.ISO_8859_1) + hdrl + movi
+            aviFile.writeBytes("RIFF".toByteArray(Charsets.ISO_8859_1) + le32(aviBody.size) + aviBody)
+            com.senvia.workspace.audio.AviRiffDemuxer(aviFile).use { demux ->
+                assertTrue("AVI should detect video", demux.hasVideo)
+                assertTrue("AVI should detect audio", demux.hasAudio)
+                assertEquals(2, demux.width)
+                assertEquals(2, demux.height)
+                assertEquals("RGB ", demux.videoFourCc)
+                assertEquals(1, demux.videoPacketCount())
+                assertEquals(1, demux.audioPacketCount())
+                val vp = demux.readNextVideoPacket()!!
+                val rgba = java.nio.ByteBuffer.allocate(16)
+                assertTrue("Raw RGB decode should succeed", demux.decodeRawVideoToRgba(vp.second, rgba))
+                assertEquals(0x40.toByte(), rgba.get(0))
+                assertEquals(0xFF.toByte(), rgba.get(3))
+                val ap = demux.readNextAudioPacket()!!
+                assertEquals(8, demux.decodeAudioChunkToPcm16(ap.second).size)
+            }
+
+            // 2) Synthetic Float32 WAV
+            val floatData = java.nio.ByteBuffer.allocate(16).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                .putFloat(0.5f).putFloat(-0.5f).putFloat(0.25f).putFloat(-0.25f).array()
+            val wavFmt = le16(3) + le16(2) + le32(48000) + le32(384000) + le16(8) + le16(32)
+            val wavBody = "WAVE".toByteArray(Charsets.ISO_8859_1) + chunk("fmt ", wavFmt) + chunk("data", floatData)
+            val wavFile = java.io.File(tmpDir, "f32.wav")
+            wavFile.writeBytes("RIFF".toByteArray(Charsets.ISO_8859_1) + le32(wavBody.size) + wavBody)
+            com.senvia.workspace.audio.UniversalPcmAudioDemuxer(wavFile).use { d ->
+                assertEquals(48000, d.sampleRate)
+                assertEquals(2, d.channels)
+                val pcm = d.readNextPcm16(128)!!
+                assertEquals(4, pcm.size)
+                assertTrue("0.5f -> ~16383", pcm[0] in 16300..16400)
+                assertTrue("-0.5f -> ~-16383", pcm[1] in -16400..-16300)
+            }
+
+            // 3) Synthetic big-endian AIFF (44100 Hz IEEE-80: 0x400E 0xAC44 00 00 00 00 00 00)
+            val ieee44100 = byteArrayOf(0x40, 0x0E, 0xAC.toByte(), 0x44, 0, 0, 0, 0, 0, 0)
+            val comm = be16(1) + be32(2) + be16(16) + ieee44100
+            val ssnd = be32(0) + be32(0) + be16(12000) + be16(-12000)
+            val aiffChunks = "AIFF".toByteArray(Charsets.ISO_8859_1) +
+                "COMM".toByteArray(Charsets.ISO_8859_1) + be32(comm.size) + comm +
+                "SSND".toByteArray(Charsets.ISO_8859_1) + be32(ssnd.size) + ssnd
+            val aiffFile = java.io.File(tmpDir, "test.aiff")
+            aiffFile.writeBytes("FORM".toByteArray(Charsets.ISO_8859_1) + be32(aiffChunks.size) + aiffChunks)
+            com.senvia.workspace.audio.UniversalPcmAudioDemuxer(aiffFile).use { d ->
+                assertEquals(44100, d.sampleRate)
+                assertEquals(1, d.channels)
+                val pcm = d.readNextPcm16(128)!!
+                assertEquals(12000.toShort(), pcm[0])
+                assertEquals((-12000).toShort(), pcm[1])
+            }
+
+            // 4) Synthetic Sun AU u-law
+            val auFile = java.io.File(tmpDir, "test.au")
+            val auHdr = ".snd".toByteArray(Charsets.ISO_8859_1) + be32(24) + be32(4) + be32(1) + be32(8000) + be32(1)
+            auFile.writeBytes(auHdr + byteArrayOf(0xFF.toByte(), 0x7F, 0x80.toByte(), 0x00))
+            com.senvia.workspace.audio.UniversalPcmAudioDemuxer(auFile).use { d ->
+                assertEquals(8000, d.sampleRate)
+                val pcm = d.readNextPcm16(64)!!
+                assertEquals(4, pcm.size)
+                assertTrue("u-law silence bytes should decode near zero", kotlin.math.abs(pcm[0].toInt()) < 200)
+                assertTrue("u-law peak bytes should decode loud", kotlin.math.abs(pcm[2].toInt()) > 20000)
+            }
+        } finally {
+            tmpDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun vdj3BandIsolatorDspProcessesLevelsKillsAndSpectrum() {
+        val dsp = com.senvia.workspace.audio.Vdj3BandIsolatorDsp(44100)
+        val strip = com.senvia.workspace.audio.VdjChannelStripState("A")
+        val buf = ShortArray(1024) { i ->
+            val phase = (i / 2).toDouble() * 2.0 * Math.PI * 100.0 / 44100.0
+            (sin(phase) * 14000.0).toInt().toShort()
+        }
+        dsp.processInterleavedPcm16InPlace(buf, buf.size, 2, strip, 1.0f)
+        assertTrue("Neutral isolator should produce positive RMS", dsp.latestRms01 > 0.1f)
+        assertTrue("Spectrum bands should populate", dsp.latestBands16.any { it > 0 })
+
+        strip.cutoffSwitchActive = true
+        val killed = ShortArray(256) { 10000 }
+        dsp.processInterleavedPcm16InPlace(killed, killed.size, 2, strip, 1.0f)
+        assertTrue("CUT switch must mute output samples to zero", killed.all { it == 0.toShort() })
+        assertEquals(0f, dsp.latestRms01, 0.0001f)
+    }
 }

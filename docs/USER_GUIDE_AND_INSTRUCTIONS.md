@@ -94,6 +94,14 @@ When an `.sf2` pack is active, both the **MIDI Workstation** and **SenviaAudioPl
 ### Masters of Music 6-Stage Walkthrough
 Inside Engine Ear, open the **Masters Walkthrough** to step from Stage 0 (clean slate `-6 dBFS`, `100 BPM`) through Stage 5 (`00_masters_basic_song_etude.mid`, full `I–vi–IV–V` 4-bar cadence with register separation across V1 Bass, V2 Keys, V3 Lead, and Studio Kit).
 
+### VDJ Multi-Codec Audio & Video Mixer (`vdj`)
+Both dual decks (Deck A & Deck B) use a 4-tier decoder stack shared with `SenviaAudioPlayer` fallback playback:
+- **Tier 1 (`MediaPlayer`) & Tier 2 (`MediaExtractor` + `MediaCodec` + `AudioTrack`):** `MP3`, `MP2`, `OGG`/`OGA` (Vorbis & Opus), `OPUS`, `FLAC`, `M4A`/`AAC`/`ALAC`, `AMR`/`AWB`, `AC3`/`EAC3`, `MP4`/`M4V`, `MKV`, `WEBM`, `MOV`, `3GP`, `TS`/`M2TS`, `OGV`, `WMV`/`ASF`.
+- **Tier 3 (Pure-Kotlin Streaming Demuxers):** `RIFF AVI`/`DIVX` (`MJPG`, raw `RGB`/`BGR`/`YUY2`/`UYVY`, `MP4V`/`XVID`/`DIVX`/`H264`/`HEVC`/`VP8`/`VP9` + PCM/float/A-law/μ-law/IMA-ADPCM/MP3/AAC/AC3), `FLV` (AVCC→Annex-B H.264 + AAC/MP3), and extended `WAV` / big-endian `AIFF`/`AIFC` / Sun `AU`.
+- **Tier 4 (Pure-C11 Native MPEG-1/2 Decoder in `libsenviapty.so`):** `MPG`/`MPEG`/`M1V`/`M2V`/`M2P`/`VOB` MPEG-1/2 PS & ES video (I/P/B reordering, half-pel MC, float-exact 8×8 IDCT, BT.601 YUV→RGBA8888) and Layer II `MP2` 32-subband PQMF audio.
+- **Visuals & ADB Control:** Video renders on GLES3 `samplerExternalOES` or Y-flipped `GL_TEXTURE_2D` software frames; audio decks render spinning DJ vinyl platters with 16-band radial spectrums and embedded cover art. Script decks live with `./tools/senvia_adb_ctl.sh nav vdj` and `cmd vdj_load_a:<path>`, `vdj_load_b:<path>`, `vdj_status`, `vdj_stop`.
+- **Linux Desktop Parity (`linux/senvia_vdj_midi_studio.py`):** Serves Range-seekable native audio/video plus `/api/media_list`, `/api/probe`, and optional live `ffmpeg` transcoding for legacy containers on port `:8098`.
+
 ---
 
 ## 7. Sentia AI, RAG & Heritage Library

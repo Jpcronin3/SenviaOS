@@ -23,4 +23,16 @@ DESCRIPTION
       0%, Delay 3%, Reverb 6%), 48 Hz subsonic HPF, polarity-aligned LR2 3-band
       limiter (230 Hz / 2.8 kHz), and 20 Hz stereo DC blocker.
     - 16-Band EQ Spectrum Analyzer, Waveform Scope & WAV Recorder.
+    - v1.8.2 Multi-Codec VDJ Mixer (Dual Decks A/B + GLES3 Platter/Video):
+        * Direct & MediaExtractor/MediaCodec: MP3, MP2, OGG/OGA (Vorbis &
+          Opus), OPUS, FLAC, WAV, M4A/AAC/ALAC, MKA, AMR/AWB, AC3/EAC3, MP4,
+          MKV, WEBM, MOV, 3GP, TS/M2TS, OGV, WMV/ASF.
+        * Pure Kotlin streaming demuxers: RIFF AVI/DIVX (MJPEG/RGB/YUY2/MP4V/
+          H264/HEVC + PCM/float/A-law/u-law/ADPCM/MP3/AAC), FLV (AVCC H.264 +
+          AAC/MP3), and extended WAV/AIFF/AIFC/AU PCM audio.
+        * Pure C11 native MPEG-1/2 PS/ES video + MP2 audio decoder
+          (senvia_vdj_mpeg_codec.c inside libsenviapty.so) with I/P/B reorder,
+          BT.601 YUV->RGBA8888 & software GL_TEXTURE_2D rendering.
+        * Spinning DJ vinyl platter + radial spectrum + cover art for audio.
+        * ADB control: vdj_load_a:<path>, vdj_load_b:<path>, vdj_status, vdj_stop.
     - SENVIA_STREAM reports midi_underruns, midi_pack, RMS/Peak dBFS & sparkline.

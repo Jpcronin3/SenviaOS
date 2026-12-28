@@ -60,6 +60,7 @@ object SenviaQuickNavAndAdbStream {
         "cad_paint" to "Corel/Adobe Paint & Texture Suite",
         "cad_masters" to "Masters of CAD 6-Stage Guide",
         "audio" to "Engine Ear & MIDI Studio",
+        "vdj" to "VDJ Multi-Codec Audio/Video Mixer",
         "midi_walkthrough" to "MIDI Masters 6-Stage Walkthrough",
         "flight" to "Flight Simulator",
         "drive" to "Track Car Drive Sim",
@@ -96,12 +97,12 @@ object SenviaQuickNavAndAdbStream {
         com.senvia.workspace.webui.SentiaNavigableBackendAndCreativity.registerActiveActivity(activity)
         if (intent == null) return false
         val route = intent.getStringExtra(EXTRA_NAV)?.trim()?.lowercase(Locale.US).orEmpty()
-        val cmd = intent.getStringExtra(EXTRA_CMD)?.trim()?.lowercase(Locale.US).orEmpty()
-        if (route.isEmpty() && cmd.isEmpty()) return false
+        val cmdRaw = intent.getStringExtra(EXTRA_CMD)?.trim().orEmpty()
+        if (route.isEmpty() && cmdRaw.isEmpty()) return false
         intent.removeExtra(EXTRA_NAV)
         intent.removeExtra(EXTRA_CMD)
         mainHandler.postDelayed({
-            if (cmd.isNotEmpty()) executeDebugCommand(activity, cmd)
+            if (cmdRaw.isNotEmpty()) executeDebugCommand(activity, cmdRaw)
             if (route.isNotEmpty()) dispatchRoute(activity, route)
         }, 120L)
         return true
@@ -188,6 +189,42 @@ object SenviaQuickNavAndAdbStream {
                         JSONObject().put("medium", "midi_motif").put("theme", "backyard morning dew").put("mood", "contemplative").put("play_now", true),
                     ).optString("summary")
             }
+            cmd.startsWith("vdj_load_a:") || cmd.startsWith("vdj_load_b:") -> {
+                val isDeckA = cmd.startsWith("vdj_load_a:")
+                val rawPath = cmdRaw.trim().substringAfter(':').trim()
+                val f = File(rawPath)
+                if (!f.isFile) {
+                    "vdj_load_err: missing file $rawPath"
+                } else {
+                    com.senvia.workspace.audio.EngineEarVdjController.loadLocalFileIntoDeck(context, isDeckA, f) { msg ->
+                        Log.i(STREAM_TAG, "{\"event\":\"vdj_ready\",\"deck\":\"${if (isDeckA) "A" else "B"}\",\"msg\":${JSONObject.quote(msg)}}")
+                    }
+                    "vdj_loading_${if (isDeckA) "a" else "b"}:${f.name}"
+                }
+            }
+            cmd == "vdj_status" -> {
+                val a = com.senvia.workspace.audio.EngineEarVdjController.deckSessionA
+                val b = com.senvia.workspace.audio.EngineEarVdjController.deckSessionB
+                JSONObject()
+                    .put("deckA", JSONObject()
+                        .put("loaded", a.isLoaded).put("playing", a.isPlaying).put("label", a.loadedTitle)
+                        .put("codec", a.codecBadge).put("visualMode", a.visualMode.name)
+                        .put("w", a.videoWidth).put("h", a.videoHeight)
+                        .put("posMs", a.positionMs()).put("durMs", a.durationMs)
+                        .put("framesDecoded", a.framesDecoded).put("energy", a.sampleRealEnvelopeEnergy().toDouble()))
+                    .put("deckB", JSONObject()
+                        .put("loaded", b.isLoaded).put("playing", b.isPlaying).put("label", b.loadedTitle)
+                        .put("codec", b.codecBadge).put("visualMode", b.visualMode.name)
+                        .put("w", b.videoWidth).put("h", b.videoHeight)
+                        .put("posMs", b.positionMs()).put("durMs", b.durationMs)
+                        .put("framesDecoded", b.framesDecoded).put("energy", b.sampleRealEnvelopeEnergy().toDouble()))
+                    .put("specSubBass", com.senvia.workspace.audio.EngineEarVdjController.specSubBass.toDouble())
+                    .toString()
+            }
+            cmd == "vdj_stop" -> {
+                com.senvia.workspace.audio.EngineEarVdjController.stopAllDecks()
+                "vdj_stopped"
+            }
             cmd == "dump_state" -> emitAdbTelemetryFrame(context, "dump_state")
             else -> "unknown_cmd:$cmd"
         }
@@ -213,6 +250,13 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.showEmbeddedAndCellRobotDialog(activity, tf)
             }
             "audio" -> SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
+            "vdj" -> {
+                val i = Intent(activity, SenviaAudioActivity::class.java).apply {
+                    putExtra("senvia.ear_focus", com.senvia.workspace.audio.EngineEarActiveBus.MOD_VDJ)
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                activity.startActivity(i)
+            }
             "midi_walkthrough" -> {
                 EngineEarMastersWalkthrough.applyWalkthroughStage(2, activity, startPlayback = true)
                 SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)

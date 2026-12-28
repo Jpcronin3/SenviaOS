@@ -558,25 +558,8 @@ object SenviaVideoPlayerUi {
         dlg.show()
     }
 
-    fun resolvePickedMediaUriToFile(context: Context, uri: Uri): File? {
-        runCatching {
-            if (DocumentsContract.isDocumentUri(context, uri)) {
-                val docId = DocumentsContract.getDocumentId(uri)
-                if (docId.startsWith("primary:")) {
-                    val f = File("/storage/emulated/0/" + docId.removePrefix("primary:"))
-                    if (f.isFile) return f
-                }
-            }
-        }
-        return runCatching {
-            val cacheDir = File(SenviaRuntimeBootstrap.runtimeRoot(context), "audio_cache").apply { mkdirs() }
-            val name = uri.lastPathSegment?.substringAfterLast('/')?.substringAfterLast(':')
-                ?: "media_${System.currentTimeMillis()}.mp3"
-            val out = File(cacheDir, name)
-            context.contentResolver.openInputStream(uri)?.use { ins -> out.outputStream().use { outs -> ins.copyTo(outs) } }
-            out.takeIf { it.length() > 256L }
-        }.getOrNull()
-    }
+    fun resolvePickedMediaUriToFile(context: Context, uri: Uri): File? =
+        VdjMediaFormatCatalog.resolveSafUriToPlayableFile(context, uri)
 }
 
 class SenviaMediaDeckView(

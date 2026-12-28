@@ -180,10 +180,16 @@ class VdjGles3VideoMixerRenderer(
     private var programId = 0
     private var texDeckA = 0
     private var texDeckB = 0
+    private var texSoftA = 0
+    private var texSoftB = 0
+    private var softSizeA = 0 to 0
+    private var softSizeB = 0 to 0
+    private var hasSoftArtA = false
+    private var hasSoftArtB = false
     private var surfaceTexA: SurfaceTexture? = null
     private var surfaceTexB: SurfaceTexture? = null
-    private var surfaceA: Surface? = null
-    private var surfaceB: Surface? = null
+    internal var surfaceA: Surface? = null
+    internal var surfaceB: Surface? = null
 
     private val frameReadyA = AtomicBoolean(false)
     private val frameReadyB = AtomicBoolean(false)
@@ -202,9 +208,14 @@ class VdjGles3VideoMixerRenderer(
 
     private var uTexALoc = -1
     private var uTexBLoc = -1
+    private var uSoftTexALoc = -1
+    private var uSoftTexBLoc = -1
     private var uTexMatALoc = -1
     private var uTexMatBLoc = -1
     private var uHasVideoLoc = -1
+    private var uDeckModeLoc = -1
+    private var uHasSoftArtLoc = -1
+    private var uPlatterAngleLoc = -1
     private var uMixParamsLoc = -1
     private var uFxAmountsLoc = -1
     private var uSpecEnvLoc = -1
@@ -245,19 +256,28 @@ class VdjGles3VideoMixerRenderer(
         programId = buildProgram(VERT_SHADER_300_ES, FRAG_SHADER_300_ES)
         uTexALoc = GLES30.glGetUniformLocation(programId, "uDeckA")
         uTexBLoc = GLES30.glGetUniformLocation(programId, "uDeckB")
+        uSoftTexALoc = GLES30.glGetUniformLocation(programId, "uSoftTexA")
+        uSoftTexBLoc = GLES30.glGetUniformLocation(programId, "uSoftTexB")
         uTexMatALoc = GLES30.glGetUniformLocation(programId, "uTexMatA")
         uTexMatBLoc = GLES30.glGetUniformLocation(programId, "uTexMatB")
         uHasVideoLoc = GLES30.glGetUniformLocation(programId, "uHasVideo")
+        uDeckModeLoc = GLES30.glGetUniformLocation(programId, "uDeckMode")
+        uHasSoftArtLoc = GLES30.glGetUniformLocation(programId, "uHasSoftArt")
+        uPlatterAngleLoc = GLES30.glGetUniformLocation(programId, "uPlatterAngle")
         uMixParamsLoc = GLES30.glGetUniformLocation(programId, "uMixParams")
         uFxAmountsLoc = GLES30.glGetUniformLocation(programId, "uFxAmounts")
         uSpecEnvLoc = GLES30.glGetUniformLocation(programId, "uSpecEnv")
         uAspectScaleLoc = GLES30.glGetUniformLocation(programId, "uAspectScale")
         uCutMaskLoc = GLES30.glGetUniformLocation(programId, "uCutMask")
 
-        val textures = IntArray(2)
-        GLES30.glGenTextures(2, textures, 0)
+        val textures = IntArray(4)
+        GLES30.glGenTextures(4, textures, 0)
         texDeckA = initExternalOesTexture(textures[0])
         texDeckB = initExternalOesTexture(textures[1])
+        texSoftA = initSoft2dTexture(textures[2])
+        texSoftB = initSoft2dTexture(textures[3])
+        softSizeA = 0 to 0; softSizeB = 0 to 0
+        hasSoftArtA = false; hasSoftArtB = false
 
         releaseSurfaces()
         val stA = SurfaceTexture(texDeckA).apply {
@@ -298,6 +318,14 @@ class VdjGles3VideoMixerRenderer(
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
         if (programId == 0) return
 
+        // Upload any newly decoded software RGBA frames (AVI MJPEG/RGB/YUY2, C11 MPEG-1/2, or cover art)
+        EngineEarVdjController.pollPendingSoftFrame(true)?.let { sf ->
+            uploadSoftFrame(texSoftA, sf, isDeckA = true)
+        }
+        EngineEarVdjController.pollPendingSoftFrame(false)?.let { sf ->
+            uploadSoftFrame(texSoftB, sf, isDeckA = false)
+        }
+
         GLES30.glUseProgram(programId)
 
         GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
@@ -308,12 +336,35 @@ class VdjGles3VideoMixerRenderer(
         GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texDeckB)
         GLES30.glUniform1i(uTexBLoc, 1)
 
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE2)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texSoftA)
+        GLES30.glUniform1i(uSoftTexALoc, 2)
+
+        GLES30.glActiveTexture(GLES30.GL_TEXTURE3)
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texSoftB)
+        GLES30.glUniform1i(uSoftTexBLoc, 3)
+
         GLES30.glUniformMatrix4fv(uTexMatALoc, 1, false, texMatrixA, 0)
         GLES30.glUniformMatrix4fv(uTexMatBLoc, 1, false, texMatrixB, 0)
         GLES30.glUniform2f(
             uHasVideoLoc,
             if (EngineEarVdjController.deckAHasVideo) 1.0f else 0.0f,
             if (EngineEarVdjController.deckBHasVideo) 1.0f else 0.0f,
+        )
+        GLES30.glUniform2f(
+            uDeckModeLoc,
+            EngineEarVdjController.deckVisualModeA.shaderCode,
+            EngineEarVdjController.deckVisualModeB.shaderCode,
+        )
+        GLES30.glUniform2f(
+            uHasSoftArtLoc,
+            if (hasSoftArtA && EngineEarVdjController.deckSessionA.hasCoverArt()) 1.0f else 0.0f,
+            if (hasSoftArtB && EngineEarVdjController.deckSessionB.hasCoverArt()) 1.0f else 0.0f,
+        )
+        GLES30.glUniform2f(
+            uPlatterAngleLoc,
+            EngineEarVdjController.deckSpinAngleRadA,
+            EngineEarVdjController.deckSpinAngleRadB,
         )
 
         val (asAx, asAy) = EngineEarVdjController.computeAspectUvScale(
@@ -389,6 +440,33 @@ class VdjGles3VideoMixerRenderer(
         surfaceTexB = null
     }
 
+    private fun initSoft2dTexture(texId: Int): Int {
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texId)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
+        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
+        val initBuf = ByteBuffer.allocateDirect(16)
+        GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA, 2, 2, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, initBuf)
+        return texId
+    }
+
+    private fun uploadSoftFrame(texId: Int, frame: VdjSoftFrame, isDeckA: Boolean) {
+        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texId)
+        GLES30.glPixelStorei(GLES30.GL_UNPACK_ALIGNMENT, 1)
+        frame.rgbaBuffer.position(0)
+        val prev = if (isDeckA) softSizeA else softSizeB
+        if (prev.first == frame.width && prev.second == frame.height) {
+            GLES30.glTexSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, frame.width, frame.height, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, frame.rgbaBuffer)
+        } else {
+            GLES30.glTexImage2D(GLES30.GL_TEXTURE_2D, 0, GLES30.GL_RGBA, frame.width, frame.height, 0, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, frame.rgbaBuffer)
+            if (isDeckA) softSizeA = frame.width to frame.height else softSizeB = frame.width to frame.height
+        }
+        if (frame.isCoverArt) {
+            if (isDeckA) hasSoftArtA = true else hasSoftArtB = true
+        }
+    }
+
     private fun initExternalOesTexture(texId: Int): Int {
         GLES30.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texId)
         GLES30.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR)
@@ -449,9 +527,14 @@ class VdjGles3VideoMixerRenderer(
 
             uniform samplerExternalOES uDeckA;
             uniform samplerExternalOES uDeckB;
+            uniform sampler2D uSoftTexA;
+            uniform sampler2D uSoftTexB;
             uniform mat4 uTexMatA;
             uniform mat4 uTexMatB;
             uniform vec2 uHasVideo;
+            uniform vec2 uDeckMode;
+            uniform vec2 uHasSoftArt;
+            uniform vec2 uPlatterAngle;
             uniform vec4 uMixParams;
             uniform vec4 uFxAmounts;
             uniform vec4 uSpecEnv;
@@ -471,32 +554,105 @@ class VdjGles3VideoMixerRenderer(
                 return mix(palA, palB, deckIdx);
             }
 
-            vec3 sampleDeckAspectCorrect(
-                samplerExternalOES tex,
-                mat4 texMat,
-                vec2 uvLogical,
-                vec2 aspectScale,
-                float loaded,
-                float deckIdx,
-                vec2 splitOff,
-                float t,
-                vec4 spec
-            ) {
-                if (loaded < 0.5) {
-                    vec3 cR = synthFallbackPattern(clamp(uvLogical + splitOff, 0.0, 1.0), deckIdx, t, spec);
-                    vec3 cG = synthFallbackPattern(uvLogical, deckIdx, t, spec);
-                    vec3 cB = synthFallbackPattern(clamp(uvLogical - splitOff, 0.0, 1.0), deckIdx, t, spec);
+            vec2 computePlatterArtUv(vec2 uv, float angle) {
+                vec2 p = (uv * 2.0 - 1.0) * vec2(1.45, 1.0);
+                float c = cos(-angle); float s = sin(-angle);
+                vec2 rp = vec2(c * p.x - s * p.y, s * p.x + c * p.y) / 0.34;
+                vec2 artUv = clamp(rp * 0.5 + vec2(0.5), 0.0, 1.0);
+                return vec2(artUv.x, 1.0 - artUv.y);
+            }
+
+            vec3 renderVinylPlatter(vec2 uv, float deckIdx, float angle, float hasArt, vec3 artRgb, vec4 spec) {
+                vec2 p = (uv * 2.0 - 1.0) * vec2(1.45, 1.0);
+                float r = length(p);
+                float ang = atan(p.y, p.x);
+                vec3 accent = mix(vec3(0.18, 0.85, 0.98), vec3(0.98, 0.78, 0.18), deckIdx);
+                vec3 bg = vec3(0.025, 0.055, 0.075) + accent * (0.08 + spec.x * 0.22) * exp(-abs(r - 0.82) * 5.0);
+                if (r > 0.90) return bg;
+                float strobe = smoothstep(0.92, 0.98, sin(ang * 36.0 + angle * 4.0)) * smoothstep(0.82, 0.85, r) * (1.0 - smoothstep(0.88, 0.90, r));
+                float groove = 0.5 + 0.5 * sin(r * 195.0 + spec.y * 2.0);
+                float sheen = pow(max(0.0, cos(ang * 2.0 - angle * 0.6)), 6.0) * 0.22;
+                vec3 vinyl = vec3(0.04, 0.05, 0.065) + vec3(0.03) * groove + accent * (sheen + strobe * 0.85);
+                if (r < 0.34) {
+                    float c = cos(-angle); float s = sin(-angle);
+                    vec2 rp = vec2(c * p.x - s * p.y, s * p.x + c * p.y) / 0.34;
+                    if (hasArt > 0.5) {
+                        vinyl = artRgb;
+                    } else {
+                        vinyl = accent * (0.65 + 0.35 * sin(rp.y * 12.0)) * (1.0 - 0.35 * length(rp));
+                    }
+                    if (r < 0.045) vinyl = vec3(0.92, 0.96, 1.0);
+                }
+                float halo = exp(-abs(r - 0.90 - spec.x * 0.05) * 32.0) * (0.35 + spec.y * 0.95);
+                return mix(bg, vinyl, smoothstep(0.90, 0.88, r)) + accent * halo;
+            }
+
+            vec3 sampleDeckA(vec2 uvLogical, vec2 splitOff, float t) {
+                if (uDeckMode.x > 2.5) {
+                    vec2 uvP = uvLogical + splitOff * 0.4;
+                    vec3 artRgb = texture(uSoftTexA, computePlatterArtUv(uvP, uPlatterAngle.x)).rgb;
+                    return renderVinylPlatter(uvP, 0.0, uPlatterAngle.x, uHasSoftArt.x, artRgb, uSpecEnv);
+                }
+                if (uDeckMode.x > 1.5) {
+                    vec2 uvFit = (uvLogical - vec2(0.5)) * uAspectScale.xy + vec2(0.5);
+                    if (uvFit.x < 0.0 || uvFit.x > 1.0 || uvFit.y < 0.0 || uvFit.y > 1.0) {
+                        return vec3(0.02, 0.04, 0.055);
+                    }
+                    vec2 uvBase = vec2(uvFit.x, 1.0 - uvFit.y);
+                    return vec3(
+                        texture(uSoftTexA, clamp(uvBase + splitOff, 0.001, 0.999)).r,
+                        texture(uSoftTexA, clamp(uvBase, 0.001, 0.999)).g,
+                        texture(uSoftTexA, clamp(uvBase - splitOff, 0.001, 0.999)).b
+                    );
+                }
+                if (uDeckMode.x < 0.5) {
+                    vec3 cR = synthFallbackPattern(clamp(uvLogical + splitOff, 0.0, 1.0), 0.0, t, uSpecEnv);
+                    vec3 cG = synthFallbackPattern(uvLogical, 0.0, t, uSpecEnv);
+                    vec3 cB = synthFallbackPattern(clamp(uvLogical - splitOff, 0.0, 1.0), 0.0, t, uSpecEnv);
                     return vec3(cR.r, cG.g, cB.b);
                 }
-                // Apply aspect-ratio correction centered around (0.5, 0.5) BEFORE SurfaceTexture OES matrix!
-                vec2 uvFit = (uvLogical - vec2(0.5)) * aspectScale + vec2(0.5);
+                vec2 uvFit = (uvLogical - vec2(0.5)) * uAspectScale.xy + vec2(0.5);
                 if (uvFit.x < 0.0 || uvFit.x > 1.0 || uvFit.y < 0.0 || uvFit.y > 1.0) {
                     return vec3(0.02, 0.04, 0.055);
                 }
-                vec2 uvR = (texMat * vec4(clamp(uvFit + splitOff, 0.001, 0.999), 0.0, 1.0)).xy;
-                vec2 uvG = (texMat * vec4(clamp(uvFit, 0.001, 0.999), 0.0, 1.0)).xy;
-                vec2 uvB = (texMat * vec4(clamp(uvFit - splitOff, 0.001, 0.999), 0.0, 1.0)).xy;
-                return vec3(texture(tex, uvR).r, texture(tex, uvG).g, texture(tex, uvB).b);
+                vec2 uvR = (uTexMatA * vec4(clamp(uvFit + splitOff, 0.001, 0.999), 0.0, 1.0)).xy;
+                vec2 uvG = (uTexMatA * vec4(clamp(uvFit, 0.001, 0.999), 0.0, 1.0)).xy;
+                vec2 uvB = (uTexMatA * vec4(clamp(uvFit - splitOff, 0.001, 0.999), 0.0, 1.0)).xy;
+                return vec3(texture(uDeckA, uvR).r, texture(uDeckA, uvG).g, texture(uDeckA, uvB).b);
+            }
+
+            vec3 sampleDeckB(vec2 uvLogical, vec2 splitOff, float t) {
+                if (uDeckMode.y > 2.5) {
+                    vec2 uvP = uvLogical + splitOff * 0.4;
+                    vec3 artRgb = texture(uSoftTexB, computePlatterArtUv(uvP, uPlatterAngle.y)).rgb;
+                    return renderVinylPlatter(uvP, 1.0, uPlatterAngle.y, uHasSoftArt.y, artRgb, uSpecEnv);
+                }
+                if (uDeckMode.y > 1.5) {
+                    vec2 uvFit = (uvLogical - vec2(0.5)) * uAspectScale.zw + vec2(0.5);
+                    if (uvFit.x < 0.0 || uvFit.x > 1.0 || uvFit.y < 0.0 || uvFit.y > 1.0) {
+                        return vec3(0.02, 0.04, 0.055);
+                    }
+                    vec2 uvBase = vec2(uvFit.x, 1.0 - uvFit.y);
+                    return vec3(
+                        texture(uSoftTexB, clamp(uvBase + splitOff, 0.001, 0.999)).r,
+                        texture(uSoftTexB, clamp(uvBase, 0.001, 0.999)).g,
+                        texture(uSoftTexB, clamp(uvBase - splitOff, 0.001, 0.999)).b
+                    );
+                }
+                if (uDeckMode.y < 0.5) {
+                    vec3 cR = synthFallbackPattern(clamp(uvLogical + splitOff, 0.0, 1.0), 1.0, t, uSpecEnv);
+                    vec3 cG = synthFallbackPattern(uvLogical, 1.0, t, uSpecEnv);
+                    vec3 cB = synthFallbackPattern(clamp(uvLogical - splitOff, 0.0, 1.0), 1.0, t, uSpecEnv);
+                    return vec3(cR.r, cG.g, cB.b);
+                }
+                vec2 uvFit = (uvLogical - vec2(0.5)) * uAspectScale.zw + vec2(0.5);
+                if (uvFit.x < 0.0 || uvFit.x > 1.0 || uvFit.y < 0.0 || uvFit.y > 1.0) {
+                    return vec3(0.02, 0.04, 0.055);
+                }
+                vec2 uvR = (uTexMatB * vec4(clamp(uvFit + splitOff, 0.001, 0.999), 0.0, 1.0)).xy;
+                vec2 uvG = (uTexMatB * vec4(clamp(uvFit, 0.001, 0.999), 0.0, 1.0)).xy;
+                vec2 uvB = (uTexMatB * vec4(clamp(uvFit - splitOff, 0.001, 0.999), 0.0, 1.0)).xy;
+                return vec3(texture(uDeckB, uvR).r, texture(uDeckB, uvG).g, texture(uDeckB, uvB).b);
             }
 
             void main() {
@@ -530,8 +686,8 @@ class VdjGles3VideoMixerRenderer(
                 float angle = t * 1.7 + high * 3.14159;
                 vec2 splitVec = vec2(cos(angle), sin(angle)) * splitMag;
 
-                vec3 colA = sampleDeckAspectCorrect(uDeckA, uTexMatA, uvWork, uAspectScale.xy, uHasVideo.x, 0.0, splitVec, t, uSpecEnv) * uCutMask.x;
-                vec3 colB = sampleDeckAspectCorrect(uDeckB, uTexMatB, uvWork, uAspectScale.zw, uHasVideo.y, 1.0, -splitVec, t, uSpecEnv) * uCutMask.y;
+                vec3 colA = sampleDeckA(uvWork, splitVec, t) * uCutMask.x;
+                vec3 colB = sampleDeckB(uvWork, -splitVec, t) * uCutMask.y;
 
                 const vec3 LUMA_W = vec3(0.2126, 0.7152, 0.0722);
                 float lumB = dot(colB, LUMA_W);
@@ -1023,7 +1179,7 @@ class EngineEarVdjStudioView(
 
         // Unified Master Output Level & Crossfader Row
         addView(
-            macroSliderRow("UNIFIED MASTER OUT", (EngineEarVdjController.masterOutputGain01 * 100f).roundToInt(), tf) { p ->
+            macroSliderRow("MASTER", (EngineEarVdjController.masterOutputGain01 * 100f).roundToInt(), tf) { p ->
                 EngineEarVdjController.masterOutputGain01 = (p / 100f).coerceIn(0f, 1f)
                 applyDeckAudioGains()
                 pushYouTubeMixState()
@@ -1294,7 +1450,7 @@ class EngineEarVdjStudioView(
         EngineEarMidiEngine.unregisterSynthSpectrumListener(spectrumTap)
         runCatching { glStageView.onPause() }
         // IMPORTANT: Detach surfaces ONLY — NEVER stop or release active persistent VDJ players!
-        EngineEarVdjController.detachVideoSurfaces()
+        EngineEarVdjController.detachVideoSurfaces(renderer.surfaceA, renderer.surfaceB)
         renderer.releaseSurfaces()
         super.onDetachedFromWindow()
     }
@@ -1353,8 +1509,7 @@ class EngineEarVdjStudioView(
             if (EngineEarVdjController.stageSourceMode == EngineEarVdjController.StageSourceMode.YOUTUBE_DUAL_WEB) {
                 ytWebView?.evaluateJavascript("vdjPlaylistNext('${if (isDeckA) "A" else "B"}');", null)
             } else {
-                val mp = if (isDeckA) EngineEarVdjController.playerA else EngineEarVdjController.playerB
-                runCatching { mp?.seekTo(0) }
+                EngineEarVdjController.seekDeckExactMs(isDeckA, 0L)
             }
         }.apply {
             this.layoutParams = LayoutParams((34 * d).roundToInt(), (32 * d).roundToInt())
@@ -1510,13 +1665,11 @@ class EngineEarVdjStudioView(
     private fun nudgeDeckPhase(isDeckA: Boolean, deltaMs: Long) {
         val ch = if (isDeckA) EngineEarVdjController.channelA else EngineEarVdjController.channelB
         ch.phaseOffsetMs += deltaMs
-        if (EngineEarVdjController.stageSourceMode == EngineEarVdjController.StageSourceMode.GLES_LOCAL_DECKS) {
-            val mp = if (isDeckA) EngineEarVdjController.playerA else EngineEarVdjController.playerB
-            runCatching {
-                if (mp != null) {
-                    EngineEarVdjController.seekDeckExactMs(isDeckA, mp.currentPosition.toLong() + deltaMs)
-                }
-            }
+        if (EngineEarVdjController.stageSourceMode == EngineEarVdjController.StageSourceMode.GLES_LOCAL_DECKS &&
+            EngineEarVdjController.isDeckLoaded(isDeckA)
+        ) {
+            val pos = EngineEarVdjController.sessionFor(isDeckA).positionMs()
+            EngineEarVdjController.seekDeckExactMs(isDeckA, pos + deltaMs)
         }
         beatgridOverlay.invalidate()
     }
@@ -1530,10 +1683,10 @@ class EngineEarVdjStudioView(
             ytWebView?.evaluateJavascript("vdjHotCue('${if (isDeckA) "A" else "B"}', $slot);", null)
             return
         }
-        val mp = (if (isDeckA) EngineEarVdjController.playerA else EngineEarVdjController.playerB) ?: return
+        if (!EngineEarVdjController.isDeckLoaded(isDeckA)) return
         val cues = if (isDeckA) EngineEarVdjController.hotCuesMsA else EngineEarVdjController.hotCuesMsB
         if (cues[slot] < 0) {
-            cues[slot] = runCatching { mp.currentPosition }.getOrDefault(0)
+            cues[slot] = EngineEarVdjController.sessionFor(isDeckA).positionMs().toInt()
             statusTv.text = "Deck ${if (isDeckA) "A" else "B"} Hot Cue ${slot + 1} stored @ ${cues[slot] / 1000.0f}s"
         } else {
             EngineEarVdjController.seekDeckExactMs(isDeckA, cues[slot].toLong())
@@ -1542,8 +1695,12 @@ class EngineEarVdjStudioView(
 
     private fun showDeckSourceDialog(isDeckA: Boolean) {
         val deckTag = if (isDeckA) "Deck A" else "Deck B"
+        val qSize = SenviaAudioPlayer.queueSnapshot().size
         val items = arrayOf(
-            "🎬 Local Video File (MP4/MKV/WEBM/MOV)",
+            "📂 Browse Any Audio / Video File (MP3/OGG/FLAC/MPG/AVI…)",
+            "🎵 Local Audio Library (MP3 / OGG / FLAC / WAV / OPUS / M4A / AIFF)",
+            "🎬 Local Video Library (MP4 / MKV / WEBM / AVI / MPG / MOV / TS / FLV)",
+            "🎶 From Active Media Player Queue ($qSize)",
             "📺 Paste YouTube Video or Playlist URL…",
             "📋 Pick from YouTube Cue Mix Queue (${EngineEarVdjController.youtubeCueQueue.size})",
             "🎚 Set Deck Base BPM Manually…",
@@ -1552,10 +1709,13 @@ class EngineEarVdjStudioView(
             .setTitle("Load Source into $deckTag")
             .setItems(items) { _, which ->
                 when (which) {
-                    0 -> showLocalVideoPicker(isDeckA)
-                    1 -> showYouTubeUrlPrompt(isDeckA)
-                    2 -> showYouTubeCuePlaylistDialog(preselectDeckA = isDeckA)
-                    3 -> showDeckBpmPrompt(isDeckA)
+                    0 -> (context as? SenviaAudioActivity)?.launchVdjDeckFilePicker(isDeckA)
+                    1 -> showLocalMediaPicker(isDeckA, includeAudio = true, includeVideo = false)
+                    2 -> showLocalMediaPicker(isDeckA, includeAudio = false, includeVideo = true)
+                    3 -> showMediaQueuePicker(isDeckA)
+                    4 -> showYouTubeUrlPrompt(isDeckA)
+                    5 -> showYouTubeCuePlaylistDialog(preselectDeckA = isDeckA)
+                    6 -> showDeckBpmPrompt(isDeckA)
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -1565,32 +1725,50 @@ class EngineEarVdjStudioView(
     private fun showDeckBpmPrompt(isDeckA: Boolean) {
         val ch = if (isDeckA) EngineEarVdjController.channelA else EngineEarVdjController.channelB
         val input = EditText(context).apply {
+            this.hint = "e.g. 124.0 (50..220)"
             this.setText(String.format(Locale.US, "%.1f", ch.baseBpm))
-            this.hint = "e.g. 124.0"
         }
         AlertDialog.Builder(context)
-            .setTitle("Set Deck ${ch.deckLabel} Base BPM")
+            .setTitle("Set Deck ${if (isDeckA) "A" else "B"} Base BPM")
             .setView(input)
             .setPositiveButton("Apply") { _, _ ->
-                val v = input.text?.toString()?.trim()?.toFloatOrNull()
-                if (v != null && v in 55f..220f) {
+                val v = input.text?.toString()?.toFloatOrNull()
+                if (v != null && v in 50f..220f) {
                     ch.baseBpm = v
                     updateHeaderLabels()
+                    statusTv.text = "Deck ${if (isDeckA) "A" else "B"} Base BPM -> ${String.format(Locale.US, "%.1f", v)}"
+                } else {
+                    Toast.makeText(context, "Enter a BPM between 50 and 220", Toast.LENGTH_SHORT).show()
                 }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun showLocalVideoPicker(isDeckA: Boolean) {
-        val files = EngineEarVdjController.scanLocalVideoFiles(context)
-        if (files.isEmpty()) {
-            Toast.makeText(context, "No local MP4/WEBM/MKV videos found in Movies, DCIM/Camera, Download, or Senvia/Media/Video", Toast.LENGTH_LONG).show()
+    private fun showMediaQueuePicker(isDeckA: Boolean) {
+        val q = SenviaAudioPlayer.queueSnapshot()
+        if (q.isEmpty()) {
+            Toast.makeText(context, "Media Player queue is empty — use Browse or Local Audio/Video Library", Toast.LENGTH_SHORT).show()
             return
         }
-        val labels = files.map { "${it.name} (${it.parentFile?.name ?: ""})" }.toTypedArray()
+        val labels = q.map { "${it.name} [${it.extension.uppercase(Locale.US)}]" }.toTypedArray()
         AlertDialog.Builder(context)
-            .setTitle("Select Video for Deck ${if (isDeckA) "A" else "B"}")
+            .setTitle("Load Queue Track -> Deck ${if (isDeckA) "A" else "B"}")
+            .setItems(labels) { _, which -> loadLocalFileIntoDeck(isDeckA, q[which]) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showLocalMediaPicker(isDeckA: Boolean, includeAudio: Boolean, includeVideo: Boolean) {
+        val files = EngineEarVdjController.scanLocalMediaFiles(context, includeAudio = includeAudio, includeVideo = includeVideo)
+        if (files.isEmpty()) {
+            val hint = if (includeAudio) "MP3/OGG/FLAC/WAV/OPUS/M4A/AIFF" else "MP4/MKV/WEBM/AVI/MPG/MOV/TS/FLV"
+            Toast.makeText(context, "No local $hint files found — tap Browse Any File instead", Toast.LENGTH_LONG).show()
+            return
+        }
+        val labels = files.map { "${it.name} [${it.extension.uppercase(Locale.US)}] (${it.parentFile?.name ?: ""})" }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle("Select ${if (includeAudio && !includeVideo) "Audio" else "Video"} for Deck ${if (isDeckA) "A" else "B"}")
             .setItems(labels) { _, which ->
                 loadLocalFileIntoDeck(isDeckA, files[which])
             }
@@ -1746,23 +1924,12 @@ class EngineEarVdjStudioView(
             updateHeaderLabels()
             return
         }
-        val mp = if (isDeckA) EngineEarVdjController.playerA else EngineEarVdjController.playerB
-        if (mp == null) {
+        if (!EngineEarVdjController.isDeckLoaded(isDeckA)) {
             showDeckSourceDialog(isDeckA)
             return
         }
-        runCatching {
-            if (mp.isPlaying) {
-                mp.pause()
-                if (isDeckA) EngineEarVdjController.deckAPlaying = false else EngineEarVdjController.deckBPlaying = false
-            } else {
-                mp.start()
-                if (isDeckA) EngineEarVdjController.deckAPlaying = true else EngineEarVdjController.deckBPlaying = true
-                EngineEarVdjController.ensurePersistentClockRunning()
-            }
-            EngineEarVdjController.publishBusState()
-            updateHeaderLabels()
-        }
+        EngineEarVdjController.toggleSingleDeckPlayPause(isDeckA)
+        updateHeaderLabels()
     }
 
     private fun applyDeckAudioGains() {
@@ -2026,6 +2193,7 @@ class EngineEarVdjStudioView(
             this.text = lbl
             this.typeface = tf
             this.textSize = 8.4f
+            this.setSingleLine(true)
             this.setTextColor(SenviaUiChrome.TEXT_ICE)
             this.layoutParams = LayoutParams((46 * d).roundToInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
         }

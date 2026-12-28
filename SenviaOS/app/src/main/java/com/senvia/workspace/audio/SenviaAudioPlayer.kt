@@ -116,12 +116,16 @@ object SenviaAudioPlayer {
     )
 
     val VIDEO_EXTS = setOf(
-        "mp4", "mkv", "webm", "3gp", "avi", "mov", "m4v", "ts", "flv", "mpeg", "mpg", "ogv",
+        "mp4", "mkv", "webm", "3gp", "3g2", "avi", "divx", "mov", "qt", "m4v",
+        "ts", "m2ts", "mts", "flv", "f4v", "mpeg", "mpg", "mpe", "m1v", "m2v", "m2p", "vob", "ogv", "wmv", "asf",
     )
 
     val SUPPORTED_EXTS = setOf(
-        "wav", "flac", "mp3", "ogg", "opus", "m4a", "aac", "mp4", "alac", "amr", "3gp", "webm", "mkv", "mid", "midi",
-        "avi", "mov", "m4v", "ts", "flv", "mpeg", "mpg", "ogv",
+        "wav", "wave", "flac", "fla", "mp3", "mp2", "mpga", "ogg", "oga", "opus",
+        "m4a", "m4b", "m4r", "aac", "alac", "mka", "amr", "awb", "3ga", "ac3", "eac3",
+        "aif", "aiff", "aifc", "au", "snd", "mid", "midi", "smf",
+        "mp4", "mkv", "webm", "3gp", "3g2", "avi", "divx", "mov", "qt", "m4v",
+        "ts", "m2ts", "mts", "flv", "f4v", "mpeg", "mpg", "mpe", "m1v", "m2v", "m2p", "vob", "ogv", "wmv", "asf",
     )
 
     const val SENTINEL_MUSIC_AND_DOWNLOADS = "__SENVIA_MUSIC_AND_DOWNLOADS__"
@@ -622,9 +626,13 @@ object SenviaAudioPlayer {
         if (lowExt == "mid" || lowExt == "midi") {
             return playStandardMidiFilePath(file, mappedUri, canReadDirect, onFrame)
         }
-        if (canReadDirect && lowExt == "wav") {
-            val wavDone = playUncompressedWavFastPath(file, onFrame)
-            if (wavDone != null) return wavDone
+        if (canReadDirect && lowExt in setOf("wav", "wave", "aif", "aiff", "aifc", "au", "snd")) {
+            if (lowExt == "wav" || lowExt == "wave") {
+                val wavDone = playUncompressedWavFastPath(file, onFrame)
+                if (wavDone != null) return wavDone
+            }
+            val pcmFallback = playUniversalPcmFallback(file, onFrame)
+            if (pcmFallback != null) return pcmFallback
         }
 
         val extractor = MediaExtractor()
@@ -821,6 +829,67 @@ object SenviaAudioPlayer {
             runCatching { track?.stop(); track?.release() }
             runCatching { codec?.stop(); codec?.release() }
             runCatching { extractor.release() }
+        }
+    }
+
+    private fun playUniversalPcmFallback(
+        file: File,
+        onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
+    ): Boolean? {
+        var demux: UniversalPcmAudioDemuxer? = null
+        var track: AudioTrack? = null
+        return try {
+            demux = UniversalPcmAudioDemuxer(file)
+            val d = demux
+            val mask = if (d.channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
+            val minBuf = AudioTrack.getMinBufferSize(d.sampleRate, mask, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(4096)
+            track = AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(d.sampleRate).setChannelMask(mask).build())
+                .setBufferSizeInBytes(max(minBuf * 2, 8192))
+                .setTransferMode(AudioTrack.MODE_STREAM).build().apply { play() }
+            val framesPerSec = (d.sampleRate * d.channels).toDouble().coerceAtLeast(1.0)
+            val durSec = (d.durationMs / 1000L).toInt().coerceAtLeast(0)
+            var playedSamples = 0L
+            var lastUiMs = 0L
+            while (sessionAlive()) {
+                while (paused.get() && sessionAlive()) Thread.sleep(60)
+                if (!sessionAlive()) return false
+                val sk = seekRequestedUs.getAndSet(-1L)
+                if (sk >= 0L) {
+                    val ms = sk / 1000L
+                    d.seekMs(ms)
+                    playedSamples = ((ms / 1000.0) * framesPerSec).toLong()
+                    runCatching { track.pause(); track.flush(); track.play() }
+                }
+                val pcm = d.readNextPcm16(8192) ?: break
+                if (pcm.isEmpty()) break
+                track.write(pcm, 0, pcm.size)
+                playedSamples += pcm.size
+                val now = System.currentTimeMillis()
+                if (now - lastUiMs >= 60L) {
+                    lastUiMs = now
+                    state = PlayerState(
+                        playing = true,
+                        paused = false,
+                        trackTitle = file.name,
+                        codecInfo = "${d.codecLabel} • ${d.sampleRate / 1000.0}kHz • ${d.channels}ch",
+                        positionSec = (playedSamples / framesPerSec).toInt().coerceAtLeast(0),
+                        durationSec = durSec,
+                        currentIndex = currentIndex,
+                        queueSize = queue.size,
+                        repeatMode = repeatMode,
+                        shuffled = shuffled,
+                    )
+                    onFrame?.invoke(state, null)
+                }
+            }
+            sessionAlive()
+        } catch (_: Throwable) {
+            null
+        } finally {
+            runCatching { track?.stop(); track?.release() }
+            runCatching { demux?.close() }
         }
     }
 

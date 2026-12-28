@@ -251,6 +251,9 @@ class SenviaAudioActivity : Activity() {
                     }
                 }
             }
+            intent.getStringExtra("senvia_cmd")?.takeIf { it.isNotBlank() }?.let { cmd ->
+                com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.executeDebugCommand(this, cmd)
+            }
             activeMediaDeck?.refreshQueue()
             activeMediaDeck?.refreshHud(SenviaAudioPlayer.state)
             syncPlayerViewportState()
@@ -984,7 +987,7 @@ class SenviaAudioActivity : Activity() {
         wrapCollapsibleEarTile(
             col,
             EngineEarActiveBus.MOD_VDJ,
-            "VDJ VIDEO & YOUTUBE MIXER // UNIFIED MASTER + BEATGRID + EQ + FX",
+            "VDJ AUDIO, VIDEO & YOUTUBE MIXER // MP3•OGG•FLAC•MPG•AVI•MP4 + BEATGRID + EQ + FX",
             vdjCard,
         )
 
@@ -1088,11 +1091,20 @@ class SenviaAudioActivity : Activity() {
         EngineEarActiveBus.notifyChanged()
     }
 
+    fun launchVdjDeckFilePicker(isDeckA: Boolean) {
+        val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        runCatching {
+            startActivityForResult(pick, if (isDeckA) REQ_PICK_VDJ_DECK_A else REQ_PICK_VDJ_DECK_B)
+        }
+    }
+
     private fun launchAudioMediaFilePicker() {
         val pick = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*", "application/ogg"))
         }
         runCatching { startActivityForResult(pick, REQ_PICK_MEDIA) }
     }
@@ -1379,6 +1391,17 @@ class SenviaAudioActivity : Activity() {
             } else {
                 Toast.makeText(this, "Could not open selected media file", Toast.LENGTH_SHORT).show()
             }
+        } else if ((requestCode == REQ_PICK_VDJ_DECK_A || requestCode == REQ_PICK_VDJ_DECK_B) && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            val isDeckA = (requestCode == REQ_PICK_VDJ_DECK_A)
+            expandTileIfClosed(EngineEarActiveBus.MOD_VDJ)
+            EngineEarVdjController.loadUriIntoDeck(this, isDeckA, uri) { msg ->
+                uiHandler.post {
+                    if (isUiReadyForUpdates()) {
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
         }
     }
 
@@ -1498,5 +1521,7 @@ class SenviaAudioActivity : Activity() {
         private const val REQ_REC_WAV = 5103
         private const val REQ_PICK_MEDIA = 5104
         private const val REQ_MEDIA_STORAGE = 5105
+        private const val REQ_PICK_VDJ_DECK_A = 5106
+        private const val REQ_PICK_VDJ_DECK_B = 5107
     }
 }

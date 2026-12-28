@@ -484,23 +484,43 @@ object EngineEarVdjController {
     @Volatile var deckARate: Float = 1.0f
     @Volatile var deckBRate: Float = 1.0f
 
-    // Persistent Playback Engine (lives across page switches, Activity transitions, and Home screen!)
-    @Volatile var playerA: MediaPlayer? = null
-    @Volatile var playerB: MediaPlayer? = null
-    @Volatile var eqA: Equalizer? = null
-    @Volatile var eqB: Equalizer? = null
+    // Persistent Multi-Codec Deck Sessions (live across page switches, Activity transitions, and Home screen!)
+    val deckSessionA = VdjMultiCodecDeckSession(isDeckA = true)
+    val deckSessionB = VdjMultiCodecDeckSession(isDeckA = false)
     @Volatile var deckAPlaying: Boolean = false
     @Volatile var deckBPlaying: Boolean = false
     @Volatile var deckAHasVideo: Boolean = false
     @Volatile var deckBHasVideo: Boolean = false
     @Volatile var deckALabel: String = "DECK A • Ready"
     @Volatile var deckBLabel: String = "DECK B • Ready"
+    @Volatile var deckCodecBadgeA: String = "READY"
+    @Volatile var deckCodecBadgeB: String = "READY"
+    @Volatile var deckVisualModeA: VdjDeckVisualMode = VdjDeckVisualMode.IDLE_SYNTH
+    @Volatile var deckVisualModeB: VdjDeckVisualMode = VdjDeckVisualMode.IDLE_SYNTH
+    @Volatile var deckSpinAngleRadA: Float = 0f
+    @Volatile var deckSpinAngleRadB: Float = 0f
     @Volatile var videoWidthA: Int = 16
     @Volatile var videoHeightA: Int = 9
     @Volatile var videoWidthB: Int = 16
     @Volatile var videoHeightB: Int = 9
     val hotCuesMsA = IntArray(4) { -1 }
     val hotCuesMsB = IntArray(4) { -1 }
+
+    fun sessionFor(isDeckA: Boolean): VdjMultiCodecDeckSession = if (isDeckA) deckSessionA else deckSessionB
+
+    fun isDeckLoaded(isDeckA: Boolean): Boolean =
+        if (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB) ytPageLoaded else sessionFor(isDeckA).isLoaded
+
+    fun pollPendingSoftFrame(isDeckA: Boolean): VdjSoftFrame? = sessionFor(isDeckA).pollPendingSoftFrame()
+
+    fun toggleSingleDeckPlayPause(isDeckA: Boolean): Boolean {
+        val next = sessionFor(isDeckA).togglePlayPause()
+        if (isDeckA) deckAPlaying = next else deckBPlaying = next
+        if (next) ensurePersistentClockRunning()
+        publishBusState()
+        onUiStateChangedListener?.invoke()
+        return next
+    }
 
     // Persistent YouTube Stage WebView (re-parented cleanly so YouTube mixes also survive page switches!)
     @Volatile var persistentYtWebView: WebView? = null
@@ -587,10 +607,38 @@ object EngineEarVdjController {
                 applyPersistentDeckAudioGains()
                 pushPersistentYouTubeMixState()
             }
+            if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) {
+                deckAPlaying = deckSessionA.isPlaying
+                deckBPlaying = deckSessionB.isPlaying
+                deckAHasVideo = deckSessionA.hasVideo
+                deckBHasVideo = deckSessionB.hasVideo
+                deckVisualModeA = deckSessionA.visualMode
+                deckVisualModeB = deckSessionB.visualMode
+                deckCodecBadgeA = deckSessionA.codecBadge
+                deckCodecBadgeB = deckSessionB.codecBadge
+                deckALabel = deckSessionA.loadedTitle
+                deckBLabel = deckSessionB.loadedTitle
+                videoWidthA = deckSessionA.videoWidth
+                videoHeightA = deckSessionA.videoHeight
+                videoWidthB = deckSessionB.videoWidth
+                videoHeightB = deckSessionB.videoHeight
+                if (deckAPlaying) deckSpinAngleRadA = (deckSpinAngleRadA + 0.125f * deckARate) % (PI.toFloat() * 2f)
+                if (deckBPlaying) deckSpinAngleRadB = (deckSpinAngleRadB + 0.125f * deckBRate) % (PI.toFloat() * 2f)
+            }
             val (gA, gB) = unifiedMasterDeckGains(stutterGateOpen = stutterPhaseGateOpen)
+            val realEnvA = if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) deckSessionA.sampleRealEnvelopeEnergy() else 0f
+            val realEnvB = if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) deckSessionB.sampleRealEnvelopeEnergy() else 0f
             val beatPulse = (specSubBass * 0.62f + specMidPunch * 0.38f + specBeatStrobe * 0.25f)
-            val beatWaveA = if (deckAPlaying) ((0.18f + beatPulse + 0.14f * abs(sin(nowMs * 0.006f))) * gA).coerceIn(0f, 1f) else 0.04f
-            val beatWaveB = if (deckBPlaying) ((0.18f + beatPulse + 0.14f * abs(cos(nowMs * 0.0065f))) * gB).coerceIn(0f, 1f) else 0.04f
+            val rawWaveA = if (realEnvA > 0.01f) realEnvA else (0.18f + beatPulse + 0.14f * abs(sin(nowMs * 0.006f)))
+            val rawWaveB = if (realEnvB > 0.01f) realEnvB else (0.18f + beatPulse + 0.14f * abs(cos(nowMs * 0.0065f)))
+            val beatWaveA = if (deckAPlaying) (rawWaveA * gA).coerceIn(0f, 1f) else 0.04f
+            val beatWaveB = if (deckBPlaying) (rawWaveB * gB).coerceIn(0f, 1f) else 0.04f
+            if (realEnvA > 0.01f || realEnvB > 0.01f) {
+                val mixE = max(realEnvA * gA, realEnvB * gB).coerceIn(0f, 1f)
+                specSubBass = specSubBass * 0.72f + mixE * 0.28f
+                specMidPunch = specMidPunch * 0.76f + (mixE * 0.88f) * 0.24f
+                specHighAir = specHighAir * 0.78f + (mixE * 0.70f) * 0.22f
+            }
             pushWaveformEnergySample(beatWaveA, beatWaveB)
             onUiTickListener?.invoke()
             persistentHandler.postDelayed(this, 36L)
@@ -608,78 +656,40 @@ object EngineEarVdjController {
     fun attachVideoSurfaces(sA: Surface?, sB: Surface?) {
         activeSurfaceA = sA
         activeSurfaceB = sB
-        runCatching { if (sA != null) playerA?.setSurface(sA) }
-        runCatching { if (sB != null) playerB?.setSurface(sB) }
+        deckSessionA.attachSurface(sA)
+        deckSessionB.attachSurface(sB)
     }
 
     /** Detaches GL surfaces without stopping or releasing active persistent VDJ audio playback! */
-    fun detachVideoSurfaces() {
-        activeSurfaceA = null
-        activeSurfaceB = null
-        runCatching { playerA?.setSurface(null) }
-        runCatching { playerB?.setSurface(null) }
+    fun detachVideoSurfaces(expectedA: Surface? = null, expectedB: Surface? = null) {
+        if (expectedA == null || activeSurfaceA === expectedA) {
+            activeSurfaceA = null
+            deckSessionA.attachSurface(null)
+        }
+        if (expectedB == null || activeSurfaceB === expectedB) {
+            activeSurfaceB = null
+            deckSessionB.attachSurface(null)
+        }
     }
 
     fun currentDeckPositionsMs(): Pair<Long, Long> {
-        val pA = runCatching { if (deckAPlaying) playerA?.currentPosition?.toLong() ?: 0L else 0L }.getOrDefault(0L)
-        val pB = runCatching { if (deckBPlaying) playerB?.currentPosition?.toLong() ?: 0L else 0L }.getOrDefault(0L)
+        val pA = if (deckAPlaying) deckSessionA.positionMs() else 0L
+        val pB = if (deckBPlaying) deckSessionB.positionMs() else 0L
         return pA to pB
     }
 
     fun seekDeckExactMs(isDeckA: Boolean, targetMs: Long) {
-        val mp = (if (isDeckA) playerA else playerB) ?: return
-        val clamped = targetMs.coerceAtLeast(0L)
-        runCatching {
-            val dur = mp.duration.toLong()
-            val safeTarget = if (dur > 200L) (clamped % dur) else clamped
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                mp.seekTo(safeTarget, MediaPlayer.SEEK_CLOSEST)
-            } else {
-                mp.seekTo(safeTarget.toInt())
-            }
-        }
-    }
-
-    fun attachChannelEqualizer(isDeckA: Boolean, mp: MediaPlayer) {
-        runCatching {
-            if (isDeckA) {
-                eqA?.release(); eqA = null
-            } else {
-                eqB?.release(); eqB = null
-            }
-            val eq = Equalizer(0, mp.audioSessionId).apply {
-                this.enabled = true
-            }
-            if (isDeckA) eqA = eq else eqB = eq
-            applyChannelEqualizer(isDeckA)
-        }
+        sessionFor(isDeckA).seekExactMs(targetMs.coerceAtLeast(0L))
     }
 
     fun applyChannelEqualizer(isDeckA: Boolean) {
-        val eq = (if (isDeckA) eqA else eqB) ?: return
-        val ch = if (isDeckA) channelA else channelB
-        runCatching {
-            val bands = eq.numberOfBands.toInt()
-            val range = eq.bandLevelRange
-            val minMb = range[0].toInt()
-            val maxMb = range[1].toInt()
-            for (b in 0 until bands) {
-                val centerHz = eq.getCenterFreq(b.toShort()) / 1000
-                val norm = when {
-                    centerHz < 280 -> ch.effectiveLowLevel01()
-                    centerHz < 2400 -> ch.effectiveMidLevel01()
-                    else -> ch.effectiveHighLevel01()
-                }
-                val targetMb = (minMb + (maxMb - minMb) * norm).roundToInt().coerceIn(minMb, maxMb)
-                eq.setBandLevel(b.toShort(), targetMb.toShort())
-            }
-        }
+        sessionFor(isDeckA).applyChannelEq()
     }
 
     fun applyPersistentDeckAudioGains() {
         val (gA, gB) = unifiedMasterDeckGains(stutterGateOpen = stutterPhaseGateOpen)
-        runCatching { playerA?.setVolume(gA, gA) }
-        runCatching { playerB?.setVolume(gB, gB) }
+        deckSessionA.applyGain(gA)
+        deckSessionB.applyGain(gB)
     }
 
     fun pushPersistentYouTubeMixState() {
@@ -710,14 +720,21 @@ object EngineEarVdjController {
             persistentYtWebView?.evaluateJavascript("vdjSetRate('${if (isDeckA) "A" else "B"}', $snapped);", null)
             return
         }
-        val mp = (if (isDeckA) playerA else playerB) ?: return
-        runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val params = mp.playbackParams ?: PlaybackParams()
-                params.speed = clamped
-                mp.playbackParams = params
-            }
+        sessionFor(isDeckA).applyPlaybackRate(clamped)
+    }
+
+    fun loadUriIntoDeck(
+        context: Context,
+        isDeckA: Boolean,
+        uri: android.net.Uri,
+        onPreparedUi: (String) -> Unit = {},
+    ) {
+        val resolved = VdjMediaFormatCatalog.resolveSafUriToPlayableFile(context, uri)
+        if (resolved == null) {
+            Toast.makeText(context, "Could not resolve selected media URI", Toast.LENGTH_SHORT).show()
+            return
         }
+        loadLocalFileIntoDeck(context, isDeckA, resolved, onPreparedUi)
     }
 
     fun loadLocalFileIntoDeck(
@@ -727,92 +744,42 @@ object EngineEarVdjController {
         onPreparedUi: (String) -> Unit = {},
     ) {
         stageSourceMode = StageSourceMode.GLES_LOCAL_DECKS
-        // Probe exact recorded rotation & natural display dimensions so portrait phone videos scale crisply!
-        runCatching {
-            val mmr = MediaMetadataRetriever()
-            mmr.setDataSource(file.absolutePath)
-            val w = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
-            val h = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
-            val rot = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
-            mmr.release()
-            if (w > 0 && h > 0) {
-                val dispW = if (rot == 90 || rot == 270) h else w
-                val dispH = if (rot == 90 || rot == 270) w else h
-                if (isDeckA) {
-                    videoWidthA = dispW; videoHeightA = dispH
-                } else {
-                    videoWidthB = dispW; videoHeightB = dispH
-                }
-            }
-        }
-
-        val mp = MediaPlayer()
-        runCatching {
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
-            mp.isLooping = true
-            mp.setOnVideoSizeChangedListener { _, vw, vh ->
-                if (vw > 0 && vh > 0) {
-                    if (isDeckA) {
-                        videoWidthA = vw; videoHeightA = vh
-                    } else {
-                        videoWidthB = vw; videoHeightB = vh
-                    }
-                }
-            }
-            mp.setDataSource(file.absolutePath)
-            val surf = if (isDeckA) activeSurfaceA else activeSurfaceB
-            if (surf != null) mp.setSurface(surf)
-            mp.setOnPreparedListener { ready ->
-                attachChannelEqualizer(isDeckA, ready)
-                if (isDeckA) {
-                    deckAHasVideo = true
-                    deckAPlaying = true
-                    deckALabel = "A: ${file.name.take(14)}"
-                    beatChop.loopStartMsA = 0L
-                    beatChop.bufferedA = true
-                } else {
-                    deckBHasVideo = true
-                    deckBPlaying = true
-                    deckBLabel = "B: ${file.name.take(14)}"
-                    beatChop.loopStartMsB = 0L
-                    beatChop.bufferedB = true
-                }
-                applyPersistentDeckAudioGains()
-                ready.start()
-                ensurePersistentClockRunning()
-                publishBusState()
-                onPreparedUi("Deck ${if (isDeckA) "A" else "B"} Live (${videoScaleMode.label}): ${file.name}")
-                onUiStateChangedListener?.invoke()
-            }
-            mp.prepareAsync()
+        val session = sessionFor(isDeckA)
+        session.attachSurface(if (isDeckA) activeSurfaceA else activeSurfaceB)
+        if (isDeckA) hotCuesMsA.fill(-1) else hotCuesMsB.fill(-1)
+        applyPersistentDeckAudioGains()
+        session.loadFile(context, file) { msg ->
             if (isDeckA) {
-                runCatching { eqA?.release() }; eqA = null
-                runCatching { playerA?.release() }
-                playerA = mp
-                hotCuesMsA.fill(-1)
+                deckAHasVideo = session.hasVideo
+                deckAPlaying = session.isPlaying
+                deckALabel = session.loadedTitle
+                deckCodecBadgeA = session.codecBadge
+                deckVisualModeA = session.visualMode
+                videoWidthA = session.videoWidth
+                videoHeightA = session.videoHeight
+                beatChop.loopStartMsA = 0L
+                beatChop.bufferedA = true
             } else {
-                runCatching { eqB?.release() }; eqB = null
-                runCatching { playerB?.release() }
-                playerB = mp
-                hotCuesMsB.fill(-1)
+                deckBHasVideo = session.hasVideo
+                deckBPlaying = session.isPlaying
+                deckBLabel = session.loadedTitle
+                deckCodecBadgeB = session.codecBadge
+                deckVisualModeB = session.visualMode
+                videoWidthB = session.videoWidth
+                videoHeightB = session.videoHeight
+                beatChop.loopStartMsB = 0L
+                beatChop.bufferedB = true
             }
-        }.onFailure { err ->
-            runCatching { mp.release() }
-            Toast.makeText(context, "Could not load video: ${err.message}", Toast.LENGTH_SHORT).show()
+            applyPersistentDeckAudioGains()
+            ensurePersistentClockRunning()
+            publishBusState()
+            onPreparedUi(msg)
+            onUiStateChangedListener?.invoke()
         }
     }
 
     fun captureSingleDeckLoopBuffer(isDeckA: Boolean): String {
-        val rawPos = if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) {
-            runCatching { (if (isDeckA) playerA else playerB)?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
-        } else {
-            0L
-        }
+        val rawPos = if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) sessionFor(isDeckA).positionMs() else 0L
         val bpm = if (isDeckA) channelA.effectiveBpm else channelB.effectiveBpm
         beatChop.captureDeckBuffer(isDeckA = isDeckA, posMs = rawPos, bpm = bpm)
         beatChop.activeSamplerDeck = if (isDeckA) 0 else 1
@@ -887,13 +854,8 @@ object EngineEarVdjController {
             beatChop.chopGateOpenA = true
             if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) {
                 seekDeckExactMs(isDeckA = true, targetMs = tgtMs)
-                runCatching {
-                    val p = playerA
-                    if (p != null && !p.isPlaying) {
-                        p.start()
-                        deckAPlaying = true
-                    }
-                }
+                deckSessionA.resume()
+                deckAPlaying = deckSessionA.isPlaying
             } else if (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB) {
                 persistentYtWebView?.evaluateJavascript(String.format(Locale.US, "vdjSeekSec('A', %.3f); vdjSetPlaying('A', true);", targetSecA), null)
                 deckAPlaying = true
@@ -906,13 +868,8 @@ object EngineEarVdjController {
             beatChop.chopGateOpenB = true
             if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) {
                 seekDeckExactMs(isDeckA = false, targetMs = tgtMs)
-                runCatching {
-                    val p = playerB
-                    if (p != null && !p.isPlaying) {
-                        p.start()
-                        deckBPlaying = true
-                    }
-                }
+                deckSessionB.resume()
+                deckBPlaying = deckSessionB.isPlaying
             } else if (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB) {
                 persistentYtWebView?.evaluateJavascript(String.format(Locale.US, "vdjSeekSec('B', %.3f); vdjSetPlaying('B', true);", targetSecB), null)
                 deckBPlaying = true
@@ -935,21 +892,15 @@ object EngineEarVdjController {
     /** Skips active playing VDJ deck(s) forward or backward by `deltaMs` (for Lock Screen & Quick Transport controls). */
     fun skipActiveDecksByMs(deltaMs: Long) {
         if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) {
-            if (deckAPlaying || !deckBPlaying) {
-                runCatching {
-                    val p = playerA ?: return@runCatching
-                    val cur = p.currentPosition.toLong()
-                    val dur = p.duration.toLong().coerceAtLeast(1L)
-                    seekDeckExactMs(isDeckA = true, targetMs = (cur + deltaMs).coerceIn(0L, dur))
-                }
+            if ((deckAPlaying || !deckBPlaying) && deckSessionA.isLoaded) {
+                val cur = deckSessionA.positionMs()
+                val dur = deckSessionA.durationMs.coerceAtLeast(1L)
+                seekDeckExactMs(isDeckA = true, targetMs = (cur + deltaMs).coerceIn(0L, dur))
             }
-            if (deckBPlaying) {
-                runCatching {
-                    val p = playerB ?: return@runCatching
-                    val cur = p.currentPosition.toLong()
-                    val dur = p.duration.toLong().coerceAtLeast(1L)
-                    seekDeckExactMs(isDeckA = false, targetMs = (cur + deltaMs).coerceIn(0L, dur))
-                }
+            if (deckBPlaying && deckSessionB.isLoaded) {
+                val cur = deckSessionB.positionMs()
+                val dur = deckSessionB.durationMs.coerceAtLeast(1L)
+                seekDeckExactMs(isDeckA = false, targetMs = (cur + deltaMs).coerceIn(0L, dur))
             }
         } else if (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB) {
             val deltaSec = deltaMs / 1000.0
@@ -971,14 +922,12 @@ object EngineEarVdjController {
 
     fun captureQuantizedLoopBuffers(): String {
         val (posA, posB) = if (stageSourceMode == StageSourceMode.GLES_LOCAL_DECKS) {
-            val a = runCatching { playerA?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
-            val b = runCatching { playerB?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
-            a to b
+            deckSessionA.positionMs() to deckSessionB.positionMs()
         } else {
             0L to 0L
         }
-        val hasA = (playerA != null) || deckAPlaying
-        val hasB = (playerB != null) || deckBPlaying
+        val hasA = deckSessionA.isLoaded || deckAPlaying
+        val hasB = deckSessionB.isLoaded || deckBPlaying
         beatChop.captureBuffers(
             posMsA = posA,
             posMsB = posB,
@@ -1040,13 +989,13 @@ object EngineEarVdjController {
             return
         }
         if (anyPlaying) {
-            runCatching { if (playerA?.isPlaying == true) playerA?.pause() }
-            runCatching { if (playerB?.isPlaying == true) playerB?.pause() }
+            deckSessionA.pause()
+            deckSessionB.pause()
             deckAPlaying = false
             deckBPlaying = false
         } else {
-            runCatching { if (playerA != null) { playerA?.start(); deckAPlaying = true } }
-            runCatching { if (playerB != null) { playerB?.start(); deckBPlaying = true } }
+            if (deckSessionA.isLoaded) { deckSessionA.resume(); deckAPlaying = deckSessionA.isPlaying }
+            if (deckSessionB.isLoaded) { deckSessionB.resume(); deckBPlaying = deckSessionB.isPlaying }
             if (deckAPlaying || deckBPlaying) ensurePersistentClockRunning()
         }
         publishBusState()
@@ -1060,18 +1009,18 @@ object EngineEarVdjController {
         beatChop.chopGateOpenB = true
         stutterRollActive = false
         stutterPhaseGateOpen = true
+        deckSessionA.release()
+        deckSessionB.release()
         deckAPlaying = false
         deckBPlaying = false
         deckAHasVideo = false
         deckBHasVideo = false
+        deckVisualModeA = VdjDeckVisualMode.IDLE_SYNTH
+        deckVisualModeB = VdjDeckVisualMode.IDLE_SYNTH
+        deckCodecBadgeA = "READY"
+        deckCodecBadgeB = "READY"
         deckALabel = "DECK A • Ready"
         deckBLabel = "DECK B • Ready"
-        runCatching { eqA?.release() }; eqA = null
-        runCatching { eqB?.release() }; eqB = null
-        runCatching { playerA?.stop() }
-        runCatching { playerB?.stop() }
-        runCatching { playerA?.release() }; playerA = null
-        runCatching { playerB?.release() }; playerB = null
         persistentYtWebView?.evaluateJavascript("vdjSetPlaying('A', false); vdjSetPlaying('B', false);", null)
         EngineEarActiveBus.setVdjState(false, "STANDBY")
         onUiStateChangedListener?.invoke()
@@ -1079,7 +1028,7 @@ object EngineEarVdjController {
 
     fun publishBusState() {
         val active = deckAPlaying || deckBPlaying || beatChop.remixLoopActive
-        val hasLoaded = (playerA != null) || (playerB != null) || (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB && ytPageLoaded)
+        val hasLoaded = deckSessionA.isLoaded || deckSessionB.isLoaded || (stageSourceMode == StageSourceMode.YOUTUBE_DUAL_WEB && ytPageLoaded)
         if (!active && !hasLoaded) {
             EngineEarActiveBus.setVdjState(false, "STANDBY")
             return
@@ -1286,30 +1235,74 @@ object EngineEarVdjController {
         return EngineEarMidiEngine.updateBpm(computedBpm)
     }
 
-    fun scanLocalVideoFiles(context: Context): List<File> {
+    fun scanLocalMediaFiles(context: Context, includeAudio: Boolean = true, includeVideo: Boolean = true): List<File> {
+        val extRoot = Environment.getExternalStorageDirectory()
         val roots = ArrayList<File>()
-        roots.add(File(Environment.getExternalStorageDirectory(), "Senvia/Media/Video"))
-        roots.add(File(Environment.getExternalStorageDirectory(), "Movies"))
-        roots.add(File(Environment.getExternalStorageDirectory(), "DCIM/Camera"))
-        roots.add(File(Environment.getExternalStorageDirectory(), "DCIM/Screen recordings"))
-        roots.add(File(Environment.getExternalStorageDirectory(), "Download"))
-        context.getExternalFilesDir("Video")?.let { roots.add(it) }
+        if (includeAudio) {
+            roots.add(File(extRoot, "Senvia/Media/Audio"))
+            roots.add(File(extRoot, "Senvia/Media"))
+            roots.add(File(extRoot, "Music"))
+            roots.add(File(extRoot, "Podcasts"))
+            roots.add(File(extRoot, "Audiobooks"))
+            roots.add(File(extRoot, "Notifications"))
+            roots.add(File(extRoot, "Ringtones"))
+            context.getExternalFilesDir("Audio")?.let { roots.add(it) }
+            roots.add(File(com.senvia.workspace.android.SenviaRuntimeBootstrap.runtimeRoot(context), "audio_cache"))
+        }
+        if (includeVideo) {
+            roots.add(File(extRoot, "Senvia/Media/Video"))
+            roots.add(File(extRoot, "Senvia/Media"))
+            roots.add(File(extRoot, "Movies"))
+            roots.add(File(extRoot, "DCIM/Camera"))
+            roots.add(File(extRoot, "DCIM/Screen recordings"))
+            context.getExternalFilesDir("Video")?.let { roots.add(it) }
+        }
+        roots.add(File(extRoot, "Download"))
+        roots.add(File(extRoot, "Downloads"))
 
-        val exts = setOf("mp4", "webm", "mkv", "mov", "3gp")
+        val allowedExts = buildSet {
+            if (includeAudio) addAll(VdjMediaFormatCatalog.AUDIO_EXTS)
+            if (includeVideo) addAll(VdjMediaFormatCatalog.VIDEO_EXTS)
+        }
         val found = ArrayList<File>()
         for (dir in roots.distinctBy { it.absolutePath }) {
             if (!dir.isDirectory) continue
             runCatching {
-                dir.listFiles()?.forEach { f ->
+                dir.walkTopDown().maxDepth(2).forEach { f ->
                     val ext = f.extension.lowercase(Locale.US)
-                    if (f.isFile && f.length() > 1024L && ext in exts) {
+                    if (f.isFile && f.length() > 256L && ext in allowedExts) {
                         found.add(f)
+                    }
+                }
+            }
+        }
+        if (SenviaAudioPlayer.hasSharedAudioReadAccess(context)) {
+            val stores = buildList {
+                if (includeAudio) add(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to android.provider.MediaStore.Audio.Media.DATA)
+                if (includeVideo) add(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI to android.provider.MediaStore.Video.Media.DATA)
+            }
+            for ((uri, col) in stores) {
+                runCatching {
+                    context.contentResolver.query(uri, arrayOf(col), null, null, null)?.use { cur ->
+                        val idx = cur.getColumnIndex(col)
+                        while (cur.moveToNext()) {
+                            val path = if (idx >= 0) cur.getString(idx).orEmpty() else ""
+                            if (path.isNotBlank()) {
+                                val f = File(path)
+                                if (f.isFile && f.length() > 256L && f.extension.lowercase(Locale.US) in allowedExts) {
+                                    found.add(f)
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
         return found.distinctBy { it.absolutePath }.sortedBy { it.name.lowercase(Locale.US) }
     }
+
+    fun scanLocalVideoFiles(context: Context): List<File> =
+        scanLocalMediaFiles(context, includeAudio = false, includeVideo = true)
 }
 
 /**

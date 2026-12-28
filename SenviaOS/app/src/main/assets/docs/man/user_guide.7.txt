@@ -38,6 +38,10 @@ ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.2)
       5) Local .sf2 files in Audio/InstrumentPacks/ or /sdcard/Download/
   - When an .sf2 pack is active, SenviaAudioPlayer routes .mid files straight
     through EngineEarMidiEngine so both players share the active pack.
+  - VDJ Multi-Codec Decks (QuickNav: vdj): MP3, MP2, OGG (Vorbis/Opus), FLAC,
+    WAV/AIFF/AU, M4A/AAC, MP4/MKV/WEBM/MOV/TS/OGV, RIFF AVI (MJPEG/MPEG-4/H264),
+    FLV, and native C11 MPEG-1/2 (.mpg/.mpeg/.vob) + MP2 audio.
+    Audio decks spin GLES3 vinyl platters with radial spectrum & cover art.
 
 CAD STUDIO, PAINT & MASTERS
   - Sketch/Lathe: finger/stylus profile -> RDP/Chaikin -> Lathe/Extrude/Sweep.
