@@ -446,6 +446,14 @@ DESKTOP_ENTRIES = {
         "System;Security;",
         False,
     ),
+    "senvia-cluster-mesh.desktop": (
+        "SenviaOS Compute Cluster Mesh",
+        "Link RPi, Mac mini, L64, i686 & Android Nodes Over Private LAN (:8105)",
+        "senvia-xfce-ctl launch cluster",
+        "/usr/share/pixmaps/senvia-os.png",
+        "System;Network;",
+        False,
+    ),
     "senvia-files-cad.desktop": (
         "Files, Photo-to-OBJ & SI Physics",
         "Workspace Files, Photo-to-OBJ Relief Converter & Rigid-Body Bench (:8103)",

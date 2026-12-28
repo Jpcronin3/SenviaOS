@@ -1,0 +1,50 @@
+#!/bin/sh
+# SenviaOS v1.8.1 — Sovereign Compute Cluster Mesh CLI Controller (:8105)
+set -eu
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+PORT="${SENVIA_CLUSTER_PORT:-8105}"
+BASE="http://127.0.0.1:${PORT}"
+
+sign_hdr() {
+    python3 - "$1" <<'PY'
+import hashlib, os, sys
+sec = os.environ.get("SENVIA_EDGE_AUTH_TOKEN", "senvia-edge-lan-v175").strip() or "senvia-edge-lan-v175"
+print(hashlib.sha256(f"SENVIA_EDGE_V1|{sec}|{sys.argv[1]}".encode()).hexdigest())
+PY
+}
+
+case "${1:-status}" in
+    status)
+        curl -fsS "${BASE}/api/cluster/node" && echo ""
+        ;;
+    peers)
+        curl -fsS "${BASE}/api/cluster/peers" && echo ""
+        ;;
+    join)
+        PEER="${2:?Usage: senvia-cluster-ctl join <ip:port>}"
+        SIG="$(sign_hdr "POST:/api/cluster/join")"
+        curl -fsS -X POST -H "Content-Type: application/json" -H "X-Senvia-Edge-Auth: ${SIG}" \
+            -d "{\"peer\":\"${PEER}\"}" "${BASE}/api/cluster/join" && echo ""
+        ;;
+    sweep)
+        SIG="$(sign_hdr "POST:/api/cluster/submit")"
+        curl -fsS -X POST -H "Content-Type: application/json" -H "X-Senvia-Edge-Auth: ${SIG}" \
+            -d '{"task":"quadrivium_world_sweep"}' "${BASE}/api/cluster/submit" && echo ""
+        ;;
+    bench)
+        SIG="$(sign_hdr "POST:/api/cluster/submit")"
+        curl -fsS -X POST -H "Content-Type: application/json" -H "X-Senvia-Edge-Auth: ${SIG}" \
+            -d '{"task":"compute_bench","total_shards":16,"params":{"iterations":2000}}' "${BASE}/api/cluster/submit" && echo ""
+        ;;
+    llm-route)
+        curl -fsS "${BASE}/api/cluster/llm_route" && echo ""
+        ;;
+    start)
+        shift || true
+        exec python3 "$SCRIPT_DIR/senvia_cluster_mesh.py" --host "${SENVIA_CLUSTER_HOST:-0.0.0.0}" --port "$PORT" "$@"
+        ;;
+    *)
+        echo "Usage: senvia-cluster-ctl {status|peers|join <ip:port>|sweep|bench|llm-route|start}" >&2
+        exit 1
+        ;;
+esac

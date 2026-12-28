@@ -84,7 +84,8 @@ build_one_target() {
         senvia_photo_obj_braille.c \
         senvia_glyphstream_ledger.c \
         senvia_theme_engine.c \
-        senvia_media_player_dsp.c
+        senvia_media_player_dsp.c \
+        senvia_cluster_scheduler.c
     do
         cp "$RPI_DIR/src/$cf" "$STAGE/usr/local/senvia-os/src/"
     done
@@ -101,12 +102,13 @@ build_one_target() {
         senvia_guard_console.py \
         senvia_files_cad_studio.py \
         senvia_glyphstream_bus.py \
-        senvia_media_player.py
+        senvia_media_player.py \
+        senvia_cluster_mesh.py
     do
         cp "$RPI_DIR/$pyf" "$STAGE/usr/local/senvia-os/"
         chmod 755 "$STAGE/usr/local/senvia-os/$pyf"
     done
-    for ctl in senvia-rpi-ctl senvia-sfs-ctl senvia-display-ctl senvia-ai-ctl senvia-theme-ctl; do
+    for ctl in senvia-rpi-ctl senvia-sfs-ctl senvia-display-ctl senvia-ai-ctl senvia-theme-ctl senvia-cluster-ctl; do
         cp "$RPI_DIR/bin/$ctl" "$STAGE/usr/local/senvia-os/bin/"
         chmod 755 "$STAGE/usr/local/senvia-os/bin/$ctl"
         ln -sf "/usr/local/senvia-os/bin/$ctl" "$STAGE/usr/local/bin/$ctl"
@@ -219,7 +221,8 @@ case "${1:-start}" in
             start_svc "guard"       "senvia_guard_console.py"       8102
             start_svc "files_cad"    "senvia_files_cad_studio.py"    8103
             start_svc "media_player" "senvia_media_player.py"        8104
-            echo "SenviaOS v1.8.1 Mariner full 11-module suite started (:8095..:8104)."
+            start_svc "cluster_mesh" "senvia_cluster_mesh.py"        8105
+            echo "SenviaOS v1.8.1 Mariner full 12-module suite started (:8095..:8105)."
         else
             echo "SenviaOS: python3 not found in PATH; mount Python 3 SFS or DevX." >&2
         fi
@@ -301,7 +304,8 @@ EOF
             "usr/local/senvia-os/src" "usr/local/senvia-os/Makefile" \
             "usr/local/senvia-os/senvia_rpi_server.py" \
             "usr/local/senvia-os/senvia_obd_can_studio.py" \
-            "usr/local/senvia-os/senvia_guard_console.py"
+            "usr/local/senvia-os/senvia_guard_console.py" \
+            "usr/local/senvia-os/senvia_cluster_mesh.py"
         pack_mod "03_senvia_sentia_grove_cad" \
             "usr/local/senvia-os/senvia_sentia_brain_studio.py" \
             "usr/local/senvia-os/senvia_grove_3d_studio.py" \

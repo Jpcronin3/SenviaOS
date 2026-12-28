@@ -325,4 +325,31 @@ class SenviaSimAndLibraryUpgradesTest {
             assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
         }
     }
+
+    @Test
+    fun clusterMeshCidrGuardSignatureAndWeightedShardPlan() {
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("127.0.0.1:8105"))
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("192.168.1.42:8105"))
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("10.0.0.8:8105"))
+        assertTrue(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("172.16.4.9:8105"))
+        assertFalse(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("8.8.8.8:8105"))
+        assertFalse(com.senvia.workspace.net.SenviaClusterMeshEngine.isStrictLanOrLoopback("172.32.0.1:8105"))
+
+        val sig = com.senvia.workspace.net.SenviaClusterMeshEngine.computeEdgeV1Sig("senvia-edge-lan-v175", "GET:/api/cluster/node")
+        assertEquals(64, sig.length)
+
+        val mix = listOf(
+            com.senvia.workspace.net.ClusterNodeInfo("macmini", "192.168.1.10:8105", "macmini-lts-x64", "x86_64", 4, 6144, 0.2f, 2f, true, "http://192.168.1.10:8080/v1", false),
+            com.senvia.workspace.net.ClusterNodeInfo("rpi5", "192.168.1.11:8105", "rpi-arm64", "aarch64", 4, 3072, 0.4f, 4f, false, "", true),
+            com.senvia.workspace.net.ClusterNodeInfo("l64", "192.168.1.12:8105", "x86_64-l64-601", "x86_64", 8, 8192, 0.3f, 3f, true, "http://192.168.1.12:8080/v1", false),
+            com.senvia.workspace.net.ClusterNodeInfo("lhp503", "192.168.1.13:8105", "x86-lhpup-503", "i686", 2, 1024, 0.7f, 8f, false, "", false),
+        )
+        val plan9 = com.senvia.workspace.net.SenviaClusterMeshEngine.planWeightedShards(mix, 9)
+        assertEquals(9, plan9.sumOf { it.shardIndices.size })
+        val plan32 = com.senvia.workspace.net.SenviaClusterMeshEngine.planWeightedShards(mix, 32)
+        assertEquals(32, plan32.sumOf { it.shardIndices.size })
+        val l64Count = plan32.first { it.node.nodeId == "l64" }.shardIndices.size
+        val legacyCount = plan32.first { it.node.nodeId == "lhp503" }.shardIndices.size
+        assertTrue("Stronger x86_64 node must receive more shards than legacy i686 ($l64Count vs $legacyCount)", l64Count > legacyCount)
+    }
 }

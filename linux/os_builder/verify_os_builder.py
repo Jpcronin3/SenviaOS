@@ -52,6 +52,7 @@ def main() -> None:
         "senvia_glyphstream_ledger",
         "senvia_theme_engine",
         "senvia_media_player_dsp",
+        "senvia_cluster_scheduler",
     )
     for eng in c11_engines:
         b = RPI_DIR / "build" / eng
@@ -73,6 +74,7 @@ def main() -> None:
         "senvia_files_cad_studio.py",
         "senvia_glyphstream_bus.py",
         "senvia_media_player.py",
+        "senvia_cluster_mesh.py",
     ):
         out = run([sys.executable, str(RPI_DIR / py_mod), "--self-test"]).splitlines()[-1]
         print(" ", out)
@@ -206,6 +208,8 @@ def main() -> None:
                 "senvia_guard_console.py",
                 "senvia_files_cad_studio.py",
                 "senvia_glyphstream_bus.py",
+                "senvia_cluster_scheduler.c",
+                "senvia_cluster_mesh.py",
             ):
                 assert must_have in listing, f"Missing {must_have} inside {fname}"
             print(f"  [VERIFIED FULL SFS] {fname} ({sfs_path.stat().st_size // 1024} KB, Codec: {codec})")

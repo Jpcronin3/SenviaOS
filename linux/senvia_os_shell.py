@@ -200,7 +200,7 @@ DESKTOP_HTML = """<!doctype html>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>SenviaOS v1.7.8 // Mariner Sovereign Desktop</title>
+<title>SenviaOS v1.8.1 // Mariner Sovereign Desktop</title>
 <style>
   body { background:#030c10; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:18px; }
   header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #14b8a6; padding-bottom:10px; margin-bottom:14px; }
@@ -217,7 +217,7 @@ DESKTOP_HTML = """<!doctype html>
 </head>
 <body>
   <header>
-    <h1>✦ SENVIA OS v1.7.8 // MARINER SOVEREIGN DESKTOP</h1>
+    <h1>✦ SENVIA OS v1.8.1 // MARINER SOVEREIGN DESKTOP</h1>
     <span class="badge" id="profileBadge">Booting telemetry...</span>
   </header>
   <div class="grid">
@@ -234,6 +234,7 @@ DESKTOP_HTML = """<!doctype html>
         <a class="btn" href="http://127.0.0.1:8102/" target="_blank">🛡 SenviaGuard (:8102)</a>
         <a class="btn" href="http://127.0.0.1:8103/" target="_blank">📁 Files/CAD (:8103)</a>
       <a class="btn" href="http://127.0.0.1:8104/" target="_blank">🎵 Media &amp; 7 Themes (:8104)</a>
+        <a class="btn" href="http://127.0.0.1:8105/" target="_blank">🖧 Cluster Mesh (:8105)</a>
         <button onclick="refreshNow()">↻ Refresh</button>
       </div>
     </div>

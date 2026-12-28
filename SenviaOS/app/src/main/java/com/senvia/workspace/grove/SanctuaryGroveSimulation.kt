@@ -3040,6 +3040,7 @@ object GroveSimulationHub {
     fun setSentiaCoreActive(active: Boolean) {
         backgroundSimPausedByCore = !active
         GlyphstreamBus.livePaused = !active
+        runCatching { com.senvia.workspace.net.SenviaClusterMeshEngine.onSentiaCoreStateChanged(active) }
         if (!active) {
             runCatching { GroveSoundSynthesizer.onSanctuaryPanelVisibilityChanged(false) }
         }

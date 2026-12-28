@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 BLOCKED_DESTINATIONS = {"0.0.0.0", "169.254.169.254"}
-ALLOWED_LOCAL_PORTS = {8095, 8096, 8097, 8098, 8099, 8100, 8101, 8102, 8103, 8080, 11434}
+ALLOWED_LOCAL_PORTS = {8095, 8096, 8097, 8098, 8099, 8100, 8101, 8102, 8103, 8104, 8105, 8080, 11434}
 
 
 def evaluate_guard_policy(dest_host: str, port: int, saved_allow: bool = False) -> dict:
