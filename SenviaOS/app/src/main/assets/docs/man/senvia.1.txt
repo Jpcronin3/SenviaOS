@@ -12,8 +12,10 @@ DESCRIPTION
   Foldable Dual-Pane & Watch Compact modes, 0-Hz SentiaCore eco pause,
   Sanctuary Grove 9-biome open world with earthen/timber vernacular structures,
   World Heritage monuments (Cave Paintings, Stonehenge, Giza, Gobekli Tepe),
-  live animated CAB builds, 6-volume Field Guides & Handbooks, Hebrew/Yiddish
-  RTL & phonetic-bridge TTS, multi-tap dynamics, and Two-Layer QuickNav.
+  live animated CAB builds, enterable hollow interiors with solid walls,
+  6-volume Field Guides & Handbooks, 23 languages (incl. Korean, Thai,
+  Vietnamese, Filipino, Swahili, Amharic, Yoruba, Zulu, Hausa, Hebrew/Yiddish
+  RTL & phonetic-bridge TTS), multi-tap dynamics, and Two-Layer QuickNav.
 
   Full instructions: see USER GUIDE (`docs/man/user_guide.7.txt`),
   `docs/man/field_guides.7.txt`, and `docs/USER_GUIDE_AND_INSTRUCTIONS.md`.

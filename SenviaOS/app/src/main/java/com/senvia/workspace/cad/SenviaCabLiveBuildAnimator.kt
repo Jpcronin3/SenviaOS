@@ -177,7 +177,7 @@ object SenviaCabLiveBuildAnimator {
 
         val lp = FrameLayout.LayoutParams((288 * d).roundToInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            topMargin = (212 * d).roundToInt()
+            topMargin = (256 * d).roundToInt()
         }
         root.addView(hud, lp)
 

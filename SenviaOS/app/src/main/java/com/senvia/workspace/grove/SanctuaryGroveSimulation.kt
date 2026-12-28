@@ -1674,6 +1674,9 @@ class SanctuaryGroveSimulation(
                 tz = (lz + 2.95f).coerceIn(0.12f, wz - 0.12f)
             }
         }
+        val routed = SenviaEnterableBuildingInteriors.routeTapTargetAroundWalls(this, tx, tz)
+        tx = routed.first
+        tz = routed.second
         steward.targetX = tx
         steward.targetZ = tz
         steward.hasTapTarget = true

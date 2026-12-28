@@ -311,6 +311,33 @@ object SenviaQuickNavAndAdbStream {
                 sim.thirdPersonRig.pitchRad = pitch
                 "grove_sw_mist=ON pitch=$pitch"
             }
+            cmd.startsWith("enter_building:") -> {
+                val mode = cmdRaw.trim().substringAfter(':').trim().lowercase(Locale.US)
+                val fp = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.computePlacement(
+                    sim.fieldRegistry,
+                    com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome,
+                )
+                sim.steward.hasTapTarget = false
+                sim.steward.vx = 0f; sim.steward.vz = 0f
+                com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.evictAnimalsOutside(sim)
+                if (mode == "inside") {
+                    sim.steward.x = fp.centerX - 0.55f
+                    sim.steward.z = fp.centerZ + fp.halfD - 0.78f
+                    sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.44f
+                    sim.thirdPersonRig.yawOffsetRad = 0f
+                    sim.thirdPersonRig.pitchRad = 0.16f
+                } else {
+                    sim.steward.x = fp.centerX
+                    sim.steward.z = (fp.centerZ + fp.halfD + 3.20f).coerceAtMost(sim.solver.worldExtentZ() - 0.5f)
+                    sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.5f
+                    sim.thirdPersonRig.yawOffsetRad = 0f
+                    sim.thirdPersonRig.pitchRad = 0.18f
+                }
+                sim.steward.y = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.computeFloorElevation(sim, sim.steward.x, sim.steward.z)
+                sim.thirdPersonRig.syncStructureZones(sim)
+                sim.thirdPersonRig.snapBehindSteward(sim.steward, sim.fieldRegistry, sim.volumetricCycle, 1.0f)
+                "enter_building=$mode inside=${com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.isStewardInside(sim)} title=${fp.title}"
+            }
             cmd.startsWith("tts_test:") -> {
                 val lang = cmdRaw.trim().substringAfter(':').trim().ifBlank { "he" }
                 com.senvia.workspace.config.SenviaLocaleManager.setConfiguredLanguage(context, lang)

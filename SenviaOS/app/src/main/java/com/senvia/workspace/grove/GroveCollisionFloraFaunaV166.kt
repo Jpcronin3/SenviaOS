@@ -1492,7 +1492,7 @@ class GroveCollisionAndEffectsEngine {
      * Exact 2D anti-tunneling segment sweep + rounded-AABB SDF pushout with tangential velocity sliding.
      * Writes `[outX, outZ, outVx, outVz]` into `outPosVel4` and returns `true` when contact occurred.
      */
-    private fun resolveSolidAabb2D(
+    internal fun resolveSolidAabb2D(
         prevX: Float,
         prevZ: Float,
         x: Float,
@@ -1659,7 +1659,7 @@ class GroveCollisionAndEffectsEngine {
      * Exact 2D solid cylinder pushout with tangential velocity sliding.
      * Writes `[outX, outZ, outVx, outVz]` into `outPosVel4` and returns `true` when contact occurred.
      */
-    private fun resolveSolidCylinder2D(
+    internal fun resolveSolidCylinder2D(
         x: Float,
         z: Float,
         vx: Float,
@@ -1747,6 +1747,7 @@ class GroveCollisionAndEffectsEngine {
                 floorY = max(floorY, baseY * (1f - ramp) + targetY * ramp)
             }
         }
+        floorY = max(floorY, SenviaEnterableBuildingInteriors.computeFloorElevation(sim, wx, wz))
         return floorY
     }
 
@@ -1859,6 +1860,10 @@ class GroveCollisionAndEffectsEngine {
                 applyStewardCyl(cx + 0.56f, cz - 0.14f, 0.16f)
                 applyStewardCyl(cx - 1.75f, cz + hd + 0.65f, 0.24f)
             }
+        }
+        if (SenviaEnterableBuildingInteriors.resolveStewardCollisions(this, sim, prevStewardX, prevStewardZ, stR)) {
+            stewardHitAnyWall = true
+            totalSolidCollisionsResolved += 1L
         }
 
         // 3) Mesoamerican Stepped Temple Pyramid (`TROPICAL_JUNGLE_PYRAMID`)
@@ -1994,6 +1999,13 @@ class GroveCollisionAndEffectsEngine {
                 applyAnimAabb(cx - hw - 0.05f, cx + hw + 0.05f, cz - hd - 0.06f, cz - hd + 0.34f)
                 applyAnimAabb(cx - hw - 0.06f, cx - hw + 0.28f, cz - hd - 0.05f, cz + hd - 0.16f)
                 applyAnimAabb(cx + hw - 0.28f, cx + hw + 0.06f, cz - hd - 0.05f, cz + hd - 0.16f)
+            }
+            val oldAX = ag.rootX; val oldAZ = ag.rootZ
+            if (SenviaEnterableBuildingInteriors.resolveAnimalCollisions(this, reg, activeBiome, oldAX, oldAZ, ag.rootVx, ag.rootVz, rA, wallOutScratch)) {
+                translateAnimalAndSkeletonXZ(ag, wallOutScratch[0] - oldAX, wallOutScratch[1] - oldAZ, wxMaxF, wzMaxF)
+                ag.rootVx = wallOutScratch[2]
+                ag.rootVz = wallOutScratch[3]
+                totalSolidCollisionsResolved += 1L
             }
             if (isJunglePyramid) {
                 applyAnimAabb(pyrCx - 4.22f, pyrCx + 4.22f, pyrCz - 4.22f, pyrCz + 4.22f)

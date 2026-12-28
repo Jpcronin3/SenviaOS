@@ -1438,7 +1438,9 @@ class GroveOpenGlRenderer(
 
         // Stage 123: Complete OpenGL Parity for Logarithmic Flora (Sword Ferns & Riparian Cattails),
         // Forest-Floor Micro-Ecology (Fallen Nurse Logs, Mushroom Colonies, Wild Roses, Bunchgrass) & Placed CAD .OBJ Props!
+        val entBiome = SenviaNoaaBiomeAndWorldManager.activeBiome
         for (fn in sim.logarithmicFlora.swordFerns) {
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, entBiome, fn.x, fn.z, 0.95f)) continue
             if (!isSphereInFrustumGl(fn.x, fn.z, 1.2f)) continue
             val fgy = reg.terrainHeightAt(fn.x, fn.z)
             val cnt = fn.frondCount.coerceIn(5, 10)
@@ -1457,6 +1459,7 @@ class GroveOpenGlRenderer(
             }
         }
         for (rd in sim.logarithmicFlora.riparianCattails) {
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, entBiome, rd.x, rd.z, 0.95f)) continue
             if (!isSphereInFrustumGl(rd.x, rd.z, 1.2f)) continue
             val rgy = reg.terrainHeightAt(rd.x, rd.z)
             val cnt = rd.culmCount.coerceIn(3, 7)
@@ -1472,6 +1475,7 @@ class GroveOpenGlRenderer(
         }
         val micro = sim.microEcology
         for (log in micro.fallenBranches) {
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, entBiome, 0.5f * (log.x0 + log.x1), 0.5f * (log.z0 + log.z1), 0.95f)) continue
             val r = log.initialRadiusM.coerceIn(0.05f, 0.22f)
             pushTaperedPrism3D(true, log.x0, log.y0 + r * 0.6f, log.z0, log.x1, log.y1 + r * 0.5f, log.z1, r, r * 0.72f, 0xFF5D4037.toInt())
             if (log.colonizedByFungi) {
@@ -1480,6 +1484,7 @@ class GroveOpenGlRenderer(
             }
         }
         for (mc in micro.mushroomColonies) {
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, entBiome, mc.centerX, mc.centerZ, 0.95f)) continue
             if (!isSphereInFrustumGl(mc.centerX, mc.centerZ, mc.colonyRadiusM + 0.8f)) continue
             val caps = mc.fruitingCapCount.coerceIn(2, 6)
             for (m in 0 until caps) {
@@ -1493,6 +1498,7 @@ class GroveOpenGlRenderer(
             }
         }
         for (wr in micro.wildRoses) {
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, entBiome, wr.x, wr.z, 0.95f)) continue
             if (!isSphereInFrustumGl(wr.x, wr.z, 1.0f)) continue
             val wgy = reg.terrainHeightAt(wr.x, wr.z)
             for (c in 0 until 4) {
@@ -1503,6 +1509,7 @@ class GroveOpenGlRenderer(
             }
         }
         for (bg in micro.bunchgrasses) {
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, entBiome, bg.x, bg.z, 0.95f)) continue
             if (!isSphereInFrustumGl(bg.x, bg.z, 0.8f)) continue
             val bgy = reg.terrainHeightAt(bg.x, bg.z)
             val bh = bg.bladeHeightM.coerceIn(0.14f, 0.42f)
@@ -2359,7 +2366,7 @@ class GroveOpenGlRenderer(
         // 2B) Back-Carried Wood Logs & Cut Basalt Stones lashed across the Steward's back with cross-chest braided rope & leather harness straps!
         val carriedWood = SanctuaryStewardshipQuestEngine.carriedWoodLogs.coerceIn(0, 12)
         val carriedStone = SanctuaryStewardshipQuestEngine.carriedCutStones.coerceIn(0, 12)
-        if (carriedWood > 0 || carriedStone > 0) {
+        if ((carriedWood > 0 || carriedStone > 0) && !SenviaEnterableBuildingInteriors.isStewardInside(sim)) {
             val ropeCol = 0xFFC8A97E.toInt()
             val strapCol = 0xFF6B4423.toInt()
             val barkCol = 0xFF7C4D2B.toInt()
@@ -4339,9 +4346,12 @@ class GroveOpenGlRenderer(
             }
             else -> Unit
         }
-        SenviaBiomeStructuresAndWorldHeritage.emitActiveBiomeVernacularAndHeritageGl(reg, biome) { cx, cy, cz, hx, hy, hz, col ->
-            pushBox3D(true, cx, cy, cz, hx, hy, hz, col)
-        }
+        SenviaBiomeStructuresAndWorldHeritage.emitActiveBiomeVernacularAndHeritageGl(
+            sim = sim,
+            biome = biome,
+            pushBox = { cx, cy, cz, hx, hy, hz, col -> pushBox3D(true, cx, cy, cz, hx, hy, hz, col) },
+            pushEmissive = { ex, ey, ez, col, intensity -> pushPoint(ex, ey, ez, col, intensity) },
+        )
 
         val nFlock = GroveBiomesFlocksAndJungle.copyFlockSnapshots(flockSnapGl, flockColsGl)
         GroveBiomesFlocksAndJungle.copyFlockDiversitySnapshots(flockScalesGl, flockBreastsGl, flockSpeciesGl)

@@ -180,6 +180,8 @@ object SenviaSystemTts {
     fun normalizeLanguageCode(raw: String): String = when (raw.trim().lowercase(Locale.US)) {
         "iw" -> "he"
         "ji" -> "yi"
+        "tl", "tgl" -> "fil"
+        "swa" -> "sw"
         else -> raw.trim().lowercase(Locale.US)
     }
 
@@ -206,6 +208,39 @@ object SenviaSystemTts {
             .replace("ע", "א")
     }
 
+    /**
+     * Lightweight Ge'ez (Amharic) syllable romanizer used only when the device TTS engine lacks
+     * an `am-ET` voice pack, preventing silent dropped glyphs.
+     */
+    fun transliterateEthiopicAmharicForFallback(text: String): String {
+        val baseChars = mapOf(
+            0x1200 to "h", 0x1208 to "l", 0x1210 to "h", 0x1218 to "m", 0x1220 to "s",
+            0x1228 to "r", 0x1230 to "s", 0x1238 to "sh", 0x1240 to "q", 0x1260 to "b",
+            0x1270 to "t", 0x1278 to "ch", 0x1280 to "h", 0x1290 to "n", 0x1298 to "ny",
+            0x12A0 to "", 0x12A8 to "k", 0x12C8 to "w", 0x12D0 to "", 0x12D8 to "z",
+            0x12E8 to "y", 0x12F0 to "d", 0x1300 to "j", 0x1308 to "g", 0x1320 to "t",
+            0x1328 to "ch", 0x1330 to "p", 0x1338 to "ts", 0x1348 to "f", 0x1350 to "p",
+        )
+        val vowels = arrayOf("e", "u", "i", "a", "ie", "", "o")
+        val sb = StringBuilder(text.length * 2)
+        for (ch in text) {
+            val code = ch.code
+            if (code in 0x1200..0x1357) {
+                val base = code and 0xFFF8
+                val form = code and 0x0007
+                val cons = baseChars[base]
+                if (cons != null && form in 0..6) {
+                    sb.append(cons).append(vowels[form])
+                } else {
+                    sb.append(ch)
+                }
+            } else {
+                sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
     private fun bindTargetLocale(context: Context, engine: TextToSpeech): Locale {
         val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
         val desired = activeSpec.toLocale()
@@ -215,10 +250,19 @@ object SenviaSystemTts {
         }
         val normLang = normalizeLanguageCode(desired.language)
         val candidates = when (normLang) {
-            "yi" -> listOf(Locale("ji"), Locale("he", "IL"), Locale("iw", "IL"), Locale("de", "DE"))
-            "he" -> listOf(Locale("iw", "IL"), Locale("he", "IL"), Locale("iw"))
-            else -> listOf(Locale(desired.language))
-        }
+            "yi" -> listOf("ji", "he-IL", "iw-IL", "de-DE")
+            "he" -> listOf("iw-IL", "he-IL", "iw")
+            "fil" -> listOf("fil-PH", "tl-PH", "tl")
+            "sw" -> listOf("sw-KE", "sw-TZ", "sw")
+            "am" -> listOf("am-ET", "am")
+            "yo" -> listOf("yo-NG", "yo")
+            "zu" -> listOf("zu-ZA", "zu")
+            "ha" -> listOf("ha-NG", "ha")
+            "th" -> listOf("th-TH", "th")
+            "vi" -> listOf("vi-VN", "vi")
+            "ko" -> listOf("ko-KR", "ko")
+            else -> listOf(desired.language)
+        }.map { Locale.forLanguageTag(it) }
         for (cand in candidates) {
             val r = runCatching { engine.setLanguage(cand) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
             if (r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED) {
@@ -447,10 +491,11 @@ object SenviaSystemTts {
             runCatching {
                 applySelectedVoiceAndProsody(appCtx, engine)
                 val activeSpec = SenviaLocaleManager.activeLanguageSpec(appCtx)
-                val spoken = if (activeSpec.code == "yi" && normalizeLanguageCode(engine.voice?.locale?.language.orEmpty()) == "he") {
-                    transliterateYiddishForHebrewBridge(clean)
-                } else {
-                    clean
+                val voiceLang = normalizeLanguageCode(engine.voice?.locale?.language.orEmpty())
+                val spoken = when {
+                    activeSpec.code == "yi" && voiceLang == "he" -> transliterateYiddishForHebrewBridge(clean)
+                    activeSpec.code == "am" && voiceLang != "am" -> transliterateEthiopicAmharicForFallback(clean)
+                    else -> clean
                 }
                 val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
                 val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }

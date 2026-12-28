@@ -1463,7 +1463,7 @@ class SenviaSimAndLibraryUpgradesTest {
 
         // 5) Hebrew (he-IL) & Yiddish (yi-001) RTL locales + iw/ji normalization + Yiddish->Hebrew phonetic bridge
         val loc = com.senvia.workspace.config.SenviaLocaleManager
-        assertEquals(15, loc.ALL_LANGUAGES.size)
+        assertEquals(23, loc.ALL_LANGUAGES.size)
         assertEquals("he", loc.byCode("iw")?.code)
         assertEquals("yi", loc.byCode("ji")?.code)
         assertTrue(loc.byCode("he")!!.isRtl && loc.byCode("yi")!!.isRtl)
@@ -1490,5 +1490,109 @@ class SenviaSimAndLibraryUpgradesTest {
         )
         val telSrc = java.io.File(srcMain, "java/com/senvia/workspace/shell/SenviaTelemetry.kt").readText()
         assertTrue("SenviaTelemetry tick must halt completely when ai != AI_READY", telSrc.contains("if (ai != AI_READY)"))
+    }
+
+    @Test
+    fun enterableBuildingsBlockWallsAllowDoorwaysAndExposeInteriors() {
+        val prevBiome = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome
+        val prevHeritage = com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId
+        try {
+            val sim = com.senvia.workspace.grove.SanctuaryGroveSimulation()
+            val ent = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors
+            for (biome in com.senvia.workspace.grove.GroveBiomeEnvironment.values()) {
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = biome
+                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = null
+                val fp = ent.computePlacement(sim.fieldRegistry, biome)
+                // Attempt to walk through solid rear (-Z) wall -> must be blocked
+                sim.steward.x = fp.centerX
+                sim.steward.z = fp.centerZ - fp.halfD + 0.08f
+                sim.steward.vx = 0f; sim.steward.vz = 1.0f
+                val rearHit = ent.resolveStewardCollisions(sim.floraAndCollisions, sim, fp.centerX, fp.centerZ - fp.halfD - 0.6f, 0.28f)
+                assertTrue("${biome.id} rear wall must block Steward traversal", rearHit)
+
+                // Walk cleanly through wide open +Z doorway into center interior
+                sim.steward.x = fp.centerX
+                sim.steward.z = fp.centerZ + 0.35f
+                sim.steward.vx = 0f; sim.steward.vz = -1.0f
+                ent.resolveStewardCollisions(sim.floraAndCollisions, sim, fp.centerX, fp.centerZ + fp.halfD + 0.5f, 0.28f)
+                assertTrue("${biome.id} Steward should stand inside building", ent.isStewardInside(sim))
+                val flY = ent.computeFloorElevation(sim, sim.steward.x, sim.steward.z)
+                assertTrue("${biome.id} plinth floor must elevate above base ground", flY >= fp.baseGroundY + fp.plinthRiseM - 0.05f)
+                assertTrue(
+                    "${biome.id} roof cutaway must trigger when Steward is inside",
+                    sim.thirdPersonRig.shouldCutawayStructureRoof(fp.centerX, fp.centerZ, fp.halfW, fp.halfD, fp.baseGroundY, fp.baseGroundY + fp.roofTopM, sim.steward),
+                )
+            }
+            // Heritage: Giza King's Chamber & Cave Alcove + Stonehenge ring
+            for (hid in listOf("giza_pyramid_complex", "paleolithic_cave_fresco")) {
+                com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = hid
+                val fp = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.GroveBiomeEnvironment.SONORAN_ARID_DESERT, hid)
+                sim.steward.x = fp.centerX; sim.steward.z = fp.centerZ - fp.halfD + 0.08f
+                assertTrue("$hid rear wall must block", ent.resolveStewardCollisions(sim.floraAndCollisions, sim, fp.centerX, fp.centerZ - fp.halfD - 0.6f, 0.28f))
+            }
+            com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = "stonehenge_sarsen_trilithon"
+            val sh = ent.computePlacement(sim.fieldRegistry, com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST, "stonehenge_sarsen_trilithon")
+            val rRing = sh.halfW - 0.42f
+            sim.steward.x = sh.centerX + rRing; sim.steward.z = sh.centerZ
+            assertTrue("Stonehenge upright must block Steward", ent.resolveStewardCollisions(sim.floraAndCollisions, sim, sh.centerX + rRing + 0.7f, sh.centerZ, 0.28f))
+        } finally {
+            com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome = prevBiome
+            com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage.activeHeritageLocaleId = prevHeritage
+        }
+    }
+
+    @Test
+    fun twentyThreeLanguagesAsianAndAfricanLocalesAndTtsAliases() {
+        val loc = com.senvia.workspace.config.SenviaLocaleManager
+        assertEquals(23, loc.ALL_LANGUAGES.size)
+        val required = listOf("ko", "th", "vi", "fil", "sw", "am", "yo", "zu", "ha", "he", "yi")
+        for (code in required) {
+            val spec = loc.byCode(code)
+            assertTrue("Missing language spec for $code", spec != null)
+            assertTrue("$code missing greeting", spec!!.ttsReadyGreeting.isNotBlank())
+            assertTrue("$code missing tesseractCode", spec.tesseractCode.isNotBlank())
+        }
+        assertEquals("fil", loc.byCode("tl")?.code)
+        assertEquals("fil", loc.byCode("tl-PH")?.code)
+        assertEquals("sw", loc.byCode("swa")?.code)
+        assertEquals("fil", com.senvia.workspace.audio.SenviaSystemTts.normalizeLanguageCode("tl"))
+        val amRoman = com.senvia.workspace.audio.SenviaSystemTts.transliterateEthiopicAmharicForFallback("አማርኛ")
+        assertTrue("Amharic Ge'ez fallback must produce Latin phonetics (got $amRoman)", amRoman.any { it in 'a'..'z' })
+    }
+
+    @Test
+    fun readmeToSourceIntegrityAuditPasses() {
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val repoRoot = listOf(cwd, cwd.parentFile, cwd.parentFile?.parentFile).firstOrNull {
+            it != null && java.io.File(it, "README.md").isFile && java.io.File(it, "SenviaOS/app/build.gradle.kts").isFile
+        } ?: throw AssertionError("Could not locate repo root from $cwd")
+
+        val readme = java.io.File(repoRoot, "README.md").readText()
+        val gradle = java.io.File(repoRoot, "SenviaOS/app/build.gradle.kts").readText()
+        val verName = Regex("""versionName\s*=\s*"([^"]+)"""").find(gradle)?.groupValues?.get(1) ?: ""
+        val verCode = Regex("""versionCode\s*=\s*(\d+)""").find(gradle)?.groupValues?.get(1) ?: ""
+        assertTrue("README must match build.gradle.kts versionName $verName", readme.contains("`v$verName`"))
+        assertTrue("README must match build.gradle.kts versionCode $verCode", readme.contains("versionCode = $verCode"))
+        assertFalse("README must not retain stale Verify, Build & Install (v1.7.8) header", readme.contains("## Verify, Build & Install (`v1.7.8`)"))
+        assertTrue("README must document ./build_senviaos_debug.sh testDebugUnitTest", readme.contains("./build_senviaos_debug.sh testDebugUnitTest"))
+
+        for (relPath in listOf(
+            "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaEnterableBuildingInteriors.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaBiomeStructuresAndWorldHeritage.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/cad/SenviaCabLiveBuildAnimator.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/docs/SenviaFieldGuidesAndHandbooks.kt",
+            "SenviaOS/app/src/main/assets/docs/man/field_guides.7.txt",
+            "SenviaOS/app/src/main/assets/docs/man/languages_reference.txt",
+            "SenviaOS/app/src/main/assets/docs/man/senvia.1.txt",
+            "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt",
+            "SenviaOS/app/src/main/assets/docs/man/masters_arts_sciences.7.txt",
+            "SenviaOS/app/src/main/assets/docs/man/cad_masters.7.txt",
+            "SenviaOS/app/src/main/assets/docs/man/music_masters.7.txt",
+            "linux/build_linux_distros.sh",
+            "linux/senvia_cluster_mesh.py",
+            "linux/os_builder/verify_os_builder.py",
+        )) {
+            assertTrue("Documented file missing on disk: $relPath", java.io.File(repoRoot, relPath).isFile)
+        }
     }
 }

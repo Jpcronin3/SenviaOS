@@ -2037,6 +2037,22 @@ class GroveViewportCanvasView(
             } else {
                 stewardshipActionBtnRect.setEmpty()
             }
+            if (SenviaEnterableBuildingInteriors.isStewardInside(sim)) {
+                val fp = SenviaEnterableBuildingInteriors.computePlacement(sim.fieldRegistry, SenviaNoaaBiomeAndWorldManager.activeBiome)
+                val availW = (w - 138f * d).coerceAtLeast(120f * d)
+                var indoorLbl = "🏛 Inside: ${fp.title}"
+                val maxTextW = (availW - 28f * d).coerceAtLeast(72f * d)
+                if (badgePaint.measureText(indoorLbl) > maxTextW) {
+                    while (indoorLbl.length > 10 && badgePaint.measureText("$indoorLbl…") > maxTextW) {
+                        indoorLbl = indoorLbl.dropLast(1)
+                    }
+                    indoorLbl = "$indoorLbl…"
+                }
+                val iW = (badgePaint.measureText(indoorLbl) + 20f * d).coerceAtMost(availW - 12f * d)
+                val ix0 = 12f * d
+                val iy0 = 32f * d
+                drawMiniHudPill(RectF(ix0, iy0, ix0 + iW, iy0 + 21f * d), indoorLbl, true)
+            }
             return
         }
 
@@ -2172,6 +2188,17 @@ class GroveViewportCanvasView(
             "Coupled 6-Field Registry Active"
         }
         canvas.drawText(subHud, 12f * d, 33f * d, hudPaint)
+        if (!cleanViewMode && SenviaEnterableBuildingInteriors.isStewardInside(sim)) {
+            val fp = SenviaEnterableBuildingInteriors.computePlacement(sim.fieldRegistry, SenviaNoaaBiomeAndWorldManager.activeBiome)
+            val indoorLbl = "🏛 Inside: ${fp.title} • ${fp.interiorNote}"
+            val iW = (badgePaint.measureText(indoorLbl) + 24f * d).coerceAtMost(w - 24f * d)
+            val ix0 = (w - iW) * 0.5f
+            val iy0 = 40f * d
+            cleanViewBtnRect.let {
+                val r = RectF(ix0, iy0, ix0 + iW, iy0 + 22f * d)
+                drawMiniHudPill(r, indoorLbl, true)
+            }
+        }
 
         // Compact Back-Carried Material & Shed Deposit HUD Pill (shown when carrying Wood/Stone or Shed has stock)
         val cWood = SanctuaryStewardshipQuestEngine.carriedWoodLogs

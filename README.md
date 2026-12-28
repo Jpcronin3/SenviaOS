@@ -78,18 +78,40 @@ Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -W
 - **Sanctuary Grove 4D SI Physics, Curved 3D `drawBitmapMesh` Surface Texturing & Biomechanical Fauna (`com.senvia.workspace.grove`):** True-to-scale `36.0 m x 20.0 m x 36.0 m` (`1.0 m == 32.0f * density * out[2]`) Bellingham (`48.75°N`) ecosystem with explicit Earth gravity (`g = 9.80665 m/s²`), Newtonian `F = m*a`, world-planted 2-bone/3-bone limb IK, 4-leg Cottontail Bunny bounce force partitioning, spatial-context Cascade Red Fox gaits (`CAREFUL_WALK` / `DIAGONAL_TROT` / `ROTARY_RUN`), 5-state Avian Flight FSM (`PERCHED` / `STANDING` / `TAKEOFF` / `IN_FLIGHT` / `LANDING`), curved cylindrical/dome mesh texturing, non-wrapping unit-cell terrain + shoreline-clipped pond water, 2-level BVH ray tracer, and 8 WGSL/GLSL/HLSL shaders.
 - **Full Sovereign Workspace Suite:** Clean stationary-vine Canopy Home (`PLAYER` & `SYS STATUS`), Bluetooth OBD-II ECU Cockpit, Multi-Voice Deep House MIDI Studio & Engine Ear Q15.16 optical confirm, File Browser Multi-Codec Audio/Video Player with `f(x)` DSP Equation Visualizer, 3D Wavefront `.OBJ` CAD & CAM G-Code Modeler, Dual-Surface Guard CIDR firewall, **49-work (`57`-volume with First-Principles Encyclopedia) Grove Canonical Library** / Dictionary / Offline Translate Hub, and 23 unabridged POTOS Heritage documents.
 
-## Verify, Build & Install (`v1.7.8`)
+## Verify, Build & Install (`v1.8.3` Primary Suite & Preserved `v1.7.8` Fallback)
 
+### Primary `SenviaOS/` Android Suite (`v1.8.3`, `versionCode = 213`)
 ```bash
-# 1. Run all 140 offline static, Kotlin escape/API, XML, C11 -Werror, Grove 4D physics & version-parity stages
-./verify_local.sh
+# 1. Run JVM unit tests (includes README-to-source integrity audit, <100-decl guard,
+#    enterable building wall/doorway collisions, 23-language suite, heritage/CAB-01 & DSP checks)
+./build_senviaos_debug.sh testDebugUnitTest
 
-# 2. Build universal APK (auto-selects JDK 17..21 & signs locally when keystore.properties is omitted)
-./build_apk_cli.sh
+# 2. Build debug APK (signed with persistent local key) & install directly over ADB
+./build_senviaos_debug.sh --install
 
-# 3. Optional: generate or install 1220x2712 / 720x1612 boot animation via prebuilt/ discovery
+# 3. Or install prebuilt/SenviaOS-1.8.3-debug.apk directly
+./install_any_android_adb.sh
+```
+
+### Linux Multi-Distribution Suite (`linux/`)
+```bash
+make -C linux all
+python3 linux/senvia_cluster_mesh.py --self-test
+python3 linux/os_builder/verify_os_builder.py
+./linux/build_linux_distros.sh
+```
+
+### Legacy Fallback Verification (`SenviaShellApp/` `v1.7.8-universal`, Untouched)
+```bash
+./verify_local.sh        # Checks preserved v1.7.8 Magisk kit, shell scripts & themes
+./build_apk_cli.sh       # Builds untouched SenviaShellApp fallback APK
 ./install_bootanimation_adb.sh --generate --moto-stylus-2025
 ```
+
+## Verified `v1.8.3` Build & Test Integrity Record
+- **Enterable Vernacular & World Heritage Architecture (`SenviaEnterableBuildingInteriors.kt`):** Hollow 4-wall shells with solid 3-pass AABB/cylinder collisions (preventing wall/megalith walk-through), `2.04 m` open `+Z` doorways, courtyard tree/boulder clearing, automatic roof cutaway, Software 3D+ / OpenGL ES interior lighting, and furnished interiors across all 9 biomes + Giza King's Chamber, Paleolithic Cave Paintings Alcove, Stonehenge, and Göbekli Tepe.
+- **23 Human Languages & TTS Bridges (`SenviaLocaleManager.kt`, `SenviaSystemTts.kt`):** Expanded from 15 → **23** locales (enriched Korean `ko-KR`, plus Thai `th-TH`, Vietnamese `vi-VN`, Filipino `fil-PH` / `tl`, Swahili `sw-KE`, Amharic `am-ET` with Ge'ez phonetic fallback, Yoruba `yo-NG`, Zulu `zu-ZA`, and Hausa `ha-NG` alongside Hebrew `he-IL` & Yiddish `yi-001` RTL).
+- **Automated README-to-Source Integrity Audit:** `readmeToSourceIntegrityAuditPasses` in `SenviaSimAndLibraryUpgradesTest.kt` checks version/`versionCode` parity against `SenviaOS/app/build.gradle.kts`, absence of stale `Verify, Build & Install (v1.7.8)` headings, and on-disk presence of all documented modules, manpages, QuickNav routes, 9-biome buildings, 4 heritage locales, 23 languages, and `linux/` build scripts.
 
 ### v1.7.4 Highlights — Airy Maple Canopies, Attributed CC0 1.0 3D Fauna + 3D Osteology/Myology, & Color-Based ARK64
 - **ARK64 Reversible Color-Based Data Encoding**: ARK64 is a reversible color-based data encoding in which binary information is transformed into a defined set of color states (`binary data -> bit grouping -> color values -> color sequence -> decoding -> original binary data`). Canonical ARK64 defines `64 = 2^6 = 4 x 4 x 4` triadic RGB color states (`6 bits` per color state), scaling across the Triadic RGB Radix Ladder from Base-2 (`2^3 = 8` color states, `3 bits/color`) through `64`, `512`, `4,096`, and `262,144` color states up to the Full Color Spectrum (`256^3 = 16,777,216` color states, `24 bits/color`).

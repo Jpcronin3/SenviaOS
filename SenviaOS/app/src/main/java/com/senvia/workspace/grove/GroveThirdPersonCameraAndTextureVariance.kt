@@ -225,6 +225,7 @@ class ThirdPersonCameraRig {
                 )
             )
         }
+        structureZones.add(SenviaEnterableBuildingInteriors.buildCameraZone(sim))
     }
 
     fun shouldCutawayStructureRoof(
@@ -441,7 +442,7 @@ class ThirdPersonCameraRig {
         }
         activeStructureInteriorBlend01 = bestEntry01
         if (activeZone != null && bestEntry01 > 0.01f) {
-            val interiorBoom = if (activeZone.isOpenPillared) 2.10f else 1.45f
+            val interiorBoom = if (activeZone.isOpenPillared) 2.35f else 2.15f
             safeDist = min(safeDist, rawBoomDist * (1.0f - bestEntry01) + interiorBoom * bestEntry01)
         }
 
@@ -466,6 +467,13 @@ class ThirdPersonCameraRig {
                 val hitFrontL = segmentIntersectsAabb2D(desiredTx, desiredTz, rayDx, rayDz, cx - hw - 0.06f, cx - 1.05f, cz + hd - 0.36f, cz + hd + 0.08f)
                 val hitFrontR = segmentIntersectsAabb2D(desiredTx, desiredTz, rayDx, rayDz, cx + 1.05f, cx + hw + 0.06f, cz + hd - 0.36f, cz + hd + 0.08f)
                 tWall = min(tWall, min(hitFrontL, hitFrontR))
+            } else if (zone.id == "vernacular_enterable") {
+                val fp = SenviaEnterableBuildingInteriors.computePlacement(registry, SenviaNoaaBiomeAndWorldManager.activeBiome)
+                if (!fp.openFrontMouth) {
+                    val hitFrontL = segmentIntersectsAabb2D(desiredTx, desiredTz, rayDx, rayDz, cx - hw - 0.06f, cx - fp.doorHalfWidthM, cz + hd - fp.wallThickM - 0.04f, cz + hd + 0.08f)
+                    val hitFrontR = segmentIntersectsAabb2D(desiredTx, desiredTz, rayDx, rayDz, cx + fp.doorHalfWidthM, cx + hw + 0.06f, cz + hd - fp.wallThickM - 0.04f, cz + hd + 0.08f)
+                    tWall = min(tWall, min(hitFrontL, hitFrontR))
+                }
             }
             if (tWall < 1.0f) {
                 safeDist = min(safeDist, (tWall * rawBoomDist - 0.20f).coerceAtLeast(0.55f))

@@ -340,197 +340,26 @@ object SenviaBiomeStructuresAndWorldHeritage {
         linePaint: Paint,
         badgePaint: Paint,
     ) {
-        val extX = sim.solver.worldExtentX()
-        val extZ = sim.solver.worldExtentZ()
-        val cx = extX * 0.72f
-        val cz = extZ * 0.34f
-        val baseY = sim.fieldRegistry.terrainHeightAt(cx, cz)
-        val heritage = findHeritageLocale(activeHeritageLocaleId)
-        val profile = profileForBiome(biome)
-
-        if (heritage != null) {
-            when (heritage.id) {
-                "giza_pyramid_complex" -> {
-                    // Stepped limestone pyramid courses + electrum gold benben capstone
-                    val tiers = 5
-                    for (t in 0 until tiers) {
-                        val half = 3.2f * (1f - t * 0.17f)
-                        val ty = baseY + t * 0.72f
-                        drawBox(canvas, cx, ty, cz, half, 0.74f, half, CadTexGenPreset.NUMMULITIC_LIMESTONE_ASHLAR, projectFn, fillPaint, linePaint)
-                    }
-                    drawBox(canvas, cx, baseY + tiers * 0.72f, cz, 0.42f, 0.52f, 0.42f, CadTexGenPreset.BRUSHED_BRASS, projectFn, fillPaint, linePaint)
-                }
-                "stonehenge_sarsen_trilithon", "gobekli_tepe_enclosure" -> {
-                    // Solstice-aligned upright sarsen ring & central lintel trilithons
-                    val count = 7
-                    val rad = 2.8f
-                    for (k in 0 until count) {
-                        val ang = k * (2.0 * PI / count).toFloat()
-                        val sx = cx + cos(ang) * rad
-                        val sz = cz + sin(ang) * rad
-                        drawBox(canvas, sx, baseY, sz, 0.34f, 1.85f, 0.24f, heritage.primaryTexture, projectFn, fillPaint, linePaint)
-                    }
-                    // Hero central trilithon with lintel spanning two uprights
-                    drawBox(canvas, cx - 0.85f, baseY, cz, 0.32f, 2.35f, 0.28f, heritage.primaryTexture, projectFn, fillPaint, linePaint)
-                    drawBox(canvas, cx + 0.85f, baseY, cz, 0.32f, 2.35f, 0.28f, heritage.primaryTexture, projectFn, fillPaint, linePaint)
-                    drawBox(canvas, cx, baseY + 2.35f, cz, 1.25f, 0.42f, 0.36f, heritage.primaryTexture, projectFn, fillPaint, linePaint)
-                }
-                else -> {
-                    // Paleolithic karst cave overhang with ochre & charcoal fauna fresco panels
-                    drawBox(canvas, cx, baseY, cz, 2.8f, 2.2f, 0.55f, CadTexGenPreset.CAVE_OCHRE_CHARCOAL_WALL, projectFn, fillPaint, linePaint)
-                    drawBox(canvas, cx, baseY + 2.18f, cz + 0.72f, 3.0f, 0.55f, 1.35f, CadTexGenPreset.BASALT_MARBLE, projectFn, fillPaint, linePaint)
-                    // Glowing ochre tally marks / stylized deer silhouettes on front face
-                    projectFn(cx - 0.9f, baseY + 1.25f, cz + 0.58f, pA)
-                    if (pA[3] > 0f) {
-                        fillPaint.color = 0xFFD95B32.toInt()
-                        canvas.drawCircle(pA[0], pA[1], (8f * d * pA[2]).coerceIn(3f, 14f), fillPaint)
-                        fillPaint.color = 0xFFF2C15A.toInt()
-                        canvas.drawCircle(pA[0] + 18f * d * pA[2], pA[1] - 4f * d * pA[2], (6f * d * pA[2]).coerceIn(2f, 11f), fillPaint)
-                    }
-                }
-            }
-            if (!cleanViewMode) {
-                projectFn(cx, baseY + 4.35f, cz, pA)
-                if (pA[3] > 0f) {
-                    badgePaint.color = 0xFFFACC15.toInt()
-                    badgePaint.textSize = 9.5f * d
-                    canvas.drawText(heritage.title.substringBefore(" ("), pA[0] - 42f * d, pA[1], badgePaint)
-                }
-            }
-            return
-        }
-
-        // Biome-specific procedurally textured vernacular structure
-        when (biome) {
-            GroveBiomeEnvironment.SONORAN_ARID_DESERT, GroveBiomeEnvironment.RED_ROCK_CANYON_MESA -> {
-                // Sun-dried Earthen Adobe Hut with rammed plinth, parapet, projecting vigas & doorway
-                drawBox(canvas, cx, baseY, cz, 2.25f, 0.25f, 1.85f, profile.plinthTexture, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx, baseY + 0.25f, cz, 2.0f, 1.85f, 1.6f, CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, projectFn, fillPaint, linePaint)
-                // Parapet rim
-                drawBox(canvas, cx, baseY + 2.10f, cz - 1.48f, 2.05f, 0.28f, 0.14f, CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, projectFn, fillPaint, linePaint)
-                // Recessed lintel doorway
-                drawBox(canvas, cx, baseY + 0.25f, cz + 1.61f, 0.42f, 1.15f, 0.08f, CadTexGenPreset.CEDAR_WOOD, projectFn, fillPaint, linePaint)
-                // Projecting peeled timber vigas across the mudbrick parapet
-                for (vx in -2..2) {
-                    drawBox(canvas, cx + vx * 0.72f, baseY + 1.92f, cz + 1.86f, 0.07f, 0.07f, 0.30f, CadTexGenPreset.CEDAR_WOOD, projectFn, fillPaint, linePaint)
-                }
-                // Corner beehive horno oven
-                drawBox(canvas, cx + 2.65f, baseY, cz + 0.85f, 0.56f, 0.72f, 0.56f, CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, projectFn, fillPaint, linePaint)
-            }
-            GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW, GroveBiomeEnvironment.PNW_SANCTUARY_FOREST, GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> {
-                // Coast Salish Split-Cedar Plank Longhouse / Cascadia Timber Pavilion
-                val elev = if (biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU) 0.58f else 0.18f
-                drawBox(canvas, cx, baseY, cz, 2.8f, elev, 1.65f, profile.plinthTexture, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx, baseY + elev, cz, 2.65f, 1.75f, 1.50f, CadTexGenPreset.SALISH_RED_CEDAR_PLANK, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx, baseY + elev + 1.75f, cz, 2.95f, 0.28f, 1.82f, profile.roofOrTrimTexture, projectFn, fillPaint, linePaint)
-                // Carved cedar front house posts & smoke vent cap
-                drawBox(canvas, cx - 0.65f, baseY + elev, cz + 1.54f, 0.14f, 1.85f, 0.14f, CadTexGenPreset.CEDAR_WOOD, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx + 0.65f, baseY + elev, cz + 1.54f, 0.14f, 1.85f, 0.14f, CadTexGenPreset.CEDAR_WOOD, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx, baseY + elev + 2.04f, cz, 0.68f, 0.22f, 0.52f, CadTexGenPreset.CEDAR_WOOD, projectFn, fillPaint, linePaint)
-            }
-            GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> {
-                for (t in 0..3) {
-                    val half = 2.6f * (1f - t * 0.18f)
-                    drawBox(canvas, cx, baseY + t * 0.58f, cz, half, 0.60f, half, CadTexGenPreset.NUMMULITIC_LIMESTONE_ASHLAR, projectFn, fillPaint, linePaint)
-                }
-            }
-            else -> {
-                // Kyoto Bamboo Pavilion / Alpine & Patagonia Granite Refuges
-                drawBox(canvas, cx, baseY, cz, 2.15f, 0.22f, 1.65f, profile.plinthTexture, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx, baseY + 0.22f, cz, 1.95f, 1.65f, 1.45f, profile.wallTexture, projectFn, fillPaint, linePaint)
-                drawBox(canvas, cx, baseY + 1.87f, cz, 2.28f, 0.30f, 1.75f, profile.roofOrTrimTexture, projectFn, fillPaint, linePaint)
-            }
-        }
-        if (!cleanViewMode) {
-            projectFn(cx, baseY + 2.85f, cz, pA)
-            if (pA[3] > 0f) {
-                badgePaint.color = 0xFFE2E8F0.toInt()
-                badgePaint.textSize = 9.0f * d
-                canvas.drawText(profile.structureName, pA[0] - 46f * d, pA[1], badgePaint)
-            }
-        }
+        SenviaEnterableBuildingInteriors.drawSoftwareStructureAndInterior(
+            canvas, sim, biome, cleanViewMode, d, projectFn, fillPaint, linePaint, badgePaint,
+        )
     }
 
     /**
-     * Emits the active biome's vernacular structure or selected World Heritage monument
-     * directly into Sanctuary Grove's hardware OpenGL ES 2.0 renderer (`pushBox` takes
-     * center XYZ, half-extents hx/hy/hz, and ARGB color).
+     * Emits the active biome's hollow enterable vernacular structure or World Heritage monument
+     * (plus interior furniture & glowing hearths/lamps) directly into OpenGL ES 2.0.
      */
     fun emitActiveBiomeVernacularAndHeritageGl(
-        reg: GroveFieldRegistry,
+        sim: SanctuaryGroveSimulation,
         biome: GroveBiomeEnvironment,
         pushBox: (Float, Float, Float, Float, Float, Float, Int) -> Unit,
+        pushEmissive: ((Float, Float, Float, Int, Float) -> Unit)? = null,
     ) {
-        val heritage = findHeritageLocale(activeHeritageLocaleId)
-        if (heritage == null && biome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID) {
-            // Tropical pyramid already emitted by buildBiomeLandmarksAndCanopyWildlife3D
-            return
-        }
-        val extX = reg.worldExtentX()
-        val extZ = reg.worldExtentZ()
-        val cx = extX * 0.72f
-        val cz = extZ * 0.34f
-        val baseY = reg.terrainHeightAt(cx, cz)
-        val profile = profileForBiome(biome)
-
-        fun box(x: Float, by: Float, z: Float, hx: Float, h: Float, hz: Float, preset: CadTexGenPreset, shade: Float = 1.0f) {
-            val col = SenviaProceduralSurfaceTextures.sampleFaceColor(preset, 0.38f, 0.56f, shade)
-            pushBox(x, by + h * 0.5f, z, hx, h * 0.5f, hz, col)
-        }
-
-        if (heritage != null) {
-            when (heritage.id) {
-                "giza_pyramid_complex" -> {
-                    for (t in 0 until 5) {
-                        val half = 3.2f * (1f - t * 0.17f)
-                        box(cx, baseY + t * 0.72f, cz, half, 0.74f, half, CadTexGenPreset.NUMMULITIC_LIMESTONE_ASHLAR, 0.94f + t * 0.03f)
-                    }
-                    box(cx, baseY + 5 * 0.72f, cz, 0.42f, 0.52f, 0.42f, CadTexGenPreset.BRUSHED_BRASS, 1.12f)
-                }
-                "stonehenge_sarsen_trilithon", "gobekli_tepe_enclosure" -> {
-                    val count = 7
-                    val rad = 2.8f
-                    for (k in 0 until count) {
-                        val ang = k * (2.0 * PI / count).toFloat()
-                        box(cx + cos(ang) * rad, baseY, cz + sin(ang) * rad, 0.34f, 1.85f, 0.24f, heritage.primaryTexture, 0.96f)
-                    }
-                    box(cx - 0.85f, baseY, cz, 0.32f, 2.35f, 0.28f, heritage.primaryTexture, 1.02f)
-                    box(cx + 0.85f, baseY, cz, 0.32f, 2.35f, 0.28f, heritage.primaryTexture, 1.02f)
-                    box(cx, baseY + 2.35f, cz, 1.25f, 0.42f, 0.36f, heritage.primaryTexture, 1.08f)
-                }
-                else -> {
-                    box(cx, baseY, cz, 2.8f, 2.2f, 0.55f, CadTexGenPreset.CAVE_OCHRE_CHARCOAL_WALL, 1.02f)
-                    box(cx, baseY + 2.18f, cz + 0.72f, 3.0f, 0.55f, 1.35f, CadTexGenPreset.BASALT_MARBLE, 0.90f)
-                }
-            }
-            return
-        }
-
-        when (biome) {
-            GroveBiomeEnvironment.SONORAN_ARID_DESERT, GroveBiomeEnvironment.RED_ROCK_CANYON_MESA -> {
-                box(cx, baseY, cz, 2.25f, 0.25f, 1.85f, profile.plinthTexture, 0.92f)
-                box(cx, baseY + 0.25f, cz, 2.0f, 1.85f, 1.6f, CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, 1.0f)
-                box(cx, baseY + 2.10f, cz - 1.48f, 2.05f, 0.28f, 0.14f, CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, 1.06f)
-                box(cx, baseY + 0.25f, cz + 1.61f, 0.42f, 1.15f, 0.08f, CadTexGenPreset.CEDAR_WOOD, 0.88f)
-                for (vx in -2..2) {
-                    box(cx + vx * 0.72f, baseY + 1.92f, cz + 1.86f, 0.07f, 0.07f, 0.30f, CadTexGenPreset.CEDAR_WOOD, 0.95f)
-                }
-                box(cx + 2.65f, baseY, cz + 0.85f, 0.56f, 0.72f, 0.56f, CadTexGenPreset.EARTHEN_ADOBE_MUDBRICK, 1.04f)
-            }
-            GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW, GroveBiomeEnvironment.PNW_SANCTUARY_FOREST, GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> {
-                val elev = if (biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU) 0.58f else 0.18f
-                box(cx, baseY, cz, 2.8f, elev, 1.65f, profile.plinthTexture, 0.92f)
-                box(cx, baseY + elev, cz, 2.65f, 1.75f, 1.50f, CadTexGenPreset.SALISH_RED_CEDAR_PLANK, 1.0f)
-                box(cx, baseY + elev + 1.75f, cz, 2.95f, 0.28f, 1.82f, profile.roofOrTrimTexture, 0.92f)
-                box(cx - 0.65f, baseY + elev, cz + 1.54f, 0.14f, 1.85f, 0.14f, CadTexGenPreset.CEDAR_WOOD, 0.95f)
-                box(cx + 0.65f, baseY + elev, cz + 1.54f, 0.14f, 1.85f, 0.14f, CadTexGenPreset.CEDAR_WOOD, 0.95f)
-                box(cx, baseY + elev + 2.04f, cz, 0.68f, 0.22f, 0.52f, CadTexGenPreset.CEDAR_WOOD, 1.04f)
-            }
-            else -> {
-                box(cx, baseY, cz, 2.15f, 0.22f, 1.65f, profile.plinthTexture, 0.92f)
-                box(cx, baseY + 0.22f, cz, 1.95f, 1.65f, 1.45f, profile.wallTexture, 1.0f)
-                box(cx, baseY + 1.87f, cz, 2.28f, 0.30f, 1.75f, profile.roofOrTrimTexture, 0.96f)
-            }
-        }
+        SenviaEnterableBuildingInteriors.emitHollowStructureAndInterior(
+            sim = sim,
+            biome = biome,
+            pushBoxCenter = pushBox,
+            pushEmissivePoint = pushEmissive,
+        )
     }
 }

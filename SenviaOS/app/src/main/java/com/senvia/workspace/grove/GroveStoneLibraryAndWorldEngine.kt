@@ -2686,6 +2686,16 @@ object SenviaNoaaBiomeAndWorldManager {
                 }
             }
         }
+        // Keep enterable biome vernacular / World Heritage courtyard & doorway clear of trees and boulders
+        sim.treeEntities.removeAll { te ->
+            SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, activeBiome, te.baseX, te.baseZ, 3.80f)
+        }
+        for (bIdx in sim.volumetricCycle.basaltBoulders.indices) {
+            val b = sim.volumetricCycle.basaltBoulders[bIdx]
+            if (SenviaEnterableBuildingInteriors.isInsideCourtyard(reg, activeBiome, b.x, b.z, 2.20f)) {
+                sim.volumetricCycle.basaltBoulders[bIdx] = b.copy(x = (b.x - 6.5f).coerceIn(2.2f, extX - 2.2f))
+            }
+        }
         // Subtle organic root-mound rises beneath seeded mature trees
         for (te in sim.treeEntities) {
             if (te.maturityScale < 0.72f) continue

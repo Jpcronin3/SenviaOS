@@ -1,6 +1,6 @@
 LANGUAGES(7)           SenviaOS Languages & Runtime Reference     LANGUAGES(7)
 
-1. HUMAN LANGUAGES & REGIONAL LOCALES (13 LANGUAGES + RTL)
+1. HUMAN LANGUAGES & REGIONAL LOCALES (23 LANGUAGES + RTL & TTS BRIDGES)
   Managed via `SenviaLocaleManager` (`Cfg -> Section 0A`), with `System Auto`
   or explicit selection driving App UI labels, RTL layout direction, Google
   Speech Services (`com.google.android.tts`) Male/Female voices, Tesseract OCR
@@ -19,6 +19,16 @@ LANGUAGES(7)           SenviaOS Languages & Runtime Reference     LANGUAGES(7)
   - العربية (`ar` / `ar-SA` / POSIX `ar_SA.UTF-8` / OCR `ara` / RTL Layout)
   - हिन्दी (`hi` / `hi-IN` / POSIX `hi_IN.UTF-8` / OCR `hin`)
   - Русский (`ru` / `ru-RU` / POSIX `ru_RU.UTF-8` / OCR `rus`)
+  - עברית (`he` / `he-IL` / alias `iw` / POSIX `he_IL.UTF-8` / OCR `heb` / RTL)
+  - ייִדיש (`yi` / `yi-001` / alias `ji` / POSIX `yi_US.UTF-8` / OCR `yid` / RTL + he-IL TTS bridge)
+  - ไทย (`th` / `th-TH` / POSIX `th_TH.UTF-8` / OCR `tha`)
+  - Tiếng Việt (`vi` / `vi-VN` / POSIX `vi_VN.UTF-8` / OCR `vie`)
+  - Filipino / Tagalog (`fil` / `fil-PH` / alias `tl` / POSIX `fil_PH.UTF-8` / OCR `fil`)
+  - Kiswahili (`sw` / `sw-KE` / alias `swa` / POSIX `sw_KE.UTF-8` / OCR `swa`)
+  - አማርኛ (`am` / `am-ET` / POSIX `am_ET.UTF-8` / OCR `amh` / Ge'ez TTS romanizer fallback)
+  - Yorùbá (`yo` / `yo-NG` / POSIX `yo_NG.UTF-8` / OCR `yor`)
+  - isiZulu (`zu` / `zu-ZA` / POSIX `zu_ZA.UTF-8` / OCR `zul`)
+  - Hausa (`ha` / `ha-NG` / POSIX `ha_NG.UTF-8` / OCR `hau`)
 
   OCR Bilingual Mode: When `Bilingual + English` is enabled and `eng.traineddata`
   is staged alongside the active language pack, `SenviaOcrEngine` invokes

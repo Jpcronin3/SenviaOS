@@ -240,11 +240,117 @@ object SenviaLocaleManager {
             sampleTelemetryPhrase = "אַקוסטישע סענסאָרן זענען אַקטיוו און סטאַביל.",
             sampleMechanicPhrase = "דער קופּלונג איז באַשטעטיקט אָן קיין לאַגער־גערויש.",
         ),
+        HumanLanguageSpec(
+            code = "th",
+            bcp47Tag = "th-TH",
+            posixLocale = "th_TH.UTF-8",
+            nativeName = "ไทย",
+            englishName = "Thai",
+            tesseractCode = "tha",
+            isRtl = false,
+            ttsReadyGreeting = "เปิดใช้งานเสียงคอนโซลภาษาไทยแล้ว",
+            sampleConsolePhrase = "สวัสดีตอนเช้า ระบบวินิจฉัย Senvia ทั้งหมดออนไลน์และปกติ",
+            sampleTelemetryPhrase = "เซ็นเซอร์เสียงทำงานอยู่ ระบบเสถียร",
+            sampleMechanicPhrase = "ยืนยันการปล่อยคลัตช์ ไม่พบเสียงลูกปืนเพลา",
+        ),
+        HumanLanguageSpec(
+            code = "vi",
+            bcp47Tag = "vi-VN",
+            posixLocale = "vi_VN.UTF-8",
+            nativeName = "Tiếng Việt",
+            englishName = "Vietnamese",
+            tesseractCode = "vie",
+            isRtl = false,
+            ttsReadyGreeting = "Giọng nói bảng điều khiển tiếng Việt đã sẵn sàng.",
+            sampleConsolePhrase = "Chào buổi sáng. Mọi chẩn đoán Senvia đều trực tuyến và ổn định.",
+            sampleTelemetryPhrase = "Cảm biến âm thanh hoạt động. Hệ thống ổn định.",
+            sampleMechanicPhrase = "Đã xác nhận nhả ly hợp. Không phát hiện tiếng ồn ổ trục.",
+        ),
+        HumanLanguageSpec(
+            code = "fil",
+            bcp47Tag = "fil-PH",
+            posixLocale = "fil_PH.UTF-8",
+            nativeName = "Filipino",
+            englishName = "Filipino (Tagalog)",
+            tesseractCode = "fil",
+            isRtl = false,
+            ttsReadyGreeting = "Aktibo na ang boses ng konsol sa Filipino.",
+            sampleConsolePhrase = "Magandang umaga. Online at maayos ang lahat ng pagsusuri ng Senvia.",
+            sampleTelemetryPhrase = "Aktibo ang mga acoustic sensor. Matatag ang sistema.",
+            sampleMechanicPhrase = "Nakumpirma ang clutch release. Walang ingay ng bearing sa shaft.",
+        ),
+        HumanLanguageSpec(
+            code = "sw",
+            bcp47Tag = "sw-KE",
+            posixLocale = "sw_KE.UTF-8",
+            nativeName = "Kiswahili",
+            englishName = "Swahili",
+            tesseractCode = "swa",
+            isRtl = false,
+            ttsReadyGreeting = "Sauti ya Kiswahili ya kiweko imewashwa.",
+            sampleConsolePhrase = "Habari za asubuhi. Mifumo yote ya uchunguzi ya Senvia iko mtandaoni.",
+            sampleTelemetryPhrase = "Vihisi vya sauti vinafanya kazi. Mfumo uko thabiti.",
+            sampleMechanicPhrase = "Kuchia kwa klachi kumethibitishwa. Hakuna kelele ya fani.",
+        ),
+        HumanLanguageSpec(
+            code = "am",
+            bcp47Tag = "am-ET",
+            posixLocale = "am_ET.UTF-8",
+            nativeName = "አማርኛ",
+            englishName = "Amharic",
+            tesseractCode = "amh",
+            isRtl = false,
+            ttsReadyGreeting = "የአማርኛ ኮንሶል ድምጽ ነቅቷል።",
+            sampleConsolePhrase = "እንደምን አደሩ። ሁሉም የSenvia ምርመራ ስርዓቶች በመስመር ላይ ናቸው።",
+            sampleTelemetryPhrase = "የድምፅ ዳሳሾች ንቁ ናቸው። ስርዓቱ የተረጋጋ ነው።",
+            sampleMechanicPhrase = "የክላች መልቀቅ ተረጋግጧል። የቤሪንግ ድምፅ አልተገኘም።",
+        ),
+        HumanLanguageSpec(
+            code = "yo",
+            bcp47Tag = "yo-NG",
+            posixLocale = "yo_NG.UTF-8",
+            nativeName = "Yorùbá",
+            englishName = "Yoruba",
+            tesseractCode = "yor",
+            isRtl = false,
+            ttsReadyGreeting = "Ohùn kóńsólù Yorùbá ti ṣiṣẹ́.",
+            sampleConsolePhrase = "Ẹ káàárọ̀. Gbogbo ètò àyẹ̀wò Senvia wà lórí ayélujára.",
+            sampleTelemetryPhrase = "Àwọn sensọ ohùn ń ṣiṣẹ́ dáadáa.",
+            sampleMechanicPhrase = "Ìtúsílẹ̀ klọ́ọ̀ṣì ti fìdí múlẹ̀. Kò sí ariwo béérìngì.",
+        ),
+        HumanLanguageSpec(
+            code = "zu",
+            bcp47Tag = "zu-ZA",
+            posixLocale = "zu_ZA.UTF-8",
+            nativeName = "isiZulu",
+            englishName = "Zulu",
+            tesseractCode = "zul",
+            isRtl = false,
+            ttsReadyGreeting = "Izwi lesiZulu lekhonsoli livuliwe.",
+            sampleConsolePhrase = "Sawubona. Zonke izinhlelo zokuhlola ze-Senvia zisebenza kahle.",
+            sampleTelemetryPhrase = "Izinzwa zomsindo ziyasebenza futhi uhlelo luzinzile.",
+            sampleMechanicPhrase = "Ukudedelwa kwe-clutch kuqinisekisiwe. Akukho msindo we-bearing.",
+        ),
+        HumanLanguageSpec(
+            code = "ha",
+            bcp47Tag = "ha-NG",
+            posixLocale = "ha_NG.UTF-8",
+            nativeName = "Hausa",
+            englishName = "Hausa",
+            tesseractCode = "hau",
+            isRtl = false,
+            ttsReadyGreeting = "An kunna muryar Hausa ta na'ura.",
+            sampleConsolePhrase = "Barka da safiya. Dukkan tsarin gwajin Senvia suna kan layi.",
+            sampleTelemetryPhrase = "Na'urorin jin sauti suna aiki lafiya.",
+            sampleMechanicPhrase = "An tabbatar da sakin clutch ba tare da karar bearing ba.",
+        ),
     )
 
     fun normalizeIsoCode(code: String): String = when (code.trim().lowercase(Locale.US)) {
         "iw", "heb" -> "he"
         "ji", "yid" -> "yi"
+        "tl", "tgl", "tl-ph" -> "fil"
+        "swa" -> "sw"
         else -> code.trim()
     }
 
@@ -377,6 +483,14 @@ object SenviaLocaleManager {
         "ru" to mapOf("shell" to "Дом", "keypad" to "Тел", "apps" to "Прил", "files" to "Файлы", "grove" to "Библ", "terminal" to "Терм", "webui" to "Sentia", "audio" to "Звук", "firewall" to "Защита", "config" to "Настр", "sims" to "Сим"),
         "he" to mapOf("shell" to "בית", "keypad" to "טלפון", "apps" to "יישומים", "files" to "קבצים", "grove" to "ספרייה", "terminal" to "מסוף", "webui" to "Sentia", "audio" to "שמע", "firewall" to "הגנה", "config" to "הגדרות", "sims" to "הדמיה"),
         "yi" to mapOf("shell" to "היים", "keypad" to "טעלעפֿאָן", "apps" to "אַפּס", "files" to "טעקעס", "grove" to "ביבליאָטעק", "terminal" to "טערמינאַל", "webui" to "Sentia", "audio" to "אַודיאָ", "firewall" to "שוץ", "config" to "אָפּציעס", "sims" to "סימול"),
+        "th" to mapOf("shell" to "หน้าหลัก", "keypad" to "โทร", "apps" to "แอป", "files" to "ไฟล์", "grove" to "หอสมุด", "terminal" to "เทอร์ม", "webui" to "Sentia", "audio" to "เสียง", "firewall" to "ป้องกัน", "config" to "ตั้งค่า", "sims" to "จำลอง"),
+        "vi" to mapOf("shell" to "Trang", "keypad" to "Thoại", "apps" to "Ứng dụng", "files" to "Tệp", "grove" to "Thư viện", "terminal" to "Term", "webui" to "Sentia", "audio" to "Âm thanh", "firewall" to "Bảo vệ", "config" to "Cài đặt", "sims" to "Mô phỏng"),
+        "fil" to mapOf("shell" to "Tahanan", "keypad" to "Tel", "apps" to "Apps", "files" to "Fayl", "grove" to "Aklatan", "terminal" to "Term", "webui" to "Sentia", "audio" to "Tunog", "firewall" to "Bantay", "config" to "Ayos", "sims" to "Sim"),
+        "sw" to mapOf("shell" to "Nyumbani", "keypad" to "Simu", "apps" to "App", "files" to "Faili", "grove" to "Maktaba", "terminal" to "Term", "webui" to "Sentia", "audio" to "Sauti", "firewall" to "Ulinzi", "config" to "Mipangilio", "sims" to "Uigaji"),
+        "am" to mapOf("shell" to "መነሻ", "keypad" to "ስልክ", "apps" to "መተግበሪያ", "files" to "ፋይሎች", "grove" to "ቤተ-መጽሐፍ", "terminal" to "ተርሚናል", "webui" to "Sentia", "audio" to "ድምፅ", "firewall" to "ጥበቃ", "config" to "ቅንብር", "sims" to "ምስለሳ"),
+        "yo" to mapOf("shell" to "Ilé", "keypad" to "Fóònù", "apps" to "Áàpù", "files" to "Fáìlì", "grove" to "Ìkàwé", "terminal" to "Term", "webui" to "Sentia", "audio" to "Ohùn", "firewall" to "Ààbò", "config" to "Ètò", "sims" to "Àfarawé"),
+        "zu" to mapOf("shell" to "Ikhaya", "keypad" to "Ucingo", "apps" to "Izinhlelo", "files" to "Amafayela", "grove" to "Umtapo", "terminal" to "Term", "webui" to "Sentia", "audio" to "Umsindo", "firewall" to "Uvikelo", "config" to "Izilungiselelo", "sims" to "Ukulingisa"),
+        "ha" to mapOf("shell" to "Gida", "keypad" to "Waya", "apps" to "Manhaja", "files" to "Fayil", "grove" to "Laburare", "terminal" to "Term", "webui" to "Sentia", "audio" to "Sauti", "firewall" to "Tsaro", "config" to "Saiti", "sims" to "Kwaikwayo"),
     )
 
     private val UI_EXACT_LABELS: Map<String, Map<String, String>> = mapOf(
@@ -454,6 +568,9 @@ object SenviaLocaleManager {
             "Sessions" to "세션", "+ New Chat" to "+ 새 대화", "SPLIT VIEW" to "분할 보기",
             "Run in Term" to "터미널 실행", "Listen (Live Mic)" to "마이크 듣기", "Stop Listen" to "듣기 중지",
             "Male Voice" to "남성 음성", "Female Voice" to "여성 음성",
+            "0. SYSTEMWIDE VISUAL THEMES" to "0. 시스템 시각 테마",
+            "1. DYNAMIC TYPOGRAPHY & FONTS" to "1. 동적 글꼴 및 크기",
+            "2. CANOPY SURFACE & FRAME PACING" to "2. 캐노피 화면 및 FPS",
         ),
         "zh-CN" to mapOf(
             "Save" to "保存", "Save As" to "另存为", "Close" to "关闭", "Cancel" to "取消",
@@ -506,6 +623,38 @@ object SenviaLocaleManager {
         "yi" to mapOf(
             "Save" to "אויפֿהיטן", "Close" to "פֿאַרמאַכן", "Cancel" to "אַנולירן", "Refresh" to "דערפֿרישן",
             "Edit" to "רעדאַקטירן", "Stop" to "אָפּשטעלן", "Male Voice" to "מענלעך", "Female Voice" to "ווייבלעך",
+        ),
+        "th" to mapOf(
+            "Save" to "บันทึก", "Close" to "ปิด", "Cancel" to "ยกเลิก", "Refresh" to "รีเฟรช",
+            "Edit" to "แก้ไข", "Stop" to "หยุด", "Male Voice" to "เสียงผู้ชาย", "Female Voice" to "เสียงผู้หญิง",
+        ),
+        "vi" to mapOf(
+            "Save" to "Lưu", "Close" to "Đóng", "Cancel" to "Hủy", "Refresh" to "Làm mới",
+            "Edit" to "Sửa", "Stop" to "Dừng", "Male Voice" to "Giọng nam", "Female Voice" to "Giọng nữ",
+        ),
+        "fil" to mapOf(
+            "Save" to "I-save", "Close" to "Isara", "Cancel" to "Kanselahin", "Refresh" to "I-refresh",
+            "Edit" to "I-edit", "Stop" to "Ihinto", "Male Voice" to "Boses ng lalaki", "Female Voice" to "Boses ng babae",
+        ),
+        "sw" to mapOf(
+            "Save" to "Hifadhi", "Close" to "Funga", "Cancel" to "Ghairi", "Refresh" to "Sasisha",
+            "Edit" to "Hariri", "Stop" to "Simama", "Male Voice" to "Sauti ya kiume", "Female Voice" to "Sauti ya kike",
+        ),
+        "am" to mapOf(
+            "Save" to "አስቀምጥ", "Close" to "ዝጋ", "Cancel" to "ሰርዝ", "Refresh" to "አድስ",
+            "Edit" to "አርትዕ", "Stop" to "አቁም", "Male Voice" to "የወንድ ድምጽ", "Female Voice" to "የሴት ድምጽ",
+        ),
+        "yo" to mapOf(
+            "Save" to "Fipamọ́", "Close" to "Pade", "Cancel" to "Fagilé", "Refresh" to "Sọdọ̀tun",
+            "Edit" to "Ṣàtúnṣe", "Stop" to "Dúró", "Male Voice" to "Ohùn ọkùnrin", "Female Voice" to "Ohùn obìnrin",
+        ),
+        "zu" to mapOf(
+            "Save" to "Londoloza", "Close" to "Vala", "Cancel" to "Khansela", "Refresh" to "Vuselela",
+            "Edit" to "Hlela", "Stop" to "Misa", "Male Voice" to "Izwi lowesilisa", "Female Voice" to "Izwi lowesifazane",
+        ),
+        "ha" to mapOf(
+            "Save" to "Ajiye", "Close" to "Rufe", "Cancel" to "Soke", "Refresh" to "Sabunta",
+            "Edit" to "Gyara", "Stop" to "Tsaya", "Male Voice" to "Muryar namiji", "Female Voice" to "Muryar mace",
         ),
     )
 
