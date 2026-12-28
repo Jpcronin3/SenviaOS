@@ -1,0 +1,56 @@
+CAD_MASTERS(7)              SenviaOS Engineering Manual              CAD_MASTERS(7)
+
+NAME
+       cad_masters - Lineage of drafting, industrial design, and 3D modeling masters
+
+DESCRIPTION
+       Every line drawn inside SenviaOS Wavefront .OBJ CAD Studio and the Vector/Raster
+       Texture Suite stands on five centuries of descriptive geometry, curve mathematics,
+       honest industrial design, and SI metrology.
+
+THE SIX MASTERS & PRINCIPLES
+       1. Vitruvius & Leonardo da Vinci (Proportion & Exploded Mechanical Study)
+          - De Architectura: Firmitas (structure), Utilitas (utility), Venustas (proportion).
+          - da Vinci's codices invented the exploded isometric cutaway: pull parts along
+            their assembly axis so every internal gear, peg, and housing is readable at once.
+          - Practice: Start with a balanced silhouette and verify wall thickness before detailing.
+
+       2. Gaspard Monge (1746-1818) — Father of Descriptive Geometry
+          - Formalized orthographic multi-view projection: TOP (plan), FRONT (elevation),
+            RIGHT (profile), paired with ISO 128-2 hidden-line dashed interiors.
+          - Practice: Check Front, Right, Top, and 4-View Blueprint before trusting a perspective
+            orbit — foreshortening hides alignment errors.
+
+       3. Pierre Bezier & Paul de Casteljau (Parametric Curves & Surfaces)
+          - Control polygons turn shaky freehand strokes into smooth C1/C2 splines (de Casteljau
+            subdivision and Chaikin corner-cutting) for car bodies, hulls, and turned vessels.
+          - Practice: Simplify raw stylus strokes (Ramer-Douglas-Peucker), then regularize into
+            clean arcs, lines, or smooth revolved profiles.
+
+       4. Bauhaus & Dieter Rams ("Less, but Better")
+          - Form follows function. Chamfers ease handling, ribs stiffen walls without waste,
+            and honest materials (cedar, brushed aluminum, basalt, brass) tell you how an
+            object behaves in your hands.
+          - Practice: Combine no more than two or three purposeful primitives into a coherent form.
+
+       5. Edwin Catmull, Jim Clark & Zaha Hadid (Subdivision & Fluid Topology)
+          - Smooth manifold quad/triangle meshes stay watertight with consistent outward normals
+            and balanced triangle aspect ratios — essential for 3D printing, physics, and shaders.
+          - Practice: Keep swept tubes capped, lathe poles welded, and check Watertight status.
+
+       6. Senvia SI Metrology & Digital-Physical Craft
+          - Real-world millimeter bounds, mass/inertia compilation (kg, kg*m^2), UV-wrapped
+            procedural/painted textures (.MTL + map_Kd PNG), and ARK-64 optical archival bridge
+            digital sketches straight to workshop molds or Sanctuary Grove interactive props.
+
+INTERACTIVE 6-STAGE WALKTHROUGH (CAD STUDIO -> MASTERS)
+       Stage 1: Vitruvian Proportions — Lathed oil lantern & chamber vessel (360° revolve)
+       Stage 2: Monge Orthographic    — L-bracket datum block viewed in 4-View ISO blueprint
+       Stage 3: Bezier Airfoil Loft   — Swept fluid arch / airfoil profile & curve tension
+       Stage 4: Bauhaus Enclosure     — Beveled rounded housing with functional proportions
+       Stage 5: Watertight Manifold   — Capped torus/pipe ring checking boundary edges = 0
+       Stage 6: Senvia Textured Prop  — Multi-part brass & cedar prop ready for .OBJ/.MTL export
+
+SEE ALSO
+       user_guide(7), music_masters(7), engine_ear(1), senvia(1), senvia_registry(7)
+       SenviaOS v1.8.2 (versionCode = 212)

@@ -1,0 +1,53 @@
+USER_GUIDE(7)           SenviaOS Operator Manual (v1.8.2)       USER_GUIDE(7)
+
+NAME
+  user_guide - Operating Instructions for SenviaOS v1.8.2 (versionCode = 212)
+
+QUICK NAVIGATION
+  Tap QuickNav (compass icon) or launch with `--es senvia_nav <route>`:
+    home | grove | cad | cad_sketch | cad_paint | cad_masters | audio |
+    midi_walkthrough | flight | drive | space | mech | reef | cluster | nas |
+    sentia | files | guard | cfg
+
+HOME & ECO SUSPEND
+  - Tap the center SentiaCore hex (HEX_CORE) to toggle eco suspend ON/OFF.
+  - OFF pauses Grove idle stepping, Glyphstream updates, sensors & fast /proc
+    polling to cut background battery drain.
+  - CFG houses font/theme controls, CREDITS, and the Square Donate link.
+
+SANCTUARY GROVE (9-BIOME OPEN WORLD)
+  - Tap ground to walk with ripple target & tangential obstacle steering.
+  - Walk through any of the 4 cardinal overgrowth tunnel arches to cross biomes;
+    go South to reach the Salish Coastal Estuary pier -> boat -> Reef sim.
+  - Brass Lantern uses tracked fuel (fuelLevel01); extinguish to save fuel.
+
+SIMULATORS
+  - All 5 sims share SenviaUnifiedRenderCore & J2000 skymap (stars/Milky Way).
+  - Flight Sim: throttle quadrant left of right D-pad; wing/pitot De-Icer.
+  - Space ISS: 2-DOF sun-tracking solar wings anchored laterally to Milky Way.
+  - MechWarrior: extended terrain inside dense fog (no starfield bleed).
+
+ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.2)
+  - Fast-LUT DSP eliminates CPU-starvation underruns, fixes 413 kHz rimshot
+    aliasing, smooths handclap bursts, and auto-sleeps after 20 silent blocks.
+  - Tap [Packs] in MIDI Studio (next to All 18 Specs...) to switch between:
+      1) Built-in Fast-LUT Synth (zero latency, offline)
+      2) Offline Baked Studio Pack (senvia_studio_baked.sf2, instant)
+      3) Download VintageDreamsWaves-v2.sf2 (315 KB, synths + 808/909 drums)
+      4) Download TimGM6mb.sf2 (5.7 MB, 128 GM acoustic instruments)
+      5) Local .sf2 files in Audio/InstrumentPacks/ or /sdcard/Download/
+  - When an .sf2 pack is active, SenviaAudioPlayer routes .mid files straight
+    through EngineEarMidiEngine so both players share the active pack.
+
+CAD STUDIO, PAINT & MASTERS
+  - Sketch/Lathe: finger/stylus profile -> RDP/Chaikin -> Lathe/Extrude/Sweep.
+  - Paint Suite: raster/vector layers, procedural textures, UV .MTL/.PNG export.
+  - Masters Guide: 6-stage walkthrough from Vitruvius to watertight .OBJ props.
+
+CLUSTER MESH (:8105) & ADB STREAM
+  - Linux: python3 linux/senvia_cluster_mesh.py --self-test
+  - ADB:   ./tools/senvia_adb_ctl.sh stream  (logcat -s SENVIA_STREAM:I)
+           Reports midi_underruns, midi_pack, eq_ascii, wave_ascii, lantern.
+
+FULL DOCS
+  docs/USER_GUIDE_AND_INSTRUCTIONS.md | docs/ARCHITECTURE_AND_ROADMAP.md

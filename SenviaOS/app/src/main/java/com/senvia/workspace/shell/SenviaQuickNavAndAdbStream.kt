@@ -1,0 +1,320 @@
+package com.senvia.workspace.shell
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.graphics.Typeface
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import com.senvia.workspace.audio.EngineEarMastersWalkthrough
+import com.senvia.workspace.audio.EngineEarMidiEngine
+import com.senvia.workspace.audio.SenviaAudioActivity
+import com.senvia.workspace.audio.SenviaInstrumentPackManager
+import com.senvia.workspace.audio.latestAudioUnderrunCount
+import com.senvia.workspace.audio.latestMbLowGrDb
+import com.senvia.workspace.audio.latestMidiScopeWave128
+import com.senvia.workspace.cad.SenviaCadMastersAndViewpoints
+import com.senvia.workspace.cad.SenviaCadSketchAndLatheStudio
+import com.senvia.workspace.cad.SenviaCorelAdobeRasterVectorTextureStudio
+import com.senvia.workspace.cad.SenviaWavefrontObjCadStudioOverlay
+import com.senvia.workspace.config.SenviaConfigActivity
+import com.senvia.workspace.config.SenviaPreferences
+import com.senvia.workspace.files.SenviaFilesActivity
+import com.senvia.workspace.firewall.SenviaFirewallActivity
+import com.senvia.workspace.grove.GroveSimulationHub
+import com.senvia.workspace.grove.SenviaGroveActivity
+import com.senvia.workspace.net.SenviaClusterMeshEngine
+import com.senvia.workspace.net.SenviaClusterMeshOverlay
+import com.senvia.workspace.net.SenviaClusterNetworkAndNas
+import com.senvia.workspace.sims.SenviaSimulatorsStudioOverlay
+import com.senvia.workspace.ui.SenviaNavigation
+import com.senvia.workspace.webui.SenviaWebUiActivity
+import org.json.JSONObject
+import java.io.File
+import java.nio.charset.StandardCharsets
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * Canonical QuickNav router (for users, Sentia RAG, and ADB automation) plus zero-screenshot
+ * structured telemetry & ASCII EQ/oscilloscope stream (`adb logcat -s SENVIA_STREAM:I`).
+ */
+object SenviaQuickNavAndAdbStream {
+    const val EXTRA_NAV = "senvia_nav"
+    const val EXTRA_CMD = "senvia_cmd"
+    const val STREAM_TAG = "SENVIA_STREAM"
+
+    val CANONICAL_ROUTES: List<Pair<String, String>> = listOf(
+        "home" to "Home Canopy Shell",
+        "grove" to "Sanctuary Grove 3D World",
+        "cad" to "Wavefront .OBJ CAD Studio",
+        "cad_sketch" to "CAD 2D→3D Lathe/Extrude/Sweep",
+        "cad_paint" to "Corel/Adobe Paint & Texture Suite",
+        "cad_masters" to "Masters of CAD 6-Stage Guide",
+        "audio" to "Engine Ear & MIDI Studio",
+        "midi_walkthrough" to "MIDI Masters 6-Stage Walkthrough",
+        "flight" to "Flight Simulator",
+        "drive" to "Track Car Drive Sim",
+        "space" to "Orbital ISS Space Sim",
+        "mech" to "MechWarrior Combat Sim",
+        "reef" to "Underwater Reef & Submersible",
+        "cluster" to "Compute Cluster Mesh (:8105)",
+        "nas" to "Cluster Topology, NetBIOS & NAS",
+        "sentia" to "Sentia AI WebUI & RAG",
+        "files" to "Senvia Files Manager",
+        "guard" to "Guard Firewall & Audit",
+        "cfg" to "Settings, Credits & Donate",
+    )
+
+    private val SPARK_BLOCKS = charArrayOf(' ', '▁', '▂', '▃', '▄', '▅', '▆', '▇', '█')
+    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile var lastRoute: String = "home"
+        private set
+    @Volatile var streamEnabled: Boolean = false
+        private set
+    private var streamAppContext: Context? = null
+
+    private val streamTickRunnable = object : Runnable {
+        override fun run() {
+            if (!streamEnabled) return
+            val ctx = streamAppContext ?: return
+            emitAdbTelemetryFrame(ctx, "tick")
+            mainHandler.postDelayed(this, 500L)
+        }
+    }
+
+    fun handleIncomingIntent(activity: Activity, intent: Intent?): Boolean {
+        if (intent == null) return false
+        val route = intent.getStringExtra(EXTRA_NAV)?.trim()?.lowercase(Locale.US).orEmpty()
+        val cmd = intent.getStringExtra(EXTRA_CMD)?.trim()?.lowercase(Locale.US).orEmpty()
+        if (route.isEmpty() && cmd.isEmpty()) return false
+        intent.removeExtra(EXTRA_NAV)
+        intent.removeExtra(EXTRA_CMD)
+        mainHandler.postDelayed({
+            if (cmd.isNotEmpty()) executeDebugCommand(activity, cmd)
+            if (route.isNotEmpty()) dispatchRoute(activity, route)
+        }, 120L)
+        return true
+    }
+
+    fun executeDebugCommand(context: Context, cmdRaw: String): String {
+        val cmd = cmdRaw.trim().lowercase(Locale.US)
+        val sim = GroveSimulationHub.simulation
+        val result = when {
+            cmd == "lantern_on" -> {
+                com.senvia.workspace.grove.SanctuaryStewardshipQuestEngine.hasBrassLantern = true
+                sim.steward.lanternLit = true
+                sim.sanctuaryCandleLit = true
+                com.senvia.workspace.grove.StewardLanternLighting.stepFuelAndSyncState(sim.steward, true, 0f, 0f)
+                "lantern=LIT fuel=${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%"
+            }
+            cmd == "lantern_off" -> {
+                sim.steward.lanternLit = false
+                sim.sanctuaryCandleLit = false
+                com.senvia.workspace.grove.StewardLanternLighting.stepFuelAndSyncState(sim.steward, true, 0f, 0f)
+                "lantern=OFF fuel=${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%"
+            }
+            cmd.startsWith("midi_play_stage_") -> {
+                val idx = cmd.removePrefix("midi_play_stage_").toIntOrNull()?.coerceIn(0, 5) ?: 0
+                EngineEarMastersWalkthrough.applyWalkthroughStage(idx, context, startPlayback = true)
+                "midi_stage=$idx seqPlaying=${EngineEarMidiEngine.seqPlaying}"
+            }
+            cmd == "midi_stop" -> {
+                EngineEarMidiEngine.stopSequencerAndPad()
+                "midi_stopped"
+            }
+            cmd == "pack_synth" -> {
+                SenviaInstrumentPackManager.activateBuiltinSynth(context)
+                "pack=${SenviaInstrumentPackManager.activePackName}"
+            }
+            cmd == "pack_bake_studio" -> {
+                val bank = SenviaInstrumentPackManager.bakeOfflineStudioPack(context)
+                SenviaInstrumentPackManager.activateBank(bank, context)
+                "pack=${bank.packName} presets=${bank.presetCount} samples=${bank.sampleCount}"
+            }
+            cmd == "pack_download_vintage" -> {
+                SenviaInstrumentPackManager.downloadSf2PackAsync(
+                    context,
+                    "VintageDreamsWaves-v2.sf2",
+                    listOf(SenviaInstrumentPackManager.URL_VINTAGE_SF2),
+                ) { ok, msg ->
+                    Log.i(STREAM_TAG, "{\"event\":\"pack_download\",\"ok\":$ok,\"pack\":${JSONObject.quote(SenviaInstrumentPackManager.activePackName)},\"msg\":${JSONObject.quote(msg)}}")
+                }
+                "pack_download_started=VintageDreamsWaves-v2.sf2"
+            }
+            cmd == "pack_download_timgm" -> {
+                SenviaInstrumentPackManager.downloadSf2PackAsync(
+                    context,
+                    "TimGM6mb.sf2",
+                    listOf(SenviaInstrumentPackManager.URL_TIMGM6MB_SF2, SenviaInstrumentPackManager.URL_TIMGM6MB_FALLBACK),
+                ) { ok, msg ->
+                    Log.i(STREAM_TAG, "{\"event\":\"pack_download\",\"ok\":$ok,\"pack\":${JSONObject.quote(SenviaInstrumentPackManager.activePackName)},\"msg\":${JSONObject.quote(msg)}}")
+                }
+                "pack_download_started=TimGM6mb.sf2"
+            }
+            cmd == "stream_on" -> {
+                setTelemetryStreamEnabled(context, true)
+                "stream=ON"
+            }
+            cmd == "stream_off" -> {
+                setTelemetryStreamEnabled(context, false)
+                "stream=OFF"
+            }
+            cmd == "dump_state" -> emitAdbTelemetryFrame(context, "dump_state")
+            else -> "unknown_cmd:$cmd"
+        }
+        Log.i(STREAM_TAG, "{\"event\":\"cmd\",\"cmd\":\"$cmd\",\"result\":${JSONObject.quote(result)}}")
+        return result
+    }
+
+    fun dispatchRoute(activity: Activity, routeRaw: String) {
+        val route = routeRaw.trim().lowercase(Locale.US)
+        lastRoute = route
+        val tf = SenviaPreferences.activeTypeface(activity)
+        when (route) {
+            "home" -> SenviaNavigation.switchToTab(activity, SenviaHomeActivity::class.java)
+            "grove" -> SenviaNavigation.switchToTab(activity, SenviaGroveActivity::class.java)
+            "audio" -> SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
+            "midi_walkthrough" -> {
+                EngineEarMastersWalkthrough.applyWalkthroughStage(2, activity, startPlayback = true)
+                SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
+            }
+            "cad" -> SenviaWavefrontObjCadStudioOverlay.open(activity)
+            "cad_sketch" -> {
+                SenviaWavefrontObjCadStudioOverlay.open(activity)
+                mainHandler.postDelayed({
+                    SenviaCadSketchAndLatheStudio.showSketchTo3dStudioDialog(activity, tf) { _, _ -> }
+                }, 180L)
+            }
+            "cad_paint" -> {
+                SenviaWavefrontObjCadStudioOverlay.open(activity)
+                mainHandler.postDelayed({
+                    SenviaCorelAdobeRasterVectorTextureStudio.showPaintAndTextureStudioDialog(activity, tf) { _, _, _ -> }
+                }, 180L)
+            }
+            "cad_masters" -> {
+                SenviaWavefrontObjCadStudioOverlay.open(activity)
+                mainHandler.postDelayed({
+                    SenviaCadMastersAndViewpoints.showMastersOfCadDialog(activity, tf) { _, _ -> }
+                }, 180L)
+            }
+            "flight" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_FLIGHT)
+            "drive" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_TRACK_CAR)
+            "space" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_SPACE_ISS)
+            "mech" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_MECH_WARRIOR)
+            "reef" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_UNDERWATER)
+            "cluster" -> SenviaClusterMeshOverlay.open(activity)
+            "nas" -> {
+                SenviaClusterMeshOverlay.open(activity)
+                mainHandler.postDelayed({
+                    SenviaClusterNetworkAndNas.showClusterConfigAndNetbiosDialog(activity, tf) {}
+                }, 180L)
+            }
+            "sentia" -> SenviaNavigation.switchToTab(activity, SenviaWebUiActivity::class.java)
+            "files" -> SenviaNavigation.switchToTab(activity, SenviaFilesActivity::class.java)
+            "guard" -> SenviaNavigation.switchToTab(activity, SenviaFirewallActivity::class.java)
+            "cfg" -> SenviaNavigation.switchToTab(activity, SenviaConfigActivity::class.java)
+            else -> Toast.makeText(activity, "Unknown QuickNav route: $route", Toast.LENGTH_SHORT).show()
+        }
+        emitAdbTelemetryFrame(activity, "nav:$route")
+    }
+
+    fun setTelemetryStreamEnabled(context: Context, enabled: Boolean) {
+        streamAppContext = context.applicationContext
+        streamEnabled = enabled
+        mainHandler.removeCallbacks(streamTickRunnable)
+        if (enabled) {
+            emitAdbTelemetryFrame(context, "stream_start")
+            mainHandler.postDelayed(streamTickRunnable, 500L)
+        }
+    }
+
+    fun eqSparkline16(bandsPermille: IntArray): String {
+        val sb = StringBuilder(16)
+        for (i in 0 until 16) {
+            val v = if (i < bandsPermille.size) bandsPermille[i].coerceIn(0, 1000) else 0
+            val idx = ((v / 1000f) * (SPARK_BLOCKS.size - 1)).roundToInt().coerceIn(0, SPARK_BLOCKS.size - 1)
+            sb.append(SPARK_BLOCKS[idx])
+        }
+        return sb.toString()
+    }
+
+    fun waveSparkline32(wave128: FloatArray): String {
+        val sb = StringBuilder(32)
+        for (i in 0 until 32) {
+            val s = if (i * 4 < wave128.size) wave128[i * 4].coerceIn(-1f, 1f) else 0f
+            val norm = ((s + 1f) * 0.5f).coerceIn(0f, 1f)
+            val idx = (norm * (SPARK_BLOCKS.size - 1)).roundToInt().coerceIn(0, SPARK_BLOCKS.size - 1)
+            sb.append(SPARK_BLOCKS[idx])
+        }
+        return sb.toString()
+    }
+
+    fun emitAdbTelemetryFrame(context: Context, reason: String = "manual"): String {
+        val sim = GroveSimulationHub.simulation
+        val diag = EngineEarMidiEngine.latestBusDiagnostics
+        val obj = JSONObject()
+            .put("ts", System.currentTimeMillis())
+            .put("reason", reason)
+            .put("route", lastRoute)
+            .put("grove_lantern_lit", com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled)
+            .put("grove_fuel_pct", (com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt())
+            .put("midi_seq_playing", EngineEarMidiEngine.seqPlaying)
+            .put("midi_rms_dbfs", String.format(Locale.US, "%.1f", diag.rmsDbfs).toDouble())
+            .put("midi_peak_dbfs", String.format(Locale.US, "%.1f", diag.peakDbfs).toDouble())
+            .put("midi_clip_samples", diag.clipSamples)
+            .put("midi_underruns", latestAudioUnderrunCount)
+            .put("midi_pack", SenviaInstrumentPackManager.activePackName)
+            .put("midi_mb_low_gr_db", String.format(Locale.US, "%.2f", latestMbLowGrDb).toDouble())
+            .put("midi_blocker", diag.blockerSummary)
+            .put("eq_ascii", eqSparkline16(EngineEarMidiEngine.synthBands16Out))
+            .put("wave_ascii", waveSparkline32(latestMidiScopeWave128))
+            .put("cluster_nodes", SenviaClusterMeshEngine.activeRoster().size)
+            .put("cluster_worker", SenviaClusterMeshEngine.workerRunning)
+        val json = obj.toString()
+        Log.i(STREAM_TAG, json)
+        runCatching {
+            File(context.applicationContext.filesDir, "senvia_live_telemetry.json")
+                .writeText(json, StandardCharsets.UTF_8)
+        }
+        return json
+    }
+
+    fun buildSentiaRagSystemMap(context: Context): String {
+        val diag = EngineEarMidiEngine.latestBusDiagnostics
+        val routesStr = CANONICAL_ROUTES.joinToString(", ") { it.first }
+        return "QuickNav Routes: $routesStr | Manuals: senvia(1), engine_ear(1), music_masters(7), cad_masters(7), guard(8), credits(7) | Live: route=$lastRoute lantern=${com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled}(${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%) midiPlaying=${EngineEarMidiEngine.seqPlaying} peak=${"%.1f".format(Locale.US, diag.peakDbfs)}dBFS bassLim=${"%.1f".format(Locale.US, latestMbLowGrDb)}dB clusterNodes=${SenviaClusterMeshEngine.activeRoster().size}"
+    }
+
+    fun showQuickNavDialog(activity: Activity, tf: Typeface) {
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val col = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = (12 * d).roundToInt()
+            setPadding(p, p, p, p)
+        }
+        val items = CANONICAL_ROUTES.map { (id, label) -> "$id — $label" }.toTypedArray()
+        AlertDialog.Builder(activity)
+            .setTitle("🧭 Senvia QuickNav & Telemetry Stream")
+            .setItems(items) { _, which -> dispatchRoute(activity, CANONICAL_ROUTES[which].first) }
+            .setPositiveButton(if (streamEnabled) "⏹ Stop ADB Stream" else "📡 Start ADB Stream") { _, _ ->
+                setTelemetryStreamEnabled(activity, !streamEnabled)
+                Toast.makeText(activity, "ADB Stream (logcat -s $STREAM_TAG): ${if (streamEnabled) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
+            }
+            .setNeutralButton("Emit Frame") { _, _ ->
+                val f = emitAdbTelemetryFrame(activity, "quicknav_btn")
+                AlertDialog.Builder(activity).setTitle("SENVIA_STREAM Frame").setView(ScrollView(activity).apply {
+                    addView(col.apply { addView(TextView(activity).apply { typeface = Typeface.MONOSPACE; textSize = 9.5f; text = f }) })
+                }).setPositiveButton("OK", null).show()
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+}

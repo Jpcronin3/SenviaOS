@@ -1,0 +1,136 @@
+# SenviaOS v1.8.2 — User Guide & Operating Instructions
+
+> **Active Package:** `SenviaOS/` (`versionName = "1.8.2"`, `versionCode = 212`, `minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11)
+> **Legacy Fallback:** `SenviaShellApp/` (`v1.7.8-universal`, `versionCode = 208`) remains untouched in-tree for rollback safety.
+
+---
+
+## 1. Quick Start — Build, Verify & Install
+
+### Android (`SenviaOS` Debug APK)
+```bash
+# Run JVM unit tests (DSP speed, LR2 limiter, SF2 pack bake/parse, S³ glome, <100-decl guard)
+./build_senviaos_debug.sh testDebugUnitTest
+
+# Build stripped debug APK & install directly over USB ADB
+./build_senviaos_debug.sh assembleDebug --install
+
+# Or install the prebuilt APK manually
+./install_any_android_adb.sh
+```
+The build script automatically locates JDK 17–21 and Gradle 8.9 (`~/.senvia-android-sdk/gradle-8.9/bin/gradle`), emits `prebuilt/SenviaOS-1.8.2-debug.apk`, and verifies SHA-256 integrity.
+
+### Linux / Raspberry Pi / Mac mini / Legacy x86 (`linux/`)
+```bash
+# Compile native C11 desktop & cluster tools + run unit checks
+make -C linux all
+python3 linux/senvia_cluster_mesh.py --self-test
+python3 linux/os_builder/verify_os_builder.py
+
+# Build all 4 distribution ISOs + downloadable ZIP + SHA256SUMS.txt
+./linux/build_linux_distros.sh
+```
+
+---
+
+## 2. Home Canopy Shell & SentiaCore 1-Tap Eco Suspend
+- **HEX_CORE (Center Hex):** Tap to toggle **SentiaCore ON/OFF**. When OFF, SenviaOS suspends idle `SanctuaryGroveSimulation` stepping, pauses `GlyphstreamBus` (`STANDBY`), unregisters accelerometer/light/pose sensors, halts idle `natureTickRunnable`, and backs off `/proc` polling to 4 s to preserve battery.
+- **QuickNav (`🧭`):** Opens canonical routing across all modules (`home`, `grove`, `cad`, `cad_sketch`, `cad_paint`, `cad_masters`, `audio`, `midi_walkthrough`, `flight`, `drive`, `space`, `mech`, `reef`, `cluster`, `nas`, `sentia`, `files`, `guard`, `cfg`).
+- **CFG Tab:** Contains display/font/theme settings, `CREDITS` (`credits.7.txt`), and the **Square Donate Card** (`https://square.link/u/v6iReS0g?src=embed`).
+
+---
+
+## 3. Sanctuary Grove 3D Open World (9 Connected Biomes)
+- **Navigation & Traversal:**
+  - **Tap-to-Walk:** Tap any ground location to spawn an animated cyan-gold ripple target; the steward walks with tangential obstacle avoidance and smooth arrival.
+  - **Thumbstick:** Uses camera-relative latched heading so steering stays predictable while turning.
+  - **Gateways:** Walk through any of the 4 cardinal overgrowth tunnel arches (`4.6 m × 3.8 m × 2.95 m`) to transition seamlessly across the `3×3` biome grid (including the **Salish Coastal Estuary** south of the Grove).
+  - **Boating → Submersible Reef:** Walk onto the Salish pier to board the boat and dive into the Underwater Reef simulation.
+- **Brass Lantern & Fuel:**
+  - Toggle the lantern **ON/OFF** from the Grove HUD (or via ADB `cmd lantern_on` / `lantern_off`).
+  - Lantern state is governed by `StewardLanternLighting.fuelLevel01`: lighting burns fuel continuously; extinguishing halts burn and turns off the warm isotropic radial glow and mist scattering. Refill at the Grove camp lamp station when fuel runs low.
+- **Sky & Celestial Projection:**
+  - Displays real-time **5,044 ESA Hipparcos stars**, Sun, Moon phase, visible planets, and the **NASA SVS #4851 Milky Way** lifted onto an antiglobular `S³` glome quaternion so sky orientation interpolates smoothly across global biomes.
+
+---
+
+## 4. Simulators Studio
+All 5 simulators share `SenviaUnifiedRenderCore` (`SenviaFrustum3D`, `SenviaAtmospherePalette`, real-time J2000 skymap):
+- **Flight Simulator:** Dual `L|R THR` throttle quadrant sits immediately left of the right control D-pad. Features wing/pitot **De-Icer** toggle, realistic horizon/cloud ceiling, and above-cloud night stars.
+- **Track Car Drive Sim:** Shared real-time horizon skymap and procedural track surface.
+- **Orbital ISS Space Sim:** Anchored laterally to the J2000 Milky Way and solar system ephemeris; all 8 ISS Solar Array Wings, Zvezda twin wings, and 3 Lunar Colony arrays run true 2-DOF Sun tracking (`computeSunTrackingSolarWingBasis`).
+- **MechWarrior Combat Sim:** Extended ground plane reaching all prop silhouettes inside dense atmospheric fog (no starfield bleed).
+- **Underwater Reef & Submersible:** Connected south of the Salish Coastal Estuary with volumetric kelp/fish/wreck rendering.
+
+---
+
+## 5. Wavefront `.OBJ` CAD Studio, Masters & Texture Suite
+- **2D→3D Sketchpad & Lathe (`cad_sketch`):** Draw a profile with finger or stylus; RDP/Chaikin curve smoothing converts it into a 360° **Lathe**, **Extrude**, or **Swept Tube** watertight mesh.
+- **Corel/Adobe Paint & Texture Suite (`cad_paint`):** Raster brush/fill layers, vector shapes, procedural wood/stone/metal patterns, UV `map_Kd` PNG export, and `.MTL` material generation.
+- **Masters of CAD 6-Stage Guide (`cad_masters`):** Step through Vitruvius/da Vinci proportion, Monge 4-view orthographic blueprint (`TOP/FRONT/RIGHT/ISO`), Bezier airfoil loft, Bauhaus enclosure, watertight manifold checks, and Senvia textured `.OBJ` export.
+- **Viewpoints & Grove Bridge:** Switch between Perspective Orbit, Front, Right, Top, and 4-View Blueprint; export props straight into the Sanctuary Grove.
+- **ARK-64 Optical Encoding:** Encodes binary payloads as reversible `64 = 4×4×4` triadic RGB color grids (`6 bits/state`, scalable from 3-bit Base-2 up to 24-bit full RGB).
+
+---
+
+## 6. Engine Ear, MIDI Studio & SoundFont2 (`.SF2`) Instrument Packs
+### Why `v1.8.2` Fixed Static & Distortion
+Earlier builds ran `sin()`/`tanh()`/`exp()`/`Math.pow()` per sample across 18 synth presets, 8 drum voices, and a 16-band spectrum bank inside the Java DSP thread (`93.1%` CPU on Moto G Stylus, causing `+21,561` underrun frames/sec). `v1.8.2` introduces:
+- **Fast-LUT DSP** (`FAST_SIN_4096`, `MIDI_HZ_128`, `SEMI_RATIO_49`, rational Padé `fastTanh`, hoisted loop invariants, 4th-sample analyzer bank, `4×` AudioTrack buffer).
+- **Zero-Aliasing Drums:** Replaced the `RIMSHOT` envelope-rate sine (`~413 kHz` alias) with continuous phase accumulators and smoothed the `HANDCLAP` burst gate.
+- **Idle Auto-Sleep:** After 20 silent blocks, `senvia-midi-dsp` pauses `AudioTrack` and sleeps (`24 ms` polling), dropping idle CPU to `~0%`.
+- **Clean Headroom & Limiter:** Default Drive `0%`, Phaser `0%`, Flanger `0%`, Delay `3%`, Reverb `6%`, plus a polarity-aligned **Linkwitz-Riley 2nd-order (LR2)** 3-band limiter (`230 Hz / 2.8 kHz`) and 20 Hz stereo DC blocker.
+
+### Using SoundFont2 (`.SF2`) Instrument Packs
+Tap **`📦 Packs`** inside the Engine Ear MIDI Workstation (next to `All 18 Specs...`):
+1. **Built-in Fast-LUT Synth (v1.8.2):** Zero-network, ultra-low-latency synthesized voices & drums.
+2. **Bake & Activate Offline Studio Pack:** Instant local generation of `senvia_studio_baked.sf2` (zero network required) with looped pads/organ, piano/bass/lead zones, and 8 drum voices.
+3. **Download `VintageDreamsWaves-v2.sf2` (315 KB):** Classic synth bank with 136 presets including GM TR-808 & TR-909 drumsets.
+4. **Download `TimGM6mb.sf2` (5.7 MB):** Complete 128-instrument General MIDI acoustic bank (MuseScore / pretty-midi mirror).
+5. **Local `.sf2` Files:** Copy any SoundFont 2.01 (`.sf2`) file into `Audio/InstrumentPacks/` or `/sdcard/Download/` and pick it from the dialog. *(Note: Vorbis-compressed `.sf3` files are not supported by the pure-Kotlin PCM `.sf2` parser.)*
+
+When an `.sf2` pack is active, both the **MIDI Workstation** and **SenviaAudioPlayer** route `.mid` playback through `EngineEarMidiEngine` so every song uses the loaded SoundFont2 bank.
+
+### Masters of Music 6-Stage Walkthrough
+Inside Engine Ear, open the **Masters Walkthrough** to step from Stage 0 (clean slate `-6 dBFS`, `100 BPM`) through Stage 5 (`00_masters_basic_song_etude.mid`, full `I–vi–IV–V` 4-bar cadence with register separation across V1 Bass, V2 Keys, V3 Lead, and Studio Kit).
+
+---
+
+## 7. Sentia AI, RAG & Heritage Library
+- **WebUI (`sentia`):** Persistent chat sessions, unsent draft saving, optional Thinking cards, and Phase 0 provider routing (local llama.cpp / LAN Ollama / optional web providers under Guard trust boundaries).
+- **QuickNav RAG Map:** `SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap()` exposes live routes, manuals, lantern fuel, MIDI RMS/peak/underruns, active `.sf2` pack, and cluster node count directly to Sentia.
+- **In-App Manuals:** Open Docs to read `MAN(1) SENVIA`, `USER GUIDE (v1.8.2)`, `MAN(1) EAR/MIDI`, `MAN(7) MUSIC MASTERS`, `MAN(7) CAD & DESIGN MASTERS`, `MAN(8) GUARD`, `CREDITS`, and the Heritage Covenant.
+
+---
+
+## 8. Sovereign Compute Cluster Mesh, NetBIOS Discovery & NAS (`:8105`)
+```bash
+# Start a Linux cluster node with deterministic IP, RFC 1002 NBNS discovery & 16 MB confined NAS
+python3 linux/senvia_cluster_mesh.py --node-name macmini-01 --port 8105
+
+# Verify protocol, path confinement & NetBIOS self-test
+python3 linux/senvia_cluster_mesh.py --self-test
+```
+- **Android UI:** Open QuickNav → **`cluster`** or **`nas`** to view peers, configure deterministic cluster subnet/IP assignments, toggle worker participation, and browse the sandboxed NAS share.
+- **Cluster Controller CLI:** `./linux/bin/senvia-cluster-ctl` manages start/stop/status on Linux nodes.
+
+---
+
+## 9. Zero-Screenshot ADB Debugging (`tools/senvia_adb_ctl.sh`)
+```bash
+./tools/senvia_adb_ctl.sh nav audio
+./tools/senvia_adb_ctl.sh cmd stream_on
+./tools/senvia_adb_ctl.sh cmd midi_play_stage_5
+./tools/senvia_adb_ctl.sh cmd pack_download_vintage   # or pack_bake_studio / pack_synth
+./tools/senvia_adb_ctl.sh stream                      # live JSON + ASCII EQ + waveform sparklines
+./tools/senvia_adb_ctl.sh cmd dump_state
+./tools/senvia_adb_ctl.sh cmd midi_stop
+```
+Key JSON fields on `SENVIA_STREAM`: `midi_underruns`, `midi_pack`, `midi_rms_dbfs`, `midi_peak_dbfs`, `midi_clip_samples`, `midi_mb_low_gr_db`, `eq_ascii`, `wave_ascii`, `grove_lantern_lit`, `grove_fuel_pct`, `cluster_nodes`.
+
+---
+
+## 10. Troubleshooting & Known Limits
+- **MIDI crackle after updating:** Verify `pack` / `midi_underruns` via `SENVIA_STREAM`; ensure no background battery-saver app restricts CPU frequency on `senvia-midi-dsp`. Tap **`■ Silence`** or switch to **`Built-in Fast-LUT Synth`**.
+- **Linux ISOs vs. Proven Boot:** ISO-9660 images are checked for size & `CD001` signature; hardware/QEMU boot verification is tracked as a priority roadmap item in [`docs/ARCHITECTURE_AND_ROADMAP.md`](ARCHITECTURE_AND_ROADMAP.md).
+- **SF2 Download Fails Offline:** Use **Bake & Activate Offline Studio Pack** or copy a `.sf2` file into `/sdcard/Download/`.

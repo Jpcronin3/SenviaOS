@@ -1,0 +1,53 @@
+MUSIC_MASTERS(7)        SenviaOS Music & MIDI Reference       MUSIC_MASTERS(7)
+
+NAME
+  music_masters - Five Foundational Studies & 6-Step Basic Song Production Guide
+
+PART I — STUDY THE MASTERS FIRST
+  1. J.S. Bach (1685–1750) — Counterpoint & Octave Register Separation
+     Every independent voice needs its own pitch highway and rhythmic contour.
+     Keep V1 BASS in C2 (MIDI 29–43), V2 KEYS in C4 (MIDI 53–60), and V3 LEAD
+     in C5 (MIDI 69–81) — at least 1.5 octaves apart — to eliminate masking.
+
+  2. W.A. Mozart & L. van Beethoven (1756–1827) — Motif Economy & Cadence
+     Build an entire song from one concise 4-note cell unfolding over an
+     antecedent–consequent four-bar progression: I (C) -> vi (Am) -> IV (F) -> V (G).
+
+  3. Frédéric Chopin & Claude Debussy (1810–1918) — Open Voicings & Shading
+     Dense low-octave triads turn muddy. Voice harmony with open fifths & octaves
+     (OPEN_FIFTH [0, 7, 12]), letting the upper melody supply the luminous 3rd
+     and 6th. Shade drum and note velocities rather than hitting every step at 100%.
+
+  4. Miles Davis, Bill Evans & Quincy Jones — Pocket, Space & -6 dBFS Headroom
+     Silence is an instrument. Enter melodic phrases on off-beats (steps 2, 6, 10,
+     14) between kick/chord transients. Preserve -6 dBFS headroom with dry FX
+     (Drive 4%, Phaser 0%, Flanger 0%) so every instrument breathes without static.
+
+  5. Wendy Carlos, Kraftwerk & Jean-Michel Jarre — Timbral Contrast
+     Pair smooth rounded lows (Deep Sub) with warm bell mids (Tine E-Piano),
+     articulate upper transients (Grand Piano), and tight Studio Kit percussion.
+
+PART II — 6-STEP BASIC SONG WALKTHROUGH (ENGINE EAR MIDI STUDIO)
+  Step 0/5 — Clean Slate (-6 dBFS, 100 BPM, Dry FX)
+    Clear all 8 banks and verify silence with zero background crackle or drift.
+  Step 1/5 — Pulse & Pocket (Studio Kit, 1P LOOP)
+    Kick on 0, 8; Rim/Snare backbeat on 4, 12; shaded hats on 0..14; open hat 14.
+  Step 2/5 — Root-Fifth Bass (V1 BASS, C2, MONO)
+    Anchor downbeat C2 (hold 4), rest across the snare, answer with G2 & G1 pickup.
+  Step 3/5 — Open Fifth Harmony (V2 KEYS, C4, 5th+8v)
+    Add warm Tine E-Piano two octaves above the bass on steps 0 and 8 (hold 6).
+  Step 4/5 — Off-Beat Melody (V3 LEAD, C5, MONO)
+    Add E5 (2), G5 (6), A5 (10), G5 (14) answering cleanly between downbeat chords.
+  Step 5/5 — Full 4-Bar Cadence (I–vi–IV–V, Saved as 00_masters_basic_song_etude.mid)
+    Expand Page 1 into P1 (C Maj), P2 (A Min), P3 (F Maj), P4 (G Dominant + fill).
+
+ENGINE HYGIENE (v1.8.2)
+  - Fast-LUT trig/pitch/tanh DSP & hoisted loop invariants prevent CPU-starvation
+    AudioTrack underruns; idle auto-sleep drops stopped DSP thread CPU to ~0%.
+  - Continuous phase accumulators across all synth/bell/organ/rimshot voices;
+    smoothed multi-burst handclap envelope removes square-chop artifacts.
+  - Sub-bass pocket high-pass filters on V2 KEYS (115 Hz) and V3 LEAD (190 Hz).
+  - LR2 3-band limiter (230 Hz / 2.8 kHz) + 20 Hz DC blocker + clean FX defaults.
+  - SoundFont2 (.sf2) Instrument Packs ([Packs] button) shared by MIDI Studio
+    and SenviaAudioPlayer, including instant offline baker & HTTPS GM downloads.
+  - Mutual playback arbitration & SMF Type-1 register splitting.
