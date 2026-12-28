@@ -2761,6 +2761,67 @@ object SenviaWavefrontObjCadStudioOverlay {
                     }
                 },
                 SenviaTwoLayerToolboxPopup.ToolboxItem(
+                    labelProvider = { "🔖 Mint ARK-64 Optical Sticker & Spawn…" },
+                    accentArgb = 0xFF2DD4BF.toInt(),
+                    closeOnSelect = true,
+                ) {
+                    runCatching {
+                        val mesh = cadCanvas.mesh
+                        val slug = mesh.title.lowercase(Locale.US).replace(Regex("[^a-z0-9]+"), "_").trim('_').ifBlank { "cad_model" }.take(36)
+                        val objText = SenviaWavefrontObjIo.exportToWavefrontObjStringWithSubcomponents(mesh, cadCanvas.subcomponents)
+                        val rawBytes = objText.toByteArray(StandardCharsets.UTF_8)
+                        val tiles = com.senvia.workspace.crypto.SenviaArk64UniversalFileCodec.encodeAnyFileToStickerTiles(
+                            fileName = "$slug.obj",
+                            rawFileBytes = rawBytes,
+                            profile = com.senvia.workspace.crypto.Ark64ModulationProfile.OPTICAL_CAMERA_6BPP,
+                        )
+                        val outDir = File(AndroidWorkspaceStorage(activity).sharedRoot(), "Ark64/Stickers").apply { mkdirs() }
+                        for (tile in tiles) {
+                            File(outDir, "${slug}_tile${tile.tileIndex + 1}of${tile.totalTiles}.sticker.png").writeBytes(tile.stickerPngBytes)
+                        }
+                        val firstTile = tiles.first()
+                        val col = LinearLayout(activity).apply {
+                            orientation = LinearLayout.VERTICAL
+                            gravity = Gravity.CENTER_HORIZONTAL
+                            setPadding((14 * d).roundToInt(), (10 * d).roundToInt(), (14 * d).roundToInt(), (6 * d).roundToInt())
+                        }
+                        col.addView(android.widget.ImageView(activity).apply {
+                            setImageBitmap(firstTile.stickerBitmap)
+                            adjustViewBounds = true
+                            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                            val sz = (196 * d).roundToInt()
+                            layoutParams = LinearLayout.LayoutParams(sz, sz).apply { bottomMargin = (8 * d).roundToInt() }
+                        })
+                        col.addView(TextView(activity).apply {
+                            typeface = tf
+                            textSize = 10.2f
+                            setTextColor(SenviaUiChrome.TEXT_ICE)
+                            text = "Encoded ${slug}.obj (${rawBytes.size} B) into ${tiles.size} ARK-64 64-color sticker tile(s).\nSHA-256: ${firstTile.fileSha256Hex.take(24)}…\nSaved: Ark64/Stickers/"
+                        })
+                        AlertDialog.Builder(activity)
+                            .setTitle("🔖 ARK-64 Sticker Minted — ${mesh.title}")
+                            .setView(col)
+                            .setPositiveButton("🌲 Spawn in Grove") { _, _ ->
+                                val sim = com.senvia.workspace.grove.GroveSimulationHub.simulation
+                                val selColor = cadCanvas.subcomponents.firstOrNull()?.customColorArgb?.takeIf { it != 0 } ?: 0xFF38BDF8.toInt()
+                                SenviaGroveObjStudioBridge.placeInteractiveObjInGrove(
+                                    context = activity,
+                                    sim = sim,
+                                    mesh = mesh,
+                                    behavior = GroveInteractiveObjBehavior.INSCRIBED_LORE_OBELISK,
+                                    scaleMeters = 1.25f,
+                                    primaryArgb = selColor,
+                                    customInscription = "${mesh.title} • ARK-64:${firstTile.fileSha256Hex.take(10)}",
+                                )
+                                Toast.makeText(activity, "Spawned ${mesh.title} in Sanctuary Grove!", Toast.LENGTH_SHORT).show()
+                            }
+                            .setNegativeButton("Done", null)
+                            .show()
+                    }.onFailure { err ->
+                        Toast.makeText(activity, "ARK-64 mint failed: ${err.message}", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                SenviaTwoLayerToolboxPopup.ToolboxItem(
                     labelProvider = { "🔄 Sort & Rebuild Grove Animals/Props" },
                     accentArgb = 0xFF38BDF8.toInt(),
                 ) {

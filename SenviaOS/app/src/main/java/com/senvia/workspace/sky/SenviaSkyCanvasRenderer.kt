@@ -79,6 +79,8 @@ class SkyDrawParams {
     var sunMoonScale: Float = 3.2f
     /** When >= 0, overrides the real lunar illumination (0 new .. 1 full) and waxing flag (preset moon phase buttons). */
     var moonPhaseOverride01: Float = -1f
+    /** True in orbital space: disable horizon culling, atmospheric extinction, airmass, and solar horizon reddening. */
+    var fullSphereVacuum: Boolean = false
 }
 
 /**
@@ -108,10 +110,10 @@ class SenviaSkyCanvasRenderer {
     private var mwDst = android.graphics.RectF()
     private var mwCacheValid = false
     private var mwLastFx = 0f; private var mwLastFy = 0f; private var mwLastFz = 0f
-    private var mwLastUx = 0f; private var mwLastUy = 0f
+    private var mwLastUx = 0f; private var mwLastUy = 0f; private var mwLastUz = 0f
     private var mwLastFocal = 0f; private var mwLastW = 0f; private var mwLastH = 0f
     private var mwLastVisBucket = -1
-    private var mwLastM0 = 0f; private var mwLastM3 = 0f; private var mwLastM6 = 0f
+    private var mwLastM0 = 0f; private var mwLastM1 = 0f; private var mwLastM3 = 0f; private var mwLastM4 = 0f; private var mwLastM6 = 0f; private var mwLastM7 = 0f
 
     var diag: Boolean = false
     private var lastDiagNs = 0L
@@ -134,10 +136,11 @@ class SenviaSkyCanvasRenderer {
         val overcast = p.overcast01.toDouble()
         val clarity = p.clarity01.coerceIn(0f, 1f)
 
-        val night = SenviaSkyEphemeris.nightFactor(sunAlt).toFloat()
-        val starVis = (SenviaSkyEphemeris.starVisibility(sunAlt).toFloat() * clarity * (1f - 0.92f * p.overcast01)).coerceIn(0f, 1f)
-        val mwVis = (SenviaSkyEphemeris.milkyWayVisibility(sunAlt, moonAlt, moonIll, overcast).toFloat() * clarity).coerceIn(0f, 1f)
-        val limitMag = SenviaSkyEphemeris.limitingMagnitude(sunAlt, moonAlt, moonIll, overcast).toFloat() - 1.2f * (1f - clarity)
+        val full = p.fullSphereVacuum
+        val night = if (full) 1f else SenviaSkyEphemeris.nightFactor(sunAlt).toFloat()
+        val starVis = if (full) clarity else (SenviaSkyEphemeris.starVisibility(sunAlt).toFloat() * clarity * (1f - 0.92f * p.overcast01)).coerceIn(0f, 1f)
+        val mwVis = if (full) (0.88f * clarity).coerceIn(0f, 1f) else (SenviaSkyEphemeris.milkyWayVisibility(sunAlt, moonAlt, moonIll, overcast).toFloat() * clarity).coerceIn(0f, 1f)
+        val limitMag = if (full) (6.2f - 1.5f * (1f - clarity)) else (SenviaSkyEphemeris.limitingMagnitude(sunAlt, moonAlt, moonIll, overcast).toFloat() - 1.2f * (1f - clarity))
 
         // world <- J2000 matrix as floats, and its transpose
         for (i in 0 until 9) { m[i] = snap.worldFromJ2000[i].toFloat() }
@@ -156,7 +159,7 @@ class SenviaSkyCanvasRenderer {
                 )
             }
         }
-        if (mwVis > 0.015f && catalog.milkyWayArgb != null) drawMilkyWay(canvas, w, h, cam, catalog, mwVis)
+        if (mwVis > 0.015f && catalog.milkyWayArgb != null) drawMilkyWay(canvas, w, h, cam, catalog, mwVis, full)
         if (starVis > 0.01f) {
             if (p.showConstellations && !p.cleanView) drawConstellations(canvas, cam, catalog, starVis, p)
             drawStars(canvas, w, h, cam, catalog, starVis, limitMag, p)
@@ -172,16 +175,18 @@ class SenviaSkyCanvasRenderer {
     // Milky Way (low-resolution per-pixel inverse projection of the all-sky map, upscaled with filtering)
     // ------------------------------------------------------------------------------------------------
 
-    private fun drawMilkyWay(canvas: Canvas, w: Float, h: Float, cam: SkyCameraBasis, catalog: SenviaSkyCatalog, vis: Float) {
+    private fun drawMilkyWay(canvas: Canvas, w: Float, h: Float, cam: SkyCameraBasis, catalog: SenviaSkyCatalog, vis: Float, fullSphere: Boolean) {
         val lw = 150
         val lh = max(40, (lw * h / w).toInt().coerceAtMost(420))
-        val visBucket = (vis * 40f).toInt()
+        val visBucket = (vis * 40f).toInt() + (if (fullSphere) 1000 else 0)
         val cacheHit = mwCacheValid && mwBmp != null && mwW == lw && mwH == lh &&
             mwLastW == w && mwLastH == h && mwLastVisBucket == visBucket &&
             abs(cam.fwdX - mwLastFx) < 0.0025f && abs(cam.fwdY - mwLastFy) < 0.0025f && abs(cam.fwdZ - mwLastFz) < 0.0025f &&
-            abs(cam.upX - mwLastUx) < 0.0025f && abs(cam.upY - mwLastUy) < 0.0025f &&
+            abs(cam.upX - mwLastUx) < 0.0025f && abs(cam.upY - mwLastUy) < 0.0025f && abs(cam.upZ - mwLastUz) < 0.0025f &&
             abs(cam.focalPx - mwLastFocal) < 1.5f &&
-            abs(m[0] - mwLastM0) < 0.0025f && abs(m[3] - mwLastM3) < 0.0025f && abs(m[6] - mwLastM6) < 0.0025f
+            abs(m[0] - mwLastM0) < 0.0025f && abs(m[1] - mwLastM1) < 0.0025f &&
+            abs(m[3] - mwLastM3) < 0.0025f && abs(m[4] - mwLastM4) < 0.0025f &&
+            abs(m[6] - mwLastM6) < 0.0025f && abs(m[7] - mwLastM7) < 0.0025f
         if (cacheHit) {
             if (mwAny) {
                 val bmp = mwBmp ?: return
@@ -212,7 +217,7 @@ class SenviaSkyCanvasRenderer {
                 var dz = cam.fwdZ + nx * cam.rightZ + ny * cam.upZ
                 val inv = 1f / sqrt(dx * dx + dy * dy + dz * dz)
                 dx *= inv; dy *= inv; dz *= inv
-                if (dy < -0.02f) { px[rowBase + i] = 0; continue }
+                if (!fullSphere && dy < -0.02f) { px[rowBase + i] = 0; continue }
                 // J2000 equatorial direction = M^T * world
                 val ex = mt[0] * dx + mt[1] * dy + mt[2] * dz
                 val ey = mt[3] * dx + mt[4] * dy + mt[5] * dz
@@ -236,9 +241,13 @@ class SenviaSkyCanvasRenderer {
                     rf += wSmc * 0.78f; gf += wSmc * 0.86f; bf += wSmc * 1.10f
                 }
 
-                // Smooth Hermite horizon extinction (no abrupt dark band under Milky Way)
-                val hT = ((dy + 0.01f) / 0.26f).coerceIn(0f, 1f)
-                val ext = hT * hT * (3f - 2f * hT)
+                // Smooth Hermite horizon extinction (disabled in 4π orbital vacuum)
+                val ext = if (fullSphere) {
+                    1f
+                } else {
+                    val hT = ((dy + 0.01f) / 0.26f).coerceIn(0f, 1f)
+                    hT * hT * (3f - 2f * hT)
+                }
                 val lum = (rf * 0.30f + gf * 0.55f + bf * 0.15f).coerceIn(0f, 1f)
                 val a = (lum.pow(0.92f) * gain * ext * 255f).coerceIn(0f, 210f)
                 if (a < 0.8f) { px[rowBase + i] = 0; continue }
@@ -253,10 +262,10 @@ class SenviaSkyCanvasRenderer {
         mwCacheValid = true
         mwAny = any
         mwLastFx = cam.fwdX; mwLastFy = cam.fwdY; mwLastFz = cam.fwdZ
-        mwLastUx = cam.upX; mwLastUy = cam.upY
+        mwLastUx = cam.upX; mwLastUy = cam.upY; mwLastUz = cam.upZ
         mwLastFocal = cam.focalPx; mwLastW = w; mwLastH = h
         mwLastVisBucket = visBucket
-        mwLastM0 = m[0]; mwLastM3 = m[3]; mwLastM6 = m[6]
+        mwLastM0 = m[0]; mwLastM1 = m[1]; mwLastM3 = m[3]; mwLastM4 = m[4]; mwLastM6 = m[6]; mwLastM7 = m[7]
         if (!any) return
         val bmp = mwBmp ?: return
         bmp.setPixels(px, 0, lw, 0, 0, lw, lh)
@@ -285,7 +294,7 @@ class SenviaSkyCanvasRenderer {
             if (mg > limitMag + 0.4f) continue // stars are sorted brightest first, but keep scanning (cheap)
             val sx0 = dir[i * 3]; val sy0 = dir[i * 3 + 1]; val sz0 = dir[i * 3 + 2]
             val wy = m[3] * sx0 + m[4] * sy0 + m[5] * sz0
-            if (wy < -0.03f) continue
+            if (!p.fullSphereVacuum && wy < -0.03f) continue
             val wx = m[0] * sx0 + m[1] * sy0 + m[2] * sz0
             val wz = m[6] * sx0 + m[7] * sy0 + m[8] * sz0
             val depth = wx * cam.fwdX + wy * cam.fwdY + wz * cam.fwdZ
@@ -295,14 +304,22 @@ class SenviaSkyCanvasRenderer {
             val sy = cam.cy - ((wx * cam.upX + wy * cam.upY + wz * cam.upZ) / depth) * cam.focalPx
             if (sy < -margin || sy > h + margin) continue
 
-            // Atmospheric extinction (0.25 mag per airmass) and horizon fade
-            val sinAlt = wy.coerceAtLeast(0.02f)
-            val airmass = (1f / (sinAlt + 0.0286f * (1f - sinAlt))).coerceAtMost(12f)
-            val meff = mg + 0.25f * (airmass - 1f)
+            // Atmospheric extinction (0.25 mag per airmass) and horizon fade (bypassed in orbital vacuum)
+            val meff: Float
+            val horizonFade: Float
+            val scint: Float
+            if (p.fullSphereVacuum) {
+                meff = mg
+                horizonFade = 1f
+                scint = 0.02f
+            } else {
+                val sinAlt = wy.coerceAtLeast(0.02f)
+                val airmass = (1f / (sinAlt + 0.0286f * (1f - sinAlt))).coerceAtMost(12f)
+                meff = mg + 0.25f * (airmass - 1f)
+                horizonFade = ((wy + 0.02f) / 0.14f).coerceIn(0f, 1f)
+                scint = 0.07f + 0.20f / (sinAlt + 0.25f)
+            }
             if (meff > limitMag) continue
-            val horizonFade = ((wy + 0.02f) / 0.14f).coerceIn(0f, 1f)
-            // Scintillation: stronger near the horizon
-            val scint = 0.07f + 0.20f / (sinAlt + 0.25f)
             val tw = 1f + scint * sin(t * (5.5f + (i % 7) * 0.9f) + i * 1.7f) * 0.5f
             val bright = ((limitMag - meff) / 4.6f).coerceIn(0f, 1.3f)
             val a = ((0.30f + 0.70f * bright.coerceAtMost(1f)) * vis * horizonFade * tw).coerceIn(0f, 1f)
@@ -358,7 +375,7 @@ class SenviaSkyCanvasRenderer {
             val bx = m[0] * ld[b + 3] + m[1] * ld[b + 4] + m[2] * ld[b + 5]
             val by = m[3] * ld[b + 3] + m[4] * ld[b + 4] + m[5] * ld[b + 5]
             val bz = m[6] * ld[b + 3] + m[7] * ld[b + 4] + m[8] * ld[b + 5]
-            if (ay < 0f && by < 0f) continue
+            if (!p.fullSphereVacuum && ay < 0f && by < 0f) continue
             if (!cam.project(ax, ay, az, o0) || !cam.project(bx, by, bz, o1)) continue
             pts[0] = o0[0]; pts[1] = o0[1]; pts[2] = o1[0]; pts[3] = o1[1]
             canvas.drawLines(pts, linePaint)
@@ -373,7 +390,7 @@ class SenviaSkyCanvasRenderer {
             val wx = m[0] * s.x + m[1] * s.y + m[2] * s.z
             val wy = m[3] * s.x + m[4] * s.y + m[5] * s.z
             val wz = m[6] * s.x + m[7] * s.y + m[8] * s.z
-            if (wy < 0.04f) continue
+            if (!p.fullSphereVacuum && wy < 0.04f) continue
             if (!cam.project(wx, wy, wz, tmp)) continue
             if (tmp[0] < 0 || tmp[0] > w || tmp[1] < 0 || tmp[1] > h) continue
             canvas.drawText(s.name, tmp[0] + 6f * p.density, tmp[1] - 4f * p.density, textPaint)
@@ -388,10 +405,10 @@ class SenviaSkyCanvasRenderer {
         val d = p.density
         for ((pl, b) in snap.planets) {
             if (b.magnitude > 5.2f) continue
-            if (b.worldY < 0.01f) continue
+            if (!p.fullSphereVacuum && b.worldY < 0.01f) continue
             if (!cam.project(b.worldX, b.worldY, b.worldZ, tmp)) continue
             if (tmp[0] < -20f || tmp[0] > w + 20f || tmp[1] < -20f || tmp[1] > h + 20f) continue
-            val horizonFade = ((b.worldY + 0.0f) / 0.12f).coerceIn(0f, 1f)
+            val horizonFade = if (p.fullSphereVacuum) 1f else ((b.worldY + 0.0f) / 0.12f).coerceIn(0f, 1f)
             val a = (vis * horizonFade).coerceIn(0f, 1f)
             val rad = d * (1.1f + (2.2f - b.magnitude).coerceIn(-1.5f, 6.5f) * 0.42f)
             val col = pl.rgb
@@ -417,7 +434,7 @@ class SenviaSkyCanvasRenderer {
 
     private fun drawMoon(canvas: Canvas, w: Float, h: Float, cam: SkyCameraBasis, snap: SenviaSkyEphemeris.Snapshot, illumIn: Double, p: SkyDrawParams) {
         val mo = snap.moon
-        if (mo.altDeg < -1.5f) return
+        if (!p.fullSphereVacuum && mo.altDeg < -1.5f) return
         if (!cam.project(mo.worldX, mo.worldY, mo.worldZ, tmp)) return
         val mx = tmp[0]; val my = tmp[1]
         val d = p.density
@@ -426,11 +443,11 @@ class SenviaSkyCanvasRenderer {
         val r = max(6f * d, cam.focalPx * tan(angRadRad))
         if (mx < -r * 4 || mx > w + r * 4 || my < -r * 4 || my > h + r * 4) return
         val illum = illumIn.toFloat().coerceIn(0f, 1f)
-        val horizonFade = ((mo.worldY + 0.02f) / 0.10f).coerceIn(0f, 1f)
+        val horizonFade = if (p.fullSphereVacuum) 1f else ((mo.worldY + 0.02f) / 0.10f).coerceIn(0f, 1f)
         val clearA = (1f - 0.80f * p.overcast01) * horizonFade
         if (clearA < 0.02f) return
         val sunAlt = snap.sun.altDeg
-        val daySuppress = (1f - ((sunAlt + 2f) / 22f).coerceIn(0f, 1f) * 0.62f) // fainter in full daylight
+        val daySuppress = if (p.fullSphereVacuum) 1f else (1f - ((sunAlt + 2f) / 22f).coerceIn(0f, 1f) * 0.62f) // fainter in full daylight
 
         // Direction of the bright limb on screen: tangent from the Moon toward the Sun
         val sx = snap.sun.worldX; val sy = snap.sun.worldY; val sz = snap.sun.worldZ
@@ -516,19 +533,19 @@ class SenviaSkyCanvasRenderer {
 
     private fun drawSun(canvas: Canvas, w: Float, h: Float, cam: SkyCameraBasis, snap: SenviaSkyEphemeris.Snapshot, p: SkyDrawParams) {
         val s = snap.sun
-        if (s.altDeg < -1.2f) return
+        if (!p.fullSphereVacuum && s.altDeg < -1.2f) return
         if (!cam.project(s.worldX, s.worldY, s.worldZ, tmp)) return
         val sx = tmp[0]; val sy = tmp[1]
         val d = p.density
         val r = max(5.5f * d, cam.focalPx * tan(Math.toRadians(0.2666).toFloat() * p.sunMoonScale))
         if (sx < -r * 12f || sx > w + r * 12f || sy < -r * 12f || sy > h + r * 12f) return
         val alt = s.altDeg
-        val warm = (1f - (alt / 14f).coerceIn(0f, 1f)) // 1 at horizon .. 0 above 14 deg
+        val warm = if (p.fullSphereVacuum) 0f else (1f - (alt / 14f).coerceIn(0f, 1f)) // 1 at horizon .. 0 above 14 deg
         val red = 255
         val green = (244f - 92f * warm).toInt()
         val blue = (200f - 130f * warm).toInt()
         val trans = ((1f - 0.78f * p.overcast01)).coerceIn(0.08f, 1f)
-        val horizonFade = ((alt + 1.2f) / 2.0f).coerceIn(0f, 1f)
+        val horizonFade = if (p.fullSphereVacuum) 1f else ((alt + 1.2f) / 2.0f).coerceIn(0f, 1f)
         val a = trans * horizonFade
         // wide corona
         val glowR = r * (7.5f + 5f * warm)

@@ -877,5 +877,26 @@ object SenviaPreferences {
             .edit().putString("nature_flower_style", clean).apply()
         notifyListeners()
     }
+
+    private const val KEY_SENTIA_CORE_ACTIVE = "sentia_core_active"
+
+    @Volatile
+    var sentiaCoreActiveCached: Boolean = true
+        private set
+
+    fun sentiaCoreActive(ctx: Context): Boolean {
+        val v = ctx.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_SENTIA_CORE_ACTIVE, true)
+        sentiaCoreActiveCached = v
+        return v
+    }
+
+    fun setSentiaCoreActive(ctx: Context, active: Boolean) {
+        sentiaCoreActiveCached = active
+        ctx.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_SENTIA_CORE_ACTIVE, active).apply()
+        notifyListeners()
+    }
 }
+
 

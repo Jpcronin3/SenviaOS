@@ -80,7 +80,11 @@ class GroveTrackLoopCarSimView(
     private val steerPadRect = RectF()
     private val brakeBtnRect = RectF()
     private val throttleBtnRect = RectF()
+    private val wispPath = Path()
     private val cleanBtnRect = RectF()
+    private val trackSkyRenderer = com.senvia.workspace.sky.SenviaSkyCanvasRenderer()
+    private val trackSkyCam = com.senvia.workspace.sky.SkyCameraBasis()
+    private val trackSkyParams = com.senvia.workspace.sky.SkyDrawParams()
 
     var onUserChangedControls: GroveSimpleCallback? = null
 
@@ -181,6 +185,31 @@ class GroveTrackLoopCarSimView(
 
         // 2) Shared Sanctuary Grove Bellingham Astronomical Sun Disk & Drifting Cloud Deck!
         val viewAz = atan2(carSim.camFwdZ, carSim.camFwdX)
+        if (carSim.cameraMode != TrackCameraMode.TOP_MAP && horizonY > 0f) {
+            val cat = com.senvia.workspace.sky.SenviaSkyCatalog.peek()
+                ?: run { com.senvia.workspace.sky.SenviaSkyCatalog.preload(context); null }
+            val snap = gSim.solarTracker.chronometer.skySnapshot
+                ?: com.senvia.workspace.sky.SenviaSkyEphemeris.snapshot(System.currentTimeMillis(), 48.7519, -122.4787)
+            if (cat != null) {
+                val focal = min(w, h) * 0.92f * carSim.cameraZoom.coerceIn(0.6f, 2.6f)
+                trackSkyCam.set(
+                    carSim.camFwdX, carSim.camFwdY, carSim.camFwdZ,
+                    carSim.camRightX, carSim.camRightY, carSim.camRightZ,
+                    carSim.camUpX, carSim.camUpY, carSim.camUpZ,
+                    focal, w * 0.5f, h * 0.5f,
+                )
+                trackSkyParams.fullSphereVacuum = false
+                trackSkyParams.overcast01 = (carSim.trackCloudCover01 * 0.55f + carSim.trackStormGale01 * 0.35f).coerceIn(0f, 0.85f)
+                trackSkyParams.clarity01 = (1f - 0.65f * carSim.trackPrecipIntensity01).coerceIn(0.15f, 1f)
+                trackSkyParams.cleanView = carSim.cleanViewMode
+                trackSkyParams.simTimeSec = carSim.simTimeSec
+                trackSkyParams.density = d
+                canvas.save()
+                canvas.clipRect(0f, 0f, w, horizonY + 14f * d)
+                trackSkyRenderer.draw(canvas, w, h, trackSkyCam, snap, cat, trackSkyParams)
+                canvas.restore()
+            }
+        }
         GroveEcologyViewportRenderer.drawSkySunAndRelativeClouds(
             canvas = canvas,
             w = w,

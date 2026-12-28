@@ -80,7 +80,7 @@ class SenviaTelemetry(
     @Volatile var llmFailed = false
     @Volatile var firewall = 0
     @Volatile var grove = 1000
-    @Volatile var ai = AI_READY
+    @Volatile var ai = if (SenviaPreferences.sentiaCoreActive(appContext)) AI_READY else AI_PAUSED
 
     @Volatile var wirelessRates: List<WirelessIfRate> = emptyList()
         private set
@@ -310,7 +310,8 @@ class SenviaTelemetry(
             if (mask != SenviaReason.NONE) {
                 for (w in wakeListeners) w.onTelemetryChanged(mask)
             }
-            bgHandler.postDelayed(this, sampleIntervalMs.coerceIn(80L, 10_000L))
+            val delayMs = if (ai == AI_READY) sampleIntervalMs.coerceIn(80L, 10_000L) else kotlin.math.max(sampleIntervalMs, 4000L)
+            bgHandler.postDelayed(this, delayMs)
         }
     }
 
@@ -639,7 +640,7 @@ class SenviaTelemetry(
     }
 
     private fun registerPoseSensors() {
-        if (sensorsRegistered || !SenviaPreferences.compassEnabled(appContext)) return
+        if (ai != AI_READY || sensorsRegistered || !SenviaPreferences.compassEnabled(appContext)) return
         val sm = sensorManager ?: return
         val rotVecSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
             ?: sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
@@ -871,10 +872,21 @@ class SenviaTelemetry(
         val normalized = if (nextState == AI_READY) AI_READY else AI_PAUSED
         if (ai == normalized) return ai
         ai = normalized
+        val active = (normalized == AI_READY)
+        SenviaPreferences.setSentiaCoreActive(appContext, active)
+        com.senvia.workspace.grove.GroveSimulationHub.setSentiaCoreActive(active)
+        com.senvia.workspace.audio.SentiaMindSharedBus.setCoreSuspended(appContext, !active)
+        if (!active) {
+            unregisterPoseSensors()
+        } else if (running) {
+            registerPoseSensors()
+            bgHandler.removeCallbacks(tick)
+            bgHandler.post(tick)
+        }
         val rev = ++aiRevision
         if (refreshTriadicMatrix()) triadicRevision++
         for (l in aiListeners) l.onAiStateChanged(normalized, rev)
-        for (w in wakeListeners) w.onTelemetryChanged(SenviaReason.AI or SenviaReason.TRIADIC)
+        for (w in wakeListeners) w.onTelemetryChanged(SenviaReason.AI or SenviaReason.TRIADIC or SenviaReason.FORCE_REDRAW)
         return normalized
     }
 

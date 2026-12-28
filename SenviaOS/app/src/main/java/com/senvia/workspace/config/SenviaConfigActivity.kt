@@ -781,6 +781,7 @@ class SenviaConfigActivity : Activity() {
         v115Card.addView(actionBtn("Open Credits & Lineage (John Patrick Cronin III • M365 Copilot • Gemini • Claude • Antigravity • All Before Us)", SenviaUiChrome.ACCENT_GOLD, tf) {
             SenviaDocsAndRegistry.openDocsOverlay(this, SenviaDocsAndRegistry.DOC_ASSET_CREDITS)
         })
+        v115Card.addView(com.senvia.workspace.docs.buildSquareDonateEmbedView(this))
         attachDomainSection("S0B", DOMAIN_LANG_VOICE, "Voice, Tiles & Docs", hdrS0B, v115Card)
 
         // Section 0C: Crash Recorder & Navigation Lifecycle Diagnostics

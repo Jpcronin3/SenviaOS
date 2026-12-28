@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Sanctuary Grove 12-Level Quadrivium 3D, Wavefront OBJ & CPU Braille Viewer (:8097).
+SenviaOS v1.8.1 — Sanctuary Grove 12-Level Quadrivium 3D, Wavefront OBJ, S^3 Glome Sky & 9-Biome Studio (:8097).
 Runs natively on Raspberry Pi ARM64, Lighthouse 64 6.01, and Lighthouse Pup 5.03 with zero external deps!
 Features:
   - Deterministic 3D Shunya-Eka-Phi-Pi Quadrivium growth engine (1..12 levels, self-spaced radial
     phyllotaxis + apical leader, SHA-256 integrity digest).
+  - Connected 9-biome 3x3 open-world map with cardinal overgrowth gateway travel (N/E/S/W).
+  - Antiglobular interior-surfaced 3-sphere / glome (S^3) unit-quaternion sky projection with
+    24 bright J2000 stars, Milky Way galactic plane, LMC/SMC clouds, and live Sun/Moon alt/az.
   - Full Wavefront .OBJ + companion .MTL exporter (SI mass/density & seasonal albedo comments).
   - Z-buffered CPU Unicode Braille 3D renderer with 4x4 Bayer ordered dithering.
   - Interactive HTML5 Canvas 3D Orbit Studio on http://127.0.0.1:8097/.
@@ -13,8 +16,11 @@ import argparse
 import hashlib
 import json
 import math
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+SENVIA_VER = "1.8.1"
 
 PHI = 1.618033988749895
 GOLDEN_ANGLE_RAD = 2.399963229728653  # 137.5077 deg phyllotaxis self-spacing
@@ -260,11 +266,166 @@ def render_snapshot_braille(snap: dict, columns: int = 44, rows: int = 18, yaw_r
     return "\n".join(lines)
 
 
+# ---- v1.8.0 Connected 9-Biome 3x3 World & Antiglobular S^3 Glome Sky ----
+GROVE_BIOMES = [
+    {"id": "PNW_FOREST",      "locale": "Whatcom Falls, Bellingham, WA",      "lat":  48.7519, "lon": -122.4787, "arch": "cedar", "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "ALPINE_RIVER",    "locale": "North Cascades Gorge, WA",           "lat":  48.7768, "lon": -121.8145, "arch": "pine",  "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "COASTAL_ESTUARY", "locale": "Dungeness Spit Estuary, WA",         "lat":  48.1492, "lon": -123.1226, "arch": "cedar", "gw": {"N": True, "E": True, "S": False, "W": True}},
+    {"id": "KYOTO_BAMBOO",    "locale": "Arashiyama, Kyoto, Japan",           "lat":  35.0168, "lon":  135.6713, "arch": "pine",  "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "SONORAN_DESERT",  "locale": "Mojave-Sonoran Oasis, AZ/CA",        "lat":  33.8734, "lon": -115.9010, "arch": "coral", "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "RED_ROCK_MESA",   "locale": "Oak Creek Canyon, Sedona, AZ",       "lat":  34.8697, "lon": -111.7610, "arch": "coral", "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "PATAGONIA_FJORD", "locale": "Torres del Paine, Patagonia, Chile", "lat": -50.9423, "lon":  -73.4068, "arch": "pine",  "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "TROPICAL_JUNGLE", "locale": "El Yunque / Peten Canopy, PR",       "lat":  18.2951, "lon":  -65.7862, "arch": "coral", "gw": {"N": True, "E": True, "S": True,  "W": True}},
+    {"id": "CYPRESS_SWAMP",   "locale": "Atchafalaya Basin Bayou, LA",        "lat":  30.2241, "lon":  -91.5820, "arch": "cedar", "gw": {"N": True, "E": True, "S": True,  "W": True}},
+]
+
+BRIGHT_J2000_STARS = [
+    ("Sirius", 101.29, -16.72, -1.46), ("Canopus", 95.99, -52.70, -0.74),
+    ("Arcturus", 213.92, 19.18, -0.05), ("Vega", 279.23, 38.78, 0.03),
+    ("Capella", 79.17, 46.00, 0.08), ("Rigel", 78.63, -8.20, 0.13),
+    ("Procyon", 114.83, 5.22, 0.34), ("Betelgeuse", 88.79, 7.41, 0.42),
+    ("Altair", 297.70, 8.87, 0.76), ("Aldebaran", 68.98, 16.51, 0.86),
+    ("Antares", 247.35, -26.43, 0.96), ("Spica", 201.30, -11.16, 0.97),
+    ("Pollux", 116.33, 28.03, 1.14), ("Fomalhaut", 344.41, -29.62, 1.16),
+    ("Deneb", 310.36, 45.28, 1.25), ("Regulus", 152.09, 11.97, 1.35),
+    ("Polaris", 37.95, 89.26, 1.98), ("Acrux", 186.65, -63.10, 0.76),
+    ("Mimosa", 191.93, -59.69, 1.25), ("AlphaCen", 219.90, -60.83, -0.27),
+    ("Achernar", 24.43, -57.24, 0.46), ("Bellatrix", 81.28, 6.35, 1.64),
+    ("Alnilam", 84.05, -1.20, 1.69), ("Castor", 113.65, 31.89, 1.58),
+]
+
+
+def deterministic_sector_biome(sx: int, sz: int) -> dict:
+    rx = ((sx + 1) % 3 + 3) % 3 - 1
+    rz = ((sz + 1) % 3 + 3) % 3 - 1
+    if rx == 0 and rz == 0:
+        return GROVE_BIOMES[0]
+    if rx == 0 and rz == -1:
+        return GROVE_BIOMES[1]
+    if rx == 0 and rz == 1:
+        return GROVE_BIOMES[2]
+    if rx == 1 and rz == 0:
+        return GROVE_BIOMES[3]
+    if rx == -1 and rz == 0:
+        return GROVE_BIOMES[4]
+    if rx == 1 and rz == -1:
+        return GROVE_BIOMES[5]
+    if rx == -1 and rz == -1:
+        return GROVE_BIOMES[6]
+    if rx == 1 and rz == 1:
+        return GROVE_BIOMES[7]
+    return GROVE_BIOMES[8]
+
+
+def _mat3_to_quat_s3(m: list[float]) -> list[float]:
+    tr = m[0] + m[4] + m[8]
+    if tr > 0.0:
+        s = math.sqrt(tr + 1.0) * 2.0
+        w, x, y, z = 0.25 * s, (m[7] - m[5]) / s, (m[2] - m[6]) / s, (m[3] - m[1]) / s
+    elif m[0] > m[4] and m[0] > m[8]:
+        s = math.sqrt(1.0 + m[0] - m[4] - m[8]) * 2.0
+        w, x, y, z = (m[7] - m[5]) / s, 0.25 * s, (m[1] + m[3]) / s, (m[2] + m[6]) / s
+    elif m[4] > m[8]:
+        s = math.sqrt(1.0 + m[4] - m[0] - m[8]) * 2.0
+        w, x, y, z = (m[2] - m[6]) / s, (m[1] + m[3]) / s, 0.25 * s, (m[5] + m[7]) / s
+    else:
+        s = math.sqrt(1.0 + m[8] - m[0] - m[4]) * 2.0
+        w, x, y, z = (m[3] - m[1]) / s, (m[2] + m[6]) / s, (m[5] + m[7]) / s, 0.25 * s
+    n = max(1e-12, math.sqrt(w * w + x * x + y * y + z * z))
+    return [w / n, x / n, y / n, z / n]
+
+
+def slerp_s3(qa: list[float], qb: list[float], t: float) -> list[float]:
+    t = max(0.0, min(1.0, t))
+    bw, bx, by, bz = qb
+    dot = qa[0] * bw + qa[1] * bx + qa[2] * by + qa[3] * bz
+    if dot < 0.0:
+        dot, bw, bx, by, bz = -dot, -bw, -bx, -by, -bz
+    if dot > 0.9995:
+        w, x, y, z = qa[0] + (bw - qa[0]) * t, qa[1] + (bx - qa[1]) * t, qa[2] + (by - qa[2]) * t, qa[3] + (bz - qa[3]) * t
+    else:
+        th = math.acos(max(-1.0, min(1.0, dot)))
+        s0 = max(1e-12, math.sin(th))
+        a, b = math.sin((1.0 - t) * th) / s0, math.sin(t * th) / s0
+        w, x, y, z = qa[0] * a + bw * b, qa[1] * a + bx * b, qa[2] * a + by * b, qa[3] * a + bz * b
+    n = max(1e-12, math.sqrt(w * w + x * x + y * y + z * z))
+    return [w / n, x / n, y / n, z / n]
+
+
+def _eq_vec(ra_deg: float, dec_deg: float) -> tuple[float, float, float]:
+    ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+    return (math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec))
+
+
+def _mul_m3(m: list[float], v: tuple[float, float, float]) -> tuple[float, float, float]:
+    return (
+        m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+        m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+        m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
+    )
+
+
+def observer_glome_sky_s3(lat_deg: float, lon_deg: float, epoch_s: float | None = None) -> dict:
+    ts = time.time() if epoch_s is None else float(epoch_s)
+    jd = ts / 86400.0 + 2440587.5
+    d = jd - 2451545.0
+    gmst = (280.46061837 + 360.98564736629 * d) % 360.0
+    lst = (gmst + lon_deg) % 360.0
+    tr, pr = math.radians(lst), math.radians(lat_deg)
+    ct, st, cp, sp = math.cos(tr), math.sin(tr), math.cos(pr), math.sin(pr)
+    m = [-st, ct, 0.0, cp * ct, cp * st, sp, sp * ct, sp * st, -cp]
+    q = _mat3_to_quat_s3(m)
+
+    # Low-precision solar position
+    g_sun = math.radians((357.529 + 0.98560028 * d) % 360.0)
+    lam_sun = math.radians((280.459 + 0.98564736 * d + 1.915 * math.sin(g_sun) + 0.020 * math.sin(2 * g_sun)) % 360.0)
+    eps = math.radians(23.439 - 0.00000036 * d)
+    sun_w = _mul_m3(m, (math.cos(lam_sun), math.cos(eps) * math.sin(lam_sun), math.sin(eps) * math.sin(lam_sun)))
+    sun_alt = math.degrees(math.asin(max(-1.0, min(1.0, sun_w[1]))))
+    sun_az = math.degrees(math.atan2(sun_w[0], -sun_w[2])) % 360.0
+
+    # Visible bright J2000 stars
+    stars_out = []
+    for name, ra, dec, mag in BRIGHT_J2000_STARS:
+        w = _mul_m3(m, _eq_vec(ra, dec))
+        if w[1] > -0.02:
+            stars_out.append({"name": name, "x": round(w[0], 4), "y": round(w[1], 4), "z": round(w[2], 4), "mag": mag})
+
+    # Milky Way galactic plane sample points
+    ngp = _eq_vec(192.859, 27.128)
+    ug = _eq_vec(266.405, -28.936)
+    vg = (ngp[1] * ug[2] - ngp[2] * ug[1], ngp[2] * ug[0] - ngp[0] * ug[2], ngp[0] * ug[1] - ngp[1] * ug[0])
+    mw_pts = []
+    for k in range(48):
+        a = k * (2.0 * math.pi / 48.0)
+        eq = (ug[0] * math.cos(a) + vg[0] * math.sin(a), ug[1] * math.cos(a) + vg[1] * math.sin(a), ug[2] * math.cos(a) + vg[2] * math.sin(a))
+        w = _mul_m3(m, eq)
+        if w[1] > -0.04:
+            mw_pts.append([round(w[0], 4), round(w[1], 4), round(w[2], 4)])
+
+    clouds = []
+    for cname, ra, dec in (("LMC", 80.89, -69.76), ("SMC", 13.16, -72.80)):
+        w = _mul_m3(m, _eq_vec(ra, dec))
+        if w[1] > 0.0:
+            clouds.append({"name": cname, "x": round(w[0], 4), "y": round(w[1], 4), "z": round(w[2], 4)})
+
+    return {
+        "jd": round(jd, 5),
+        "lst_deg": round(lst, 2),
+        "glome_quat": [round(c, 6) for c in q],
+        "sun_alt_deg": round(sun_alt, 2),
+        "sun_az_deg": round(sun_az, 2),
+        "stars": stars_out,
+        "milkyway": mw_pts,
+        "magellanic": clouds,
+    }
+
+
 STUDIO_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.7.8 // Sanctuary Grove 3D & Braille OBJ Studio</title>
+<title>SenviaOS v1.8.1 // Sanctuary Grove S³ Glome Sky &amp; 9-Biome Studio</title>
 <style>
   body { background:#030d12; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:16px; }
   h1 { color:#34d399; font-size:16px; margin:0 0 10px 0; }
@@ -273,30 +434,35 @@ STUDIO_HTML = """<!doctype html>
   canvas { width:100%; height:440px; background:#02090d; border:1px solid #14b8a6; border-radius:12px; display:block; }
   pre { background:#02090d; border:1px solid #134e4a; border-radius:12px; padding:12px; margin:0; color:#67e8f9; font-size:11px; line-height:1.05; overflow:auto; }
   select, input, button, a.btn { background:#10333b; color:#e2f8fb; border:1px solid #22d3ee; border-radius:8px; padding:6px 10px; font-family:inherit; font-size:12px; text-decoration:none; cursor:pointer; }
+  button:disabled { opacity:0.35; cursor:default; }
 </style>
 </head>
 <body>
-  <h1>🌿 SENVIA OS // SANCTUARY GROVE 12-LEVEL QUADRIVIUM 3D &amp; BRAILLE OBJ STUDIO (:8097)</h1>
+  <h1>🌿 SENVIA OS v1.8.1 // SANCTUARY GROVE S³ GLOME SKY &amp; 9-BIOME STUDIO (:8097)</h1>
   <div class="bar">
-    <label>Archetype <select id="arch" onchange="reloadMesh()">
+    <label>Archetype <select id="arch" onchange="reloadAll()">
       <option value="cedar">Salish Cedar</option>
       <option value="pine">Full-Height Pine</option>
       <option value="coral">Reef Coral</option>
       <option value="icosahedron">Icosahedron</option>
     </select></label>
-    <label>Depth <input id="depth" type="range" min="2" max="12" value="10" oninput="reloadMesh()"/> <span id="dVal">10</span></label>
-    <label>Angle <input id="ang" type="range" min="15" max="62" value="34" oninput="reloadMesh()"/> <span id="aVal">34°</span></label>
+    <label>Depth <input id="depth" type="range" min="2" max="12" value="10" oninput="reloadAll()"/> <span id="dVal">10</span></label>
+    <label>Angle <input id="ang" type="range" min="15" max="62" value="34" oninput="reloadAll()"/> <span id="aVal">34°</span></label>
+    <button id="btnN" onclick="moveSector(0,-1)">↑ N Gate</button>
+    <button id="btnS" onclick="moveSector(0,1)">↓ S Gate</button>
+    <button id="btnW" onclick="moveSector(-1,0)">← W Gate</button>
+    <button id="btnE" onclick="moveSector(1,0)">→ E Gate</button>
     <a class="btn" id="dlObj" href="/api/export.obj">⬇ Export .OBJ</a>
-    <span id="meta" style="color:#facc15;font-size:11.5px;"></span>
   </div>
+  <div class="bar" id="worldMeta" style="color:#67e8f9;font-size:11.5px;">Loading S³ glome state...</div>
   <div class="grid">
     <canvas id="cv" width="760" height="440"></canvas>
     <pre id="braille">Generating Braille 3D projection...</pre>
   </div>
 <script>
-let snap = null;
-let yaw = 0.5;
-async function reloadMesh(){
+let snap = null, world = null, yaw = 0.5, sx = 0, sz = 0;
+async function moveSector(dx, dz){ sx += dx; sz += dz; await reloadAll(); }
+async function reloadAll(){
   const arch = document.getElementById('arch').value;
   const depth = document.getElementById('depth').value;
   const ang = document.getElementById('ang').value;
@@ -304,30 +470,68 @@ async function reloadMesh(){
   document.getElementById('aVal').textContent = ang + '°';
   const qs = `archetype=${arch}&depth=${depth}&angle=${ang}`;
   document.getElementById('dlObj').href = '/api/export.obj?' + qs;
-  const r = await fetch('/api/mesh?' + qs);
-  snap = await r.json();
+  const [rm, rw] = await Promise.all([fetch('/api/mesh?' + qs), fetch(`/api/world?sx=${sx}&sz=${sz}`)]);
+  snap = await rm.json();
+  world = await rw.json();
+  document.getElementById('btnS').disabled = !world.biome.gw.S;
   document.getElementById('braille').textContent = snap.braille;
-  document.getElementById('meta').textContent = `${snap.node_count} nodes • ${snap.edge_count} edges • sha256:${snap.sha256}`;
+  const q = world.sky.glome_quat.map(v => v.toFixed(3)).join(', ');
+  document.getElementById('worldMeta').textContent =
+    `Sector (${sx},${sz}) ${world.biome.id} — ${world.biome.locale} | S³ q=(${q}) | Sun ${world.sky.sun_alt_deg}° | ${snap.node_count} nodes • sha256:${snap.sha256}`;
 }
 function drawLoop(){
   requestAnimationFrame(drawLoop);
   if(!snap || !snap.nodes.length) return;
-  yaw += 0.008;
-  const cv = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#02090d';
+  yaw += 0.006;
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const night = world && world.sky.sun_alt_deg < -4;
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height * 0.72);
+  g.addColorStop(0, night ? '#020611' : '#0b2540');
+  g.addColorStop(1, night ? '#091829' : '#1b4965');
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, cv.width, cv.height);
+  const hy = cv.height * 0.72;
+  ctx.fillStyle = '#071c19'; ctx.fillRect(0, hy, cv.width, cv.height - hy);
+
+  if(world && world.sky){
+    // Milky Way galactic plane band
+    ctx.strokeStyle = 'rgba(180,200,255,0.22)'; ctx.lineWidth = 22;
+    ctx.beginPath();
+    world.sky.milkyway.forEach((p, idx) => {
+      const px = ((Math.atan2(p[0], -p[2]) + Math.PI) / (2 * Math.PI)) * cv.width;
+      const py = hy - Math.asin(Math.max(0, Math.min(1, p[1]))) / (Math.PI * 0.5) * hy;
+      if(idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    // Magellanic Clouds (Southern Hemisphere)
+    ctx.fillStyle = 'rgba(195,215,255,0.28)';
+    for(const cl of world.sky.magellanic){
+      const px = ((Math.atan2(cl.x, -cl.z) + Math.PI) / (2 * Math.PI)) * cv.width;
+      const py = hy - Math.asin(Math.max(0, Math.min(1, cl.y))) / (Math.PI * 0.5) * hy;
+      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+    }
+    // Bright J2000 stars
+    for(const st of world.sky.stars){
+      const px = ((Math.atan2(st.x, -st.z) + Math.PI) / (2 * Math.PI)) * cv.width;
+      const py = hy - Math.asin(Math.max(0, Math.min(1, st.y))) / (Math.PI * 0.5) * hy;
+      const r = Math.max(1.2, 3.2 - st.mag * 0.8);
+      ctx.fillStyle = '#e8f1ff'; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Low cardinal overgrowth tunnel gateway arch behind tree
+  ctx.strokeStyle = '#2d6a4f'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.arc(cv.width * 0.5, hy, 118, Math.PI, 0); ctx.stroke();
+
   const nodes = snap.nodes;
   let minY=1e9, maxY=-1e9;
   for(const n of nodes){ if(n.y<minY) minY=n.y; if(n.y>maxY) maxY=n.y; }
-  const midY = (minY + maxY) * 0.5;
-  const sc = 165 / Math.max(1.5, (maxY - minY) * 0.65);
+  const midY = (minY + maxY) * 0.5, sc = 150 / Math.max(1.5, (maxY - minY) * 0.65);
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const proj = nodes.map(n => {
-    const rx = n.x * cy - n.z * sy;
-    const rz = n.x * sy + n.z * cy;
+    const rx = n.x * cy - n.z * sy, rz = n.x * sy + n.z * cy;
     const p = 2.6 / (3.4 - rz * 0.25);
-    return [cv.width * 0.5 + rx * sc * p, cv.height * 0.54 - (n.y - midY) * sc * p, rz, n.kind, n.r];
+    return [cv.width * 0.5 + rx * sc * p, hy - 110 - (n.y - midY) * sc * p, rz, n.kind, n.r];
   });
   for(const e of snap.edges){
     const a = proj[e.a], b = proj[e.b];
@@ -336,7 +540,7 @@ function drawLoop(){
     ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
   }
 }
-reloadMesh();
+reloadAll();
 drawLoop();
 </script>
 </body>
@@ -355,6 +559,19 @@ class Grove3DHandler(BaseHTTPRequestHandler):
         depth = int(q.get("depth", ["10"])[0])
         ang = float(q.get("angle", ["34"])[0])
 
+        if parsed.path == "/api/world":
+            sx = int(q.get("sx", ["0"])[0])
+            sz = int(q.get("sz", ["0"])[0])
+            biome = deterministic_sector_biome(sx, sz)
+            sky = observer_glome_sky_s3(biome["lat"], biome["lon"])
+            payload = {"version": SENVIA_VER, "sector": [sx, sz], "biome": biome, "sky": sky}
+            raw = json.dumps(payload).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return
         if parsed.path == "/api/mesh":
             snap = generate_quadrivium_3d(archetype=arch, max_depth=depth, branch_angle_deg=ang)
             snap["braille"] = render_snapshot_braille(snap, columns=42, rows=20)
@@ -385,7 +602,7 @@ class Grove3DHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="SenviaOS Sanctuary Grove 12-Level Quadrivium & Braille OBJ Studio")
+    ap = argparse.ArgumentParser(description="SenviaOS v1.8.1 Sanctuary Grove S^3 Sky, 9-Biome & Braille OBJ Studio")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8097)
     ap.add_argument("--self-test", action="store_true")
@@ -401,7 +618,15 @@ def main() -> None:
         assert "v " in obj_txt and "f " in obj_txt
         br = render_snapshot_braille(s1, columns=32, rows=14)
         assert len(br) > 80
-        print("SENVIA_GROVE_3D_SELF_TEST_OK", json.dumps({"nodes": s1["node_count"], "edges": s1["edge_count"], "sha256": s1["sha256"]}))
+        seen = {deterministic_sector_biome(ix, iz)["id"] for ix in (-1, 0, 1) for iz in (-1, 0, 1)}
+        assert len(seen) == 9, f"Expected 9 unique biomes, got {seen}"
+        sky = observer_glome_sky_s3(48.7519, -122.4787, 1767225600.0)
+        q = sky["glome_quat"]
+        qn = math.sqrt(sum(c * c for c in q))
+        assert abs(qn - 1.0) < 1e-4
+        qm = slerp_s3([1.0, 0.0, 0.0, 0.0], [-0.999, 0.0447, 0.0, 0.0], 0.5)
+        assert abs(math.sqrt(sum(c * c for c in qm)) - 1.0) < 1e-9 and abs(qm[0]) > 0.99
+        print("SENVIA_GROVE_3D_SELF_TEST_OK", json.dumps({"version": SENVIA_VER, "nodes": s1["node_count"], "edges": s1["edge_count"], "biomes": len(seen), "sha256": s1["sha256"]}))
         return
 
     if args.braille_preview:
@@ -410,7 +635,7 @@ def main() -> None:
         return
 
     srv = ThreadingHTTPServer((args.host, args.port), Grove3DHandler)
-    print(f"SenviaOS Sanctuary Grove 3D & Braille OBJ Studio listening on http://{args.host}:{args.port}")
+    print(f"SenviaOS v{SENVIA_VER} Sanctuary Grove S^3 Glome & 9-Biome Studio listening on http://{args.host}:{args.port}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

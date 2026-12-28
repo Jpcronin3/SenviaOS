@@ -309,9 +309,8 @@ class GroveOpenGlRenderer(
                         warmSpec += vec3(1.0, 0.82, 0.48) * (pow(max(dot(N_pbr, hLan), 0.0), 26.0) * 0.10 * cappedAtten * frontDot);
                     } else {
                         float nll = max(dot(N_pbr, lLan), 0.06);
-                        float cageRay = 0.93 + 0.07 * cos(6.0 * atan(dL.z, dL.x));
                         float rimLan = pow(max(1.0 - ndotv, 0.0), 3.0) * 0.14 * attenL;
-                        warmAdd += vec3(1.0, 0.74, 0.36) * (attenL * nll * cageRay + rimLan);
+                        warmAdd += vec3(1.0, 0.74, 0.36) * (attenL * nll + rimLan);
                         vec3 hLan = (lLan + V) / max(length(lLan + V), 0.0001);
                         warmSpec += vec3(1.0, 0.84, 0.52) * (pow(max(dot(N_pbr, hLan), 0.0), mix(36.0, 10.0, roughEff)) * 0.24 * attenL);
                     }
@@ -379,6 +378,12 @@ class GroveOpenGlRenderer(
                 float opticalTau = max(camDist - (1.2 - 0.9 * uMistBoost), 0.0) * uFogDensity * uAirDensityScale * (0.42 + 0.58 * hLayer) * mistScale;
                 float fogCap = mix(0.78, 0.985, uMistBoost);
                 float fogFactor = clamp((1.0 - exp(-opticalTau)) * uApplyFog, 0.0, fogCap);
+                float lanMist = 0.0;
+                if (uLanternGain > 0.02) {
+                    vec3 dLM = uLanternPos - vWorldPos;
+                    lanMist = clamp(1.35 * uLanternGain / (dot(dLM, dLM) + 1.4), 0.0, 0.85);
+                    fogFactor *= (1.0 - 0.38 * lanMist);
+                }
                 float gHg = 0.68;
                 float cosT = dot(-V, L);
                 float mieHg = clamp(((1.0 - gHg * gHg) / pow(max(1.0 + gHg * gHg - 2.0 * gHg * cosT, 0.05), 1.5)) * (0.12 + 0.14 * uMistBoost) * uSunGain, 0.0, 0.52);
@@ -386,6 +391,7 @@ class GroveOpenGlRenderer(
                 float mipLod01 = clamp(camDist / 28.0, 0.0, 1.0);
                 vec3 coolMist = mix(uFogColor, vec3(0.52, 0.74, 0.84) * max(uAmbientGain * 1.12, 0.22), mix(0.28, 0.56, uMistBoost));
                 vec3 fogTarget = mix(coolMist, vec3(1.0, 0.92, 0.78), mieHg);
+                fogTarget = mix(fogTarget, vec3(1.0, 0.78, 0.44), lanMist * (0.28 + 0.34 * uMistBoost));
                 // Multi-scale distance-mip color & contrast harmonization unifying foreground and canopy
                 vec3 mipHarmony = mix(vec3(luma), mix(fogTarget, linearRgb, 0.74), 0.88);
                 linearRgb = mix(linearRgb, mipHarmony, 0.22 + 0.34 * mipLod01);
@@ -1491,7 +1497,7 @@ class GroveOpenGlRenderer(
                 pushTaperedPrism3D(true, bg.x, bgy, bg.z, bg.x + cos(az) * 0.14f, bgy + bh, bg.z + sin(az) * 0.14f, 0.022f, 0.004f, gCol)
             }
         }
-        // User-placed 3D Wavefront CAD .OBJ Props in Sanctuary Grove!
+        // User-placed 3D Wavefront CAD .OBJ Props in Sanctuary Grove (with 42° crease-smoothed normals!)
         for (prop in com.senvia.workspace.cad.SenviaGroveObjStudioBridge.interactiveProps) {
             val mesh = prop.mesh
             val vc = mesh.vertexCount
@@ -1504,32 +1510,65 @@ class GroveOpenGlRenderer(
             val sc = prop.scaleMeters
             val verts = mesh.verticesXYZ
             val tris = mesh.triIndices
+            val smoothOk = tc <= 1200
+            val tx = FloatArray(vc); val ty = FloatArray(vc); val tz = FloatArray(vc)
+            for (vIdx in 0 until vc) {
+                val lx = verts[vIdx * 3] * sc; val ly = verts[vIdx * 3 + 1] * sc; val lz = verts[vIdx * 3 + 2] * sc
+                val x1 = lx * cr - ly * sr; val y1 = lx * sr + ly * cr; val z2 = y1 * sp + lz * cp
+                tx[vIdx] = prop.worldX + x1 * cy + z2 * sy
+                ty[vIdx] = prop.worldY + y1 * cp - lz * sp
+                tz[vIdx] = prop.worldZ - x1 * sy + z2 * cy
+            }
+            val fnx = FloatArray(tc); val fny = FloatArray(tc); val fnz = FloatArray(tc)
+            val vnx = if (smoothOk) FloatArray(vc) else FloatArray(0)
+            val vny = if (smoothOk) FloatArray(vc) else FloatArray(0)
+            val vnz = if (smoothOk) FloatArray(vc) else FloatArray(0)
+            for (t in 0 until tc) {
+                val i0 = tris[t * 3]; val i1 = tris[t * 3 + 1]; val i2 = tris[t * 3 + 2]
+                if (i0 < vc && i1 < vc && i2 < vc) {
+                    val ux = tx[i1] - tx[i0]; val uy = ty[i1] - ty[i0]; val uz = tz[i1] - tz[i0]
+                    val wx = tx[i2] - tx[i0]; val wy = ty[i2] - ty[i0]; val wz = tz[i2] - tz[i0]
+                    var nx = uy * wz - uz * wy; var ny = uz * wx - ux * wz; var nz = ux * wy - uy * wx
+                    val len = sqrt(nx * nx + ny * ny + nz * nz)
+                    if (len > 1e-6f) {
+                        nx /= len; ny /= len; nz /= len
+                        fnx[t] = nx; fny[t] = ny; fnz[t] = nz
+                        if (smoothOk) {
+                            vnx[i0] += nx; vny[i0] += ny; vnz[i0] += nz
+                            vnx[i1] += nx; vny[i1] += ny; vnz[i1] += nz
+                            vnx[i2] += nx; vny[i2] += ny; vnz[i2] += nz
+                        }
+                    }
+                }
+            }
+            if (smoothOk) {
+                for (vIdx in 0 until vc) {
+                    val len = sqrt(vnx[vIdx] * vnx[vIdx] + vny[vIdx] * vny[vIdx] + vnz[vIdx] * vnz[vIdx])
+                    if (len > 1e-6f) { vnx[vIdx] /= len; vny[vIdx] /= len; vnz[vIdx] /= len }
+                }
+            }
+            val creaseCos = 0.743f // cos(42 deg)
             val stepT = if (tc > 1200) 2 else 1
             var t = 0
             while (t < tc) {
                 val i0 = tris[t * 3]; val i1 = tris[t * 3 + 1]; val i2 = tris[t * 3 + 2]
                 if (i0 < vc && i1 < vc && i2 < vc) {
-                    fun xfX(idx: Int): Float {
-                        val lx = verts[idx * 3] * sc; val ly = verts[idx * 3 + 1] * sc; val lz = verts[idx * 3 + 2] * sc
-                        val x1 = lx * cr - ly * sr; val y1 = lx * sr + ly * cr; val z2 = y1 * sp + lz * cp
-                        return prop.worldX + x1 * cy + z2 * sy
+                    val nxF = fnx[t]; val nyF = fny[t]; val nzF = fnz[t]
+                    if (smoothOk && (nxF != 0f || nyF != 0f || nzF != 0f)) {
+                        val d0 = vnx[i0] * nxF + vny[i0] * nyF + vnz[i0] * nzF
+                        val d1 = vnx[i1] * nxF + vny[i1] * nyF + vnz[i1] * nzF
+                        val d2 = vnx[i2] * nxF + vny[i2] * nyF + vnz[i2] * nzF
+                        pushLitVert(true, tx[i0], ty[i0], tz[i0], if (d0 >= creaseCos) vnx[i0] else nxF, if (d0 >= creaseCos) vny[i0] else nyF, if (d0 >= creaseCos) vnz[i0] else nzF, prop.primaryArgb)
+                        pushLitVert(true, tx[i1], ty[i1], tz[i1], if (d1 >= creaseCos) vnx[i1] else nxF, if (d1 >= creaseCos) vny[i1] else nyF, if (d1 >= creaseCos) vnz[i1] else nzF, prop.primaryArgb)
+                        pushLitVert(true, tx[i2], ty[i2], tz[i2], if (d2 >= creaseCos) vnx[i2] else nxF, if (d2 >= creaseCos) vny[i2] else nyF, if (d2 >= creaseCos) vnz[i2] else nzF, prop.primaryArgb)
+                    } else {
+                        pushTriAutoNormal(
+                            true,
+                            tx[i0], ty[i0], tz[i0], prop.primaryArgb,
+                            tx[i1], ty[i1], tz[i1], prop.primaryArgb,
+                            tx[i2], ty[i2], tz[i2], prop.primaryArgb,
+                        )
                     }
-                    fun xfY(idx: Int): Float {
-                        val lx = verts[idx * 3] * sc; val ly = verts[idx * 3 + 1] * sc; val lz = verts[idx * 3 + 2] * sc
-                        val y1 = lx * sr + ly * cr
-                        return prop.worldY + y1 * cp - lz * sp
-                    }
-                    fun xfZ(idx: Int): Float {
-                        val lx = verts[idx * 3] * sc; val ly = verts[idx * 3 + 1] * sc; val lz = verts[idx * 3 + 2] * sc
-                        val x1 = lx * cr - ly * sr; val y1 = lx * sr + ly * cr; val z2 = y1 * sp + lz * cp
-                        return prop.worldZ - x1 * sy + z2 * cy
-                    }
-                    pushTriAutoNormal(
-                        true,
-                        xfX(i0), xfY(i0), xfZ(i0), prop.primaryArgb,
-                        xfX(i1), xfY(i1), xfZ(i1), prop.primaryArgb,
-                        xfX(i2), xfY(i2), xfZ(i2), prop.primaryArgb,
-                    )
                 }
                 t += stepT
             }
@@ -2458,6 +2497,39 @@ class GroveOpenGlRenderer(
                     )
                 }
             }
+        }
+
+        // 3D Animated Tap-to-Walk Ground Target Ripple Ring & Soft Beacon Mote
+        if (st.hasTapTarget) {
+            val tSecTap = sim.solver.simTimeSec
+            val ty = reg.terrainHeightAt(st.targetX, st.targetZ) + 0.045f
+            val prevMat = curMatId
+            val prevRough = curRoughness
+            val prevEm = curEmissive
+            val prevNorm = curNormalStrength
+            setMaterialPbr(5.0f, 0.35f, 0.75f, 0.2f)
+            for (ring in 0..1) {
+                val ph = (tSecTap * 0.95f + ring * 0.50f) % 1.0f
+                val rIn = 0.14f + ph * 0.44f
+                val rOut = rIn + 0.048f
+                val alpha = ((1.0f - ph) * 210f).toInt().coerceIn(32, 220)
+                val ringCol = if (ring == 0) Color.argb(alpha, 250, 204, 21) else Color.argb(alpha, 56, 248, 255)
+                val segs = 14
+                for (s in 0 until segs) {
+                    val a0 = (s.toFloat() / segs) * 2.0f * PI.toFloat()
+                    val a1 = ((s + 1).toFloat() / segs) * 2.0f * PI.toFloat()
+                    pushQuadUpwardGl(
+                        opaque = false,
+                        ax = st.targetX + cos(a0) * rIn, ay = ty, az = st.targetZ + sin(a0) * rIn, ca = ringCol,
+                        bx = st.targetX + cos(a1) * rIn, by = ty, bz = st.targetZ + sin(a1) * rIn, cb = ringCol,
+                        cx = st.targetX + cos(a1) * rOut, cy = ty, cz = st.targetZ + sin(a1) * rOut, cc = ringCol,
+                        dx = st.targetX + cos(a0) * rOut, dy = ty, dz = st.targetZ + sin(a0) * rOut, cd = ringCol,
+                    )
+                }
+            }
+            val moteY = ty + 0.20f + 0.08f * sin(tSecTap * 3.8f)
+            pushPoint(st.targetX, moteY, st.targetZ, 0xCCFDE047.toInt(), 8.0f)
+            setMaterialPbr(prevMat, prevRough, prevEm, prevNorm)
         }
     }
 

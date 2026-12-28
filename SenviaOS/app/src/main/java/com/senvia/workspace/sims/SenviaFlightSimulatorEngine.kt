@@ -299,6 +299,9 @@ class SenviaFlightSimulatorEngine {
     var moonDirX: Float = 0.58f; private set
     var moonDirY: Float = 0.52f; private set
     var moonDirZ: Float = -0.62f; private set
+    @Volatile var skySnapshot: com.senvia.workspace.sky.SenviaSkyEphemeris.Snapshot? = null
+        private set
+    private var lastSnapClockHours: Float = -99f
     var starVisibility01: Float = 0.0f; private set
     var skyZenithArgb: Int = 0xFF0E3468.toInt(); private set
     var skyHorizonArgb: Int = 0xFFD98A4E.toInt(); private set
@@ -1588,27 +1591,43 @@ class SenviaFlightSimulatorEngine {
         if (diurnalAutoCycle) {
             localClockHours = (localClockHours + timeRateHoursPerSec * dt) % 24.0f
         }
-        // Bellingham ~48.75 deg N solar trajectory across 24 hours
-        val hourAngle = ((localClockHours - 12.15f) / 24.0f) * GrovePiTessellationMath.TWO_PI_F
-        val latRad = 48.75f * (PI.toFloat() / 180.0f)
-        val declRad = 0.22f // Clear mid-season arc reaching ~54 deg noon & -54 deg midnight
-        val sinEl = (sin(latRad) * sin(declRad) + cos(latRad) * cos(declRad) * cos(hourAngle)).coerceIn(-1f, 1f)
-        val elRad = asin(sinEl)
-        sunElevationDeg = elRad * (180.0f / PI.toFloat())
-        val azRad = atan2(-cos(declRad) * sin(hourAngle), (sin(declRad) - sin(latRad) * sinEl).coerceAtLeast(-1f))
-        val ce = cos(elRad)
-        sunDirX = ce * sin(azRad)
-        sunDirY = sinEl
-        sunDirZ = -ce * cos(azRad)
+        // Bellingham ~48.7519 deg N, -122.4787 deg W real-time J2000 ephemeris locked to localClockHours
+        if (skySnapshot == null || abs(localClockHours - lastSnapClockHours) > 0.015f) {
+            val utcMidnight = (System.currentTimeMillis() / 86_400_000L) * 86_400_000L
+            val epoch = utcMidnight + ((localClockHours - (-122.4787f / 15f)) * 3_600_000f).toLong()
+            skySnapshot = com.senvia.workspace.sky.SenviaSkyEphemeris.snapshot(epoch, 48.7519, -122.4787)
+            lastSnapClockHours = localClockHours
+        }
+        val snap = skySnapshot
+        if (snap != null) {
+            sunElevationDeg = snap.sun.altDeg
+            sunDirX = snap.sun.worldX
+            sunDirY = snap.sun.worldY
+            sunDirZ = snap.sun.worldZ
+            moonDirX = snap.moon.worldX
+            moonDirY = snap.moon.worldY
+            moonDirZ = snap.moon.worldZ
+        } else {
+            val hourAngle = ((localClockHours - 12.15f) / 24.0f) * GrovePiTessellationMath.TWO_PI_F
+            val latRad = 48.75f * (PI.toFloat() / 180.0f)
+            val declRad = 0.22f
+            val sinEl = (sin(latRad) * sin(declRad) + cos(latRad) * cos(declRad) * cos(hourAngle)).coerceIn(-1f, 1f)
+            val elRad = asin(sinEl)
+            sunElevationDeg = elRad * (180.0f / PI.toFloat())
+            val azRad = atan2(-cos(declRad) * sin(hourAngle), (sin(declRad) - sin(latRad) * sinEl).coerceAtLeast(-1f))
+            val ce = cos(elRad)
+            sunDirX = ce * sin(azRad)
+            sunDirY = sinEl
+            sunDirZ = -ce * cos(azRad)
 
-        // Moon orbits ~155 deg offset from Sun so night skies have a luminous silver Moon above the cloud sea!
-        val moonHourAngle = hourAngle + 2.72f
-        val sinMoonEl = (sin(latRad) * sin(-declRad * 0.7f) + cos(latRad) * cos(declRad) * cos(moonHourAngle)).coerceIn(-1f, 1f)
-        val moonElRad = asin(sinMoonEl)
-        val moonAz = moonHourAngle + 0.4f
-        moonDirX = cos(moonElRad) * sin(moonAz)
-        moonDirY = sinMoonEl
-        moonDirZ = -cos(moonElRad) * cos(moonAz)
+            val moonHourAngle = hourAngle + 2.72f
+            val sinMoonEl = (sin(latRad) * sin(-declRad * 0.7f) + cos(latRad) * cos(declRad) * cos(moonHourAngle)).coerceIn(-1f, 1f)
+            val moonElRad = asin(sinMoonEl)
+            val moonAz = moonHourAngle + 0.4f
+            moonDirX = cos(moonElRad) * sin(moonAz)
+            moonDirY = sinMoonEl
+            moonDirZ = -cos(moonElRad) * cos(moonAz)
+        }
 
         // Stage 123: Brighter Stars — star visibility ramps up crisply through golden dusk/twilight
         // (`sunElevationDeg < +7.5 deg -> -9 deg`) with concave luminance curve & high-altitude clarity boost!
@@ -1837,6 +1856,9 @@ class SenviaFlightSimulatorView(
     private val flightMapRect = RectF()
     private val hudPath = Path()
     private val wispPath = Path()
+    private val flightSkyRenderer = com.senvia.workspace.sky.SenviaSkyCanvasRenderer()
+    private val flightSkyCam = com.senvia.workspace.sky.SkyCameraBasis()
+    private val flightSkyParams = com.senvia.workspace.sky.SkyDrawParams()
     private val fogDstRect = RectF()
     private val fogPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private var cachedTintRgb: Int = -1
@@ -2052,6 +2074,28 @@ class SenviaFlightSimulatorView(
         d: Float,
         lod: SimLodPreset,
     ) {
+        val cat = com.senvia.workspace.sky.SenviaSkyCatalog.peek()
+            ?: run { com.senvia.workspace.sky.SenviaSkyCatalog.preload(context); null }
+        val snap = engine.skySnapshot
+        if (cat != null && snap != null) {
+            flightSkyCam.set(
+                engine.camFwdX, engine.camFwdY, engine.camFwdZ,
+                engine.camRightX, engine.camRightY, engine.camRightZ,
+                engine.camUpX, engine.camUpY, engine.camUpZ,
+                min(w, h) * 0.88f, w * 0.5f, h * 0.5f,
+            )
+            flightSkyParams.fullSphereVacuum = false
+            flightSkyParams.overcast01 = (engine.flightPrecipIntensity01 * 0.75f * (1f - 0.92f * engine.aboveCloudFraction01)).coerceIn(0f, 0.95f)
+            flightSkyParams.clarity01 = (1f - 0.80f * engine.inCloudImmersion01).coerceIn(0.12f, 1f)
+            flightSkyParams.showConstellations = engine.showConstellations
+            flightSkyParams.showLabels = engine.showConstellations && !engine.cleanViewMode
+            flightSkyParams.cleanView = engine.cleanViewMode
+            flightSkyParams.simTimeSec = engine.simTimeSec
+            flightSkyParams.density = d
+            flightSkyRenderer.draw(canvas, w, h, flightSkyCam, snap, cat, flightSkyParams)
+            return
+        }
+
         val starVis01 = engine.starVisibility01
         val starLimit = min(lod.starCatalogCount, engine.stars.size)
 
@@ -3498,16 +3542,17 @@ class SenviaFlightSimulatorView(
         leftThumbRect.set(12f * d, padBot - hornH, 12f * d + hornW, padBot)
         rightThumbRect.set(w - 12f * d - hornW, padBot - hornH, w - 12f * d, padBot)
 
-        // Centered dual L/R differential master throttle quadrant in middle cockpit aisle,
-        // horizontally clear of both D-pads and strictly lower than upper telemetry & buttons!
+        // Dual L/R differential master throttle quadrant docked immediately left of the right control D-pad,
+        // freeing the center viewport over the aircraft while avoiding overlap with either thumb pad.
         if (!isEjected) {
-            val aisleLeft = leftThumbRect.right + 10f * d
-            val aisleRight = rightThumbRect.left - 10f * d
-            val aisleW = (aisleRight - aisleLeft).coerceAtLeast(52f * d)
-            val thrW = min(78f * d, aisleW)
-            val thrCx = 0.5f * (leftThumbRect.right + rightThumbRect.left)
-            val thrTopY = max(h * 0.52f, rightThumbRect.top - 10f * d).coerceAtMost(padBot - 92f * d)
-            throttleRect.set(thrCx - thrW * 0.5f, thrTopY, thrCx + thrW * 0.5f, padBot)
+            val gapRightPad = 14f * d
+            val aisleLeft = leftThumbRect.right + 12f * d
+            val thrRight = rightThumbRect.left - gapRightPad
+            val aisleW = (thrRight - aisleLeft).coerceAtLeast(48f * d)
+            val thrW = min(68f * d, aisleW)
+            val thrLeft = thrRight - thrW
+            val thrTopY = max(h * 0.50f, rightThumbRect.top).coerceAtMost(padBot - 92f * d)
+            throttleRect.set(thrLeft, thrTopY, thrRight, padBot)
             if (throttleRect.height() >= 48f * d) {
                 val fsThr = com.senvia.workspace.config.SenviaPreferences.fontScale(context)
                 fillPaint.color = 0xB8071820.toInt()
@@ -3699,14 +3744,6 @@ class SenviaFlightSimulatorView(
                     invalidate()
                     return true
                 }
-                if (!throttleRect.isEmpty && x in (throttleRect.left - 16f * d)..(throttleRect.right + 12f * d) &&
-                    y in (throttleRect.top - 14f * d)..(throttleRect.bottom + 14f * d)
-                ) {
-                    throttlePointerId = pid
-                    updateThrottleFromY(y)
-                    onControlsChanged?.invoke()
-                    return true
-                }
                 if (leftThumbRect.isEmpty || rightThumbRect.isEmpty) {
                     val resp = SenviaResponsiveMetrics.of(context)
                     val padScale = (resp.controlScale / 1.22f).coerceIn(1.06f, 1.32f)
@@ -3715,13 +3752,36 @@ class SenviaFlightSimulatorView(
                     val hornH = min(158f * d * padScale, h * 0.40f).coerceAtLeast(118f * d)
                     leftThumbRect.set(12f * d, padBot - hornH, 12f * d + hornW, padBot)
                     rightThumbRect.set(w - 12f * d - hornW, padBot - hornH, w - 12f * d, padBot)
+                    if (engine.ejectSystem.phase == PilotFlightPhase.IN_COCKPIT_JET) {
+                        val gapRightPad = 14f * d
+                        val aisleLeft = leftThumbRect.right + 12f * d
+                        val thrRight = rightThumbRect.left - gapRightPad
+                        val aisleW = (thrRight - aisleLeft).coerceAtLeast(48f * d)
+                        val thrW = min(68f * d, aisleW)
+                        val thrLeft = thrRight - thrW
+                        val thrTopY = max(h * 0.50f, rightThumbRect.top).coerceAtMost(padBot - 92f * d)
+                        throttleRect.set(thrLeft, thrTopY, thrRight, padBot)
+                    }
+                }
+                if (!throttleRect.isEmpty && x in (throttleRect.left - 14f * d)..(throttleRect.right + 6f * d) &&
+                    y in (throttleRect.top - 14f * d)..(throttleRect.bottom + 14f * d)
+                ) {
+                    throttlePointerId = pid
+                    updateThrottleFromY(y)
+                    onControlsChanged?.invoke()
+                    return true
                 }
                 val padHitMargin = 22f * d
+                val rightPadMinX = if (!throttleRect.isEmpty) {
+                    max(rightThumbRect.left - padHitMargin, throttleRect.right + 7f * d)
+                } else {
+                    rightThumbRect.left - padHitMargin
+                }
                 val inLeftPad = leftThumbPointerId == -1 &&
                     x in (leftThumbRect.left - padHitMargin)..(leftThumbRect.right + padHitMargin) &&
                     y in (leftThumbRect.top - padHitMargin)..(leftThumbRect.bottom + padHitMargin)
                 val inRightPad = rightThumbPointerId == -1 &&
-                    x in (rightThumbRect.left - padHitMargin)..(rightThumbRect.right + padHitMargin) &&
+                    x in rightPadMinX..(rightThumbRect.right + padHitMargin) &&
                     y in (rightThumbRect.top - padHitMargin)..(rightThumbRect.bottom + padHitMargin)
                 val wasAutoPilot = engine.autopilotMode != FlightAutopilotMode.FREE_STICK
                 if (inLeftPad) {

@@ -12,12 +12,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
-#define SENVIA_VER "1.7.8"
+#define SENVIA_VER "1.8.1"
 #define QUADRIVIUM_MAX_DEPTH 12
 #define QUADRIVIUM_MAX_NODES 2048
 #define QUADRIVIUM_MAX_EDGES 2048
 #define GOLDEN_ANGLE_RAD 2.399963229728653
+#define SENVIA_PI 3.14159265358979323846
 
 typedef enum {
     ARCH_CEDAR = 0,
@@ -349,25 +351,280 @@ static void render_braille_utf8(const QSnapshot *snap, int cols, int rows, FILE 
     free(lit);
 }
 
+/* ---- v1.8.0 Connected 9-Biome 3x3 World & Antiglobular S^3 Glome Sky ---- */
+typedef struct {
+    const char *id;
+    const char *label;
+    double lat_deg;
+    double lon_deg;
+    int gw_north, gw_east, gw_south, gw_west;
+} GroveSectorBiome;
+
+static const GroveSectorBiome GROVE_BIOMES[9] = {
+    {"PNW_FOREST",      "Whatcom Falls, Bellingham, WA",      48.7519, -122.4787, 1, 1, 1, 1},
+    {"ALPINE_RIVER",    "North Cascades Gorge, WA",           48.7768, -121.8145, 1, 1, 1, 1},
+    {"COASTAL_ESTUARY", "Dungeness Spit Estuary, WA",         48.1492, -123.1226, 1, 1, 0, 1},
+    {"KYOTO_BAMBOO",    "Arashiyama, Kyoto, Japan",           35.0168,  135.6713, 1, 1, 1, 1},
+    {"SONORAN_DESERT",  "Mojave-Sonoran Oasis, AZ/CA",        33.8734, -115.9010, 1, 1, 1, 1},
+    {"RED_ROCK_MESA",   "Oak Creek Canyon, Sedona, AZ",       34.8697, -111.7610, 1, 1, 1, 1},
+    {"PATAGONIA_FJORD", "Torres del Paine, Patagonia, Chile", -50.9423, -73.4068, 1, 1, 1, 1},
+    {"TROPICAL_JUNGLE", "El Yunque / Peten Canopy, PR",       18.2951,  -65.7862, 1, 1, 1, 1},
+    {"CYPRESS_SWAMP",   "Atchafalaya Basin Bayou, LA",        30.2241,  -91.5820, 1, 1, 1, 1}
+};
+
+static const GroveSectorBiome *deterministic_sector_biome(int sx, int sz) {
+    int rx = ((sx + 1) % 3 + 3) % 3 - 1;
+    int rz = ((sz + 1) % 3 + 3) % 3 - 1;
+    if (rx == 0 && rz == 0) return &GROVE_BIOMES[0];
+    if (rx == 0 && rz == -1) return &GROVE_BIOMES[1];
+    if (rx == 0 && rz == 1) return &GROVE_BIOMES[2];
+    if (rx == 1 && rz == 0) return &GROVE_BIOMES[3];
+    if (rx == -1 && rz == 0) return &GROVE_BIOMES[4];
+    if (rx == 1 && rz == -1) return &GROVE_BIOMES[5];
+    if (rx == -1 && rz == -1) return &GROVE_BIOMES[6];
+    if (rx == 1 && rz == 1) return &GROVE_BIOMES[7];
+    return &GROVE_BIOMES[8];
+}
+
+static double norm_deg(double d) {
+    double r = fmod(d, 360.0);
+    return (r < 0.0) ? (r + 360.0) : r;
+}
+
+static double julian_date_from_unix(double unix_s) {
+    return unix_s / 86400.0 + 2440587.5;
+}
+
+static double gmst_deg_from_jd(double jd) {
+    double d = jd - 2451545.0;
+    return norm_deg(280.46061837 + 360.98564736629 * d);
+}
+
+static void mat3_world_from_eq(double lst_deg, double lat_deg, double m[9]) {
+    double t = lst_deg * (SENVIA_PI / 180.0);
+    double p = lat_deg * (SENVIA_PI / 180.0);
+    double ct = cos(t), st = sin(t), cp = cos(p), sp = sin(p);
+    /* Row 0 = East, Row 1 = Up, Row 2 = South (matches SenviaSkyEphemeris & SenviaCelestialGlomeS3) */
+    m[0] = -st;       m[1] = ct;        m[2] = 0.0;
+    m[3] = cp * ct;   m[4] = cp * st;   m[5] = sp;
+    m[6] = sp * ct;   m[7] = sp * st;   m[8] = -cp;
+}
+
+static void mat3_to_quat_s3(const double m[9], double q[4]) {
+    double trace = m[0] + m[4] + m[8];
+    double w, x, y, z;
+    if (trace > 0.0) {
+        double s = sqrt(trace + 1.0) * 2.0;
+        w = 0.25 * s;
+        x = (m[7] - m[5]) / s;
+        y = (m[2] - m[6]) / s;
+        z = (m[3] - m[1]) / s;
+    } else if (m[0] > m[4] && m[0] > m[8]) {
+        double s = sqrt(1.0 + m[0] - m[4] - m[8]) * 2.0;
+        w = (m[7] - m[5]) / s;
+        x = 0.25 * s;
+        y = (m[1] + m[3]) / s;
+        z = (m[2] + m[6]) / s;
+    } else if (m[4] > m[8]) {
+        double s = sqrt(1.0 + m[4] - m[0] - m[8]) * 2.0;
+        w = (m[2] - m[6]) / s;
+        x = (m[1] + m[3]) / s;
+        y = 0.25 * s;
+        z = (m[5] + m[7]) / s;
+    } else {
+        double s = sqrt(1.0 + m[8] - m[0] - m[4]) * 2.0;
+        w = (m[3] - m[1]) / s;
+        x = (m[2] + m[6]) / s;
+        y = (m[5] + m[7]) / s;
+        z = 0.25 * s;
+    }
+    double norm = sqrt(w * w + x * x + y * y + z * z);
+    if (norm < 1e-12) norm = 1.0;
+    q[0] = w / norm; q[1] = x / norm; q[2] = y / norm; q[3] = z / norm;
+}
+
+static void quat_to_mat3_s3(const double q[4], double m[9]) {
+    double norm = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+    if (norm < 1e-12) norm = 1.0;
+    double w = q[0] / norm, x = q[1] / norm, y = q[2] / norm, z = q[3] / norm;
+    double xx = x * x, yy = y * y, zz = z * z;
+    double xy = x * y, xz = x * z, yz = y * z;
+    double wx = w * x, wy = w * y, wz = w * z;
+    m[0] = 1.0 - 2.0 * (yy + zz); m[1] = 2.0 * (xy - wz);       m[2] = 2.0 * (xz + wy);
+    m[3] = 2.0 * (xy + wz);       m[4] = 1.0 - 2.0 * (xx + zz); m[5] = 2.0 * (yz - wx);
+    m[6] = 2.0 * (xz - wy);       m[7] = 2.0 * (yz + wx);       m[8] = 1.0 - 2.0 * (xx + yy);
+}
+
+static void slerp_s3(const double qa[4], const double qb[4], double t, double out[4]) {
+    if (t < 0.0) t = 0.0;
+    if (t > 1.0) t = 1.0;
+    double bw = qb[0], bx = qb[1], by = qb[2], bz = qb[3];
+    double dot = qa[0] * bw + qa[1] * bx + qa[2] * by + qa[3] * bz;
+    if (dot < 0.0) {
+        dot = -dot;
+        bw = -bw; bx = -bx; by = -by; bz = -bz;
+    }
+    double w, x, y, z;
+    if (dot > 0.9995) {
+        w = qa[0] + (bw - qa[0]) * t;
+        x = qa[1] + (bx - qa[1]) * t;
+        y = qa[2] + (by - qa[2]) * t;
+        z = qa[3] + (bz - qa[3]) * t;
+    } else {
+        if (dot > 1.0) dot = 1.0;
+        double theta0 = acos(dot);
+        double sin0 = sin(theta0);
+        if (sin0 < 1e-12) sin0 = 1e-12;
+        double a = sin((1.0 - t) * theta0) / sin0;
+        double b = sin(t * theta0) / sin0;
+        w = qa[0] * a + bw * b;
+        x = qa[1] * a + bx * b;
+        y = qa[2] * a + by * b;
+        z = qa[3] * a + bz * b;
+    }
+    double norm = sqrt(w * w + x * x + y * y + z * z);
+    if (norm < 1e-12) norm = 1.0;
+    out[0] = w / norm; out[1] = x / norm; out[2] = y / norm; out[3] = z / norm;
+}
+
+static void observer_glome_quat_s3(double lat_deg, double lon_deg, double unix_s, double m_out[9], double q_out[4]) {
+    double jd = julian_date_from_unix(unix_s);
+    double lst = norm_deg(gmst_deg_from_jd(jd) + lon_deg);
+    mat3_world_from_eq(lst, lat_deg, m_out);
+    mat3_to_quat_s3(m_out, q_out);
+}
+
+static void eq_from_ra_dec(double ra_deg, double dec_deg, double out[3]) {
+    double ra = ra_deg * (SENVIA_PI / 180.0);
+    double dec = dec_deg * (SENVIA_PI / 180.0);
+    out[0] = cos(dec) * cos(ra);
+    out[1] = cos(dec) * sin(ra);
+    out[2] = sin(dec);
+}
+
+static void render_sky_braille(const GroveSectorBiome *biome, double unix_s, int cols, int rows, FILE *out) {
+    static const int DOTS[8][3] = {
+        {0, 0, 1}, {0, 1, 2}, {0, 2, 4}, {0, 3, 64},
+        {1, 0, 8}, {1, 1, 16}, {1, 2, 32}, {1, 3, 128}
+    };
+    /* 16 bright J2000 stars (RA deg, Dec deg) */
+    static const double STARS[16][2] = {
+        {101.29, -16.72}, {95.99, -52.70}, {213.92, 19.18}, {279.23, 38.78},
+        {79.17, 46.00},   {78.63, -8.20},  {114.83, 5.22},  {88.79, 7.41},
+        {297.70, 8.87},   {247.35, -26.43},{201.30, -11.16},{152.09, 11.97},
+        {310.36, 45.28},  {37.95, 89.26},  {186.65, -63.10},{187.79, -57.11}
+    };
+    int w = cols * 2, h = rows * 4;
+    uint8_t *lit = (uint8_t *)calloc((size_t)(w * h), 1);
+    if (!lit) return;
+
+    double m[9], q[4];
+    observer_glome_quat_s3(biome->lat_deg, biome->lon_deg, unix_s, m, q);
+    int hy = (int)(h * 0.72);
+    for (int x = 0; x < w; ++x) lit[hy * w + x] = 1U;
+
+    /* Low 2.95m cardinal overgrowth tunnel arch framing the horizon */
+    int acx = w / 2, rx = w / 6, ry = h / 5;
+    for (int k = 0; k <= 48; ++k) {
+        double th = SENVIA_PI * ((double)k / 48.0);
+        int ax = acx + (int)llround(cos(th) * rx);
+        int ay = hy - (int)llround(sin(th) * ry);
+        if (ax >= 0 && ax < w && ay >= 0 && ay < h) lit[ay * w + ax] = 1U;
+    }
+
+    /* Galactic plane Milky Way arc (NGP: RA=192.859, Dec=27.128) */
+    double ngp[3], u_gal[3], v_gal[3];
+    eq_from_ra_dec(192.859, 27.128, ngp);
+    eq_from_ra_dec(266.405, -28.936, u_gal);
+    v_gal[0] = ngp[1] * u_gal[2] - ngp[2] * u_gal[1];
+    v_gal[1] = ngp[2] * u_gal[0] - ngp[0] * u_gal[2];
+    v_gal[2] = ngp[0] * u_gal[1] - ngp[1] * u_gal[0];
+    for (int k = 0; k < 120; ++k) {
+        double a = (double)k * (2.0 * SENVIA_PI / 120.0);
+        double eqx = u_gal[0] * cos(a) + v_gal[0] * sin(a);
+        double eqy = u_gal[1] * cos(a) + v_gal[1] * sin(a);
+        double eqz = u_gal[2] * cos(a) + v_gal[2] * sin(a);
+        double wx = m[0] * eqx + m[1] * eqy + m[2] * eqz;
+        double wy = m[3] * eqx + m[4] * eqy + m[5] * eqz;
+        double wz = m[6] * eqx + m[7] * eqy + m[8] * eqz;
+        if (wy > 0.02) {
+            double az = atan2(wx, -wz);
+            double alt = asin(wy > 1.0 ? 1.0 : wy);
+            int px = (int)(((az + SENVIA_PI) / (2.0 * SENVIA_PI)) * (w - 1));
+            int py = hy - (int)((alt / (SENVIA_PI * 0.5)) * (hy - 1));
+            if (px >= 0 && px < w && py >= 0 && py < hy) lit[py * w + px] = 1U;
+        }
+    }
+
+    /* Bright J2000 stars */
+    for (int i = 0; i < 16; ++i) {
+        double eq[3];
+        eq_from_ra_dec(STARS[i][0], STARS[i][1], eq);
+        double wx = m[0] * eq[0] + m[1] * eq[1] + m[2] * eq[2];
+        double wy = m[3] * eq[0] + m[4] * eq[1] + m[5] * eq[2];
+        double wz = m[6] * eq[0] + m[7] * eq[1] + m[8] * eq[2];
+        if (wy > 0.03) {
+            double az = atan2(wx, -wz);
+            double alt = asin(wy > 1.0 ? 1.0 : wy);
+            int px = (int)(((az + SENVIA_PI) / (2.0 * SENVIA_PI)) * (w - 1));
+            int py = hy - (int)((alt / (SENVIA_PI * 0.5)) * (hy - 1));
+            if (px >= 1 && px < w - 1 && py >= 1 && py < hy - 1) {
+                lit[py * w + px] = 1U;
+                lit[py * w + px - 1] = 1U;
+                lit[py * w + px + 1] = 1U;
+            }
+        }
+    }
+
+    fprintf(out, "SenviaOS v%s S^3 Glome Sky — %s (%.2f, %.2f) q=(%.3f,%.3f,%.3f,%.3f)\n",
+            SENVIA_VER, biome->id, biome->lat_deg, biome->lon_deg, q[0], q[1], q[2], q[3]);
+    for (int cy_i = 0; cy_i < h; cy_i += 4) {
+        for (int cx_i = 0; cx_i < w; cx_i += 2) {
+            int mask = 0;
+            for (int k = 0; k < 8; ++k) {
+                int x = cx_i + DOTS[k][0], y = cy_i + DOTS[k][1];
+                if (x < w && y < h && lit[y * w + x]) mask |= DOTS[k][2];
+            }
+            unsigned int cp = 0x2800U + (unsigned int)mask;
+            fputc((int)(0xE0U | ((cp >> 12) & 0x0FU)), out);
+            fputc((int)(0x80U | ((cp >> 6) & 0x3FU)), out);
+            fputc((int)(0x80U | (cp & 0x3FU)), out);
+        }
+        fputc('\n', out);
+    }
+    free(lit);
+}
+
 int main(int argc, char **argv) {
     bool self_test = false;
     bool want_braille = false;
+    bool want_sky_braille = false;
     bool want_obj = false;
     int depth = 12;
+    int sx = 0, sz = 0;
     QuadriviumArchetype arch = ARCH_PINE;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--self-test") == 0) self_test = true;
         else if (strcmp(argv[i], "--braille") == 0) want_braille = true;
+        else if (strcmp(argv[i], "--sky-braille") == 0) want_sky_braille = true;
         else if (strcmp(argv[i], "--export-obj") == 0) want_obj = true;
         else if (strcmp(argv[i], "--cedar") == 0) arch = ARCH_CEDAR;
         else if (strcmp(argv[i], "--coral") == 0) arch = ARCH_CORAL;
         else if (strcmp(argv[i], "--ico") == 0) arch = ARCH_ICOSAHEDRON;
         else if (strcmp(argv[i], "--depth") == 0 && i + 1 < argc) depth = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--sector") == 0 && i + 2 < argc) {
+            sx = atoi(argv[++i]);
+            sz = atoi(argv[++i]);
+        }
     }
 
     QSnapshot s1;
     generate_quadrivium_3d(&s1, arch, 42ULL, depth, 34.0, 0.68);
+    const GroveSectorBiome *biome = deterministic_sector_biome(sx, sz);
+    double now_s = (double)time(NULL);
+    double m_sky[9], q_sky[4];
+    observer_glome_quat_s3(biome->lat_deg, biome->lon_deg, now_s, m_sky, q_sky);
 
     if (self_test) {
         QSnapshot s2;
@@ -378,17 +635,47 @@ int main(int argc, char **argv) {
         }
         double fd = 0.0, ag = 0.0;
         const char *win = season_for_doy(15, &fd, &ag);
-        if (s1.digest_fnv64 != s2.digest_fnv64 || max_d != 12 || compute_tree_lod_for_distance(85.0) != 4 || strstr(win, "Winter") == NULL) {
-            fprintf(stderr, "QUADRIVIUM_C11_SELF_TEST_FAIL\n");
+        /* Verify all 9 unique biomes cover the 3x3 grid around (0,0) */
+        int seen[9] = {0}, unique_biomes = 0;
+        for (int ix = -1; ix <= 1; ++ix) {
+            for (int iz = -1; iz <= 1; ++iz) {
+                const GroveSectorBiome *b = deterministic_sector_biome(ix, iz);
+                for (int bi = 0; bi < 9; ++bi) {
+                    if (b == &GROVE_BIOMES[bi] && !seen[bi]) { seen[bi] = 1; unique_biomes++; }
+                }
+            }
+        }
+        /* Verify S^3 unit quaternion norm, orthogonality R*R^T=I, and antipodal slerp */
+        double mt[9], q[4], mr[9];
+        observer_glome_quat_s3(48.7519, -122.4787, 1767225600.0, mt, q);
+        double qn = sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+        quat_to_mat3_s3(q, mr);
+        double max_err = 0.0;
+        for (int k = 0; k < 9; ++k) {
+            double e = fabs(mt[k] - mr[k]);
+            if (e > max_err) max_err = e;
+        }
+        double qa[4] = {1.0, 0.0, 0.0, 0.0}, qneg[4] = {-0.999, 0.0447, 0.0, 0.0}, qmid[4];
+        slerp_s3(qa, qneg, 0.5, qmid);
+        double mn = sqrt(qmid[0] * qmid[0] + qmid[1] * qmid[1] + qmid[2] * qmid[2] + qmid[3] * qmid[3]);
+        if (s1.digest_fnv64 != s2.digest_fnv64 || max_d != 12 || compute_tree_lod_for_distance(85.0) != 4 ||
+            strstr(win, "Winter") == NULL || unique_biomes != 9 || fabs(qn - 1.0) > 1e-9 ||
+            max_err > 1e-6 || fabs(mn - 1.0) > 1e-9 || fabs(qmid[0]) < 0.99) {
+            fprintf(stderr, "QUADRIVIUM_C11_SELF_TEST_FAIL biomes=%d qn=%.9f err=%.9f mid_w=%.6f\n",
+                    unique_biomes, qn, max_err, qmid[0]);
             return 1;
         }
-        printf("SENVIA_QUADRIVIUM_C11_SELF_TEST_OK version=%s nodes=%d edges=%d max_depth=%d digest=%016llx\n",
-               SENVIA_VER, s2.node_count, s2.edge_count, max_d, (unsigned long long)s2.digest_fnv64);
+        printf("SENVIA_QUADRIVIUM_C11_SELF_TEST_OK version=%s nodes=%d edges=%d max_depth=%d biomes=%d glome_err=%.2e digest=%016llx\n",
+               SENVIA_VER, s2.node_count, s2.edge_count, max_d, unique_biomes, max_err, (unsigned long long)s2.digest_fnv64);
         return 0;
     }
 
     if (want_obj) {
         export_obj(&s1, stdout);
+        return 0;
+    }
+    if (want_sky_braille) {
+        render_sky_braille(biome, now_s, 40, 14, stdout);
         return 0;
     }
     if (want_braille) {
@@ -398,8 +685,10 @@ int main(int argc, char **argv) {
 
     double fd = 0.0, ag = 0.0;
     const char *season = season_for_doy(360, &fd, &ag);
-    printf("{\"version\":\"%s\",\"nodes\":%d,\"edges\":%d,\"max_depth\":%d,\"lod_85m\":%d,\"season\":\"%s\",\"digest\":\"%016llx\"}\n",
-           SENVIA_VER, s1.node_count, s1.edge_count, s1.max_depth, compute_tree_lod_for_distance(85.0),
+    printf("{\"version\":\"%s\",\"biome\":\"%s\",\"sector\":[%d,%d],\"gateways\":{\"N\":%d,\"E\":%d,\"S\":%d,\"W\":%d},\"glome_quat\":[%.6f,%.6f,%.6f,%.6f],\"nodes\":%d,\"edges\":%d,\"max_depth\":%d,\"lod_85m\":%d,\"season\":\"%s\",\"digest\":\"%016llx\"}\n",
+           SENVIA_VER, biome->id, sx, sz, biome->gw_north, biome->gw_east, biome->gw_south, biome->gw_west,
+           q_sky[0], q_sky[1], q_sky[2], q_sky[3],
+           s1.node_count, s1.edge_count, s1.max_depth, compute_tree_lod_for_distance(85.0),
            season, (unsigned long long)s1.digest_fnv64);
     return 0;
 }

@@ -1046,7 +1046,7 @@ class FlightSimOpenGlSurfaceView(
     engine: SenviaFlightSimulatorEngine,
 ) : GLSurfaceView(context) {
 
-    val glRenderer: FlightSimOpenGlRenderer = FlightSimOpenGlRenderer(engine)
+    val glRenderer: FlightSimOpenGlRenderer = FlightSimOpenGlRenderer(engine, context.applicationContext)
 
     init {
         this.isClickable = false
@@ -1064,6 +1064,7 @@ class FlightSimOpenGlSurfaceView(
 
 class FlightSimOpenGlRenderer(
     private val engine: SenviaFlightSimulatorEngine,
+    private val hostContext: Context? = null,
 ) : GLSurfaceView.Renderer {
 
     private val batch = SimGlBatchRenderer(
@@ -1084,11 +1085,17 @@ class FlightSimOpenGlRenderer(
     private val gridN = 35
     private val elevGrid = FloatArray(35 * 35)
     private val glSkyDome = com.senvia.workspace.grove.SenviaGlCelestialSkyDomeRenderer()
+    private val glRealTimeSky = com.senvia.workspace.render.SenviaRealTimeGlSkyRenderer()
     private val glCloudDome = com.senvia.workspace.grove.SenviaGlSoftwareStyleCloudDomeRenderer()
+
+    init {
+        hostContext?.let { com.senvia.workspace.sky.SenviaSkyCatalog.preload(it) }
+    }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         batch.initGlPrograms()
         glSkyDome.initGl()
+        glRealTimeSky.initGl()
         glCloudDome.initGl()
     }
 
@@ -1100,6 +1107,7 @@ class FlightSimOpenGlRenderer(
 
     override fun onDrawFrame(gl: GL10?) {
         if (!batch.isReady()) return
+        var usedRealSky = false
         synchronized(engine.renderSyncLock) {
             engine.updateCameraBasis()
             val zen = engine.skyZenithArgb
@@ -1124,6 +1132,24 @@ class FlightSimOpenGlRenderer(
                 engine.camUpX, engine.camUpY, engine.camUpZ,
             )
             Matrix.multiplyMM(vpMatrix, 0, projMatrix, 0, viewMatrix, 0)
+
+            val dens = hostContext?.resources?.displayMetrics?.density ?: 2.5f
+            usedRealSky = engine.skySnapshot?.let { snap ->
+                glRealTimeSky.draw(
+                    vpMatrix = vpMatrix,
+                    eyeX = engine.camEyeX,
+                    eyeY = engine.camEyeY,
+                    eyeZ = engine.camEyeZ,
+                    radiusM = 7800.0f,
+                    snap = snap,
+                    catalog = com.senvia.workspace.sky.SenviaSkyCatalog.peek(),
+                    overcast01 = (engine.flightPrecipIntensity01 * 0.75f * (1f - 0.92f * engine.aboveCloudFraction01)).coerceIn(0f, 0.95f),
+                    clarity01 = (1f - 0.85f * engine.viewportCloudFog01).coerceIn(0.05f, 1f),
+                    density = dens,
+                )
+            } ?: false
+            GLES20.glDisable(GLES20.GL_BLEND)
+            GLES20.glDepthMask(true)
 
             batch.beginFrame()
             batch.eyeX = engine.camEyeX
@@ -1164,7 +1190,9 @@ class FlightSimOpenGlRenderer(
                 )
             }
 
-            buildCelestialSphereStarsSunMoon()
+            if (!usedRealSky) {
+                buildCelestialSphereStarsSunMoon()
+            }
             // Hide player jet model cleanly inside dense clouds!
             if (engine.playerJetCloudHide01 < 0.84f) {
                 buildPlayerAircraftParachuteAndMachCone()
@@ -1178,7 +1206,7 @@ class FlightSimOpenGlRenderer(
             }
         }
 
-        if (engine.starVisibility01 > 0.03f) {
+        if (!usedRealSky && engine.starVisibility01 > 0.03f) {
             glSkyDome.draw(
                 vpMatrix = vpMatrix,
                 centerX = engine.camEyeX,
@@ -1191,7 +1219,8 @@ class FlightSimOpenGlRenderer(
         }
         batch.flushAll(vpMatrix, lineWidthPx = 2.2f)
         // Shared volumetric fog-based cloud dome rendered cleanly in front of the 8050m sky dome and behind all aircraft/terrain!
-        if (engine.viewportCloudFog01 < 0.88f) {
+        // Fade out once well above the cloud deck so J2000 stars and the Milky Way stay crisp overhead.
+        if (engine.viewportCloudFog01 < 0.88f && engine.aboveCloudFraction01 < 0.82f) {
             val sharedGrove = com.senvia.workspace.grove.GroveSimulationHub.simulation
             GLES20.glEnable(GLES20.GL_DEPTH_TEST)
             glCloudDome.updateAndDraw(
@@ -2230,7 +2259,7 @@ class OrbitalIssOpenGlSurfaceView(
     engine: OrbitalIssSpaceEngine,
 ) : GLSurfaceView(context) {
 
-    val glRenderer: OrbitalIssOpenGlRenderer = OrbitalIssOpenGlRenderer(engine)
+    val glRenderer: OrbitalIssOpenGlRenderer = OrbitalIssOpenGlRenderer(engine, context.applicationContext)
 
     init {
         this.isClickable = false
@@ -2248,6 +2277,7 @@ class OrbitalIssOpenGlSurfaceView(
 
 class OrbitalIssOpenGlRenderer(
     private val engine: OrbitalIssSpaceEngine,
+    private val hostContext: Context? = null,
 ) : GLSurfaceView.Renderer {
 
     private val batch = SimGlBatchRenderer(
@@ -2256,6 +2286,7 @@ class OrbitalIssOpenGlRenderer(
         maxLineVerts = 16000,
         maxPointVerts = 3600,
     )
+    private val sawBasisScratch = FloatArray(9)
     private val projMatrix = FloatArray(16)
     private val viewMatrix = FloatArray(16)
     private val vpMatrix = FloatArray(16)
@@ -2311,10 +2342,16 @@ class OrbitalIssOpenGlRenderer(
     }
 
     private val glSkyDome = com.senvia.workspace.grove.SenviaGlCelestialSkyDomeRenderer()
+    private val glRealTimeSky = com.senvia.workspace.render.SenviaRealTimeGlSkyRenderer()
+
+    init {
+        hostContext?.let { com.senvia.workspace.sky.SenviaSkyCatalog.preload(it) }
+    }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         batch.initGlPrograms()
         glSkyDome.initGl()
+        glRealTimeSky.initGl()
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -2343,7 +2380,7 @@ class OrbitalIssOpenGlRenderer(
         }
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         if (!batch.isReady()) return
-
+        var usedRealSky = false
         synchronized(engine.renderSyncLock) {
             setupCamera()
             val aspect = vpW.toFloat() / vpH.toFloat().coerceAtLeast(1f)
@@ -2362,6 +2399,36 @@ class OrbitalIssOpenGlRenderer(
             val sx = if (isShuttleFinal || isLunar) 0.55f else cos(sunLon)
             val sy = if (isShuttleFinal || isLunar) 0.38f else sin(sunLon) * 0.45f
             val sz = if (isShuttleFinal || isLunar) 0.74f else 0.55f
+
+            val skyAlpha = if (isShuttlePlasma) {
+                (1f - reentryU * 1.25f).coerceIn(0f, 0.85f)
+            } else {
+                0.96f
+            }
+            if (!isShuttleFinal && skyAlpha > 0.02f) {
+                val spaceSnap = com.senvia.workspace.sky.SenviaSkyEphemeris.orbitalSpaceSnapshot(
+                    System.currentTimeMillis(),
+                    sx,
+                    sy,
+                    sz,
+                )
+                val dens = hostContext?.resources?.displayMetrics?.density ?: 2.5f
+                usedRealSky = glRealTimeSky.draw(
+                    vpMatrix = vpMatrix,
+                    eyeX = camX,
+                    eyeY = camY,
+                    eyeZ = camZ,
+                    radiusM = 5400.0f,
+                    snap = spaceSnap,
+                    catalog = com.senvia.workspace.sky.SenviaSkyCatalog.peek(),
+                    overcast01 = 0f,
+                    clarity01 = skyAlpha,
+                    density = dens,
+                    fullSphereVacuum = true,
+                )
+                GLES20.glDisable(GLES20.GL_BLEND)
+                GLES20.glDepthMask(true)
+            }
 
             batch.beginFrame()
             batch.eyeX = camX; batch.eyeY = camY; batch.eyeZ = camZ
@@ -2383,7 +2450,7 @@ class OrbitalIssOpenGlRenderer(
 
             when {
                 isLunar -> {
-                    buildInertialStarfieldAndSun(sx, sy, sz)
+                    if (!usedRealSky) buildInertialStarfieldAndSun(sx, sy, sz)
                     buildLunarColonySurfaceScene3D()
                     if (engine.cameraMode == OrbitalCameraMode.EXTERNAL_CHASE) {
                         buildVisitingCrewCapsuleAndRcsPlumes3D()
@@ -2391,7 +2458,7 @@ class OrbitalIssOpenGlRenderer(
                 }
                 isShuttleFinal || isShuttlePlasma -> {
                     if (isShuttlePlasma) {
-                        buildInertialStarfieldAndSun(sx, sy, sz, starAlpha = (1f - reentryU * 1.25f).coerceIn(0f, 0.85f))
+                        if (!usedRealSky) buildInertialStarfieldAndSun(sx, sy, sz, starAlpha = (1f - reentryU * 1.25f).coerceIn(0f, 0.85f))
                         buildSphericalSevenContinentEarthGlobe(sx, sy, sz)
                     } else {
                         buildShuttleEarthRunwayScene3D()
@@ -2401,13 +2468,13 @@ class OrbitalIssOpenGlRenderer(
                     }
                 }
                 engine.simMode == SpaceSimMode.ASTEROID_PHOTON_RACE -> {
-                    buildInertialStarfieldAndSun(sx, sy, sz)
+                    if (!usedRealSky) buildInertialStarfieldAndSun(sx, sy, sz)
                     buildSphericalSevenContinentEarthGlobe(sx, sy, sz)
                     buildAsteroidPhotonRaceScene3D()
                     buildSpaceMultiplayerPeersGl()
                 }
                 else -> {
-                    buildInertialStarfieldAndSun(sx, sy, sz)
+                    if (!usedRealSky) buildInertialStarfieldAndSun(sx, sy, sz)
                     buildSphericalSevenContinentEarthGlobe(sx, sy, sz)
                     if (engine.cameraMode != OrbitalCameraMode.GLOBE_7_CONTINENTS) {
                         if (engine.isCapsuleDockingWithShuttle) {
@@ -2431,7 +2498,7 @@ class OrbitalIssOpenGlRenderer(
             }
         }
 
-        if (!isShuttleFinal) {
+        if (!isShuttleFinal && !usedRealSky) {
             val skyAlpha = if (isShuttlePlasma) {
                 (1f - reentryU * 1.25f).coerceIn(0f, 0.85f)
             } else {
@@ -2724,32 +2791,42 @@ class OrbitalIssOpenGlRenderer(
         batch.pushPoint(0f, -54.5f, 0f, 0xFFEF4444.toInt(), 5.8f)
         batch.pushPoint(0f, 54.5f, 0f, 0xFF22C55E.toInt(), 5.8f)
 
-        // 2. 8 Sun-Tracking Copper-Kapton Solar Array Wings (SAW) + Central Tension Masts
+        // 2. 8 Sun-Tracking Copper-Kapton Solar Array Wings (2-DOF Alpha-SARJ + Beta-BGA tracking live Sun vector)
+        com.senvia.workspace.render.computeSunTrackingSolarWingBasis(batch.sunDirX, batch.sunDirY, batch.sunDirZ, sawBasisScratch)
+        val mx = sawBasisScratch[0]; val my = sawBasisScratch[1]; val mz = sawBasisScratch[2]
+        val cx = sawBasisScratch[3]; val cy = sawBasisScratch[4]; val cz = sawBasisScratch[5]
         val sawY = floatArrayOf(-48f, -36f, 36f, 48f)
-        val sunTrackTilt = sin(engine.orbitPhaseRad) * 0.35f
-        val cTilt = cos(sunTrackTilt); val sTilt = sin(sunTrackTilt)
         for (yBase in sawY) {
             for (dir in intArrayOf(-1, 1)) {
-                val len = 32.0f * dir
-                val wHalf = 4.6f
+                val r0 = 1.6f * dir
+                val r1 = 32.0f * dir
+                val tipX = mx * r1; val tipY = yBase + my * r1; val tipZ = mz * r1
+                val baseX = mx * r0; val baseY = yBase + my * r0; val baseZ = mz * r0
                 val colGold = 0xFFD99B26.toInt()
                 val colDeep = 0xFF9A6812.toInt()
-                // Central deployment mast spar
-                batch.pushTaperedPrism(true, 0f, yBase, 0f, len, yBase, 0f, 0.34f, 0.24f, 4, 0xFFE2E8F0.toInt(), 0xFF94A3B8.toInt(), capEnds = true)
-                batch.pushQuad(
-                    true,
-                    -wHalf * cTilt, yBase - 2.6f, -wHalf * sTilt, colGold,
-                    wHalf * cTilt, yBase - 2.6f, wHalf * sTilt, colDeep,
-                    len + wHalf * cTilt, yBase - 2.6f, wHalf * sTilt, colGold,
-                    len - wHalf * cTilt, yBase - 2.6f, -wHalf * sTilt, colDeep,
-                )
-                batch.pushQuad(
-                    true,
-                    -wHalf * cTilt, yBase + 2.6f, -wHalf * sTilt, colDeep,
-                    wHalf * cTilt, yBase + 2.6f, wHalf * sTilt, colGold,
-                    len + wHalf * cTilt, yBase + 2.6f, wHalf * sTilt, colDeep,
-                    len - wHalf * cTilt, yBase + 2.6f, -wHalf * sTilt, colGold,
-                )
+                // Central deployment mast spar rotating with Alpha-SARJ around Y truss
+                batch.pushTaperedPrism(true, 0f, yBase, 0f, tipX, tipY, tipZ, 0.34f, 0.24f, 4, 0xFFE2E8F0.toInt(), 0xFF94A3B8.toInt(), capEnds = true)
+                // Twin blankets flanking mast along Beta-BGA chord C so face normal points directly at Sun
+                val innerGap = 0.55f
+                val outerW = 4.9f
+                for (side in floatArrayOf(-1f, 1f)) {
+                    val sIn = side * innerGap
+                    val sOut = side * outerW
+                    batch.pushQuad(
+                        true,
+                        baseX + cx * sIn, baseY + cy * sIn, baseZ + cz * sIn, colDeep,
+                        baseX + cx * sOut, baseY + cy * sOut, baseZ + cz * sOut, colGold,
+                        tipX + cx * sOut, tipY + cy * sOut, tipZ + cz * sOut, colGold,
+                        tipX + cx * sIn, tipY + cy * sIn, tipZ + cz * sIn, colDeep,
+                    )
+                    batch.pushQuad(
+                        true,
+                        baseX + cx * sOut, baseY + cy * sOut, baseZ + cz * sOut, colDeep,
+                        baseX + cx * sIn, baseY + cy * sIn, baseZ + cz * sIn, colGold,
+                        tipX + cx * sIn, tipY + cy * sIn, tipZ + cz * sIn, colDeep,
+                        tipX + cx * sOut, tipY + cy * sOut, tipZ + cz * sOut, colGold,
+                    )
+                }
             }
         }
 
@@ -2766,14 +2843,30 @@ class OrbitalIssOpenGlRenderer(
 
         // 4. Pressurized Habitation & Laboratory Modules (Rounded Capsules + Dome End-Caps)
         batch.pushRoundedCapsule3D(true, -24f, 0f, -0.5f, -4f, 0f, -0.5f, 2.15f, 2.15f, 16, 0xFFD6D3C9.toInt(), 0xFFB8B4A8.toInt())
-        // Zvezda twin solar wings
+        // Zvezda twin sun-tracking solar wings (gimballed around Y mast axis toward live Sun vector)
+        val zvLen = kotlin.math.hypot(batch.sunDirX, batch.sunDirZ).coerceAtLeast(1e-3f)
+        val zvCx = batch.sunDirZ / zvLen
+        val zvCz = -batch.sunDirX / zvLen
+        val zvHalfW = 3.5f
         for (zDir in intArrayOf(-1, 1)) {
+            val yInner = zDir * 2.2f
+            val yOuter = zDir * 14.5f
+            val midX = -17.5f
+            val midZ = -0.5f
+            batch.pushTaperedPrism(true, midX, yInner, midZ, midX, yOuter, midZ, 0.22f, 0.16f, 4, 0xFFCBD5E1.toInt(), 0xFF94A3B8.toInt(), capEnds = true)
             batch.pushQuad(
                 true,
-                -21f, 0f, -0.5f, 0xFF1E3A8A.toInt(),
-                -14f, 0f, -0.5f, 0xFF1E40AF.toInt(),
-                -14f, zDir * 14f, 0.8f, 0xFF1D4ED8.toInt(),
-                -21f, zDir * 14f, 0.8f, 0xFF1E3A8A.toInt(),
+                midX - zvCx * zvHalfW, yInner, midZ - zvCz * zvHalfW, 0xFF1E3A8A.toInt(),
+                midX + zvCx * zvHalfW, yInner, midZ + zvCz * zvHalfW, 0xFF2563EB.toInt(),
+                midX + zvCx * zvHalfW, yOuter, midZ + zvCz * zvHalfW, 0xFF1D4ED8.toInt(),
+                midX - zvCx * zvHalfW, yOuter, midZ - zvCz * zvHalfW, 0xFF1E3A8A.toInt(),
+            )
+            batch.pushQuad(
+                true,
+                midX + zvCx * zvHalfW, yInner, midZ + zvCz * zvHalfW, 0xFF1E3A8A.toInt(),
+                midX - zvCx * zvHalfW, yInner, midZ - zvCz * zvHalfW, 0xFF1E40AF.toInt(),
+                midX - zvCx * zvHalfW, yOuter, midZ - zvCz * zvHalfW, 0xFF1D4ED8.toInt(),
+                midX + zvCx * zvHalfW, yOuter, midZ + zvCz * zvHalfW, 0xFF1E3A8A.toInt(),
             )
         }
         batch.pushRoundedCapsule3D(true, -4f, 0f, 0.2f, 14f, 0f, 0.8f, 2.25f, 2.25f, 16, 0xFFE2E8F0.toInt(), 0xFFCBD5E1.toInt())
@@ -3243,8 +3336,36 @@ class OrbitalIssOpenGlRenderer(
         }
         batch.pushTaperedPrism(true, 52f, -26f, 2.8f, 56f, 0f, 2.8f, 2.1f, 2.1f, 10, 0xFFF8FAFC.toInt(), 0xFFCBD5E1.toInt(), capEnds = true)
         batch.pushTaperedPrism(true, 33f, -49f, 2.6f, 43f, -38f, 2.6f, 1.9f, 1.9f, 10, 0xFFF8FAFC.toInt(), 0xFFCBD5E1.toInt(), capEnds = true)
+        // Gimballed sun-tracking Lunar Colony photovoltaic farm (clamped safely above regolith z=0)
+        val lsx = batch.sunDirX
+        val lsy = batch.sunDirY
+        val lsz = batch.sunDirZ.coerceAtLeast(0.28f)
+        val lsNorm = kotlin.math.sqrt(lsx * lsx + lsy * lsy + lsz * lsz).coerceAtLeast(1e-3f)
+        val snX = lsx / lsNorm; val snY = lsy / lsNorm; val snZ = lsz / lsNorm
+        val lhLen = kotlin.math.hypot(snX, snY).coerceAtLeast(1e-3f)
+        val axX = -snY / lhLen; val axY = snX / lhLen
+        val chX = snZ * axY; val chY = -snZ * axX; val chZ = snX * axY - snY * axX
+        val pvW = 4.6f; val pvL = 10.2f
+        val pzBase = 5.4f
         for (si in 0 until 3) {
-            pushAlignedBox(true, -38f - si * 14f, 38f, 4.8f, 4.5f, 11.5f, 0.35f, 0xFF2563EB.toInt(), 0xFF1D4ED8.toInt(), 0xFF0F172A.toInt())
+            val px = -38f - si * 14f; val py = 38f
+            batch.pushTaperedPrism(true, px, py, 0f, px, py, pzBase, 0.62f, 0.42f, 8, 0xFF94A3B8.toInt(), 0xFFCBD5E1.toInt(), capEnds = true)
+            val ux = axX * pvW; val uy = axY * pvW
+            val vx = chX * pvL; val vy = chY * pvL; val vz = chZ * pvL
+            batch.pushQuad(
+                true,
+                px - ux - vx, py - uy - vy, (pzBase - vz).coerceAtLeast(0.9f), 0xFF1E3A8A.toInt(),
+                px + ux - vx, py + uy - vy, (pzBase - vz).coerceAtLeast(0.9f), 0xFF2563EB.toInt(),
+                px + ux + vx, py + uy + vy, (pzBase + vz).coerceAtLeast(0.9f), 0xFF1D4ED8.toInt(),
+                px - ux + vx, py - uy + vy, (pzBase + vz).coerceAtLeast(0.9f), 0xFF1E40AF.toInt(),
+            )
+            batch.pushQuad(
+                true,
+                px + ux - vx, py + uy - vy, (pzBase - vz).coerceAtLeast(0.9f), 0xFF0F172A.toInt(),
+                px - ux - vx, py - uy - vy, (pzBase - vz).coerceAtLeast(0.9f), 0xFF1E293B.toInt(),
+                px - ux + vx, py - uy + vy, (pzBase + vz).coerceAtLeast(0.9f), 0xFF0F172A.toInt(),
+                px + ux + vx, py + uy + vy, (pzBase + vz).coerceAtLeast(0.9f), 0xFF1E293B.toInt(),
+            )
         }
         batch.pushTaperedPrism(true, 44f, 38f, 0f, 44f, 38f, 20f, 0.9f, 0.65f, 8, 0xFFF4C95D.toInt(), 0xFFD97706.toInt(), capEnds = true)
         batch.pushRing3D(true, 44f, 38f, 21f, 1f, 0.2f, 0.4f, 4.8f, 0.9f, 16, 0xFFF8FAFC.toInt())

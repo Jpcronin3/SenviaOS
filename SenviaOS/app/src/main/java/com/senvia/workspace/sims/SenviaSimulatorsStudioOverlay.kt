@@ -526,6 +526,12 @@ object SenviaSimulatorsStudioOverlay {
 
     fun open(activity: Activity, initialTab: String = activeTabState) {
         if (!SenviaSafeUi.isActivityAlive(activity)) return
+        // Dismiss any active soft keyboard / EditText focus left behind by underlying activities (e.g., Apps filter)
+        activity.currentFocus?.let { focused ->
+            val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+            imm?.hideSoftInputFromWindow(focused.windowToken, 0)
+            focused.clearFocus()
+        }
         // Close OBD overlay cleanly if open so full-screen overlays never stack on top of each other
         SenviaObdDashboardOverlay.closeOverlayIfOpen(activity)
 

@@ -150,7 +150,7 @@ object SenviaMultiplayerNetEngine {
                         connectTimeout = 3500
                         readTimeout = 3500
                         requestMethod = "GET"
-                        setRequestProperty("User-Agent", "SenviaOS-Net/1.8.0")
+                        setRequestProperty("User-Agent", "SenviaOS-Net/1.8.1")
                     }
                     try {
                         if (conn.responseCode in 200..299) {

@@ -1943,13 +1943,13 @@ class GroveCollisionAndEffectsEngine {
             }
         }
 
-        // 6) Stop tap-to-walk target cleanly when blocked against a solid wall instead of pushing endlessly
+        // 6) Stop tap-to-walk target cleanly only when genuinely wedged against a solid wall (allow smooth tangential slides)
         if (stewardHitAnyWall && steward.hasTapTarget) {
             val hSpd = hypot(steward.vx, steward.vz)
             val distT = hypot(steward.targetX - steward.x, steward.targetZ - steward.z)
-            if (hSpd < 0.18f || distT < 1.4f) {
+            if (hSpd < 0.11f || distT < 1.1f) {
                 tapWallBlockedSec += dt
-                if (tapWallBlockedSec >= 0.26f) {
+                if (tapWallBlockedSec >= 0.68f) {
                     steward.hasTapTarget = false
                     steward.vx = 0f
                     steward.vz = 0f

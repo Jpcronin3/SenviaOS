@@ -29,7 +29,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * SenviaOS v1.8.0 Phase 0 Provider Discovery, LAN/Web LLM Offloading & Trust Boundary.
+ * SenviaOS v1.8.1 Phase 0 Provider Discovery, LAN/Web LLM Offloading & Trust Boundary.
  *
  * Routing Modes:
  *   - `AUTO_PREFER_OFFLOAD`: uses live LAN server or consented Web Cloud API first, then Local GGUF.

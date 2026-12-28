@@ -2296,9 +2296,16 @@ class OrbitalIssCanvasView(
     private val earthPath = Path()
     private val contPath = Path()
     private val rockPath = Path()
+    private val spaceSkyRenderer = com.senvia.workspace.sky.SenviaSkyCanvasRenderer()
+    private val spaceSkyCam = com.senvia.workspace.sky.SkyCameraBasis()
+    private val spaceSkyParams = com.senvia.workspace.sky.SkyDrawParams()
 
     private val p0 = FloatArray(4)
     private val p1 = FloatArray(4)
+    private val sawBasis9 = FloatArray(9)
+    private var liveSunDirX = 0.7f
+    private var liveSunDirY = 0.3f
+    private var liveSunDirZ = 0.6f
     private val boxVerts = Array(8) { FloatArray(4) }
     private val hudRect = RectF()
     private val leftPadRect = RectF()
@@ -2872,73 +2879,107 @@ class OrbitalIssCanvasView(
         if (alphaMul <= 0.02f) return
         val isRace = engine.simMode == SpaceSimMode.ASTEROID_PHOTON_RACE
         val camYawRad: Float = atan2(cFy, cFx)
+        val sunAz = engine.orbitPhaseRad + 0.6f
+        val sunZ = sin(engine.sunElevationOnOrbitDeg * (PI.toFloat() / 180f))
+        val sunXY = cos(engine.sunElevationOnOrbitDeg * (PI.toFloat() / 180f))
+        val sunX = cos(sunAz) * sunXY
+        val sunY = sin(sunAz) * sunXY
+        liveSunDirX = sunX
+        liveSunDirY = sunY
+        liveSunDirZ = sunZ
 
-        // 1A. Composite Milky Way & Deep-Space Nebula Graphic Backdrop (replaces per-frame nebula & faint star loops!)
-        SenviaCelestialBackdropCompositor.drawCompositeMilkyWayBackdrop(
-            canvas = canvas,
-            w = w,
-            topY = 0f,
-            bottomY = h,
-            viewAzRad = camYawRad,
-            alpha01 = 0.94f * alphaMul,
-        )
-        SenviaCelestialBackdropCompositor.drawVisiblePlanetsOverlay(
-            canvas = canvas,
-            w = w,
-            maxSkyY = h * 0.90f,
-            viewAzRad = camYawRad,
-            starVis01 = 0.92f * alphaMul,
-            simTimeSec = engine.simTimeSec,
-            d = d,
-            fillPaint = fillPaint,
-            linePaint = linePaint,
-            cleanViewMode = false,
-        )
+        val cat = com.senvia.workspace.sky.SenviaSkyCatalog.peek()
+            ?: run { com.senvia.workspace.sky.SenviaSkyCatalog.preload(context); null }
+        val usedRealSky = if (cat != null) {
+            val spaceSnap = com.senvia.workspace.sky.SenviaSkyEphemeris.orbitalSpaceSnapshot(
+                System.currentTimeMillis(),
+                sunX,
+                sunY,
+                sunZ,
+            )
+            val focal = min(w, h) * 0.86f
+            spaceSkyCam.set(cFx, cFy, cFz, cRx, cRy, cRz, cUx, cUy, cUz, focal, w * 0.5f, h * 0.5f)
+            spaceSkyParams.fullSphereVacuum = true
+            spaceSkyParams.clarity01 = alphaMul
+            spaceSkyParams.overcast01 = 0f
+            spaceSkyParams.showConstellations = false
+            spaceSkyParams.showLabels = !engine.cleanHudMode
+            spaceSkyParams.cleanView = engine.cleanHudMode
+            spaceSkyParams.simTimeSec = engine.simTimeSec
+            spaceSkyParams.density = d
+            spaceSkyRenderer.draw(canvas, w, h, spaceSkyCam, spaceSnap, cat, spaceSkyParams)
+            true
+        } else {
+            false
+        }
 
-        // 1B. 72 Bright Foreground Navigational Stars (with photon warp trails in Asteroid Race!)
-        for (i in 0 until 72) {
-            val h1 = (i * 73856093) xor 0x5A17C3
-            val az = ((h1 and 0xFFFF) / 65535.0f) * 2.0f * PI.toFloat()
-            val el = ((((h1 ushr 16) and 0x7FFF) / 32767.0f) - 0.38f) * 1.72f
-            val sx = camX + cos(el) * cos(az) * 4000f
-            val sy = camY + cos(el) * sin(az) * 4000f
-            val sz = camZ + sin(el) * 4000f
-            proj(sx, sy, sz, w, h, p0)
-            if (p0[3] > 10f && p0[0] in 0f..w && p0[1] in 0f..h) {
-                val tw = 0.86f + 0.14f * sin(engine.simTimeSec * 3.1f + i * 0.85f)
-                val bright = ((208 + (i * 37) % 47) * tw * alphaMul).toInt().coerceIn(0, 255)
-                if (bright < 6) continue
-                fillPaint.color = when (i % 6) {
-                    0 -> Color.argb(bright, 198, 226, 255)
-                    2 -> Color.argb(bright, 255, 240, 204)
-                    4 -> Color.argb(bright, 255, 212, 178)
-                    else -> Color.argb(bright, 245, 250, 255)
-                }
-                val rad = (1.35f + (i % 3) * 0.65f) * d
-                if (isRace && engine.raceSpeedMps > 135f) {
-                    linePaint.color = fillPaint.color
-                    linePaint.strokeWidth = rad * 1.2f
-                    val dxS = (p0[0] - w * 0.5f) * 0.035f
-                    val dyS = (p0[1] - h * 0.5f) * 0.035f
-                    canvas.drawLine(p0[0], p0[1], p0[0] + dxS, p0[1] + dyS, linePaint)
-                } else {
-                    canvas.drawCircle(p0[0], p0[1], rad, fillPaint)
-                    if ((i % 6) == 0) {
-                        val spk = (5.8f + (i % 3) * 1.9f) * d
-                        linePaint.color = Color.argb((bright * 0.85f).toInt().coerceIn(120, 255), 240, 249, 255)
-                        linePaint.strokeWidth = 1.05f * d
-                        canvas.drawLine(p0[0] - spk, p0[1], p0[0] + spk, p0[1], linePaint)
-                        canvas.drawLine(p0[0], p0[1] - spk, p0[0], p0[1] + spk, linePaint)
+        if (!usedRealSky) {
+            // Fallback composite Milky Way & planets only while the J2000 catalog finishes loading
+            SenviaCelestialBackdropCompositor.drawCompositeMilkyWayBackdrop(
+                canvas = canvas,
+                w = w,
+                topY = 0f,
+                bottomY = h,
+                viewAzRad = camYawRad,
+                alpha01 = 0.94f * alphaMul,
+            )
+            SenviaCelestialBackdropCompositor.drawVisiblePlanetsOverlay(
+                canvas = canvas,
+                w = w,
+                maxSkyY = h * 0.90f,
+                viewAzRad = camYawRad,
+                starVis01 = 0.92f * alphaMul,
+                simTimeSec = engine.simTimeSec,
+                d = d,
+                fillPaint = fillPaint,
+                linePaint = linePaint,
+                cleanViewMode = false,
+            )
+        }
+
+        // 1B. Fallback navigational stars (or photon warp trails during high-speed Asteroid Race!)
+        if (!usedRealSky || (isRace && engine.raceSpeedMps > 135f)) {
+            for (i in 0 until 72) {
+                val h1 = (i * 73856093) xor 0x5A17C3
+                val az = ((h1 and 0xFFFF) / 65535.0f) * 2.0f * PI.toFloat()
+                val el = ((((h1 ushr 16) and 0x7FFF) / 32767.0f) - 0.38f) * 1.72f
+                val sx = camX + cos(el) * cos(az) * 4000f
+                val sy = camY + cos(el) * sin(az) * 4000f
+                val sz = camZ + sin(el) * 4000f
+                proj(sx, sy, sz, w, h, p0)
+                if (p0[3] > 10f && p0[0] in 0f..w && p0[1] in 0f..h) {
+                    val tw = 0.86f + 0.14f * sin(engine.simTimeSec * 3.1f + i * 0.85f)
+                    val bright = ((208 + (i * 37) % 47) * tw * alphaMul).toInt().coerceIn(0, 255)
+                    if (bright < 6) continue
+                    fillPaint.color = when (i % 6) {
+                        0 -> Color.argb(bright, 198, 226, 255)
+                        2 -> Color.argb(bright, 255, 240, 204)
+                        4 -> Color.argb(bright, 255, 212, 178)
+                        else -> Color.argb(bright, 245, 250, 255)
+                    }
+                    val rad = (1.35f + (i % 3) * 0.65f) * d
+                    if (isRace && engine.raceSpeedMps > 135f) {
+                        linePaint.color = fillPaint.color
+                        linePaint.strokeWidth = rad * 1.2f
+                        val dxS = (p0[0] - w * 0.5f) * 0.035f
+                        val dyS = (p0[1] - h * 0.5f) * 0.035f
+                        canvas.drawLine(p0[0], p0[1], p0[0] + dxS, p0[1] + dyS, linePaint)
+                    } else {
+                        canvas.drawCircle(p0[0], p0[1], rad, fillPaint)
+                        if ((i % 6) == 0) {
+                            val spk = (5.8f + (i % 3) * 1.9f) * d
+                            linePaint.color = Color.argb((bright * 0.85f).toInt().coerceIn(120, 255), 240, 249, 255)
+                            linePaint.strokeWidth = 1.05f * d
+                            canvas.drawLine(p0[0] - spk, p0[1], p0[0] + spk, p0[1], linePaint)
+                            canvas.drawLine(p0[0], p0[1] - spk, p0[0], p0[1] + spk, linePaint)
+                        }
                     }
                 }
             }
         }
 
         // 1C. Orbital Sun Corona, Anamorphic Flare & Ghost Halo Ring
-        val sunAz = engine.orbitPhaseRad + 0.6f
-        val sunZ = sin(engine.sunElevationOnOrbitDeg * (PI.toFloat() / 180f))
-        val sunXY = cos(engine.sunElevationOnOrbitDeg * (PI.toFloat() / 180f))
-        proj(camX + cos(sunAz) * sunXY * 5000f, camY + sin(sunAz) * sunXY * 5000f, camZ + sunZ * 5000f, w, h, p0)
+        proj(camX + sunX * 5000f, camY + sunY * 5000f, camZ + sunZ * 5000f, w, h, p0)
         if (p0[3] > 50f && p0[0] in -120f..(w + 120f) && p0[1] in -120f..(h + 120f) && !engine.inOrbitalNight) {
             val glowR = 58f * d
             fillPaint.shader = RadialGradient(
@@ -2967,11 +3008,13 @@ class OrbitalIssCanvasView(
             canvas.drawCircle(p0[0], p0[1], 32f * d, linePaint)
         }
 
-        proj(camX - cos(sunAz) * 4500f, camY - sin(sunAz) * 4200f, camZ + 1700f, w, h, p1)
-        if (p1[3] > 50f && p1[0] in -60f..(w + 60f) && p1[1] in -60f..(h + 60f)) {
-            GroveCelestialNightSkyAndLunarPhases.drawSynodicMoonDiskWithPhase(
-                canvas, p1[0], p1[1], 13f * d, 0.34f, 0.94f, -0.32f, fillPaint, linePaint,
-            )
+        if (!usedRealSky) {
+            proj(camX - cos(sunAz) * 4500f, camY - sin(sunAz) * 4200f, camZ + 1700f, w, h, p1)
+            if (p1[3] > 50f && p1[0] in -60f..(w + 60f) && p1[1] in -60f..(h + 60f)) {
+                GroveCelestialNightSkyAndLunarPhases.drawSynodicMoonDiskWithPhase(
+                    canvas, p1[0], p1[1], 13f * d, 0.34f, 0.94f, -0.32f, fillPaint, linePaint,
+                )
+            }
         }
     }
 
@@ -3539,14 +3582,38 @@ class OrbitalIssCanvasView(
             pushOrientedBox(-7.8f, ry, 2.2f, 5.6f, 1.45f, 0.18f, 0xFFEFF6FF.toInt(), sunScale * 1.1f, w, h)
         }
 
+        // 8 Sun-Tracking Solar Array Wings (2-DOF Alpha-SARJ + Beta-BGA tracking live Sun vector)
+        com.senvia.workspace.render.computeSunTrackingSolarWingBasis(liveSunDirX, liveSunDirY, liveSunDirZ, sawBasis9)
+        val smx = sawBasis9[0]; val smy = sawBasis9[1]; val smz = sawBasis9[2]
+        val scx = sawBasis9[3]; val scy = sawBasis9[4]; val scz = sawBasis9[5]
         val sawYPositions = floatArrayOf(-48.5f, -36.5f, 36.5f, 48.5f)
-        val sawTilt = sin(engine.orbitPhaseRad) * 0.45f
+        val sawLitCol = if (engine.inOrbitalNight) 0xFF4B3719.toInt() else 0xFFD9962B.toInt()
+        val sawInnerCol = if (engine.inOrbitalNight) 0xFF3A2A12.toInt() else 0xFFA66F1A.toInt()
         for (sy in sawYPositions) {
-            for (dirZ in floatArrayOf(1f, -1f)) {
-                val zCenter = 2.4f + dirZ * 19.5f
-                val xSkew = dirZ * sin(sawTilt) * 3.5f
-                pushPiCylinder(0f, sy, zCenter, 16.5f, 0.26f, axis = 2, baseArgb = 0xFFCBD5E1.toInt(), shadeMul = sunScale, w = w, h = h, segs = 6)
-                pushOrientedBox(xSkew, sy, zCenter, 3.2f, 2.6f, 16.5f, 0xFFC98A2C.toInt(), sunScale * 1.18f, w, h)
+            for (dir in floatArrayOf(1f, -1f)) {
+                val r0 = 1.6f * dir
+                val r1 = 33.0f * dir
+                val bx = smx * r0; val by = sy + smy * r0; val bz = 2.4f + smz * r0
+                val tx = smx * r1; val ty = sy + smy * r1; val tz = 2.4f + smz * r1
+                for (side in floatArrayOf(-1f, 1f)) {
+                    val sIn = side * 0.55f
+                    val sOut = side * 4.4f
+                    val col = if (side > 0f) sawLitCol else sawInnerCol
+                    pushWorldQuad(
+                        bx + scx * sIn, by + scy * sIn, bz + scz * sIn,
+                        bx + scx * sOut, by + scy * sOut, bz + scz * sOut,
+                        tx + scx * sOut, ty + scy * sOut, tz + scz * sOut,
+                        tx + scx * sIn, ty + scy * sIn, tz + scz * sIn,
+                        col, w, h,
+                    )
+                }
+                proj(0f, sy, 2.4f, w, h, p0)
+                proj(tx, ty, tz, w, h, p1)
+                if (p0[3] > 0.6f && p1[3] > 0.6f) {
+                    linePaint.strokeWidth = 1.4f * d
+                    linePaint.color = 0xFFCBD5E1.toInt()
+                    canvas.drawLine(p0[0], p0[1], p1[0], p1[1], linePaint)
+                }
             }
         }
 
@@ -4188,9 +4255,26 @@ class OrbitalIssCanvasView(
         // Pressurized connecting airlock tubes between domes
         pushPiCylinder(52f, -13f, 2.8f, 14f, 2.2f, axis = 1, baseArgb = 0xFFF8FAFC.toInt(), shadeMul = 0.95f, w = w, h = h, segs = 10)
         pushPiCylinder(37f, -44f, 2.6f, 11f, 2.0f, axis = 0, baseArgb = 0xFFF8FAFC.toInt(), shadeMul = 0.95f, w = w, h = h, segs = 10)
-        // Colony Solar Wing Array + Deep-Space Comms Mast
+        // Sun-Tracking Colony Solar Wing Array + Deep-Space Comms Mast
+        val lsx = liveSunDirX; val lsy = liveSunDirY; val lsz = liveSunDirZ.coerceAtLeast(0.28f)
+        val lsNorm = kotlin.math.sqrt(lsx * lsx + lsy * lsy + lsz * lsz).coerceAtLeast(1e-3f)
+        val snX = lsx / lsNorm; val snY = lsy / lsNorm; val snZ = lsz / lsNorm
+        val lhLen = kotlin.math.hypot(snX, snY).coerceAtLeast(1e-3f)
+        val axX = -snY / lhLen; val axY = snX / lhLen
+        val chX = snZ * axY; val chY = -snZ * axX; val chZ = snX * axY - snY * axX
+        val pvW = 4.6f; val pvL = 10.2f; val pzBase = 5.4f
         for (si in 0 until 3) {
-            pushOrientedBox(-38f - si * 14f, 38f, 4.8f, 4.5f, 11.5f, 0.35f, 0xFF1D4ED8.toInt(), 1.15f, w, h)
+            val px = -38f - si * 14f; val py = 38f
+            pushPiCylinder(px, py, 2.7f, 2.7f, 0.55f, axis = 2, baseArgb = 0xFF94A3B8.toInt(), shadeMul = 1.0f, w = w, h = h, segs = 6)
+            val ux = axX * pvW; val uy = axY * pvW
+            val vx = chX * pvL; val vy = chY * pvL; val vz = chZ * pvL
+            pushWorldQuad(
+                px - ux - vx, py - uy - vy, (pzBase - vz).coerceAtLeast(0.9f),
+                px + ux - vx, py + uy - vy, (pzBase - vz).coerceAtLeast(0.9f),
+                px + ux + vx, py + uy + vy, (pzBase + vz).coerceAtLeast(0.9f),
+                px - ux + vx, py - uy + vy, (pzBase + vz).coerceAtLeast(0.9f),
+                0xFF1D4ED8.toInt(), w, h,
+            )
         }
         pushPiCylinder(44f, 38f, 10f, 10f, 0.9f, axis = 2, baseArgb = 0xFFF4C95D.toInt(), shadeMul = 1.1f, w = w, h = h, segs = 8)
         pushPiCylinder(44f, 38f, 21f, 1.5f, 5.2f, axis = 0, baseArgb = 0xFFF8FAFC.toInt(), shadeMul = 1.15f, w = w, h = h, segs = 10)

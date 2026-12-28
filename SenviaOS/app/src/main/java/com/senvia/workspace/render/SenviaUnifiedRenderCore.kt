@@ -199,11 +199,12 @@ class SenviaRealTimeGlSkyRenderer {
             precision mediump float;
             uniform sampler2D uMwTex;
             uniform float uGain;
+            uniform float uFullSphere;
             varying vec2 vUv;
             varying float vWorldY;
             varying vec3 vDirJ2000;
             void main() {
-                if (vWorldY < -0.01) discard;
+                if (uFullSphere < 0.5 && vWorldY < -0.01) discard;
                 vec3 col = texture2D(uMwTex, vUv).rgb;
                 vec3 eDir = normalize(vDirJ2000);
                 float lmcDot = dot(eDir, vec3(0.05477, 0.34159, -0.93825));
@@ -216,7 +217,7 @@ class SenviaRealTimeGlSkyRenderer {
                     float wSmc = exp(-2.0 * (1.0 - smcDot) / 0.0023) * 0.22;
                     col += vec3(0.78, 0.86, 1.10) * wSmc;
                 }
-                float ext = smoothstep(-0.01, 0.25, vWorldY);
+                float ext = (uFullSphere >= 0.5) ? 1.0 : smoothstep(-0.01, 0.25, vWorldY);
                 float lum = clamp(col.r * 0.30 + col.g * 0.55 + col.b * 0.15, 0.0, 1.0);
                 float alpha = clamp(pow(lum, 0.92) * uGain * ext, 0.0, 0.82);
                 if (alpha < 0.004) discard;
@@ -232,6 +233,7 @@ class SenviaRealTimeGlSkyRenderer {
             uniform float uRadius;
             uniform float uLimitMag;
             uniform float uDensity;
+            uniform float uFullSphere;
             attribute vec3 aDirJ2000;
             attribute float aMag;
             attribute vec3 aColor;
@@ -246,18 +248,22 @@ class SenviaRealTimeGlSkyRenderer {
                     return;
                 }
                 vec3 wDir = normalize(uWorldFromJ2000 * aDirJ2000);
-                if (wDir.y < -0.025) {
+                if (uFullSphere < 0.5 && wDir.y < -0.025) {
                     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
                     gl_PointSize = 0.0;
                     vColor = aColor;
                     vAlpha = 0.0;
                     return;
                 }
-                float sinAlt = max(0.02, wDir.y);
-                float airmass = min(12.0, 1.0 / (sinAlt + 0.0286 * (1.0 - sinAlt)));
-                float mEff = aMag + 0.25 * (airmass - 1.0);
+                float mEff = aMag;
+                float hFade = 1.0;
+                if (uFullSphere < 0.5) {
+                    float sinAlt = max(0.02, wDir.y);
+                    float airmass = min(12.0, 1.0 / (sinAlt + 0.0286 * (1.0 - sinAlt)));
+                    mEff = aMag + 0.25 * (airmass - 1.0);
+                    hFade = clamp((wDir.y + 0.02) / 0.10, 0.0, 1.0);
+                }
                 float brightness = clamp((uLimitMag + 0.45 - mEff) / 4.2, 0.0, 1.35);
-                float hFade = clamp((wDir.y + 0.02) / 0.10, 0.0, 1.0);
                 gl_Position = uVP * vec4(uEyePos + wDir * uRadius, 1.0);
                 gl_PointSize = clamp((1.15 + max(0.0, 3.6 - mEff) * 0.92) * max(1.0, uDensity * 0.62), 1.2, 12.0);
                 vColor = aColor;
@@ -439,6 +445,7 @@ class SenviaRealTimeGlSkyRenderer {
         overcast01: Float,
         clarity01: Float,
         density: Float,
+        fullSphereVacuum: Boolean = false,
     ): Boolean {
         if (!ready || catalog == null || catalog.starCount == 0) return false
         ensureCatalogUploaded(catalog)
@@ -454,9 +461,10 @@ class SenviaRealTimeGlSkyRenderer {
         val moonIll = snap.moonPhase.illuminated
         val ov = overcast01.toDouble().coerceIn(0.0, 1.0)
         val cl = clarity01.coerceIn(0f, 1f)
-        val starVis = (SenviaSkyEphemeris.starVisibility(sunAlt).toFloat() * cl * (1f - 0.92f * overcast01)).coerceIn(0f, 1f)
-        val mwVis = (SenviaSkyEphemeris.milkyWayVisibility(sunAlt, moonAlt, moonIll, ov).toFloat() * cl).coerceIn(0f, 1f)
-        val limitMag = SenviaSkyEphemeris.limitingMagnitude(sunAlt, moonAlt, moonIll, ov).toFloat() - 1.2f * (1f - cl)
+        val fullF = if (fullSphereVacuum) 1f else 0f
+        val starVis = if (fullSphereVacuum) cl else (SenviaSkyEphemeris.starVisibility(sunAlt).toFloat() * cl * (1f - 0.92f * overcast01)).coerceIn(0f, 1f)
+        val mwVis = if (fullSphereVacuum) (0.88f * cl).coerceIn(0f, 1f) else (SenviaSkyEphemeris.milkyWayVisibility(sunAlt, moonAlt, moonIll, ov).toFloat() * cl).coerceIn(0f, 1f)
+        val limitMag = if (fullSphereVacuum) (6.2f - 1.5f * (1f - cl)) else (SenviaSkyEphemeris.limitingMagnitude(sunAlt, moonAlt, moonIll, ov).toFloat() - 1.2f * (1f - cl))
 
         GLES20.glEnable(GLES20.GL_BLEND)
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA)
@@ -472,6 +480,7 @@ class SenviaRealTimeGlSkyRenderer {
             GLES20.glUniform3f(GLES20.glGetUniformLocation(mwProg, "uEyePos"), eyeX, eyeY, eyeZ)
             GLES20.glUniform1f(GLES20.glGetUniformLocation(mwProg, "uRadius"), radiusM)
             GLES20.glUniform1f(GLES20.glGetUniformLocation(mwProg, "uGain"), 2.35f * mwVis)
+            GLES20.glUniform1f(GLES20.glGetUniformLocation(mwProg, "uFullSphere"), fullF)
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, mwTexId)
             GLES20.glUniform1i(GLES20.glGetUniformLocation(mwProg, "uMwTex"), 0)
@@ -501,6 +510,7 @@ class SenviaRealTimeGlSkyRenderer {
             GLES20.glUniform1f(GLES20.glGetUniformLocation(starProg, "uRadius"), radiusM - 1f)
             GLES20.glUniform1f(GLES20.glGetUniformLocation(starProg, "uLimitMag"), limitMag)
             GLES20.glUniform1f(GLES20.glGetUniformLocation(starProg, "uDensity"), density)
+            GLES20.glUniform1f(GLES20.glGetUniformLocation(starProg, "uFullSphere"), fullF)
             GLES20.glUniform1f(GLES20.glGetUniformLocation(starProg, "uVis"), starVis)
 
             val aDir = GLES20.glGetAttribLocation(starProg, "aDirJ2000")
@@ -526,23 +536,23 @@ class SenviaRealTimeGlSkyRenderer {
         var dc = 0
         if (starVis > 0.01f) {
             for ((pl, b) in snap.planets) {
-                if (b.magnitude > 5.2f || b.worldY < 0.01f || dc >= 12) continue
-                val hFade = (b.worldY / 0.12f).coerceIn(0f, 1f)
+                if (b.magnitude > 5.2f || (!fullSphereVacuum && b.worldY < 0.01f) || dc >= 12) continue
+                val hFade = if (fullSphereVacuum) 1f else (b.worldY / 0.12f).coerceIn(0f, 1f)
                 val sz = (4.0f + (2.2f - b.magnitude).coerceIn(-1.5f, 6.5f) * 1.4f) * max(1f, density * 0.65f)
                 dc = putDisc(dc, b.worldX, b.worldY, b.worldZ, sz, Color.red(pl.rgb) / 255f, Color.green(pl.rgb) / 255f, Color.blue(pl.rgb) / 255f, (starVis * hFade).coerceIn(0f, 1f))
             }
         }
         val mo = snap.moon
-        if (mo.altDeg >= -1.5f && dc < 14) {
-            val mFade = ((mo.worldY + 0.02f) / 0.10f).coerceIn(0f, 1f) * (1f - 0.78f * overcast01)
+        if ((fullSphereVacuum || mo.altDeg >= -1.5f) && dc < 14) {
+            val mFade = if (fullSphereVacuum) cl else ((mo.worldY + 0.02f) / 0.10f).coerceIn(0f, 1f) * (1f - 0.78f * overcast01)
             val mSz = (22f + 16f * moonIll.toFloat()) * max(1f, density * 0.55f)
             dc = putDisc(dc, mo.worldX, mo.worldY, mo.worldZ, mSz * 1.85f, 0.78f, 0.84f, 0.98f, 0.28f * mFade * (0.25f + 0.75f * moonIll.toFloat()))
             dc = putDisc(dc, mo.worldX, mo.worldY, mo.worldZ, mSz * 0.78f, 0.93f, 0.92f, 0.88f, 0.95f * mFade)
         }
         val su = snap.sun
-        if (su.altDeg >= -1.2f && dc < 14) {
-            val warm = (1f - (su.altDeg / 14f).coerceIn(0f, 1f))
-            val sFade = ((su.altDeg + 1.2f) / 2.0f).coerceIn(0f, 1f) * (1f - 0.75f * overcast01).coerceIn(0.10f, 1f)
+        if ((fullSphereVacuum || su.altDeg >= -1.2f) && dc < 14) {
+            val warm = if (fullSphereVacuum) 0f else (1f - (su.altDeg / 14f).coerceIn(0f, 1f))
+            val sFade = if (fullSphereVacuum) cl else ((su.altDeg + 1.2f) / 2.0f).coerceIn(0f, 1f) * (1f - 0.75f * overcast01).coerceIn(0.10f, 1f)
             val sSz = 38f * max(1f, density * 0.55f)
             dc = putDisc(dc, su.worldX, su.worldY, su.worldZ, sSz * 2.1f, 1f, 0.95f - 0.36f * warm, 0.78f - 0.50f * warm, 0.42f * sFade)
             dc = putDisc(dc, su.worldX, su.worldY, su.worldZ, sSz * 0.85f, 1f, 0.99f - 0.24f * warm, 0.92f - 0.45f * warm, 0.98f * sFade)
@@ -617,3 +627,50 @@ class SenviaRealTimeGlSkyRenderer {
         return prog
     }
 }
+
+/**
+ * Computes an orthonormal 2-DOF ISS-style solar-tracking wing basis from the live 3D Sun direction:
+ *   - Truss spine axis `T = (0, 1, 0)` (Integrated Truss runs along world Y in both GL & SW space scenes).
+ *   - Alpha-SARJ mast axis `M = normalize(T x S)` in the X-Z plane (`my = 0`).
+ *   - Beta-BGA blanket chord `C = normalize(S x M)`, so `M x C = S` (panel normal faces the Sun).
+ * Writes `M` into `out9[0..2]`, `C` into `out9[3..5]`, and normalized `S` into `out9[6..8]`.
+ */
+fun computeSunTrackingSolarWingBasis(sunX: Float, sunY: Float, sunZ: Float, out9: FloatArray) {
+    if (out9.size < 9) return
+    val sLen = kotlin.math.sqrt(sunX * sunX + sunY * sunY + sunZ * sunZ)
+    val sx: Float
+    val sy: Float
+    val sz: Float
+    if (sLen > 1e-4f) {
+        sx = sunX / sLen; sy = sunY / sLen; sz = sunZ / sLen
+    } else {
+        sx = 0.58f; sy = 0.42f; sz = 0.697f
+    }
+    // Alpha-SARJ rotates mast around Y truss axis so M = normalize(T x S) = normalize((sz, 0, -sx))
+    val mLen = kotlin.math.hypot(sz, sx)
+    val mx: Float
+    val my = 0f
+    val mz: Float
+    if (mLen > 1e-3f) {
+        mx = sz / mLen
+        mz = -sx / mLen
+    } else {
+        // Sun nearly parallel to truss Y axis -> keep mast along +X so wings stay perpendicular to truss
+        mx = 1f
+        mz = 0f
+    }
+    // Beta-BGA chord C = normalize(S x M); since S . M == 0, M x C == S
+    var cx = sy * mz - sz * my
+    var cy = sz * mx - sx * mz
+    var cz = sx * my - sy * mx
+    val cLen = kotlin.math.sqrt(cx * cx + cy * cy + cz * cz)
+    if (cLen > 1e-4f) {
+        cx /= cLen; cy /= cLen; cz /= cLen
+    } else {
+        cx = 0f; cy = 0f; cz = 1f
+    }
+    out9[0] = mx; out9[1] = my; out9[2] = mz
+    out9[3] = cx; out9[4] = cy; out9[5] = cz
+    out9[6] = sx; out9[7] = sy; out9[8] = sz
+}
+

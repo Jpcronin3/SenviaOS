@@ -428,9 +428,21 @@ object SentiaMindSharedBus {
     val mind = SentiaSituationalMind()
 
     @Volatile var showBrailleOnHomeTile: Boolean = false
+    @Volatile var coreSuspended: Boolean = false
     @Volatile var frameGeneration: Int = 1
         private set
     @Volatile private var lastEnginePushMs: Long = 0L
+
+    @JvmStatic
+    fun setCoreSuspended(context: Context?, suspended: Boolean) {
+        coreSuspended = suspended
+        if (suspended) {
+            detachMotionTelemetry()
+            pausePassiveHomeCapture()
+        } else if (context != null) {
+            attachMotionTelemetry(context)
+        }
+    }
 
     private var passiveSpectrum: SystemWideSpectrumBridge? = null
     private var passiveMatcher: ReferenceSoundMatcher? = null
@@ -696,6 +708,10 @@ object SentiaMindSharedBus {
         val ticker = object : Runnable {
             override fun run() {
                 if (hostView.isAttachedToWindow && hostView.windowVisibility == View.VISIBLE && hostView.isShown) {
+                    if (coreSuspended) {
+                        hostView.postDelayed(this, 2500L)
+                        return
+                    }
                     tickPassiveHomeRefresh(enableSystemAudio)
                     hostView.invalidate()
                     hostView.postDelayed(this, refreshMs.coerceAtLeast(100L))

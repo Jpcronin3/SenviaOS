@@ -197,4 +197,115 @@ class SenviaSimAndLibraryUpgradesTest {
         }
         assertTrue("Files with >= 100 declarations: $offenders", offenders.isEmpty())
     }
+
+    @Test
+    fun cadWavefrontObjAndArk64ReedSolomonRoundTrip() {
+        val rawObj = "v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"
+        val mesh = com.senvia.workspace.cad.SenviaWavefrontObjIo.parseObjText("TestTri", rawObj)
+        val objText = com.senvia.workspace.cad.SenviaWavefrontObjIo.exportToWavefrontObjString(mesh)
+        val parsed = com.senvia.workspace.cad.SenviaWavefrontObjIo.parseObjText("TestTri", objText)
+        assertEquals(3, parsed.vertexCount)
+        assertEquals(1, parsed.triangleCount)
+        assertEquals(
+            com.senvia.workspace.crypto.Ark64PayloadCategory.IMAGE,
+            com.senvia.workspace.crypto.Ark64PayloadCategory.classifyFileName("test_tri.obj"),
+        )
+        val payload = objText.toByteArray(Charsets.UTF_8)
+        val ecc = com.senvia.workspace.crypto.SenviaArk64Gf256ReedSolomon.encodeAndInterleave(payload)
+        val (recovered, _, _) = com.senvia.workspace.crypto.SenviaArk64Gf256ReedSolomon.deinterleaveAndDecode(ecc, payload.size)
+        assertTrue("ARK-64 RS(20,16) must recover exact Wavefront OBJ bytes", payload.contentEquals(recovered))
+    }
+
+    @Test
+    fun salishDockContinuityAndGatewayReservationMatch() {
+        val homeBiome = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.deterministicSectorBiome(0, 0)
+        val southBiome = com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.deterministicSectorBiome(0, 1)
+        assertEquals(com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST, homeBiome)
+        assertEquals(com.senvia.workspace.grove.GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW, southBiome)
+        assertTrue(
+            "Home Grove must have an active South overgrowth gateway leading to Salish Estuary",
+            com.senvia.workspace.grove.GroveOpenWorldGatewaysAndBorders.isGatewayActive(homeBiome, 2),
+        )
+        assertFalse(
+            "Salish Estuary must reserve its South edge for the boat pier instead of a tunnel arch",
+            com.senvia.workspace.grove.GroveOpenWorldGatewaysAndBorders.isGatewayActive(southBiome, 2),
+        )
+    }
+
+    @Test
+    fun orbitalSpaceSnapshotAlignsSunAndPreservesGalacticEclipticInclination() {
+        val sx = 0.6f; val sy = 0.5f; val sz = 0.6245f
+        val snap = com.senvia.workspace.sky.SenviaSkyEphemeris.orbitalSpaceSnapshot(1_766_892_000_000L, sx, sy, sz)
+        val m = snap.worldFromJ2000
+        // Orthonormality & proper rotation det = +1
+        val det = m[0] * (m[4] * m[8] - m[5] * m[7]) -
+            m[1] * (m[3] * m[8] - m[5] * m[6]) +
+            m[2] * (m[3] * m[7] - m[4] * m[6])
+        assertEquals("worldFromJ2000 must be a proper SO(3) rotation", 1.0, det, 1e-6)
+        // Sun unit vector aligns with requested world vector
+        val sl = kotlin.math.sqrt((sx * sx + sy * sy + sz * sz).toDouble())
+        val dotSun = snap.sun.worldX * (sx / sl) + snap.sun.worldY * (sy / sl) + snap.sun.worldZ * (sz / sl)
+        assertTrue("Sun vector must align with orbital world sun direction (dot=$dotSun)", dotSun > 0.9999)
+        // Angle between J2000 North Galactic Pole and J2000 North Ecliptic Pole = ~60.2 deg
+        val ngpEq = DoubleArray(3)
+        val nepEq = DoubleArray(3)
+        com.senvia.workspace.sky.SenviaSkyEphemeris.unitVector(192.85948, 27.12825, ngpEq)
+        com.senvia.workspace.sky.SenviaSkyEphemeris.unitVector(270.0, 66.5607, nepEq)
+        val ngpW = DoubleArray(3)
+        val nepW = DoubleArray(3)
+        com.senvia.workspace.sky.SenviaSkyEphemeris.mul(m, ngpEq[0], ngpEq[1], ngpEq[2], ngpW)
+        com.senvia.workspace.sky.SenviaSkyEphemeris.mul(m, nepEq[0], nepEq[1], nepEq[2], nepW)
+        val dotPoles = (ngpW[0] * nepW[0] + ngpW[1] * nepW[1] + ngpW[2] * nepW[2]).coerceIn(-1.0, 1.0)
+        val inclDeg = Math.toDegrees(kotlin.math.acos(dotPoles))
+        assertEquals("Galactic plane vs Ecliptic inclination must be ~60.2 deg", 60.2, inclDeg, 0.5)
+    }
+
+    @Test
+    fun sunTrackingSolarWingBasisFacesSunAndIsOrthonormal() {
+        val out9 = FloatArray(9)
+        val samples = arrayOf(
+            floatArrayOf(1.0f, 0.0f, 0.0f),
+            floatArrayOf(0.5f, 0.4f, 0.77f),
+            floatArrayOf(-0.8f, -0.35f, 0.48f),
+            floatArrayOf(0.0f, 1.0f, 0.0f),
+            floatArrayOf(0.0f, 0.0f, -1.0f),
+        )
+        for (s in samples) {
+            com.senvia.workspace.render.computeSunTrackingSolarWingBasis(s[0], s[1], s[2], out9)
+            val mx = out9[0]; val my = out9[1]; val mz = out9[2]
+            val cx = out9[3]; val cy = out9[4]; val cz = out9[5]
+            val sx = out9[6]; val sy = out9[7]; val sz = out9[8]
+            val mLen = sqrt(mx * mx + my * my + mz * mz)
+            val cLen = sqrt(cx * cx + cy * cy + cz * cz)
+            val sLen = sqrt(sx * sx + sy * sy + sz * sz)
+            assertEquals("Mast must be unit length", 1.0f, mLen, 1e-4f)
+            assertEquals("Chord must be unit length", 1.0f, cLen, 1e-4f)
+            assertEquals("Sun must be unit length", 1.0f, sLen, 1e-4f)
+            assertEquals("Alpha-SARJ mast lies in X-Z plane", 0.0f, my, 1e-4f)
+            val dotMC = mx * cx + my * cy + mz * cz
+            assertEquals("Mast and chord must be orthogonal", 0.0f, dotMC, 1e-4f)
+            val nx = my * cz - mz * cy
+            val ny = mz * cx - mx * cz
+            val nz = mx * cy - my * cx
+            val dotNS = nx * sx + ny * sy + nz * sz
+            assertTrue("Panel normal (M x C) must align directly with Sun vector (dot=$dotNS)", dotNS > 0.999f)
+        }
+    }
+
+    @Test
+    fun sentiaCoreSuspendTogglesGroveAndGlyphstreamPause() {
+        val prevGrove = com.senvia.workspace.grove.GroveSimulationHub.backgroundSimPausedByCore
+        val prevGs = com.senvia.workspace.glyphstream.GlyphstreamBus.livePaused
+        try {
+            com.senvia.workspace.grove.GroveSimulationHub.setSentiaCoreActive(false)
+            assertTrue(com.senvia.workspace.grove.GroveSimulationHub.backgroundSimPausedByCore)
+            assertTrue(com.senvia.workspace.glyphstream.GlyphstreamBus.livePaused)
+            com.senvia.workspace.grove.GroveSimulationHub.setSentiaCoreActive(true)
+            assertFalse(com.senvia.workspace.grove.GroveSimulationHub.backgroundSimPausedByCore)
+            assertFalse(com.senvia.workspace.glyphstream.GlyphstreamBus.livePaused)
+        } finally {
+            com.senvia.workspace.grove.GroveSimulationHub.backgroundSimPausedByCore = prevGrove
+            com.senvia.workspace.glyphstream.GlyphstreamBus.livePaused = prevGs
+        }
+    }
 }

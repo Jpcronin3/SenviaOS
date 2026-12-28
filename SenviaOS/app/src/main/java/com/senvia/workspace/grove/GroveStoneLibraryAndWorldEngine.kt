@@ -2908,7 +2908,7 @@ object SenviaNoaaBiomeAndWorldManager {
         return out
     }
 
-    private fun loadOrGenerateSectorEntity(context: Context?, sim: SanctuaryGroveSimulation, targetSx: Int, targetSz: Int) {
+    internal fun loadOrGenerateSectorEntity(context: Context?, sim: SanctuaryGroveSimulation, targetSx: Int, targetSz: Int) {
         sectorX = targetSx
         sectorZ = targetSz
         val existing = if (context != null) sectorEntityFile(context, targetSx, targetSz) else null

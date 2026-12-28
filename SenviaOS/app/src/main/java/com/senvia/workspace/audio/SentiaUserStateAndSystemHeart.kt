@@ -1638,6 +1638,10 @@ object SentiaPanoramicSystemHeart {
         val ticker = object : Runnable {
             override fun run() {
                 if (tileView.isAttachedToWindow && tileView.windowVisibility == View.VISIBLE && tileView.isShown) {
+                    if (SentiaMindSharedBus.coreSuspended) {
+                        tileView.postDelayed(this, 2500L)
+                        return
+                    }
                     SentiaMindSharedBus.tickUserStateRefresh()
                     tileView.invalidate()
                     tileView.postDelayed(this, refreshMs.coerceAtLeast(75L))
@@ -1646,7 +1650,9 @@ object SentiaPanoramicSystemHeart {
         }
         tileView.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                SentiaMindSharedBus.attachMotionTelemetry(ctx)
+                if (!SentiaMindSharedBus.coreSuspended) {
+                    SentiaMindSharedBus.attachMotionTelemetry(ctx)
+                }
                 v.removeCallbacks(ticker)
                 v.post(ticker)
             }

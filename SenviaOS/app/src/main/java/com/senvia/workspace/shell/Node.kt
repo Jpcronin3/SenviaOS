@@ -258,7 +258,12 @@ class Node(
             text.letterSpacing = 0.11f
             text.textSize = 17.5f * fs
             text.color = if (ready) theme.primary else theme.accent
-            c.drawText(if (ready) "$label • READY" else "$label • PAUSED", cx, cy + radius + 86f, text)
+            c.drawText(if (ready) "$label • READY" else "$label • OFF (ECO)", cx, cy + radius + 86f, text)
+        } else if (!ready) {
+            text.letterSpacing = 0.12f
+            text.textSize = 14.5f * fs
+            text.color = theme.accent
+            c.drawText("ECO OFF", cx, cy + radius * 0.44f, text)
         }
         if (showHexObd) {
             val imp = SenviaObdEngine.useImperialCached
@@ -292,11 +297,13 @@ class Node(
         text.textSize = 17f * fs
         text.color = theme.text
         c.drawText(label, bounds.left + 16f, bounds.top + 30f, text)
+        val labelEnd = bounds.left + 16f + text.measureText(label) + 10f
 
         text.textAlign = Paint.Align.RIGHT
-        text.textSize = 15.5f * fs
+        val baseValSize = 15.5f * fs
+        text.textSize = baseValSize
         val isDisk = source == SenviaSourceId.DISK_USED
-        val valueStr = when {
+        var valueStr = when {
             source == SenviaSourceId.THERMAL_LEVEL -> "${t.formattedBatteryTemp().substringBefore(' ')} • ${t.batteryPercent}%"
             isDisk -> {
                 val usedGb = t.diskUsedBytes / (1024f * 1024f * 1024f)
@@ -305,6 +312,16 @@ class Node(
             }
             else -> "${"%.1f".format(permille / 10f)}%"
         }
+        val availW = (bounds.right - 16f - labelEnd).coerceAtLeast(36f)
+        if (isDisk && text.measureText(valueStr) > availW) {
+            val usedGb = t.diskUsedBytes / (1024f * 1024f * 1024f)
+            val totGb = (t.diskTotalBytes / (1024f * 1024f * 1024f)).coerceAtLeast(1f)
+            valueStr = "${"%.0f".format(permille / 10f)}% (${"%.0f".format(usedGb)}/${"%.0f".format(totGb)}G)"
+        }
+        val measW = text.measureText(valueStr)
+        if (measW > availW) {
+            text.textSize = (baseValSize * (availW / measW)).coerceAtLeast(10f * fs)
+        }
         val soft = SenviaPreferences.softHomeSpecsCached
         text.color = when {
             permille >= 880 -> specRed(soft)
@@ -312,6 +329,7 @@ class Node(
             else -> if (soft) softenSpecOpaque(theme.primary, 82) else theme.primary
         }
         c.drawText(valueStr, bounds.right - 16f, bounds.top + 28f, text)
+        text.textSize = baseValSize
         text.textAlign = Paint.Align.LEFT
         text.letterSpacing = 0f
 

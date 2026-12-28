@@ -1,8 +1,10 @@
 package com.senvia.workspace.docs
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -522,4 +524,175 @@ class WebcamLiveTileView(
         return ((sec ?: 6L).coerceIn(2L, 120L)) * 1000L
     }
 }
+
+private const val SQUARE_DONATE_CHECKOUT_URL = "https://square.link/u/v6iReS0g?src=embed"
+private const val SQUARE_DONATE_EMBED_HTML = """<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  html, body {
+    margin: 0;
+    padding: 4px 0;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+<div>
+  <div style="
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 259px;
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: -2px 10px 5px rgba(0, 0, 0, 0);
+  border-radius: 10px;
+  font-family: SQ Market, SQ Market, Helvetica, Arial, sans-serif;
+  ">
+  <div style="padding: 20px;">
+    <a id="embedded-checkout-modal-checkout-button" target="_blank" data-url="https://square.link/u/v6iReS0g?src=embd" href="https://square.link/u/v6iReS0g?src=embed" style="
+    display: inline-block;
+    font-size: 18px;
+    line-height: 48px;
+    height: 48px;
+    color: #ffffff;
+    min-width: 212px;
+    background-color: #006aff;
+    text-align: center;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.1) inset;
+    border-radius: 6px;
+    text-decoration: none;
+  ">Donate</a>
+  </div>
+</div>
+
+  <script>
+    function showCheckoutWindow(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById('embedded-checkout-modal-checkout-button');
+      const url = btn ? btn.getAttribute('data-url') : 'https://square.link/u/v6iReS0g?src=embed';
+      const title = 'Square Payment Links';
+
+      const topWindow = window.top ? window.top : window;
+
+      const dualScreenLeft = topWindow.screenLeft !== undefined ? topWindow.screenLeft : topWindow.screenX;
+      const dualScreenTop = topWindow.screenTop !== undefined ? topWindow.screenTop : topWindow.screenY;
+
+      const width = topWindow.innerWidth ? topWindow.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+      const height = topWindow.innerHeight ? topWindow.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+
+      const h = height * .75;
+      const w = 500;
+
+      const systemZoom = width / topWindow.screen.availWidth;
+      const left = (width - w) / 2 / systemZoom + dualScreenLeft;
+      const top = (height - h) / 2 / systemZoom + dualScreenTop;
+      const newWindow = window.open(url, title, `scrollbars=yes, width=${'$'}{w / systemZoom}, height=${'$'}{h / systemZoom}, top=${'$'}{top}, left=${'$'}{left}`);
+
+      if (window.focus && newWindow) newWindow.focus();
+    }
+
+    const checkoutBtn = document.getElementById('embedded-checkout-modal-checkout-button');
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener('click', function (e) {
+        showCheckoutWindow(e);
+      });
+    }
+  </script>
+</div>
+</body>
+</html>"""
+
+@SuppressLint("SetJavaScriptEnabled")
+internal fun buildSquareDonateEmbedView(context: Context): View {
+    val d = context.resources.displayMetrics.density
+    val openDonateBrowser: (String?) -> Unit = { rawUrl ->
+        val safeUrl = rawUrl?.takeIf { it.startsWith("https://square.link/") } ?: SQUARE_DONATE_CHECKOUT_URL
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }.onFailure {
+            Toast.makeText(context, "Open in browser: $SQUARE_DONATE_CHECKOUT_URL", Toast.LENGTH_LONG).show()
+        }
+    }
+    val host = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(0, (10f * d).roundToInt(), 0, (6f * d).roundToInt())
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        )
+    }
+    val web = runCatching {
+        WebView(context).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = false
+            settings.setSupportMultipleWindows(true)
+            settings.javaScriptCanOpenWindowsAutomatically = true
+            settings.useWideViewPort = false
+            settings.loadWithOverviewMode = false
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    openDonateBrowser(request?.url?.toString())
+                    return true
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onCreateWindow(
+                    view: WebView?,
+                    isDialog: Boolean,
+                    isUserGesture: Boolean,
+                    resultMsg: android.os.Message?,
+                ): Boolean {
+                    openDonateBrowser(SQUARE_DONATE_CHECKOUT_URL)
+                    return false
+                }
+            }
+            loadDataWithBaseURL("https://square.link/", SQUARE_DONATE_EMBED_HTML, "text/html", "UTF-8", null)
+        }
+    }.getOrNull()
+
+    if (web != null) {
+        host.addView(
+            web,
+            LinearLayout.LayoutParams((275f * d).roundToInt(), (104f * d).roundToInt()),
+        )
+    } else {
+        val fallbackCard = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding((20f * d).roundToInt(), (20f * d).roundToInt(), (20f * d).roundToInt(), (20f * d).roundToInt())
+            background = SenviaUiChrome.roundedPanel(0xFFFFFFFF.toInt(), 0x1A000000, 10f * d, 1)
+        }
+        fallbackCard.addView(
+            Button(context).apply {
+                text = "Donate"
+                isAllCaps = false
+                textSize = 18f
+                setTextColor(0xFFFFFFFF.toInt())
+                minWidth = (212f * d).roundToInt()
+                minimumHeight = (48f * d).roundToInt()
+                background = SenviaUiChrome.roundedPanel(0xFF006AFF.toInt(), 0x1A000000, 6f * d, 1)
+                setOnClickListener { openDonateBrowser(SQUARE_DONATE_CHECKOUT_URL) }
+            }
+        )
+        host.addView(fallbackCard, LinearLayout.LayoutParams((259f * d).roundToInt(), ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+    return host
+}
+
 

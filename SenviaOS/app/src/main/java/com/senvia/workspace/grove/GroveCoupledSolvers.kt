@@ -312,8 +312,16 @@ class PhysicsSolver {
         val manualActive = abs(stickForward) > 0.04f || abs(stickTurn) > 0.04f || abs(stickStrafe) > 0.04f
         if (manualActive) {
             steward.hasTapTarget = false
-            // Calm, smooth control-pad turning rate (never spins wildly!)
-            steward.headingRad += stickTurn * 1.12f * dt
+            // Precision yaw taper: wider deadzone while walking forward prevents unintended yaw drift
+            val yawDead = if (abs(stickForward) > 0.45f) 0.085f else 0.04f
+            val shapedTurn = if (abs(stickTurn) <= yawDead) {
+                0f
+            } else {
+                val sign = if (stickTurn >= 0f) 1f else -1f
+                val norm = ((abs(stickTurn) - yawDead) / (1f - yawDead)).coerceIn(0f, 1f)
+                sign * norm * (0.48f + 0.52f * norm * norm)
+            }
+            steward.headingRad += shapedTurn * 1.12f * dt
         } else if (steward.hasTapTarget) {
             val dx = steward.targetX - steward.x
             val dz = steward.targetZ - steward.z
@@ -326,7 +334,43 @@ class PhysicsSolver {
                 steward.vx *= 0.4f
                 steward.vz *= 0.4f
             } else {
-                val desiredHeading = atan2(dz, dx)
+                // Local obstacle tangent steering so tap-to-walk flows smoothly around nearby trunks/pedestals
+                val dirX = dx / dist
+                val dirZ = dz / dist
+                var steerX = dirX
+                var steerZ = dirZ
+                val lookAhead = min(1.85f, dist)
+                for (i in trees.indices) {
+                    val tr = trees[i]
+                    val ox = tr.baseX - steward.x
+                    val oz = tr.baseZ - steward.z
+                    val proj = ox * dirX + oz * dirZ
+                    if (proj <= 0.15f || proj >= lookAhead) continue
+                    val cross = ox * dirZ - oz * dirX
+                    val clearR = (tr.genome.baseTrunkRadiusM * 1.1f).coerceIn(0.22f, 0.72f) + 0.50f
+                    if (abs(cross) < clearR) {
+                        val sideSign = if (cross >= 0f) 1f else -1f
+                        val weight = ((clearR - abs(cross)) / clearR) * (1.0f - proj / 2.2f).coerceIn(0.25f, 1.0f) * 1.35f
+                        steerX += (-dirZ * sideSign) * weight
+                        steerZ += (dirX * sideSign) * weight
+                    }
+                }
+                for (i in artifacts.indices) {
+                    val art = artifacts[i]
+                    val ox = art.x - steward.x
+                    val oz = art.z - steward.z
+                    val proj = ox * dirX + oz * dirZ
+                    if (proj <= 0.15f || proj >= lookAhead) continue
+                    val cross = ox * dirZ - oz * dirX
+                    val clearR = 0.92f
+                    if (abs(cross) < clearR) {
+                        val sideSign = if (cross >= 0f) 1f else -1f
+                        val weight = ((clearR - abs(cross)) / clearR) * 1.2f
+                        steerX += (-dirZ * sideSign) * weight
+                        steerZ += (dirX * sideSign) * weight
+                    }
+                }
+                val desiredHeading = atan2(steerZ, steerX)
                 var diff = desiredHeading - steward.headingRad
                 while (diff > PI.toFloat()) diff -= (2.0 * PI).toFloat()
                 while (diff < -PI.toFloat()) diff += (2.0 * PI).toFloat()
@@ -336,7 +380,14 @@ class PhysicsSolver {
 
         val fwdInput = when {
             manualActive -> stickForward
-            steward.hasTapTarget -> 0.96f
+            steward.hasTapTarget -> {
+                val tdx = steward.targetX - steward.x
+                val tdz = steward.targetZ - steward.z
+                val distT = sqrt(tdx * tdx + tdz * tdz)
+                val isFrontier = steward.targetX <= 1.05f || steward.targetX >= registry.worldExtentX() - 1.05f ||
+                    steward.targetZ <= 1.05f || steward.targetZ >= registry.worldExtentZ() - 1.05f
+                if (isFrontier) 0.96f else (0.32f + 0.64f * (distT / 0.85f)).coerceIn(0.32f, 0.96f)
+            }
             else -> 0f
         }
         val strafeInput = if (manualActive) stickStrafe else 0f

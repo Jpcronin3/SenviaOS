@@ -527,6 +527,89 @@ object SenviaSkyEphemeris {
         )
     }
 
+    /**
+     * Proper SO(3) inertial celestial frame for orbital Space (`+Z` radial/up) that locks the Sun
+     * to `(sunWorldX, sunWorldY, sunWorldZ)` and aligns the North Ecliptic Pole toward orbital `+Z`,
+     * preserving the true `~60.2 deg` inclination between the Ecliptic (planets) and Galactic plane (Milky Way).
+     */
+    fun orbitalSpaceSnapshot(epochMs: Long, sunWorldX: Float, sunWorldY: Float, sunWorldZ: Float): Snapshot {
+        val jd = julianDay(epochMs)
+        val prec = precessionJ2000ToDate(jd)
+        val s = sun(jd)
+        val mo = moon(jd)
+        val phase = moonPhase(jd)
+
+        val sEq = DoubleArray(3)
+        unitVector(s.raDeg, s.decDeg, sEq)
+        val obl = obliquityDeg(dayNumber(jd)) * DEG
+        val nEclX = 0.0; val nEclY = -sin(obl); val nEclZ = cos(obl)
+        val dEq = nEclX * sEq[0] + nEclY * sEq[1] + nEclZ * sEq[2]
+        var e3EqX = nEclX - dEq * sEq[0]
+        var e3EqY = nEclY - dEq * sEq[1]
+        var e3EqZ = nEclZ - dEq * sEq[2]
+        val e3EqL = sqrt(e3EqX * e3EqX + e3EqY * e3EqY + e3EqZ * e3EqZ).coerceAtLeast(1e-9)
+        e3EqX /= e3EqL; e3EqY /= e3EqL; e3EqZ /= e3EqL
+        val e2EqX = e3EqY * sEq[2] - e3EqZ * sEq[1]
+        val e2EqY = e3EqZ * sEq[0] - e3EqX * sEq[2]
+        val e2EqZ = e3EqX * sEq[1] - e3EqY * sEq[0]
+
+        var uSunX = sunWorldX.toDouble()
+        var uSunY = sunWorldY.toDouble()
+        var uSunZ = sunWorldZ.toDouble()
+        val uSunL = sqrt(uSunX * uSunX + uSunY * uSunY + uSunZ * uSunZ)
+        if (uSunL < 1e-6) { uSunX = 1.0; uSunY = 0.0; uSunZ = 0.0 } else { uSunX /= uSunL; uSunY /= uSunL; uSunZ /= uSunL }
+        val wRefX = 0.0
+        val wRefY = if (abs(uSunZ) < 0.96) 0.0 else 1.0
+        val wRefZ = if (abs(uSunZ) < 0.96) 1.0 else 0.0
+        val dW = wRefX * uSunX + wRefY * uSunY + wRefZ * uSunZ
+        var e3WX = wRefX - dW * uSunX
+        var e3WY = wRefY - dW * uSunY
+        var e3WZ = wRefZ - dW * uSunZ
+        val e3WL = sqrt(e3WX * e3WX + e3WY * e3WY + e3WZ * e3WZ).coerceAtLeast(1e-9)
+        e3WX /= e3WL; e3WY /= e3WL; e3WZ /= e3WL
+        val e2WX = e3WY * uSunZ - e3WZ * uSunY
+        val e2WY = e3WZ * uSunX - e3WX * uSunZ
+        val e2WZ = e3WX * uSunY - e3WY * uSunX
+
+        val sEqArr = sEq
+        val e2EqArr = doubleArrayOf(e2EqX, e2EqY, e2EqZ)
+        val e3EqArr = doubleArrayOf(e3EqX, e3EqY, e3EqZ)
+        val uSunArr = doubleArrayOf(uSunX, uSunY, uSunZ)
+        val e2WArr = doubleArrayOf(e2WX, e2WY, e2WZ)
+        val e3WArr = doubleArrayOf(e3WX, e3WY, e3WZ)
+        val mDate = DoubleArray(9)
+        for (r in 0 until 3) for (c in 0 until 3) {
+            mDate[r * 3 + c] = uSunArr[r] * sEqArr[c] + e2WArr[r] * e2EqArr[c] + e3WArr[r] * e3EqArr[c]
+        }
+        val mJ2000 = mulMat(mDate, prec)
+
+        val eqTmp = DoubleArray(3)
+        val wTmp = DoubleArray(3)
+        fun bodyOrb(raDeg: Double, decDeg: Double, mag: Double): BodyDirection {
+            unitVector(raDeg, decDeg, eqTmp)
+            mul(mDate, eqTmp[0], eqTmp[1], eqTmp[2], wTmp)
+            val wx = wTmp[0].toFloat()
+            val wy = wTmp[1].toFloat()
+            val wz = wTmp[2].toFloat()
+            val altDeg = (asin(wTmp[1].coerceIn(-1.0, 1.0)) * RAD).toFloat()
+            val azDeg = normDeg(atan2(wTmp[0], -wTmp[2]) * RAD).toFloat()
+            return BodyDirection(wx, wy, wz, altDeg, azDeg, mag.toFloat())
+        }
+
+        val sunDir = bodyOrb(s.raDeg, s.decDeg, -26.74)
+        val moonDir = bodyOrb(mo.raDeg, mo.decDeg, -12.0)
+        val planets = Planet.values().map { p ->
+            val ps = planet(p, jd)
+            p to bodyOrb(ps.raDeg, ps.decDeg, ps.magnitude)
+        }
+        val pole = DoubleArray(3)
+        mul(mDate, 0.0, 0.0, 1.0, pole)
+        return Snapshot(
+            jd, 0.0, 0.0, gmstDeg(jd), mDate, mJ2000, sunDir, moonDir, phase, mo.distanceEarthRadii, planets,
+            pole[0].toFloat(), pole[1].toFloat(), pole[2].toFloat(),
+        )
+    }
+
     // ---------------------------------------------------------------------------------------------------
     // Sky light model (pure functions of altitudes)
     // ---------------------------------------------------------------------------------------------------

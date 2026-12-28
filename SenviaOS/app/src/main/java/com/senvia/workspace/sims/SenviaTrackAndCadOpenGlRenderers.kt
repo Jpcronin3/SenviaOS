@@ -38,7 +38,7 @@ class TrackCarOpenGlSurfaceView(
     carSim: GroveTrackLoopCarSimulation,
 ) : GLSurfaceView(context) {
 
-    val glRenderer: TrackCarOpenGlRenderer = TrackCarOpenGlRenderer(carSim)
+    val glRenderer: TrackCarOpenGlRenderer = TrackCarOpenGlRenderer(carSim, context.applicationContext)
 
     init {
         this.setEGLContextClientVersion(2)
@@ -56,6 +56,7 @@ class TrackCarOpenGlSurfaceView(
 
 class TrackCarOpenGlRenderer(
     private val carSim: GroveTrackLoopCarSimulation,
+    private val hostContext: Context? = null,
 ) : GLSurfaceView.Renderer {
 
     private val batch = SimGlBatchRenderer(
@@ -73,10 +74,17 @@ class TrackCarOpenGlRenderer(
     private val gridN = 37
     private val groundYGrid = FloatArray(37 * 37)
     private val glCloudDome = com.senvia.workspace.grove.SenviaGlSoftwareStyleCloudDomeRenderer()
+    private val glRealTimeSky = com.senvia.workspace.render.SenviaRealTimeGlSkyRenderer()
+    private val skyCols9 = FloatArray(9)
+
+    init {
+        hostContext?.let { com.senvia.workspace.sky.SenviaSkyCatalog.preload(it) }
+    }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         batch.initGlPrograms()
         glCloudDome.initGl()
+        glRealTimeSky.initGl()
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -88,14 +96,21 @@ class TrackCarOpenGlRenderer(
     override fun onDrawFrame(gl: GL10?) {
         val gSim = carSim.groveSim
         val solar = gSim.solarTracker
-        val isDay = solar.sunAboveHorizon
-        val dayFrac = if (isDay) sin(solar.solarElevationRad).coerceIn(0.08f, 1.0f) else 0.0f
+        val snap = solar.chronometer.skySnapshot ?: run {
+            solar.updateFromDiurnalAndSeason(gSim.diurnalPhase, gSim.microEcology.currentSeason)
+            solar.chronometer.skySnapshot
+                ?: com.senvia.workspace.sky.SenviaSkyEphemeris.snapshot(System.currentTimeMillis(), 48.7519, -122.4787)
+        }
+        val sunAltDeg = snap.sun.altDeg
+        val isDay = sunAltDeg > 0f
+        val dayFrac = ((sunAltDeg + 6f) / 24f).coerceIn(0f, 1f)
 
         val overcast = (carSim.trackCloudCover01 * 0.55f + carSim.trackStormGale01 * 0.35f).coerceIn(0f, 0.85f)
         val flash = carSim.trackLightningFlash01 * 0.35f
-        val skyR = (((0.07f + 0.35f * dayFrac) * (1f - overcast * 0.42f) + 0.22f * overcast * dayFrac) + flash).coerceIn(0.05f, 0.88f)
-        val skyG = (((0.12f + 0.50f * dayFrac) * (1f - overcast * 0.46f) + 0.25f * overcast * dayFrac) + flash * 1.05f).coerceIn(0.09f, 0.92f)
-        val skyB = (((0.22f + 0.65f * dayFrac) * (1f - overcast * 0.48f) + 0.30f * overcast * dayFrac) + flash * 1.15f).coerceIn(0.16f, 0.98f)
+        com.senvia.workspace.render.SenviaAtmospherePalette.evaluateSkyColors(0f, sunAltDeg, overcast, skyCols9)
+        val skyR = (skyCols9[3] + flash).coerceIn(0.01f, 0.92f)
+        val skyG = (skyCols9[4] + flash * 1.05f).coerceIn(0.015f, 0.94f)
+        val skyB = (skyCols9[5] + flash * 1.15f).coerceIn(0.025f, 0.98f)
 
         GLES20.glClearColor(skyR, skyG, skyB, 1.0f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
@@ -127,11 +142,41 @@ class TrackCarOpenGlRenderer(
             }
             Matrix.multiplyMM(vpMatrix, 0, projMatrix, 0, viewMatrix, 0)
 
+            // Real-time J2000 sky dome + volumetric clouds behind the circuit & hills
+            if (carSim.cameraMode != TrackCameraMode.TOP_MAP) {
+                val dens = hostContext?.resources?.displayMetrics?.density ?: 2.5f
+                glRealTimeSky.draw(
+                    vpMatrix = vpMatrix,
+                    eyeX = batch.eyeX,
+                    eyeY = batch.eyeY,
+                    eyeZ = batch.eyeZ,
+                    radiusM = 380.0f,
+                    snap = snap,
+                    catalog = com.senvia.workspace.sky.SenviaSkyCatalog.peek(),
+                    overcast01 = overcast * 0.75f,
+                    clarity01 = (1f - 0.65f * carSim.trackPrecipIntensity01).coerceIn(0.15f, 1f),
+                    density = dens,
+                )
+                glCloudDome.updateAndDraw(
+                    vpMatrix,
+                    batch.eyeX,
+                    batch.eyeY,
+                    batch.eyeZ,
+                    340.0f,
+                    carSim.groveSim.skyClouds,
+                    carSim.groveSim.solarTracker,
+                    carSim.simTimeSec,
+                )
+                GLES20.glDisable(GLES20.GL_BLEND)
+                GLES20.glDepthMask(true)
+                GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
+            }
+
             batch.beginFrame()
             batch.sunDirX = solar.sunDirX
             batch.sunDirY = solar.sunDirY.coerceAtLeast(0.22f)
             batch.sunDirZ = solar.sunDirZ
-            batch.ambientBase = ((if (isDay) 0.42f else 0.24f) + carSim.trackLightningFlash01 * 0.42f + carSim.trackSnowAccum01 * 0.08f).coerceAtMost(0.95f)
+            batch.ambientBase = ((0.18f + 0.28f * dayFrac) + carSim.trackLightningFlash01 * 0.42f + carSim.trackSnowAccum01 * 0.08f).coerceAtMost(0.95f)
             // Wet tarmac & ice glaze raise specular highlight sheen on circuit surfaces
             batch.specGain = (0.28f + 0.24f * carSim.trackWetness01 + 0.34f * carSim.trackIceAccum01).coerceAtMost(0.82f)
             batch.fogR = skyR; batch.fogG = skyG; batch.fogB = skyB
@@ -141,11 +186,11 @@ class TrackCarOpenGlRenderer(
             batch.simTimeSec = carSim.simTimeSec
 
             // Tail brake-light or white reverse backup-light asphalt illumination behind rear diffuser
+            val ch = cos(carSim.playerCar.headingRad)
+            val sh = sin(carSim.playerCar.headingRad)
             val pRev = carSim.playerCar.reverseEngaged || carSim.playerCar.vxLocalFwd < -0.15f
             val pBrk = carSim.playerCar.brake01 > 0.04f && !pRev
             if (pBrk || pRev) {
-                val ch = cos(carSim.playerCar.headingRad)
-                val sh = sin(carSim.playerCar.headingRad)
                 batch.setPointLightA(
                     carSim.playerCar.x - ch * 2.55f,
                     carSim.playerCar.y + 0.42f,
@@ -154,6 +199,14 @@ class TrackCarOpenGlRenderer(
                     if (pRev) 0.48f else 0.08f,
                     if (pRev) 0.50f else 0.08f,
                     if (pRev) 2.2f else (3.6f * carSim.playerCar.brake01.coerceAtLeast(0.45f)),
+                )
+            }
+            if (!isDay) {
+                batch.setPointLightB(
+                    carSim.playerCar.x + ch * 11.5f,
+                    carSim.playerCar.y + 1.0f,
+                    carSim.playerCar.z + sh * 11.5f,
+                    1.0f, 0.96f, 0.84f, 22.0f,
                 )
             }
 
@@ -186,23 +239,6 @@ class TrackCarOpenGlRenderer(
             buildTracksideTreesBushesAndBoulders3D()
             buildSkidmarksSmokeAndSlipstreamRibbons3D()
             buildDrivingWeatherPrecipAndLightning3D()
-        }
-
-        // Shared Software-Style Volumetric Fog-Based Cloud Dome across outdoor simulators
-        if (carSim.cameraMode != TrackCameraMode.TOP_MAP) {
-            glCloudDome.updateAndDraw(
-                vpMatrix,
-                batch.eyeX,
-                batch.eyeY,
-                batch.eyeZ,
-                340.0f,
-                carSim.groveSim.skyClouds,
-                carSim.groveSim.solarTracker,
-                carSim.simTimeSec,
-            )
-            GLES20.glDisable(GLES20.GL_BLEND)
-            GLES20.glDepthMask(true)
-            GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
         }
 
         batch.flushAll(vpMatrix, lineWidthPx = 2.2f)

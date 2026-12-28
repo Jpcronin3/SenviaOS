@@ -1,6 +1,13 @@
-# SenviaOS (`v1.8.0`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
+# SenviaOS (`v1.8.1`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
 
 Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -Wextra -Werror -O2`) + modular Magisk/KernelSU systemless runtime & on-demand multi-resolution boot-animation suite supporting **Motorola Moto G Stylus (2025) (`1220x2712` Super HD 1.5K pOLED)**, **NUU X7 (`720x1612` HD+)**, and universal ARM64 Android 9–16 devices.
+
+## What's New in `v1.8.1` (`versionCode = 211`)
+
+- **SentiaCore 1-Tap Eco Suspend (Home Screen `HEX_CORE`):** Tapping the Home SentiaCore hex now persists & propagates ON/OFF across `SanctuaryGroveSimulation` / `GroveSimulationHub` (with lazy cold-boot hook so Grove never allocates until needed), `GlyphstreamBus` (showing `GLYPHSTREAM • STANDBY` while paused), `SentiaMindSharedBus` (unregisters accelerometer/light sensors and pauses tile tickers), and `SenviaTelemetry` (unregisters pose sensors, halts idle `natureTickRunnable`, and backs off `/proc` polling to 4s).
+- **True 2-DOF Sun-Tracking Solar Arrays & Unified J2000 Skymap:** Adds `computeSunTrackingSolarWingBasis` so all 8 ISS Solar Array Wings (Alpha-SARJ + Beta-BGA), Zvezda twin wings, and the 3 Lunar Colony photovoltaic arrays continuously orient their panel normals toward the live 3D Sun vector in both OpenGL ES and Software 3D+, alongside the J2000 `SO(3)` skymap across Space, Flight, and Driving, extended MechWarrior dense-fog terrain, and above-cloud Flight star clarity.
+- **Flight Sim Throttle Layout, Grove Traversal & Mist/Lantern Polish:** Moves the Flight Sim dual `L|R THR` quadrant immediately left of the right control D-pad with non-overlapping touch margins; adds Sanctuary Grove forward-walk yaw tapering, tap-to-walk local obstacle tangential steering + smooth arrival, animated 3D golden-cyan ground ripple target ring, smooth isotropic lantern glow (removing radial `atan` striping), and warm lantern-illuminated mist pockets.
+- **Square Donate Card Under Credits:** Embeds the Square checkout `"Donate"` card directly beneath the Credits entry on the `CFG` page and inside the `CREDITS` man-page overlay, wired cleanly to open `https://square.link/u/v6iReS0g?src=embed` in the system browser.
 
 ## What's New in `v1.8.0` (`versionCode = 210`)
 

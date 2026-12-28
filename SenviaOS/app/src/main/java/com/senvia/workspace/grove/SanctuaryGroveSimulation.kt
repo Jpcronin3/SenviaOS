@@ -1887,15 +1887,22 @@ class SanctuaryGroveSimulation(
         }
         if (com.senvia.workspace.sims.SenviaWorldContinuityEngine.pendingSanctuarySpawnAtSalishDock) {
             com.senvia.workspace.sims.SenviaWorldContinuityEngine.pendingSanctuarySpawnAtSalishDock = false
+            if (SenviaNoaaBiomeAndWorldManager.activeBiome != GroveBiomeEnvironment.COASTAL_ESTUARY_MEADOW ||
+                SenviaNoaaBiomeAndWorldManager.sectorX != 0 ||
+                SenviaNoaaBiomeAndWorldManager.sectorZ != 1
+            ) {
+                SenviaNoaaBiomeAndWorldManager.loadOrGenerateSectorEntity(null, this, 0, 1)
+            }
             val dx = fieldRegistry.worldExtentX() * 0.50f
-            val dz = fieldRegistry.worldExtentZ() - 2.35f
+            val dz = fieldRegistry.worldExtentZ() - 2.65f
             steward.x = dx
             steward.z = dz
             steward.y = fieldRegistry.terrainHeightAt(dx, dz) + 0.28f
             steward.vx = 0f; steward.vz = 0f
             steward.hasTapTarget = false
             steward.headingRad = -PI.toFloat() * 0.5f
-            dockBoardingCooldownSec = 3.0f
+            thirdPersonRig.snapBehindSteward(steward, fieldRegistry, volumetricCycle, resolutionHierarchy.activeCameraZoom)
+            dockBoardingCooldownSec = 3.5f
             pendingBoardSalishBoatFromDock = false
         }
 
@@ -3002,10 +3009,25 @@ class SanctuaryGroveSimulation(
 }
 
 object GroveSimulationHub {
+    @Volatile
+    var simulationInitialized: Boolean = false
+        private set
+
+    @Volatile
+    var backgroundSimPausedByCore: Boolean = false
+
     val simulation: SanctuaryGroveSimulation by lazy {
-        SanctuaryGroveSimulation().also { sim ->
-            GlyphstreamBus.onRequestCalibrationStep = {
+        simulationInitialized = true
+        SanctuaryGroveSimulation().also {
+            registerLazyCalibrationHook()
+        }
+    }
+
+    fun registerLazyCalibrationHook() {
+        GlyphstreamBus.onRequestCalibrationStep = {
+            if (!backgroundSimPausedByCore && !GlyphstreamBus.livePaused) {
                 runCatching {
+                    val sim = simulation
                     sim.stepSimulation()
                     if ((sim.solver.stepCount % 10L) != 0L) {
                         sim.publishGlyphstreamCalibrationObservations()
@@ -3015,7 +3037,17 @@ object GroveSimulationHub {
         }
     }
 
+    fun setSentiaCoreActive(active: Boolean) {
+        backgroundSimPausedByCore = !active
+        GlyphstreamBus.livePaused = !active
+        if (!active) {
+            runCatching { GroveSoundSynthesizer.onSanctuaryPanelVisibilityChanged(false) }
+        }
+    }
+
     fun ensureGlyphstreamCalibrationWired() {
+        if (backgroundSimPausedByCore || GlyphstreamBus.livePaused) return
+        registerLazyCalibrationHook()
         runCatching {
             val sim = simulation
             if (GlyphstreamBus.latestFrame() == null) {

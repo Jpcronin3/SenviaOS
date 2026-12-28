@@ -1466,12 +1466,29 @@ object SenviaDocsAndRegistry {
 
         val bodyTv = TextView(activity).apply {
             typeface = tf; textSize = 11.5f; setTextColor(SenviaUiChrome.TEXT_ICE)
-            setPadding(12, 12, 12, 24); setTextIsSelectable(true)
+            setPadding(12, 12, 12, 16); setTextIsSelectable(true)
+        }
+        val donateHost = FrameLayout(activity).apply {
+            visibility = View.GONE
+            setPadding(12, 0, 12, 24)
+        }
+        val docColumn = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(bodyTv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(donateHost, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         fun loadDoc(assetPath: String) {
             bodyTv.text = runCatching {
                 activity.assets.open(assetPath).bufferedReader(StandardCharsets.UTF_8).use { it.readText() }
             }.getOrElse { "Missing asset: $assetPath" }
+            if (assetPath == DOC_ASSET_CREDITS) {
+                if (donateHost.childCount == 0) {
+                    donateHost.addView(buildSquareDonateEmbedView(activity))
+                }
+                donateHost.visibility = View.VISIBLE
+            } else {
+                donateHost.visibility = View.GONE
+            }
         }
 
         val tabScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false; setPadding(0, 8, 0, 8) }
@@ -1492,7 +1509,7 @@ object SenviaDocsAndRegistry {
         val sv = ScrollView(activity).apply {
             background = SenviaUiChrome.roundedPanel(SenviaUiChrome.BG_DEEP, SenviaUiChrome.BORDER_TEAL, 16f, 1)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-            addView(bodyTv)
+            addView(docColumn)
         }
         overlay.addView(sv)
         val startAsset = initialAssetPath?.takeIf { req -> DOC_TABS.any { it.second == req } } ?: DOC_TABS.first().second

@@ -3594,13 +3594,19 @@ class GroveViewportCanvasView(
         d: Float,
     ) {
         val st = sim.steward
-        if (st.hasTapTarget) {
+        if (st.hasTapTarget && !openGlOverlayOnlyMode) {
             val ty = sim.fieldRegistry.terrainHeightAt(st.targetX, st.targetZ) + 0.06f
             projectWorld(st.targetX, ty, st.targetZ, w, h, extX, extY, extZ, projOut)
             if (projOut[3] > 0f) {
+                val pulse = 0.5f + 0.5f * sin(sim.solver.simTimeSec * 4.2f)
                 linePaint.color = SenviaUiChrome.ACCENT_GOLD
-                linePaint.strokeWidth = 1.8f
-                canvas.drawCircle(projOut[0], projOut[1], 8f * d, linePaint)
+                linePaint.strokeWidth = 2.0f
+                canvas.drawCircle(projOut[0], projOut[1], (7.5f + 3.5f * pulse) * d, linePaint)
+                linePaint.color = 0xAA38F8FF.toInt()
+                linePaint.strokeWidth = 1.4f
+                canvas.drawCircle(projOut[0], projOut[1], (4.2f + 1.8f * (1f - pulse)) * d, linePaint)
+                fillPaint.color = SenviaUiChrome.ACCENT_GOLD
+                canvas.drawCircle(projOut[0], projOut[1], 2.2f * d, fillPaint)
             }
         }
         GroveEcologyViewportRenderer.drawArticulatedStewardCharacter(

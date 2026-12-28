@@ -91,20 +91,25 @@ class SenviaApplication : Application() {
             }
         })
 
+        val coreActive = SenviaPreferences.sentiaCoreActive(this)
+        GlyphstreamBus.livePaused = !coreActive
+        GroveSimulationHub.backgroundSimPausedByCore = !coreActive
         GroveSelfObserverBridge.bindWorkspaceContext(this)
         GroveSelfObserverBridge.ensureGlyphstreamSoakWired()
-        GroveSimulationHub.ensureGlyphstreamCalibrationWired()
+        GroveSimulationHub.registerLazyCalibrationHook()
         EngineEarBridge.ensureGlyphstreamAcousticWired()
         AlpheuVisionBridge.ensureGlyphstreamVisionWired()
         SenviaArk64GlyphstreamBridge.ensureGlyphstreamArk64Wired()
         SentiaStructuralGrowthEngine.ensureWiredAndSynced(this)
         GlyphstreamBus.liveBootstrapSampler = {
-            GroveSelfObserverBridge.ensureGlyphstreamSoakWired()
-            EngineEarBridge.ensureGlyphstreamAcousticWired()
-            AlpheuVisionBridge.ensureGlyphstreamVisionWired()
-            SenviaArk64GlyphstreamBridge.ensureGlyphstreamArk64Wired()
-            GroveSimulationHub.ensureGlyphstreamCalibrationWired()
-            AlpheuVisionBridge.captureAndPublishLiveVision(null)
+            if (!GlyphstreamBus.livePaused && !GroveSimulationHub.backgroundSimPausedByCore) {
+                GroveSelfObserverBridge.ensureGlyphstreamSoakWired()
+                EngineEarBridge.ensureGlyphstreamAcousticWired()
+                AlpheuVisionBridge.ensureGlyphstreamVisionWired()
+                SenviaArk64GlyphstreamBridge.ensureGlyphstreamArk64Wired()
+                GroveSimulationHub.ensureGlyphstreamCalibrationWired()
+                AlpheuVisionBridge.captureAndPublishLiveVision(null)
+            }
         }
         GlyphstreamBus.explorerFilesDirSupplier = { filesDir }
         GlyphstreamBus.explorerGeoLocationSupplier = {

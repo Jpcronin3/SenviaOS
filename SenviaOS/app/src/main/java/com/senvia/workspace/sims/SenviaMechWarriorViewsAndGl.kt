@@ -732,32 +732,50 @@ class MechWarriorCanvasView(
 
     private fun drawSoftware3DWorld(canvas: Canvas, w: Float, h: Float, d: Float) {
         val loc = engine.locale
+        val horizLen = sqrt(engine.camFwdX * engine.camFwdX + engine.camFwdZ * engine.camFwdZ).coerceAtLeast(0.15f)
+        val dynHorizonY = (h * 0.5f + (engine.camFwdY / horizLen) * engine.focalPx).coerceIn(0f, h)
         fillPaint.style = Paint.Style.FILL
         fillPaint.shader = LinearGradient(
-            0f, 0f, 0f, h * 0.62f,
-            intArrayOf(loc.skyZenithArgb, loc.skyHorizonArgb),
-            floatArrayOf(0f, 1f),
+            0f, 0f, 0f, max(dynHorizonY + h * 0.08f, 12f),
+            intArrayOf(loc.skyZenithArgb, loc.skyHorizonArgb, loc.fogArgb),
+            floatArrayOf(0f, 0.72f, 1f),
             Shader.TileMode.CLAMP,
         )
-        canvas.drawRect(0f, 0f, w, h * 0.68f, fillPaint)
+        canvas.drawRect(0f, 0f, w, max(dynHorizonY + h * 0.08f, 12f), fillPaint)
         fillPaint.shader = null
-        fillPaint.color = loc.groundSecondaryArgb
-        canvas.drawRect(0f, h * 0.56f, w, h, fillPaint)
+        fillPaint.color = loc.fogArgb
+        canvas.drawRect(0f, dynHorizonY, w, h, fillPaint)
 
         GrovePiTessellationMath.beginTriangleBatch()
         val lod = SenviaSimulatorConfig.lodPresetCached
-        val gridR = lod.terrainGridRadius.coerceIn(10, 16)
-        val cellM = 20f
-        val snapX = kotlin.math.floor(engine.posX / cellM) * cellM
-        val snapZ = kotlin.math.floor(engine.posZ / cellM) * cellM
+        val gridR = (lod.terrainGridRadius + 9).coerceIn(19, 23)
+        val cellM = 26f
+        val snapX = kotlin.math.floor(engine.camEyeX / cellM) * cellM
+        val snapZ = kotlin.math.floor(engine.camEyeZ / cellM) * cellM
+        val fogR = Color.red(loc.fogArgb); val fogG = Color.green(loc.fogArgb); val fogB = Color.blue(loc.fogArgb)
+        fun blendFogSw(argb: Int, distM: Float): Int {
+            val u = ((distM - 110f) / 470f).coerceIn(0f, 1f)
+            val t = u * u * (3f - 2f * u) * 0.88f
+            val r = (Color.red(argb) + (fogR - Color.red(argb)) * t).toInt().coerceIn(0, 255)
+            val g = (Color.green(argb) + (fogG - Color.green(argb)) * t).toInt().coerceIn(0, 255)
+            val b = (Color.blue(argb) + (fogB - Color.blue(argb)) * t).toInt().coerceIn(0, 255)
+            return Color.rgb(r, g, b)
+        }
 
-        // 1. Z-sorted 3D Locale Terrain Mesh (world-locked aeolian dunes & slope shading)
+        // 1. Z-sorted 3D Locale Terrain Mesh extending beyond every 540m tree/object into dense fog
         for (gz in -gridR until gridR) {
             val z0 = snapZ + gz * cellM
             val z1 = z0 + cellM
+            val mz = 0.5f * (z0 + z1)
             for (gx in -gridR until gridR) {
                 val x0 = snapX + gx * cellM
                 val x1 = x0 + cellM
+                val mx = 0.5f * (x0 + x1)
+                val relX = mx - engine.camEyeX
+                val relZ = mz - engine.camEyeZ
+                val dSq = relX * relX + relZ * relZ
+                if (dSq > 630f * 630f) continue
+                if (relX * engine.camFwdX + relZ * engine.camFwdZ < -36f && dSq > 56f * 56f) continue
                 val y00 = engine.terrainHeightAt(x0, z0)
                 val y10 = engine.terrainHeightAt(x1, z0)
                 val y11 = engine.terrainHeightAt(x1, z1)
@@ -766,14 +784,14 @@ class MechWarriorCanvasView(
                 val ok1 = engine.projectWorldPoint(x1, y10, z0, w, h, pB)
                 val ok2 = engine.projectWorldPoint(x1, y11, z1, w, h, pC)
                 val ok3 = engine.projectWorldPoint(x0, y01, z1, w, h, pD)
-                if ((ok0 || ok1 || ok2 || ok3) && min(pA[3], pC[3]) < 580f) {
-                    val c00 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x0, z0), engine.terrainSlopeShadeAt(x0, z0), 255)
-                    val c10 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x1, z0), engine.terrainSlopeShadeAt(x1, z0), 255)
-                    val c11 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x1, z1), engine.terrainSlopeShadeAt(x1, z1), 255)
-                    val c01 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x0, z1), engine.terrainSlopeShadeAt(x0, z1), 255)
+                if ((ok0 || ok1 || ok2 || ok3) && min(pA[3], pC[3]) < 660f) {
                     val avgD = max(1f, 0.25f * (pA[3] + pB[3] + pC[3] + pD[3]))
+                    val c00 = blendFogSw(GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x0, z0), engine.terrainSlopeShadeAt(x0, z0), 255), pA[3])
+                    val c10 = blendFogSw(GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x1, z0), engine.terrainSlopeShadeAt(x1, z0), 255), pB[3])
+                    val c11 = blendFogSw(GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x1, z1), engine.terrainSlopeShadeAt(x1, z1), 255), pC[3])
+                    val c01 = blendFogSw(GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x0, z1), engine.terrainSlopeShadeAt(x0, z1), 255), pD[3])
                     if (ok0 && ok1 && ok2 && ok3) {
-                        if (avgD < 220f) {
+                        if (avgD < 200f) {
                             GrovePiTessellationMath.pushCentroidTessellatedQuadWithDepth(
                                 pA[0], pA[1], c00,
                                 pB[0], pB[1], c10,
@@ -1960,12 +1978,14 @@ class MechWarriorOpenGlRenderer(
         synchronized(engine.renderSyncLock) {
             val loc = engine.locale
             val sky = loc.skyHorizonArgb
-            GLES20.glClearColor(
-                Color.red(sky) / 255f,
-                Color.green(sky) / 255f,
-                Color.blue(sky) / 255f,
-                1f,
-            )
+            val fog = loc.fogArgb
+            val baseFogR = (Color.red(fog) * 0.82f + Color.red(sky) * 0.18f) / 255f
+            val baseFogG = (Color.green(fog) * 0.82f + Color.green(sky) * 0.18f) / 255f
+            val baseFogB = (Color.blue(fog) * 0.82f + Color.blue(sky) * 0.18f) / 255f
+            val effFogR = (baseFogR + engine.mechHaboobDust01 * 0.22f + engine.mechLightningFlash01 * 0.35f).coerceIn(0f, 1f)
+            val effFogG = (baseFogG + engine.mechHaboobDust01 * 0.10f + engine.mechLightningFlash01 * 0.40f).coerceIn(0f, 1f)
+            val effFogB = (baseFogB - engine.mechHaboobDust01 * 0.14f + engine.mechLightningFlash01 * 0.48f).coerceIn(0f, 1f)
+            GLES20.glClearColor(effFogR, effFogG, effFogB, 1f)
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
 
             engine.updateCameraBasisAndMatrices(viewW, viewH)
@@ -1975,17 +1995,13 @@ class MechWarriorOpenGlRenderer(
             batch.sunDirX = 0.55f; batch.sunDirY = 0.72f; batch.sunDirZ = 0.42f
             batch.ambientBase = (0.44f + engine.mechLightningFlash01 * 0.42f - engine.mechHaboobDust01 * 0.08f).coerceIn(0.28f, 0.96f)
             batch.specGain = 0.28f
-            val fog = loc.fogArgb
-            val baseFogR = Color.red(fog) / 255f
-            val baseFogG = Color.green(fog) / 255f
-            val baseFogB = Color.blue(fog) / 255f
-            batch.fogR = (baseFogR + engine.mechHaboobDust01 * 0.22f + engine.mechLightningFlash01 * 0.35f).coerceIn(0f, 1f)
-            batch.fogG = (baseFogG + engine.mechHaboobDust01 * 0.10f + engine.mechLightningFlash01 * 0.40f).coerceIn(0f, 1f)
-            batch.fogB = (baseFogB - engine.mechHaboobDust01 * 0.14f + engine.mechLightningFlash01 * 0.48f).coerceIn(0f, 1f)
+            batch.fogR = effFogR
+            batch.fogG = effFogG
+            batch.fogB = effFogB
             val visScale = (1.0f - 0.56f * engine.mechHaboobDust01 - 0.30f * engine.mechRainActive01 - 0.22f * engine.mechSnowCryoBonus01).coerceIn(0.32f, 1.0f)
-            batch.fogStart = 120f * visScale
-            batch.fogSpan = 560f * visScale
-            batch.maxFog = (0.56f + 0.30f * engine.mechHaboobDust01 + 0.16f * engine.mechRainActive01).coerceIn(0.50f, 0.92f)
+            batch.fogStart = 95f * visScale
+            batch.fogSpan = 520f * visScale
+            batch.maxFog = (0.82f + 0.14f * engine.mechHaboobDust01 + 0.08f * engine.mechRainActive01).coerceIn(0.80f, 0.97f)
             batch.simTimeSec = engine.simTimeSec
 
             // 1. Hero 3D Models, Objectives, Convoy Gates, Supply Pods & Waypoints BEFORE Terrain & Foliage
@@ -2130,15 +2146,22 @@ class MechWarriorOpenGlRenderer(
                 batch.pushOctaSphere(false, wp.posX, wp.posY + 18f, wp.posZ, 2.8f, 2.8f, 2.8f, wpCol, wpCol, wpCol, lonSegs = 8)
             }
 
-            // 2. World-Locked 3D Terrain Grid (aeolian sand dunes & continuous biome coloring)
-            val cellM = 18f
-            val gridR = 16
-            val snapX = kotlin.math.floor(engine.posX / cellM) * cellM
-            val snapZ = kotlin.math.floor(engine.posZ / cellM) * cellM
+            // 2. World-Locked Extended 3D Terrain Grid (±696m, beyond every 620m tree/tower under dense fog)
+            val cellM = 24f
+            val gridR = 29
+            val snapX = kotlin.math.floor(engine.camEyeX / cellM) * cellM
+            val snapZ = kotlin.math.floor(engine.camEyeZ / cellM) * cellM
             for (gz in -gridR until gridR) {
                 val z0 = snapZ + gz * cellM; val z1 = z0 + cellM
+                val mz = 0.5f * (z0 + z1)
                 for (gx in -gridR until gridR) {
                     val x0 = snapX + gx * cellM; val x1 = x0 + cellM
+                    val mx = 0.5f * (x0 + x1)
+                    val relX = mx - engine.camEyeX
+                    val relZ = mz - engine.camEyeZ
+                    val dSq = relX * relX + relZ * relZ
+                    if (dSq > 730f * 730f) continue
+                    if (relX * engine.camFwdX + relZ * engine.camFwdZ < -38f && dSq > 54f * 54f) continue
                     val y00 = engine.terrainHeightAt(x0, z0)
                     val y10 = engine.terrainHeightAt(x1, z0)
                     val y11 = engine.terrainHeightAt(x1, z1)
@@ -2147,9 +2170,7 @@ class MechWarriorOpenGlRenderer(
                     val c10 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x1, z0), engine.terrainSlopeShadeAt(x1, z0), 255)
                     val c11 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x1, z1), engine.terrainSlopeShadeAt(x1, z1), 255)
                     val c01 = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(x0, z1), engine.terrainSlopeShadeAt(x0, z1), 255)
-                    val mx = 0.5f * (x0 + x1)
-                    val mz = 0.5f * (z0 + z1)
-                    if (hypot(mx - engine.posX, mz - engine.posZ) < 190f) {
+                    if (dSq < 180f * 180f) {
                         val ym = engine.terrainHeightAt(mx, mz)
                         val cm = GrovePiTessellationMath.scaleColorRgb(engine.terrainSurfaceColorAt(mx, mz), engine.terrainSlopeShadeAt(mx, mz), 255)
                         batch.pushTessellatedCell4TriUpward(true, x0, y00, z0, c00, x1, y10, z0, c10, x1, y11, z1, c11, x0, y01, z1, c01, mx, ym, mz, cm)

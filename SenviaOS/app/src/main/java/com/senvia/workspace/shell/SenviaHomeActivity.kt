@@ -221,13 +221,14 @@ class SenviaHomeActivity : Activity() {
             drawFrame(snap, ws)
         }
 
+        val coreReady = ws.telemetry.ai == SenviaTelemetry.AI_READY
         if (pendingReasons.get() != SenviaReason.NONE) {
             mainHandler.removeCallbacks(postVSyncRunnable)
             mainHandler.postDelayed(postVSyncRunnable, minIntervalMs)
-        } else if (snap.idleFps > 0) {
+        } else if (coreReady && snap.idleFps > 0) {
             mainHandler.removeCallbacks(natureTickRunnable)
             mainHandler.postDelayed(natureTickRunnable, 1000L / snap.idleFps)
-        } else if (SenviaPreferences.natureModifierEnabled(this)) {
+        } else if (coreReady && SenviaPreferences.natureModifierEnabled(this)) {
             mainHandler.removeCallbacks(natureTickRunnable)
             mainHandler.postDelayed(natureTickRunnable, 42L)
         }
@@ -1290,6 +1291,11 @@ class SenviaHomeActivity : Activity() {
         SenviaObdEngine.addListener(obdWakeListener)
         ws.telemetry.addWakeListener(wakeListener)
         ws.telemetry.start()
+        if (ws.telemetry.ai == SenviaTelemetry.AI_READY) {
+            SentiaMindSharedBus.setCoreSuspended(this, false)
+        } else {
+            SentiaMindSharedBus.setCoreSuspended(this, true)
+        }
         applyHomeObjectPlacement()
         syncShellHomeModeUi()
         invalidateSurface(SenviaReason.VISIBILITY or SenviaReason.FORCE_REDRAW)
@@ -1388,6 +1394,8 @@ class SenviaHomeActivity : Activity() {
         SenviaObdEngine.removeListener(obdWakeListener)
         ws.telemetry.removeWakeListener(wakeListener)
         ws.telemetry.stop()
+        SentiaMindSharedBus.detachMotionTelemetry()
+        mainHandler.removeCallbacks(natureTickRunnable)
         mainHandler.removeCallbacks(postVSyncRunnable)
         if (choreographerArmed) {
             Choreographer.getInstance().removeFrameCallback(frameCallback)
@@ -1464,8 +1472,16 @@ class SenviaHomeActivity : Activity() {
         when (action) {
             SenviaActionId.NONE -> Unit
             SenviaActionId.TOGGLE_AI -> {
-                ws.telemetry.toggleAi()
+                val next = ws.telemetry.toggleAi()
                 SenviaAiTileService.requestTileSync(this)
+                surfaceView?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                if (next == SenviaTelemetry.AI_READY) {
+                    Toast.makeText(this, "SentiaCore ON — Simulation & Glyphstream active", Toast.LENGTH_SHORT).show()
+                } else {
+                    mainHandler.removeCallbacks(natureTickRunnable)
+                    Toast.makeText(this, "SentiaCore OFF — Simulation, Glyphstream & sensors suspended", Toast.LENGTH_SHORT).show()
+                }
+                invalidateSurface(SenviaReason.AI or SenviaReason.TRIADIC or SenviaReason.FORCE_REDRAW)
             }
             SenviaActionId.OPEN_APPS ->
                 SenviaNavigation.switchToTab(this, SenviaAppsActivity::class.java)

@@ -167,7 +167,9 @@ object GlyphstreamHomeCardRenderer {
         fs: Float,
         scratchPath: Path,
     ) {
-        GlyphstreamBus.ensureSeededOrSampled()
+        if (!GlyphstreamBus.livePaused) {
+            GlyphstreamBus.ensureSeededOrSampled()
+        }
         val features = GlyphstreamBus.latestObservatoryFeatures()
         val timeline = GlyphstreamBus.recentTimelineSamples(10)
         val frame = GlyphstreamBus.latestFrame()
@@ -176,8 +178,8 @@ object GlyphstreamHomeCardRenderer {
         text.textAlign = Paint.Align.LEFT
         text.letterSpacing = 0.04f
         text.textSize = 15.0f * fs
-        text.color = 0xFFE2E8F0.toInt()
-        c.drawText("GLYPHSTREAM", bounds.left + 14f, bounds.top + 28f, text)
+        text.color = if (GlyphstreamBus.livePaused) 0xFF94A3B8.toInt() else 0xFFE2E8F0.toInt()
+        c.drawText(if (GlyphstreamBus.livePaused) "GLYPHSTREAM • STANDBY" else "GLYPHSTREAM", bounds.left + 14f, bounds.top + 28f, text)
         text.letterSpacing = 0f
 
         drawHeaderMiniPill(
@@ -1304,6 +1306,7 @@ object GlyphstreamLatentObservatoryOverlay {
         }
 
         if (!isEmbedded) {
+            activity.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             GlyphstreamTraceConsoleOverlay.closeIfOpen(activity)
         }
 
@@ -2161,9 +2164,27 @@ object GlyphstreamLatentObservatoryOverlay {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
         }
+        val statusBarPx = if (isEmbedded) 0 else (
+            activity.resources.getIdentifier("status_bar_height", "dimen", "android")
+                .takeIf { it > 0 }
+                ?.let { activity.resources.getDimensionPixelSize(it) }
+                ?: (36 * d).roundToInt()
+            )
+        val topPadPx = if (isEmbedded) (6 * d).roundToInt() else max(statusBarPx + (10 * d).roundToInt(), (44 * d).roundToInt())
+        val botPadPx = (14 * d).roundToInt()
+        val sidePadPx = (10 * d).roundToInt()
         val pageCol = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding((10 * d).roundToInt(), ((if (isEmbedded) 6 else 22) * d).roundToInt(), (10 * d).roundToInt(), (14 * d).roundToInt())
+            setPadding(sidePadPx, topPadPx, sidePadPx, botPadPx)
+            if (!isEmbedded) {
+                @Suppress("DEPRECATION")
+                setOnApplyWindowInsetsListener { v, insets ->
+                    val insetTop = max(insets.systemWindowInsetTop, statusBarPx) + (10 * d).roundToInt()
+                    val insetBot = max(insets.systemWindowInsetBottom, botPadPx)
+                    v.setPadding(sidePadPx, insetTop, sidePadPx, insetBot)
+                    insets
+                }
+            }
         }
 
         // Top Observatory Header Bar

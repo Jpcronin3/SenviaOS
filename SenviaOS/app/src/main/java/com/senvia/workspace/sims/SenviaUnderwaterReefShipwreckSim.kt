@@ -1850,6 +1850,10 @@ class UnderwaterReefCanvasView(
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val hudPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf }
     private val causticPath = Path()
+    private val boatSkyRenderer = com.senvia.workspace.sky.SenviaSkyCanvasRenderer()
+    private val boatSkyCam = com.senvia.workspace.sky.SkyCameraBasis()
+    private val boatSkyParams = com.senvia.workspace.sky.SkyDrawParams()
+    private val boatSkyCols9 = FloatArray(9)
 
     private val p0 = FloatArray(4)
     private val p1 = FloatArray(4)
@@ -4718,21 +4722,48 @@ class UnderwaterReefCanvasView(
     private fun drawSalishBoatingScene(canvas: Canvas, w: Float, h: Float, d: Float) {
         val t = engine.simTimeSec
         val horizonY = h * 0.42f
-        val skyGrad = LinearGradient(0f, 0f, 0f, horizonY, 0xFF0E2942.toInt(), 0xFF5FA8D3.toInt(), Shader.TileMode.CLAMP)
+        val sharedGrove = com.senvia.workspace.grove.GroveSimulationHub.simulation
+        val solar = sharedGrove.solarTracker
+        val overcast01 = sharedGrove.skyClouds.effectivePrecipitationOvercast01()
+        val snap = solar.chronometer.skySnapshot
+            ?: com.senvia.workspace.sky.SenviaSkyEphemeris.snapshot(System.currentTimeMillis(), 48.1492, -123.1226)
+        val sunAltDeg = snap.sun.altDeg
+        val dayFrac = ((sunAltDeg + 6.0f) / 24.0f).coerceIn(0.0f, 1.0f)
+        com.senvia.workspace.render.SenviaAtmospherePalette.evaluateSkyColors(0.0f, sunAltDeg, overcast01, boatSkyCols9)
+        val skyTopCol = Color.rgb((boatSkyCols9[0] * 255f).toInt().coerceIn(0, 255), (boatSkyCols9[1] * 255f).toInt().coerceIn(0, 255), (boatSkyCols9[2] * 255f).toInt().coerceIn(0, 255))
+        val skyHorCol = Color.rgb((boatSkyCols9[3] * 255f).toInt().coerceIn(0, 255), (boatSkyCols9[4] * 255f).toInt().coerceIn(0, 255), (boatSkyCols9[5] * 255f).toInt().coerceIn(0, 255))
+        val skyGrad = LinearGradient(0f, 0f, 0f, horizonY, skyTopCol, skyHorCol, Shader.TileMode.CLAMP)
         fillPaint.shader = skyGrad
         canvas.drawRect(0f, 0f, w, horizonY, fillPaint)
         fillPaint.shader = null
-        val seaGrad = LinearGradient(0f, horizonY, 0f, h, 0xFF083D56.toInt(), 0xFF041C2C.toInt(), Shader.TileMode.CLAMP)
+        val seaScale = 0.28f + 0.72f * dayFrac
+        val seaTopCol = Color.rgb((8 * seaScale).toInt().coerceIn(3, 24), (61 * seaScale).toInt().coerceIn(10, 72), (86 * seaScale).toInt().coerceIn(18, 98))
+        val seaBotCol = Color.rgb((4 * seaScale).toInt().coerceIn(2, 16), (28 * seaScale).toInt().coerceIn(6, 38), (44 * seaScale).toInt().coerceIn(10, 56))
+        val seaGrad = LinearGradient(0f, horizonY, 0f, h, seaTopCol, seaBotCol, Shader.TileMode.CLAMP)
         fillPaint.shader = seaGrad
         canvas.drawRect(0f, horizonY, w, h, fillPaint)
         fillPaint.shader = null
 
         val fx = sin(engine.boatYawRad); val fz = cos(engine.boatYawRad)
         val rx = cos(engine.boatYawRad); val rz = -sin(engine.boatYawRad)
+        val focal = min(w, h) * 0.92f
+        val cat = com.senvia.workspace.sky.SenviaSkyCatalog.peek()
+            ?: run { com.senvia.workspace.sky.SenviaSkyCatalog.preload(context); null }
+        if (cat != null) {
+            boatSkyCam.set(fx, 0.14f, fz, rx, 0f, rz, -fx * 0.14f, 0.99f, -fz * 0.14f, focal, w * 0.5f, horizonY)
+            boatSkyParams.overcast01 = if (sharedGrove.skyClouds.isPrecipitating) overcast01 else overcast01 * 0.35f
+            boatSkyParams.clarity01 = 1.0f
+            boatSkyParams.cleanView = engine.cleanHudMode
+            boatSkyParams.simTimeSec = t
+            boatSkyParams.density = d
+            canvas.save()
+            canvas.clipRect(0f, 0f, w, horizonY + 18f * d)
+            boatSkyRenderer.draw(canvas, w, horizonY + 18f * d, boatSkyCam, snap, cat, boatSkyParams)
+            canvas.restore()
+        }
         camX = engine.boatX - fx * 17.5f
         camY = engine.boatHeaveY + 6.4f
         camZ = engine.boatZ - fz * 17.5f
-        val focal = min(w, h) * 0.92f
         fun projBoat(wx: Float, wy: Float, wz: Float, out: FloatArray): Boolean {
             val dx = wx - camX; val dy = wy - camY; val dz = wz - camZ
             val cz = dx * fx + dz * fz
@@ -5028,7 +5059,9 @@ class SenviaUnderwaterReefPanel(
                             },
                             SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚓ Dock -> Sanctuary Salish Shore" }, { false }, 0xFF34D399.toInt(), closeOnSelect = true) {
                                 SenviaWorldContinuityEngine.pendingSanctuarySpawnAtSalishDock = true
-                                (context as? android.app.Activity)?.let { act ->
+                                var ctx: Context? = context
+                                while (ctx is android.content.ContextWrapper && ctx !is android.app.Activity) ctx = ctx.baseContext
+                                (ctx as? android.app.Activity)?.let { act ->
                                     SenviaSimulatorsStudioOverlay.open(act, SenviaSimulatorsStudioOverlay.TAB_SANCTUARY)
                                 }
                             },
@@ -5091,6 +5124,16 @@ class SenviaUnderwaterReefPanel(
             }
             canvasView.invalidate()
         }
+        val shoreReturnBtn = flexBtn("⚓ Shore", 0xFF34D399.toInt()) {
+            SenviaWorldContinuityEngine.pendingSanctuarySpawnAtSalishDock = true
+            var ctx: Context? = context
+            while (ctx is android.content.ContextWrapper && ctx !is android.app.Activity) {
+                ctx = (ctx as android.content.ContextWrapper).baseContext
+            }
+            (ctx as? android.app.Activity)?.let { act ->
+                SenviaSimulatorsStudioOverlay.open(act, SenviaSimulatorsStudioOverlay.TAB_SANCTUARY)
+            }
+        }
         val row2 = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -5105,6 +5148,7 @@ class SenviaUnderwaterReefPanel(
             if (i < 3) row.addView(rChildren[i]) else row2.addView(rChildren[i])
         }
         row2.addView(boatToggleBtn)
+        row2.addView(shoreReturnBtn)
         row2.addView(toolboxBtn)
         addView(row)
         addView(row2)

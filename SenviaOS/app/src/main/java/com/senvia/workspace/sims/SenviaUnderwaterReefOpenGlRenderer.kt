@@ -33,7 +33,7 @@ class UnderwaterReefOpenGlSurfaceView(
     engine: UnderwaterReefShipwreckEngine,
 ) : GLSurfaceView(context) {
 
-    val glRenderer: UnderwaterReefOpenGlRenderer = UnderwaterReefOpenGlRenderer(engine)
+    val glRenderer: UnderwaterReefOpenGlRenderer = UnderwaterReefOpenGlRenderer(engine, context.applicationContext)
 
     init {
         this.isClickable = false
@@ -51,6 +51,7 @@ class UnderwaterReefOpenGlSurfaceView(
 
 class UnderwaterReefOpenGlRenderer(
     private val engine: UnderwaterReefShipwreckEngine,
+    private val hostContext: Context? = null,
 ) : GLSurfaceView.Renderer {
 
     private val batch = SimGlBatchRenderer(
@@ -74,10 +75,17 @@ class UnderwaterReefOpenGlRenderer(
     private val reefGridN = 31
     private val floorGrid = FloatArray(31 * 31)
     private val glCloudDome = com.senvia.workspace.grove.SenviaGlSoftwareStyleCloudDomeRenderer()
+    private val glRealTimeSky = com.senvia.workspace.render.SenviaRealTimeGlSkyRenderer()
+    private val skyCols9 = FloatArray(9)
+
+    init {
+        hostContext?.let { com.senvia.workspace.sky.SenviaSkyCatalog.preload(it) }
+    }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         batch.initGlPrograms()
         glCloudDome.initGl()
+        glRealTimeSky.initGl()
     }
 
     override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
@@ -1376,33 +1384,83 @@ class UnderwaterReefOpenGlRenderer(
 
     private fun renderSalishBoatingFrameGl() {
         val t = engine.simTimeSec
-        GLES20.glClearColor(0.24f, 0.48f, 0.68f, 1.0f)
+        val sharedGrove = com.senvia.workspace.grove.GroveSimulationHub.simulation
+        val solar = sharedGrove.solarTracker
+        val overcast01 = sharedGrove.skyClouds.effectivePrecipitationOvercast01()
+        val snap = solar.chronometer.skySnapshot
+            ?: com.senvia.workspace.sky.SenviaSkyEphemeris.snapshot(System.currentTimeMillis(), 48.1492, -123.1226)
+        val sunAltDeg = snap.sun.altDeg
+        val dayFrac = ((sunAltDeg + 6.0f) / 24.0f).coerceIn(0.0f, 1.0f)
+        com.senvia.workspace.render.SenviaAtmospherePalette.evaluateSkyColors(0.0f, sunAltDeg, overcast01, skyCols9)
+        GLES20.glClearColor(skyCols9[3], skyCols9[4], skyCols9[5], 1.0f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
 
         val fx = sin(engine.boatYawRad); val fz = cos(engine.boatYawRad)
         val rx = cos(engine.boatYawRad); val rz = -sin(engine.boatYawRad)
-        val eyeX = engine.boatX - fx * 18.0f
-        val eyeY = engine.boatHeaveY + 7.2f
-        val eyeZ = engine.boatZ - fz * 18.0f
-        val tgtX = engine.boatX + fx * 12.0f
-        val tgtY = engine.boatHeaveY + 1.0f
-        val tgtZ = engine.boatZ + fz * 12.0f
+        val eyeX = engine.boatX - fx * 16.5f
+        val eyeY = engine.boatHeaveY + 4.8f
+        val eyeZ = engine.boatZ - fz * 16.5f
+        val tgtX = engine.boatX + fx * 14.0f
+        val tgtY = engine.boatHeaveY + 3.1f
+        val tgtZ = engine.boatZ + fz * 14.0f
 
         val aspect = vpW.toFloat() / vpH.toFloat().coerceAtLeast(1f)
         Matrix.perspectiveM(projMatrix, 0, if (vpW >= vpH) 58f else 72f, aspect, 0.4f, 320f)
+        // Match UnderwaterReefShipwreckEngine handedness (+X = East/Right when facing +Z)
+        projMatrix[0] = -projMatrix[0]
         Matrix.setLookAtM(viewMatrix, 0, eyeX, eyeY, eyeZ, tgtX, tgtY, tgtZ, 0f, 1f, 0f)
         Matrix.multiplyMM(vpMatrix, 0, projMatrix, 0, viewMatrix, 0)
 
+        // Real-time astronomical sky (stars, Milky Way, Moon, Sun) locked to Salish Coastal Estuary coordinates
+        val dens = hostContext?.resources?.displayMetrics?.density ?: 2.5f
+        glRealTimeSky.draw(
+            vpMatrix = vpMatrix,
+            eyeX = eyeX,
+            eyeY = eyeY,
+            eyeZ = eyeZ,
+            radiusM = 260.0f,
+            snap = snap,
+            catalog = com.senvia.workspace.sky.SenviaSkyCatalog.peek(),
+            overcast01 = if (sharedGrove.skyClouds.isPrecipitating) overcast01 else overcast01 * 0.35f,
+            clarity01 = 1.0f,
+            density = dens,
+        )
+        // Shared volumetric fog-based cloud dome layered above sky dome before opaque ocean/hull pass
+        glCloudDome.updateAndDraw(
+            vpMatrix,
+            eyeX,
+            eyeY,
+            eyeZ,
+            240.0f,
+            sharedGrove.skyClouds,
+            solar,
+            t,
+        )
+        GLES20.glDisable(GLES20.GL_BLEND)
+        GLES20.glDepthMask(true)
+        GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
+
         batch.beginFrame()
         batch.eyeX = eyeX; batch.eyeY = eyeY; batch.eyeZ = eyeZ
-        batch.sunDirX = 0.25f; batch.sunDirY = 0.86f; batch.sunDirZ = -0.35f
-        batch.ambientBase = 0.46f
-        batch.specGain = 0.45f
-        batch.fogR = 0.36f; batch.fogG = 0.56f; batch.fogB = 0.72f
+        batch.sunDirX = solar.sunDirX; batch.sunDirY = solar.sunDirY.coerceAtLeast(0.08f); batch.sunDirZ = solar.sunDirZ
+        batch.ambientBase = 0.14f + 0.36f * dayFrac
+        batch.specGain = 0.28f + 0.22f * dayFrac
+        batch.fogR = skyCols9[3]; batch.fogG = skyCols9[4]; batch.fogB = skyCols9[5]
         batch.fogStart = 45f; batch.fogSpan = 210f; batch.maxFog = 0.88f
         batch.causticGain = 0f; batch.simTimeSec = t
 
-        // 1) Dynamic 3D Gerstner Salish Sea wave mesh with whitecap foam crests!
+        val bx = engine.boatX; val by = engine.boatHeaveY + 0.45f; val bz = engine.boatZ
+        val buoyY = engine.salishWaveHeight(engine.DIVE_BUOY_X, engine.DIVE_BUOY_Z, t)
+        if (sunAltDeg < 0f) {
+            batch.setPointLightA(engine.DIVE_BUOY_X, buoyY + 3.6f, engine.DIVE_BUOY_Z, 1.0f, 0.85f, 0.35f, 28f)
+            batch.setPointLightB(bx, by + 1.4f, bz, 0.55f, 0.88f, 1.0f, 16f)
+        }
+
+        // 1) Dynamic 3D Gerstner Salish Sea wave mesh with whitecap foam crests scaled to ambient sky light!
+        val seaScale = 0.32f + 0.68f * dayFrac
+        val crestCol = Color.rgb((241 * seaScale).toInt().coerceIn(28, 248), (245 * seaScale).toInt().coerceIn(38, 250), (249 * seaScale).toInt().coerceIn(58, 255))
+        val midSeaCol = Color.rgb((14 * seaScale).toInt().coerceIn(6, 40), (165 * seaScale).toInt().coerceIn(26, 185), (233 * seaScale).toInt().coerceIn(48, 240))
+        val deepSeaCol = Color.rgb((8 * seaScale).toInt().coerceIn(4, 24), (76 * seaScale).toInt().coerceIn(14, 90), (97 * seaScale).toInt().coerceIn(26, 118))
         val nHalf = 14
         val step = 6.2f
         val snapX = (engine.boatX / step).toInt() * step
@@ -1419,13 +1477,7 @@ class UnderwaterReefOpenGlRenderer(
                 val y01 = engine.salishWaveHeight(x0, z1, t)
                 fun waveCol(wx: Float, wz: Float, wy: Float): Int {
                     val foam = engine.salishWaveCrestFoam01(wx, wz, t)
-                    return if (foam > 0.32f) {
-                        0xFFF1F5F9.toInt()
-                    } else if (wy > 0.22f) {
-                        0xFF0EA5E9.toInt()
-                    } else {
-                        0xFF084C61.toInt()
-                    }
+                    return if (foam > 0.32f) crestCol else if (wy > 0.22f) midSeaCol else deepSeaCol
                 }
                 batch.pushQuad(
                     true,
@@ -1438,15 +1490,13 @@ class UnderwaterReefOpenGlRenderer(
         }
 
         // 2) Offshore SS Salish Star dive buoy (`18, 78`)
-        val buoyY = engine.salishWaveHeight(engine.DIVE_BUOY_X, engine.DIVE_BUOY_Z, t)
         batch.pushTaperedPrism(true, engine.DIVE_BUOY_X, buoyY - 0.5f, engine.DIVE_BUOY_Z, engine.DIVE_BUOY_X, buoyY + 3.2f, engine.DIVE_BUOY_Z, 1.35f, 0.35f, 10, 0xFFDC2626.toInt(), 0xFFFACC15.toInt(), capEnds = true)
         batch.pushOctaSphere(false, engine.DIVE_BUOY_X, buoyY + 3.5f, engine.DIVE_BUOY_Z, 0.45f, 0.45f, 0.45f, 0xFFFACC15.toInt(), 0xFFFEF08A.toInt(), 0xFFF59E0B.toInt(), 8)
 
         // 3) Inshore Sanctuary Salish Shore coastline, coastal evergreens & timber dock (`0, -88`)
         val sx = engine.SHORE_DOCK_X; val sz = engine.SHORE_DOCK_Z
-        batch.pushOrientedBox(true, sx, 0.6f, sz - 14f, 0f, 0f, 1f, 1f, 0f, 0f, 0f, 1f, 0f, 52f, 12f, 1.4f, 0xFF9C8463.toInt(), 0xFF4B7F52.toInt(), 0xFF3A5A40.toInt())
-        // Timber pier walkway extending offshore
-        batch.pushOrientedBox(true, sx, 1.15f, sz + 2.5f, 0f, 0f, 1f, 1f, 0f, 0f, 0f, 1f, 0f, 3.2f, 10.5f, 0.25f, 0xFF8C6239.toInt(), 0xFF6B4423.toInt(), 0xFF5C3A21.toInt())
+        batch.pushOrientedBox(true, sx, 0.6f, sz - 14f, 0f, 0f, 1f, 1f, 0f, 0f, 0f, 1f, 0f, 12f, 52f, 1.4f, 0xFF9C8463.toInt(), 0xFF4B7F52.toInt(), 0xFF3A5A40.toInt())
+        batch.pushOrientedBox(true, sx, 1.15f, sz + 2.5f, 0f, 0f, 1f, 1f, 0f, 0f, 0f, 1f, 0f, 10.5f, 3.2f, 0.25f, 0xFF8C6239.toInt(), 0xFF6B4423.toInt(), 0xFF5C3A21.toInt())
         for (px in floatArrayOf(-2.4f, 2.4f)) {
             for (pz in floatArrayOf(-4f, 2f, 9f)) {
                 batch.pushTaperedPrism(true, sx + px, -2f, sz + pz, sx + px, 2.1f, sz + pz, 0.30f, 0.28f, 6, 0xFF4A321E.toInt(), 0xFF6B4423.toInt(), capEnds = true)
@@ -1456,15 +1506,24 @@ class UnderwaterReefOpenGlRenderer(
             batch.pushTaperedPrism(true, sx + tx, 1.8f, sz - 16f, sx + tx, 15.5f, sz - 16f, 4.2f, 0.4f, 7, 0xFF1F5E3B.toInt(), 0xFF2D6A4F.toInt(), capEnds = true)
         }
 
-        // 4) Dynamic V-hull RV Salish Skipper boat riding waves with pitch/roll/heave & stern wake!
-        val bx = engine.boatX; val by = engine.boatHeaveY + 0.45f; val bz = engine.boatZ
+        // 4) Dynamic V-hull RV Salish Skipper boat riding waves with pitch/roll/heave, mast, nav lights & stern wake!
         val pSin = sin(engine.boatPitchRad); val rSin = sin(engine.boatRollRad)
         val ux = -rx * rSin - fx * pSin; val uy = 1.0f; val uz = -rz * rSin - fz * pSin
         val uL = sqrt(ux * ux + uy * uy + uz * uz).coerceAtLeast(1e-4f)
         val nUx = ux / uL; val nUy = uy / uL; val nUz = uz / uL
-        batch.pushOrientedBox(true, bx, by + 0.25f, bz, fx, pSin, fz, rx, rSin, rz, nUx, nUy, nUz, 1.75f, 3.3f, 0.55f, 0xFFF8FAFC.toInt(), 0xFF0F766E.toInt(), 0xFF1E293B.toInt())
+        batch.pushOrientedBox(true, bx, by + 0.25f, bz, fx, pSin, fz, rx, rSin, rz, nUx, nUy, nUz, 3.3f, 1.75f, 0.55f, 0xFFF8FAFC.toInt(), 0xFF0F766E.toInt(), 0xFF1E293B.toInt())
         batch.pushTaperedPrism(true, bx + fx * 2.2f, by + 0.35f, bz + fz * 2.2f, bx + fx * 4.6f, by + 0.65f + pSin * 2.0f, bz + fz * 4.6f, 1.65f, 0.16f, 6, 0xFFF8FAFC.toInt(), 0xFF0F766E.toInt(), capEnds = true)
-        batch.pushOrientedBox(true, bx + fx * 0.4f + nUx * 1.15f, by + nUy * 1.15f, bz + fz * 0.4f + nUz * 1.15f, fx, pSin, fz, rx, rSin, rz, nUx, nUy, nUz, 1.15f, 1.55f, 0.85f, 0xFF1E3A5F.toInt(), 0xFF38BDF8.toInt(), 0xFF0F172A.toInt())
+        batch.pushOrientedBox(true, bx + fx * 0.4f + nUx * 1.15f, by + nUy * 1.15f, bz + fz * 0.4f + nUz * 1.15f, fx, pSin, fz, rx, rSin, rz, nUx, nUy, nUz, 1.55f, 1.15f, 0.85f, 0xFF1E3A5F.toInt(), 0xFF38BDF8.toInt(), 0xFF0F172A.toInt())
+        val mastBaseX = bx + fx * 0.2f + nUx * 1.95f
+        val mastBaseY = by + nUy * 1.95f
+        val mastBaseZ = bz + fz * 0.2f + nUz * 1.95f
+        val mastTopX = mastBaseX + nUx * 2.15f
+        val mastTopY = mastBaseY + nUy * 2.15f
+        val mastTopZ = mastBaseZ + nUz * 2.15f
+        batch.pushTaperedPrism(true, mastBaseX, mastBaseY, mastBaseZ, mastTopX, mastTopY, mastTopZ, 0.11f, 0.06f, 6, 0xFFE2E8F0.toInt(), 0xFF94A3B8.toInt(), capEnds = true)
+        batch.pushOctaSphere(false, bx + fx * 0.9f - rx * 1.25f + nUx * 1.55f, by + nUy * 1.55f, bz + fz * 0.9f - rz * 1.25f + nUz * 1.55f, 0.18f, 0.18f, 0.18f, 0xFFEF4444.toInt(), 0xFFFCA5A5.toInt(), 0xFF991B1B.toInt(), 6)
+        batch.pushOctaSphere(false, bx + fx * 0.9f + rx * 1.25f + nUx * 1.55f, by + nUy * 1.55f, bz + fz * 0.9f + rz * 1.25f + nUz * 1.55f, 0.18f, 0.18f, 0.18f, 0xFF22C55E.toInt(), 0xFF86EFAC.toInt(), 0xFF166534.toInt(), 6)
+        batch.pushOctaSphere(false, mastTopX, mastTopY + 0.12f, mastTopZ, 0.20f, 0.20f, 0.20f, 0xFFFFFBEB.toInt(), 0xFFFEF08A.toInt(), 0xFFFDE047.toInt(), 6)
         if (abs(engine.boatSpeedMps) > 0.6f) {
             for (side in intArrayOf(-1, 1)) {
                 batch.pushLine(
@@ -1473,21 +1532,6 @@ class UnderwaterReefOpenGlRenderer(
                 )
             }
         }
-        // Shared volumetric fog-based cloud dome for Salish Surface Boating consistency
-        val sharedGrove = com.senvia.workspace.grove.GroveSimulationHub.simulation
-        glCloudDome.updateAndDraw(
-            vpMatrix,
-            eyeX,
-            eyeY,
-            eyeZ,
-            240.0f,
-            sharedGrove.skyClouds,
-            sharedGrove.solarTracker,
-            t,
-        )
-        GLES20.glDisable(GLES20.GL_BLEND)
-        GLES20.glDepthMask(true)
-        GLES20.glClear(GLES20.GL_DEPTH_BUFFER_BIT)
         batch.flushAll(vpMatrix, lineWidthPx = 2.2f)
     }
 }
