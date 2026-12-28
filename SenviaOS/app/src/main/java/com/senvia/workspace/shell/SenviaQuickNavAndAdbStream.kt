@@ -54,6 +54,7 @@ object SenviaQuickNavAndAdbStream {
     val CANONICAL_ROUTES: List<Pair<String, String>> = listOf(
         "home" to "Home Canopy Shell",
         "grove" to "Sanctuary Grove 3D World",
+        "library" to "Grove Canonical Library (75 Works)",
         "timelines" to "Grove Predicate Timelines & Contexts",
         "cad" to "Wavefront .OBJ CAD Studio",
         "cad_sketch" to "CAD 2D→3D Lathe/Extrude/Sweep",
@@ -111,8 +112,14 @@ object SenviaQuickNavAndAdbStream {
         intent.removeExtra(EXTRA_NAV)
         intent.removeExtra(EXTRA_CMD)
         mainHandler.postDelayed({
-            if (cmdRaw.isNotEmpty()) executeDebugCommand(activity, cmdRaw)
-            if (route.isNotEmpty()) dispatchRoute(activity, route)
+            if (route.isNotEmpty()) {
+                dispatchRoute(activity, route)
+                if (cmdRaw.isNotEmpty()) {
+                    mainHandler.postDelayed({ executeDebugCommand(activity, cmdRaw) }, 180L)
+                }
+            } else if (cmdRaw.isNotEmpty()) {
+                executeDebugCommand(activity, cmdRaw)
+            }
         }, 120L)
         return true
     }
@@ -234,6 +241,10 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.audio.EngineEarVdjController.stopAllDecks()
                 "vdj_stopped"
             }
+            cmd == "quicknav" -> {
+                if (context is Activity) showQuickNavDialog(context, SenviaPreferences.activeTypeface(context))
+                "quicknav=OPEN"
+            }
             cmd == "dump_state" -> emitAdbTelemetryFrame(context, "dump_state")
             else -> SenviaAllModulesAdbInspector.tryExecuteModuleCommand(context, cmdRaw) ?: "unknown_cmd:$cmd"
         }
@@ -248,7 +259,8 @@ object SenviaQuickNavAndAdbStream {
         val tf = SenviaPreferences.activeTypeface(activity)
         when (route) {
             "home" -> SenviaNavigation.switchToTab(activity, SenviaHomeActivity::class.java)
-            "grove" -> SenviaNavigation.switchToTab(activity, SenviaGroveActivity::class.java)
+            "grove", "sanctuary", "grove3d" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_SANCTUARY)
+            "library" -> SenviaNavigation.switchToTab(activity, SenviaGroveActivity::class.java)
             "timelines" -> {
                 val i = Intent(activity, SenviaGroveActivity::class.java).apply {
                     putExtra("q", "timelines:")

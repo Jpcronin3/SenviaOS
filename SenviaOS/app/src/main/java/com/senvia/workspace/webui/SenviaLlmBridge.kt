@@ -2221,7 +2221,9 @@ object SenviaLlmBridge {
                             "mkdir -p /data/local/senvia/bin /data/local/senvia/lib && " +
                                 "cp -Rf '${binDir.absolutePath}/.' /data/local/senvia/bin/ && " +
                                 "cp -Rf '${libDir.absolutePath}/.' /data/local/senvia/lib/ && " +
-                                "chmod -R 0755 /data/local/senvia/bin /data/local/senvia/lib"
+                                "chmod -R 0755 /data/local/senvia/bin /data/local/senvia/lib && " +
+                                "chcon u:object_r:system_file:s0 /data/local/senvia 2>/dev/null; " +
+                                "chcon -R u:object_r:system_file:s0 /data/local/senvia/bin /data/local/senvia/lib /data/local/senvia/config 2>/dev/null || true"
                         ).start().waitFor(8, TimeUnit.SECONDS)
                     }
                     stageProgress.set(100)

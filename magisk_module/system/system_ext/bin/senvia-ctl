@@ -2,16 +2,31 @@
 # Universal SenviaOS v1.1.4 CLI (`senvia-ctl`) — self-staging llama.cpp across Root, Shell & App UIDs!
 set -eu
 
+SAFE_HOME="${HOME:-/data/local/tmp}"
+if [ -z "$SAFE_HOME" ] || [ "$SAFE_HOME" = "/" ] || [ ! -w "$SAFE_HOME" ]; then
+    SAFE_HOME="/data/local/tmp"
+fi
+
+CMD_NAME="${1:-status}"
+IS_READONLY_CMD=0
+case "$CMD_NAME" in
+    status|langs-status|roles-status|obd-status|obd-logs|update-check|pickup-lock|heritage-sources|crash-log)
+        IS_READONLY_CMD=1
+        ;;
+esac
+
 if [ -n "${SENVIA_ROOT_OVERRIDE:-}" ]; then
     SENVIA_ROOT="$SENVIA_ROOT_OVERRIDE"
 elif [ -d "/data/local/senvia/bin" ] && [ -w "/data/local/senvia/bin" ]; then
+    SENVIA_ROOT="/data/local/senvia"
+elif [ "$IS_READONLY_CMD" -eq 1 ] && [ -d "/data/local/senvia/bin" ]; then
     SENVIA_ROOT="/data/local/senvia"
 elif [ -n "${SENVIA_APP_RUNTIME:-}" ] && mkdir -p "$SENVIA_APP_RUNTIME/bin" 2>/dev/null && [ -w "$SENVIA_APP_RUNTIME/bin" ]; then
     SENVIA_ROOT="$SENVIA_APP_RUNTIME"
 elif mkdir -p "/data/local/senvia/bin" 2>/dev/null && [ -w "/data/local/senvia/bin" ]; then
     SENVIA_ROOT="/data/local/senvia"
 else
-    SENVIA_ROOT="${HOME:-/data/local/tmp}/.senvia_runtime"
+    SENVIA_ROOT="$SAFE_HOME/.senvia_runtime"
 fi
 
 SHARED_SENVIA="${SENVIA_SHARED_ROOT:-/storage/emulated/0/Senvia}"
@@ -115,10 +130,12 @@ resolve_models_dir() {
             return 0
         fi
     done
-    if mkdir -p "$MODELS_DIR" 2>/dev/null && [ -w "$MODELS_DIR" ]; then
+    if [ -d "$MODELS_DIR" ]; then
+        printf '%s' "$MODELS_DIR"
+    elif mkdir -p "$MODELS_DIR" 2>/dev/null && [ -w "$MODELS_DIR" ]; then
         printf '%s' "$MODELS_DIR"
     else
-        mkdir -p "$FALLBACK_MODELS"
+        mkdir -p "$FALLBACK_MODELS" 2>/dev/null || true
         printf '%s' "$FALLBACK_MODELS"
     fi
 }
@@ -360,7 +377,9 @@ case "$cmd" in
         echo "Stopped local inference daemons."
         ;;
     status)
-        write_default_llama_conf
+        if [ -w "$SENVIA_ROOT" ] || [ ! -e "$SENVIA_ROOT" ]; then
+            write_default_llama_conf 2>/dev/null || true
+        fi
         LCLI="$(find_llama_cli 2>/dev/null || echo 'not-installed (tap Stage llama-cli in Cfg/WebUI)')"
         LSRV="$(find_llama_server 2>/dev/null || echo 'not-installed')"
         OBIN="$(find_ollama 2>/dev/null || echo 'not-installed')"
@@ -566,7 +585,7 @@ case "$cmd" in
         ;;
     update-check)
         MOD_VER="unprivileged-app-mode"
-        for mp in /data/adb/modules/senvia_os_workspace/module.prop /system/product/etc/senvia/module.prop; do
+        for mp in /data/adb/modules/senvia_os_runtime/module.prop /data/adb/modules/senvia_os_workspace/module.prop /system/product/etc/senvia/module.prop; do
             if [ -f "$mp" ]; then
                 MOD_VER="$(grep '^version=' "$mp" 2>/dev/null | head -n 1 | cut -d= -f2- || echo unknown)"
                 break
@@ -575,7 +594,7 @@ case "$cmd" in
         UPD_DIR="$SHARED_SENVIA/Updates"
         mkdir -p "$UPD_DIR" 2>/dev/null || true
         STAGED_CNT="$(ls -1 "$UPD_DIR"/*.apk "$UPD_DIR"/*.zip 2>/dev/null | wc -l | tr -d ' ')"
-        echo "senvia_cli_release=v1.7.8-universal"
+        echo "senvia_cli_release=v1.8.2-universal"
         echo "magisk_module_version=$MOD_VER"
         echo "updates_dir=$UPD_DIR"
         echo "staged_update_packages=$STAGED_CNT"

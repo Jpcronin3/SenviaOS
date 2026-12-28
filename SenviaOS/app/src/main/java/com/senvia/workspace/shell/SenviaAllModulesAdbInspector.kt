@@ -468,6 +468,19 @@ object SenviaAllModulesAdbInspector {
                 val dir = SenviaCircuitDesignAndCalloutLab.exportManufacturingCalloutPackage(context, SenviaCircuitDesignAndCalloutLab.activeDesign)
                 JSONObject().put("ok", true).put("exportDir", dir.absolutePath).toString()
             }
+            low == "circuit_to_cad" || low.startsWith("circuit_to_cad:") -> {
+                val tpl = if (low.contains(':')) raw.substringAfter(':').trim() else ""
+                val design = if (tpl.isNotEmpty()) SenviaCircuitDesignAndCalloutLab.loadTemplate(tpl) else SenviaCircuitDesignAndCalloutLab.activeDesign
+                SenviaCircuitDesignAndCalloutLab.solveCircuitAndAuditErc(design)
+                val pcbAsm = SenviaCircuitDesignAndCalloutLab.build3dPcbAssembly(design)
+                val applied = com.senvia.workspace.cad.SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(pcbAsm)
+                JSONObject()
+                    .put("ok", true)
+                    .put("boardId", design.id)
+                    .put("parts", pcbAsm.components.size)
+                    .put("appliedToCad", applied)
+                    .toString()
+            }
             low == "abstain_status" -> abstainStatusJson().toString()
             low.startsWith("abstain_propose:") -> {
                 val boardId = raw.substringAfter(':').trim().ifBlank { "esp32_devkitc_3v3" }

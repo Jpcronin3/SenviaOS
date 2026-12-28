@@ -1262,18 +1262,20 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
 object SenviaWavefrontObjCadStudioOverlay {
     const val OVERLAY_TAG = "senvia_wavefront_obj_cad_overlay"
     @Volatile private var activeCanvasRef: java.lang.ref.WeakReference<WavefrontObjCadCanvasView>? = null
+    @Volatile private var activeRefreshChromeRef: (() -> Unit)? = null
 
     fun applyCabAssemblyToActiveStudio(asm: SenviaCabGenerativeAssemblyDesigner.CabGeneratedAssembly): Boolean {
         val canvas = activeCanvasRef?.get() ?: return false
         canvas.customPaintedFaceColors.clear()
+        canvas.subcomponents.clear()
         canvas.mesh = asm.combinedMesh
-        // Map disjoint vertex islands back to exact component names & SI material IDs
+        // Map disjoint triangle-index islands back to exact component names & SI material IDs
         val assigned = HashSet<Int>()
         for (i in asm.componentRanges.indices) {
             val range = asm.componentRanges[i]
             val (label, matId) = asm.subcomponentLabels.getOrNull(i) ?: continue
             val match = canvas.subcomponents.firstOrNull { sub ->
-                sub.id !in assigned && sub.vertexIndices.any { it in range }
+                sub.id !in assigned && sub.faceIndices.any { it in range }
             }
             if (match != null) {
                 assigned.add(match.id)
@@ -1287,10 +1289,18 @@ object SenviaWavefrontObjCadStudioOverlay {
             val tint = if (sub.customColorArgb != 0) sub.customColorArgb else mat.previewArgb
             for (f in sub.faceIndices) if (f in fc.indices) fc[f] = tint
         }
+        // Guarantee 100% of every component's triangle range carries its exact material tint in Canvas & GLES3
+        for (i in asm.componentRanges.indices) {
+            val range = asm.componentRanges[i]
+            val matId = asm.subcomponentLabels.getOrNull(i)?.second ?: continue
+            val tint = com.senvia.workspace.grove.GroveEngineeringAndMaterialsTables.findMaterialSpec(matId).previewArgb
+            for (f in range) if (f in fc.indices) fc[f] = tint
+        }
         canvas.faceMaterialArgb = fc
         canvas.renderMode = CadRenderMode.LIT_PHONG_SOLID
         canvas.setStandardCameraView(0.78f, 0.50f, 1.05f)
         canvas.onSelectionChanged?.invoke()
+        activeRefreshChromeRef?.invoke()
         canvas.onRequestGlSync?.invoke()
         canvas.invalidate()
         return true
@@ -1427,6 +1437,7 @@ object SenviaWavefrontObjCadStudioOverlay {
                 )
             val useGl = com.senvia.workspace.sims.SenviaSimulatorConfig.shouldUseOpenGlHardware() && cadGlView != null
             cadCanvas.openGlHardwareActive = useGl
+            val wasHidden = cadGlView?.visibility != View.VISIBLE
             cadGlView?.visibility = if (useGl && glSupportedMode) View.VISIBLE else View.GONE
             if (useGl && glSupportedMode && cadGlView != null) {
                 cadGlView.syncState(
@@ -1445,6 +1456,10 @@ object SenviaWavefrontObjCadStudioOverlay {
                     faceColorsArgb = cadCanvas.faceMaterialArgb,
                 )
                 cadGlView.requestRender()
+                if (wasHidden) {
+                    cadGlView.post { cadGlView.requestRender() }
+                    cadGlView.postDelayed({ cadGlView.requestRender() }, 96L)
+                }
             }
         }
         cadCanvas.onRequestGlSync = { syncCadOpenGlBackend() }
@@ -3127,6 +3142,10 @@ object SenviaWavefrontObjCadStudioOverlay {
             }
         }
         rebuildPresetRow()
+        activeRefreshChromeRef = {
+            rebuildModeRow()
+            rebuildPresetRow()
+        }
         presetScroll.addView(presetRow)
         panel.addView(presetScroll)
         return panel

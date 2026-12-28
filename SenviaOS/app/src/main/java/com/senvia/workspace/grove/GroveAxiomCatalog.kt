@@ -971,28 +971,34 @@ PREFERRED LIMITS & FITS (ISO 286-1 Hole-Basis ↔ ANSI B4.1):
         val id = entry.id.lowercase(Locale.US)
         val n = entry.name.lowercase(Locale.US)
         return when {
+            id == "mat:gfrp" || n.contains("fr-4") || n.contains("g-10") ->
+                0.24f to 0xFF1E8E5A.toInt() // Authentic emerald FR-4 solder-mask green
+            id == "mat:si" || id == "mat:gan" || n.contains("silicon") ->
+                0.23f to 0xFF334155.toInt() // Dark silicon IC package slate
             id.contains("cf") || n.contains("carbon") && entry.section == EngReferenceSection.CERAMICS_COMPOSITES_SEMI ->
-                0.22f to 0xFF2B3440.toInt() // Smooth aerospace CFRP weave
+                0.22f to 0xFF2D3A4B.toInt() // Deep CFRP weave charcoal
             id.contains("6061") || id.contains("7075") || id.contains("2024") || n.contains("aluminum") ->
-                0.24f to 0xFFC5D2DE.toInt() // Machined aerospace aluminum
+                0.24f to 0xFF8FB8DE.toInt() // Anodized aerospace sky-silver
             id.contains("ti64") || n.contains("titanium") ->
-                0.25f to 0xFF9BA8B4.toInt() // Titanium satin alloy
-            id.contains("316l") || id.contains("304") || id.contains("174ph") || n.contains("stainless") ->
-                0.26f to 0xFFB8C4CE.toInt() // Marine/surgical stainless
+                0.25f to 0xFFA8A298.toInt() // Warm titanium satin
+            id.contains("174ph") ->
+                0.26f to 0xFFC89B6E.toInt() // H900 precipitation-hardened bronze-steel
+            id.contains("316l") || id.contains("304") || n.contains("stainless") ->
+                0.26f to 0xFFD8E0E8.toInt() // Bright brushed stainless
             id.contains("in718") || n.contains("inconel") ->
                 0.28f to 0xFF7B8594.toInt() // High-temp superalloy
             id.contains("cu") || n.contains("copper") ->
-                0.27f to 0xFFC8754B.toInt() // Electrolytic copper
+                0.27f to 0xFFD97742.toInt() // Electrolytic copper
             id.contains("c360") || n.contains("brass") || n.contains("bronze") ->
-                0.27f to 0xFFD4AF5A.toInt() // Machined brass/bronze
+                0.27f to 0xFFEAB308.toInt() // Machined gold-brass
             entry.section == EngReferenceSection.METALS_ALLOYS ->
                 0.30f to 0xFF7E8B98.toInt() // Structural steel
             n.contains("fir") || n.contains("oak") || n.contains("cedar") || n.contains("birch") || n.contains("wood") || n.contains("balsa") ->
                 0.42f to 0xFFA6784B.toInt() // Natural structural timber
             n.contains("glass") ->
-                0.21f to 0xFF88D4E8.toInt() // Borosilicate glass
+                0.21f to 0xFF38BDF8.toInt() // Vivid optical borosilicate cyan
             entry.section == EngReferenceSection.CERAMICS_COMPOSITES_SEMI ->
-                0.24f to 0xFFD7D2C6.toInt() // Ceramic / laminate / semiconductor
+                0.24f to 0xFFE8E0D0.toInt() // Technical ivory ceramic
             else ->
                 0.31f to 0xFF47B8C8.toInt() // Engineering polymer / elastomer
         }

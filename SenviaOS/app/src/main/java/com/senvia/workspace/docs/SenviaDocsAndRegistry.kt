@@ -1537,6 +1537,7 @@ object SenviaDocsAndRegistry {
         val d = activity.resources.displayMetrics.density
         val tf = SenviaPreferences.activeTypeface(activity)
         val barHost = FrameLayout(activity).apply {
+            setPadding(0, (14 * d).roundToInt(), (24 * d).roundToInt(), (2 * d).roundToInt())
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,

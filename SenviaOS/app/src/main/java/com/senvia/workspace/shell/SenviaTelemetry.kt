@@ -12,6 +12,7 @@ import android.net.LinkProperties
 import android.net.NetworkCapabilities
 import android.net.TrafficStats
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.os.Handler
@@ -993,7 +994,11 @@ class SenviaTelemetry(
                 llmRevision++
                 changedMask = changedMask or SenviaReason.LLM
             }
-            val nextFw = if (File("/sys/class/net/tun0").exists()) 1000 else 0
+            val nextFw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (runCatching { NetworkInterface.getByName("tun0")?.isUp == true }.getOrDefault(false)) 1000 else 0
+            } else {
+                if (File("/sys/class/net/tun0").exists()) 1000 else 0
+            }
             if (!hasSampledOnce || nextFw != firewall) {
                 firewall = nextFw
                 firewallRevision++
@@ -1075,11 +1080,13 @@ class SenviaTelemetry(
             }
         }
 
-        val procNetMap = readProcNetDevCounters()
-        for ((ifName, kind) in activeIfNames) {
-            val pair = procNetMap[ifName] ?: readSysClassNetCounters(ifName)
-            if (pair != null && (pair.first > 0L || pair.second > 0L)) {
-                discovered[ifName] = Triple(kind, pair.first, pair.second)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val procNetMap = readProcNetDevCounters()
+            for ((ifName, kind) in activeIfNames) {
+                val pair = procNetMap[ifName] ?: readSysClassNetCounters(ifName)
+                if (pair != null && (pair.first > 0L || pair.second > 0L)) {
+                    discovered[ifName] = Triple(kind, pair.first, pair.second)
+                }
             }
         }
 

@@ -860,7 +860,9 @@ object SenviaComponentManager {
                     "cp -Rf '$binDir/.' /data/local/senvia/bin/ && " +
                     "cp -Rf '$libDir/.' /data/local/senvia/lib/ && " +
                     "cp -Rf '$cfgDir/.' /data/local/senvia/config/ && " +
-                    "chmod -R 0755 /data/local/senvia/bin",
+                    "chmod -R 0755 /data/local/senvia/bin && " +
+                    "chcon u:object_r:system_file:s0 /data/local/senvia 2>/dev/null; " +
+                    "chcon -R u:object_r:system_file:s0 /data/local/senvia/bin /data/local/senvia/lib /data/local/senvia/config 2>/dev/null || true",
             ).start().waitFor()
         }
     }

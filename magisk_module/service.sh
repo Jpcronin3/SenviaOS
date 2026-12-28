@@ -13,6 +13,11 @@ settings put global settings_enable_monitor_phantom_procs false 2>/dev/null || t
 device_config set_sync_disabled_for_tests persistent 2>/dev/null || true
 device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null || true
 /system/bin/sh /system_ext/bin/senvia-ctl init-workspace >/dev/null 2>&1 || true
+if [ -d /data/local/senvia ]; then
+    chmod 0755 /data/local /data/local/senvia 2>/dev/null || true
+    chcon u:object_r:system_file:s0 /data/local/senvia 2>/dev/null || true
+    chcon -R u:object_r:system_file:s0 /data/local/senvia/bin /data/local/senvia/lib /data/local/senvia/config /data/local/senvia/grove /data/local/senvia/models /data/local/senvia/webui 2>/dev/null || true
+fi
 if pm list packages | grep -q "com.senvia.workspace"; then
     pm grant com.senvia.workspace android.permission.READ_EXTERNAL_STORAGE 2>/dev/null || true
     pm grant com.senvia.workspace android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null || true

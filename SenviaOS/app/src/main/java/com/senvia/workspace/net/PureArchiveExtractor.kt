@@ -17,7 +17,7 @@ import java.util.zip.ZipInputStream
 object PureArchiveExtractor {
 
     fun isElfBinary(file: File, minBytes: Long = 4096L): Boolean {
-        if (!file.isFile || file.length() < minBytes) return false
+        if (!file.isFile || !file.canRead() || file.length() < minBytes) return false
         return try {
             FileInputStream(file).use { fis ->
                 val hdr = ByteArray(4)
@@ -34,7 +34,7 @@ object PureArchiveExtractor {
     }
 
     fun isShellWrapper(file: File): Boolean {
-        if (!file.isFile || file.length() < 16L) return false
+        if (!file.isFile || !file.canRead() || file.length() < 16L) return false
         return try {
             FileInputStream(file).use { fis ->
                 val b0 = fis.read()

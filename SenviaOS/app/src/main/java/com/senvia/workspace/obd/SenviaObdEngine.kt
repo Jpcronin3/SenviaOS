@@ -1135,21 +1135,19 @@ object SenviaObdEngine {
     fun setSimulatorFaults(inject: Boolean) {
         simFaultsInjected = inject
         pushConsole(if (inject) "SIM: Injected Check Engine DTCs (P0171, P0302, P0420)" else "SIM: Cleared simulated DTCs (Mode 04)")
-        if (!isTelemetryLive()) {
-            val dtcs = if (inject) listOf(
-                ObdDtcCatalog.lookupDtc("P0171", ObdDtcCatalog.STATUS_STORED),
-                ObdDtcCatalog.lookupDtc("P0302", ObdDtcCatalog.STATUS_PENDING),
-                ObdDtcCatalog.lookupDtc("P0420", ObdDtcCatalog.STATUS_STORED),
-            ) else emptyList()
-            updateSnapshot(
-                snapshot.copy(
-                    milIlluminated = inject,
-                    storedDtcCount = if (inject) 2 else 0,
-                    dtcs = dtcs,
-                    statusNote = if (inject) "Sample DTCs loaded for diagnostic inspection" else "MIL & DTCs cleared",
-                )
+        val dtcs = if (inject) listOf(
+            ObdDtcCatalog.lookupDtc("P0171", ObdDtcCatalog.STATUS_STORED),
+            ObdDtcCatalog.lookupDtc("P0302", ObdDtcCatalog.STATUS_PENDING),
+            ObdDtcCatalog.lookupDtc("P0420", ObdDtcCatalog.STATUS_STORED),
+        ) else emptyList()
+        updateSnapshot(
+            snapshot.copy(
+                milIlluminated = inject,
+                storedDtcCount = if (inject) 2 else 0,
+                dtcs = dtcs,
+                statusNote = if (inject) "Sample DTCs loaded for diagnostic inspection" else "MIL & DTCs cleared",
             )
-        }
+        )
     }
 
     fun disconnect() {

@@ -103,6 +103,9 @@ adb shell "su -c '
     done
     chown -R 2000:2000 /data/local/senvia
     chmod -R 0755 /data/local/senvia
+    chmod 0755 /data/local /data/local/senvia 2>/dev/null || true
+    chcon u:object_r:system_file:s0 /data/local/senvia 2>/dev/null || true
+    chcon -R u:object_r:system_file:s0 /data/local/senvia/bin /data/local/senvia/lib /data/local/senvia/config /data/local/senvia/grove /data/local/senvia/models /data/local/senvia/webui 2>/dev/null || true
     mkdir -p /data/media/0/Senvia/Models/Language /data/media/0/Senvia/Media/Audio/Recordings /data/media/0/Senvia/Media/Audio/Playlists
     chmod -R 0777 /data/media/0/Senvia/Models /data/media/0/Senvia/Media 2>/dev/null || true
     /data/local/senvia/bin/senvia-ctl init-workspace

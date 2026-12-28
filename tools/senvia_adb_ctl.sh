@@ -40,14 +40,14 @@ case "$action" in
     route="${2:-home}"
     cmd="${3:-}"
     if [[ -n "$cmd" ]]; then
-      adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_nav "$route" --es senvia_cmd "$cmd"
+      adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_nav "$route" --es senvia_cmd "$cmd" >/dev/null
     else
-      adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_nav "$route"
+      adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_nav "$route" >/dev/null
     fi
     ;;
   cmd)
     cmd="${2:-dump_state}"
-    adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd "$cmd"
+    adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd "$cmd" >/dev/null
     ;;
   stream)
     secs="${2:-5}"
@@ -57,7 +57,7 @@ case "$action" in
     adb_cmd logcat -d -s SENVIA_STREAM:I
     adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd stream_off >/dev/null
     ;;
-  dump)
+  dump|state)
     run_json_cmd "dump_state" 0.9 | tail -n 10
     ;;
   all)
@@ -66,7 +66,7 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove timelines cad cad_sketch cad_paint cad_masters cab_designer circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
     ;;
   guard)
     sub="${2:-status}"
@@ -119,6 +119,13 @@ case "$action" in
     case "$sub" in
       status|solve|export) run_json_cmd "circuit_${sub}" 1.1 ;;
       load) run_json_cmd "circuit_load:${arg:-cellbot_power_and_estop}" 1.1 ;;
+      cad)
+        if [[ -n "$arg" ]]; then
+          run_json_cmd "circuit_to_cad:${arg}" 1.4
+        else
+          run_json_cmd "circuit_to_cad" 1.4
+        fi
+        ;;
       *) echo "Unknown circuit subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
