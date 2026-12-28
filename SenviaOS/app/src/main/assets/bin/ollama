@@ -1,0 +1,43 @@
+#!/system/bin/sh
+# SenviaOS v1.0.5 Packed `ollama` Dispatcher (Bionic / Termux / PRoot glibc Bridge)
+set -eu
+SENVIA_RT="${SENVIA_APP_RUNTIME:-/data/local/senvia}"
+SHARED_SENVIA="${SENVIA_SHARED_ROOT:-/storage/emulated/0/Senvia}"
+export OLLAMA_HOST="${OLLAMA_HOST:-127.0.0.1:11434}"
+export OLLAMA_MODELS="${OLLAMA_MODELS:-$SHARED_SENVIA/Models/Language}"
+export OLLAMA_ORIGINS="*"
+export LD_LIBRARY_PATH="$SENVIA_RT/lib:/data/local/senvia/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+BIN=""
+for cand in \
+    "$SENVIA_RT/bin/ollama.bin" \
+    "/data/local/senvia/bin/ollama.bin" \
+    "/data/data/com.termux/files/usr/bin/ollama"; do
+    if [ -x "$cand" ]; then
+        BIN="$cand"
+        break
+    fi
+done
+
+if [ -z "$BIN" ]; then
+    echo "[senvia-ollama] Binary not staged yet. Run 'senvia-pack-installer install-ollama' or tap 'Stage ollama' in Cfg tab." >&2
+    exit 127
+fi
+
+# Upstream ollama-linux-arm64 uses /lib/ld-linux-aarch64.so.1 (glibc).
+# If running outside glibc rootfs, dispatch cleanly via proot if rootfs exists, or direct exec on Bionic builds.
+if [ ! -e "/lib/ld-linux-aarch64.so.1" ] && grep -aq "ld-linux-aarch64" "$BIN" 2>/dev/null; then
+    PROOT_BIN=""
+    for pb in "/system_ext/bin/proot" "/data/local/senvia/bin/proot" "/data/data/com.termux/files/usr/bin/proot"; do
+        if [ -x "$pb" ]; then PROOT_BIN="$pb"; break; fi
+    done
+    if [ -n "$PROOT_BIN" ] && [ -d "/data/local/senvia/rootfs/lib" ]; then
+        exec "$PROOT_BIN" --kill-on-exit -0 -r /data/local/senvia/rootfs \
+            -b /dev -b /proc -b /sys \
+            -b "$SHARED_SENVIA:/mnt/senvia" \
+            -b "/data/local/senvia:/data/local/senvia" \
+            "$BIN" "$@"
+    fi
+fi
+
+exec "$BIN" "$@"

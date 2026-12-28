@@ -1,0 +1,20 @@
+#!/system/bin/sh
+# On-device SenviaOS Unloader & Uninstaller (`senvia-uninstall`)
+set -u
+am stopservice com.senvia.workspace/.firewall.SenviaFirewallService >/dev/null 2>&1 || true
+killall -9 llama-server llama-cli ollama whisper-cli >/dev/null 2>&1 || true
+cmd statusbar remove-tile com.senvia.workspace/.shell.SenviaAiTileService >/dev/null 2>&1 || true
+STOCK_HOME="$(pm query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | grep '/' | grep -v 'com.senvia.workspace' | head -n 1 | awk '{print $NF}')"
+if [ -n "$STOCK_HOME" ]; then
+    cmd package set-home-activity "$STOCK_HOME" >/dev/null 2>&1 || true
+fi
+TS="$(date +%Y%m%d_%H%M%S)"
+for cfg in /storage/emulated/0/Senvia/Config/senvia_root.json /data/media/0/Senvia/Config/senvia_root.json; do
+    [ -f "$cfg" ] && mv -f "$cfg" "${cfg}.bak.${TS}" 2>/dev/null || true
+done
+if [ -d "/data/adb/modules/senvia_os_runtime" ]; then
+    touch /data/adb/modules/senvia_os_runtime/remove 2>/dev/null || true
+    touch /data/adb/modules/senvia_os_runtime/disable 2>/dev/null || true
+fi
+rm -rf /data/local/senvia/grove /data/local/senvia/config/llama.conf 2>/dev/null || true
+pm uninstall com.senvia.workspace >/dev/null 2>&1 || am start -a android.intent.action.DELETE -d "package:com.senvia.workspace" >/dev/null 2>&1 || true

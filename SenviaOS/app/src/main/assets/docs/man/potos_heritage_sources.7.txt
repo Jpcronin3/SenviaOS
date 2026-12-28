@@ -1,0 +1,108 @@
+POTOS_HERITAGE_SOURCES(7)   SenviaOS Heritage Manual   POTOS_HERITAGE_SOURCES(7)
+
+NAME
+    potos_heritage_sources - Unabridged, chapter-structured, searchable full
+    documents bundled in the POTOS Cultural Heritage Library
+
+CONSTITUTIONAL PRINCIPLE
+    Preserve. Attribute. Ask. Return.
+
+SYNOPSIS
+    APK Assets:   assets/heritage/sources/01..23_*.txt
+    Magisk Path:  /system/product/etc/senvia/heritage/sources/01..23_*.txt
+    Manifest:     heritage/sources/manifest.json (potos.heritage.sources.manifest.v2)
+    Grove Reader: Grove -> Heritage Library -> Read Full Document
+
+DESCRIPTION
+    SenviaOS bundles 23 unabridged, searchable, multi-chapter primary
+    textual documents (7,923,575 bytes across 810 chapters/sections)
+    governed under OPEN or COMMUNITY_PROTOCOL consent states. Every document
+    strictly separates LAYER 1 [SOURCE] primary-language witnesses from
+    LAYER 2 [DERIVED] public-domain translations and LAYER 3 archival provenance.
+
+    In PotosHeritageDocumentReader (Grove -> Heritage Library), readers can:
+      * Browse via Table of Contents chapter jump and Prev/Next pagination;
+      * Toggle Epistemic View between Bilingual (Source + Translation),
+        Original Script Only [SOURCE], and Translation Only [DERIVED];
+      * Run live full-document search across all scripts with highlighted
+        match jumping, zoom font size (A-/A+), or open in the Files Editor.
+
+BUNDLED UNABRIDGED FULL DOCUMENTS (23)
+    01. heritage:foundational-jewish-torah
+        File:     heritage/sources/01_jewish_torah_bereishit_witness.txt (605,896 bytes, 51 sections)
+        Edition:  WLC-B19A-Bereishit-Complete-Ch1-50 [OPEN]
+    02. heritage:foundational-christian-greek
+        File:     heritage/sources/02_christian_koine_john_prologue_witness.txt (306,713 bytes, 22 sections)
+        Edition:  Koine-John-Complete-Ch1-21 [OPEN]
+    03. heritage:foundational-islamic-arabic
+        File:     heritage/sources/03_islamic_quran_al_fatihah_witness.txt (2,409,943 bytes, 115 sections)
+        Edition:  Uthmani-Hafs-Complete-114-Surahs [COMMUNITY_PROTOCOL]
+    04. heritage:foundational-hindu-vedic
+        File:     heritage/sources/04_hindu_vedic_rigveda_1_1_witness.txt (1,064,733 bytes, 27 sections)
+        Edition:  Rigveda-Mandala1-Principal-Upanishads [OPEN]
+    05. heritage:foundational-buddhist-pali
+        File:     heritage/sources/05_buddhist_pali_dhammapada_witness.txt (182,717 bytes, 53 sections)
+        Edition:  Dhammapada-Complete-26-Vaggas-423-Verses [OPEN]
+    06. heritage:foundational-shinto-kojiki
+        File:     heritage/sources/06_shinto_kojiki_kamitsumaki_witness.txt (508,834 bytes, 50 sections)
+        Edition:  Kojiki-712CE-Kamitsumaki-Complete-Book1 [COMMUNITY_PROTOCOL]
+    07. heritage:foundational-maya-popol-vuh
+        File:     heritage/sources/07_maya_kiche_popol_wuj_witness.txt (325,745 bytes, 31 sections)
+        Edition:  Popol-Wuj-AyerMS1515-Kiche-Spence-Complete [COMMUNITY_PROTOCOL]
+    08. heritage:foundational-daoist-daodejing
+        File:     heritage/sources/08_daoist_daodejing_mawangdui_witness.txt (205,489 bytes, 164 sections)
+        Edition:  DaoDeJing-Complete-81-Chapters-Hanzi-Legge [OPEN]
+    09. heritage:foundational-sikh-mul-mantar
+        File:     heritage/sources/09_sikh_gurmukhi_mul_mantar_witness.txt (109,827 bytes, 40 sections)
+        Edition:  SGGS-Ang1-8-Complete-Japji-Sahib [COMMUNITY_PROTOCOL]
+    10. heritage:egypt-pyramid-texts
+        File:     heritage/sources/10_egypt_pyramid_texts_unas_witness.txt (412,463 bytes, 32 sections)
+        Edition:  Sethe-Unas-Pyramid-Texts-Breasted-OldKingdom [OPEN]
+    11. heritage:egypt-coffin-texts
+        File:     heritage/sources/11_egypt_coffin_texts_spell_1130_witness.txt (372,896 bytes, 29 sections)
+        Edition:  DeBuck-CT1130-Breasted-MiddleKingdom-Complete [OPEN]
+    12. heritage:egypt-book-of-the-dead
+        File:     heritage/sources/12_egypt_prt_m_hrw_spell_125_witness.txt (82,915 bytes, 11 sections)
+        Edition:  Papyrus-of-Ani-BM-EA10470-Budge-Complete [OPEN]
+    13. heritage:egypt-temple-hymnic
+        File:     heritage/sources/13_egypt_great_hymn_to_aten_witness.txt (142,798 bytes, 19 sections)
+        Edition:  Sandman-1938-Amarna-TA25-Aten-Complete [OPEN]
+    14. heritage:egypt-wisdom-ptahhotep
+        File:     heritage/sources/14_egypt_sebayt_ptahhotep_witness.txt (89,833 bytes, 8 sections)
+        Edition:  Papyrus-Prisse-BnF-183-194-Gunn-1906-Complete [OPEN]
+    15. heritage:comparative-maya-egypt-glyph-note
+        File:     heritage/sources/15_comparative_maya_egypt_typology_note.txt (20,575 bytes, 11 sections)
+        Edition:  POTOS-Comparative-Grammatology-Monograph-Ch1-8 [OPEN]
+    16. heritage:expanded-jain-prakrit
+        File:     heritage/sources/16_jain_prakrit_namokara_acaranga_witness.txt (125,645 bytes, 15 sections)
+        Edition:  Ardhamagadhi-Namokara-Acaranga-Book1-Jacobi-1884 [OPEN]
+    17. heritage:expanded-zoroastrian-avestan
+        File:     heritage/sources/17_zoroastrian_avestan_ashem_vohu_witness.txt (148,098 bytes, 17 sections)
+        Edition:  Geldner-Hoffmann-Avestan-Mills-Darmesteter-Complete [OPEN]
+    18. heritage:expanded-confucian-analects
+        File:     heritage/sources/18_confucian_lunyu_xue_er_witness.txt (250,771 bytes, 25 sections)
+        Edition:  Shisanjing-Zhushu-Lunyu-Complete-20-Books [OPEN]
+    19. heritage:expanded-mesopotamian-akkadian
+        File:     heritage/sources/19_mesopotamian_akkadian_gilgamesh_witness.txt (61,395 bytes, 11 sections)
+        Edition:  Nineveh-SB-Gilgamesh-Langdon-Jastrow-Clay-Complete [OPEN]
+    20. heritage:expanded-greek-heraclitus
+        File:     heritage/sources/20_greek_heraclitus_logos_witness.txt (58,562 bytes, 10 sections)
+        Edition:  DK-22-Heraclitus-Complete-Polytonic-Greek-Burnet [OPEN]
+    21. heritage:expanded-roman-latin
+        File:     heritage/sources/21_roman_latin_cicero_somnium_witness.txt (47,313 bytes, 10 sections)
+        Edition:  Vatican-Lat-5757-Macrobius-Cicero-Rep-VI-Complete [OPEN]
+    22. heritage:expanded-maori-whakatauki
+        File:     heritage/sources/22_maori_public_whakatauki_witness.txt (132,368 bytes, 22 sections)
+        Edition:  Te-Reo-Maori-Public-Whakatauki-Maramataka-1922 [COMMUNITY_PROTOCOL]
+    23. heritage:expanded-aztec-mexica-nahuatl
+        File:     heritage/sources/23_nahuatl_in_xochitl_in_cuicatl_witness.txt (258,046 bytes, 37 sections)
+        Edition:  Cantares-Mexicanos-Brinton-1887-XXVII-Poems-Complete [COMMUNITY_PROTOCOL]
+
+UNMIRRORED REFERENCE / CONSULTATION-REQUIRED RECORDS (10 — CONTENT NOT STORED)
+    Under the POTOS Cultural Heritage Preservation Covenant, records with
+    REFERENCE_ONLY, CONSULTATION_REQUIRED, RESTRICTED, UNKNOWN, or
+    NAVIGATION_UMBRELLA status preserve attribution and sovereign repository
+    URIs only without mirroring restricted community texts.
+
+SEE ALSO
+    potos_covenant(7), credits(7), senvia-ctl(1)

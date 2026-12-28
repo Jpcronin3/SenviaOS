@@ -1,0 +1,65 @@
+#!/system/bin/sh
+set -eu
+if [ -n "${SENVIA_APP_RUNTIME:-}" ] && [ -x "$SENVIA_APP_RUNTIME/bin/llama-cli.bin" ]; then
+    SENVIA_ROOT="$SENVIA_APP_RUNTIME"
+elif [ -x "/data/local/senvia/bin/llama-cli.bin" ]; then
+    SENVIA_ROOT="/data/local/senvia"
+elif [ -n "${SENVIA_APP_RUNTIME:-}" ]; then
+    SENVIA_ROOT="$SENVIA_APP_RUNTIME"
+else
+    SENVIA_ROOT="/data/local/senvia"
+fi
+LLAMA_CONF="$SENVIA_ROOT/config/llama.conf"
+export LD_LIBRARY_PATH="${SENVIA_NATIVE_LIB_DIR:-/nonexistent}:$SENVIA_ROOT/lib:${SENVIA_APP_RUNTIME:-/nonexistent}/lib:/data/local/senvia/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+BIN=""
+if [ -n "${SENVIA_NATIVE_LIB_DIR:-}" ] && [ -x "${SENVIA_NATIVE_LIB_DIR}/libllama_cli.so" ]; then
+    BIN="${SENVIA_NATIVE_LIB_DIR}/libllama_cli.so"
+fi
+if [ -z "$BIN" ]; then
+    for apk_lib in /data/app/*/com.senvia.workspace-*/lib/arm64/libllama_cli.so /data/app/com.senvia.workspace-*/lib/arm64/libllama_cli.so; do
+        if [ -x "$apk_lib" ]; then BIN="$apk_lib"; break; fi
+    done
+fi
+if [ -z "$BIN" ]; then
+    for c in "$SENVIA_ROOT/bin/llama-cli.bin" "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/llama-cli.bin" "/data/local/senvia/bin/llama-cli.bin" "/data/data/com.termux/files/usr/bin/llama-cli" "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-cli"; do
+        if [ -x "$c" ]; then BIN="$c"; break; fi
+    done
+fi
+
+if [ -z "$BIN" ]; then
+    CTL_PATH=""
+    for ctl_c in "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/senvia-ctl" "/data/local/senvia/bin/senvia-ctl" "/system_ext/bin/senvia-ctl"; do
+        if [ -f "$ctl_c" ]; then CTL_PATH="$ctl_c"; break; fi
+    done
+    [ -n "$CTL_PATH" ] && /system/bin/sh "$CTL_PATH" setup-llama
+    for c in "$SENVIA_ROOT/bin/llama-cli.bin" "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/llama-cli.bin" "/data/local/senvia/bin/llama-cli.bin" "/data/data/com.termux/files/usr/bin/llama-cli"; do
+        if [ -x "$c" ]; then BIN="$c"; break; fi
+    done
+fi
+
+if [ -z "$BIN" ]; then
+    echo "[llama-cli] Engine unprovisioned — open Web or Cfg and tap 'Provision Engine' (or rebuild APK via ./build_apk_cli.sh)." >&2
+    exit 1
+fi
+
+[ -f "$LLAMA_CONF" ] && . "$LLAMA_CONF"
+
+has_m=0
+passthrough=0
+for arg in "$@"; do
+    case "$arg" in
+        -m|--model) has_m=1 ;;
+        -h|--help|--version) passthrough=1 ;;
+    esac
+done
+
+if [ "$passthrough" -eq 1 ] || [ "$has_m" -eq 1 ]; then
+    exec "$BIN" "$@"
+fi
+
+if [ -n "${DEFAULT_GGUF:-}" ] && [ -f "$DEFAULT_GGUF" ]; then
+    exec "$BIN" -m "$DEFAULT_GGUF" -t "${LLAMA_THREADS:-4}" -c "${LLAMA_CTX:-1024}" --mmap -cnv "$@"
+fi
+
+exec "$BIN" "$@"

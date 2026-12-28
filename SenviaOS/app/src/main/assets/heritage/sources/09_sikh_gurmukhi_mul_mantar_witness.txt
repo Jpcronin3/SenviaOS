@@ -1,0 +1,2439 @@
+================================================================================
+POTOS HERITAGE LIBRARY — UNABRIDGED FULL DOCUMENT // heritage:foundational-sikh-mul-mantar
+Title:                   Sri Guru Granth Sahib Ji (Ang 1–8) — Complete Japjī Sāhib (Mūl Mantar, Saloks & All 38 Paurīs)
+Constitutional Principle: Preserve. Attribute. Ask. Return.
+Epistemic Layer:         SOURCE_AND_DERIVED_SEPARATED
+Edition / Witness ID:    SGGS-Ang1-8-Japji-Sahib-Complete
+Language & Script:       Gurbani (Gurmukhi Script + Romanized Transliteration) + Max Arthur Macauliffe (1909) Public-Domain English
+Consent Governance:      COMMUNITY_PROTOCOL
+Canonical Repository:    https://www.srigranth.org/
+================================================================================
+
+## Archival Provenance & Cultural Stewardship Protocol
+=== LAYER 3: ARCHIVAL PROVENANCE, EDITION & CULTURAL PROTOCOL ===
+Provenance & Critical Edition: Complete Gurmukhi Unicode text and line-by-line transliteration of Japjī Sāhib (Ang 1–8 of Sri Guru Granth Sahib Ji, Mūl Mantar through Closing Salok) paired with Max Arthur Macauliffe's complete unabridged 1909 translation (The Sikh Religion, Vol. I, Oxford Clarendon Press).
+Cultural Authority & Protocol: Sikh Panth, Akal Takht & SGPC Gurbani Maryādā. Preserve exact Gurmukhi Lagā-Mātrā vowel orthography; English translation stands strictly as a derived study aid.
+Epistemic Separation Notice: === LAYER 1: SOURCE WITNESS === sections marked [SOURCE] present the primary-language textual witness; === LAYER 2: DERIVED SCHOLARLY APPARATUS === sections marked [DERIVED] present public-domain translations and apparatus that never overwrite the original-language witness.
+
+=== LAYER 1: SOURCE WITNESS (COMPLETE GURMUKHI GURBANI — ANG 1 TO ANG 8) ===
+
+## [SOURCE] Sri Guru Granth Sahib Ji — Japjī Sāhib (Complete Gurmukhi Text & Transliteration)
+[SOURCE] [Ang 1.1] ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲ ਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰ ਪ੍ਰਸਾਦਿ ॥
+[DERIVED-TRANSLIT] ik oankaar sat naam karataa purakh nirbhau niravair akaal moorat ajoonee saibhan gur prasaad |
+[SOURCE] [Ang 1.3] ॥ ਜਪੁ ॥
+[DERIVED-TRANSLIT] | jap |
+[SOURCE] [Ang 1.4] ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ ॥
+[DERIVED-TRANSLIT] aad sach jugaad sach |
+[SOURCE] [Ang 1.4] ਹੈ ਭੀ ਸਚੁ ਨਾਨਕ ਹੋਸੀ ਭੀ ਸਚੁ ॥੧॥
+[DERIVED-TRANSLIT] hai bhee sach naanak hosee bhee sach |1|
+[SOURCE] [Ang 1.5] ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥
+[DERIVED-TRANSLIT] sochai soch na hovee je sochee lakh vaar |
+[SOURCE] [Ang 1.5] ਚੁਪੈ ਚੁਪ ਨ ਹੋਵਈ ਜੇ ਲਾਇ ਰਹਾ ਲਿਵ ਤਾਰ ॥
+[DERIVED-TRANSLIT] chupai chup na hovee je laae rahaa liv taar |
+[SOURCE] [Ang 1.5] ਭੁਖਿਆ ਭੁਖ ਨ ਉਤਰੀ ਜੇ ਬੰਨਾ ਪੁਰੀਆ ਭਾਰ ॥
+[DERIVED-TRANSLIT] bhukhiaa bhukh na utaree je banaa pureea bhaar |
+[SOURCE] [Ang 1.6] ਸਹਸ ਸਿਆਣਪਾ ਲਖ ਹੋਹਿ ਤ ਇਕ ਨ ਚਲੈ ਨਾਲਿ ॥
+[DERIVED-TRANSLIT] sehas siaanapaa lakh hohi ta ik na chalai naal |
+[SOURCE] [Ang 1.6] ਕਿਵ ਸਚਿਆਰਾ ਹੋਈਐ ਕਿਵ ਕੂੜੈ ਤੁਟੈ ਪਾਲਿ ॥
+[DERIVED-TRANSLIT] kiv sachiaaraa hoeeai kiv koorrai tuttai paal |
+[SOURCE] [Ang 1.7] ਹੁਕਮਿ ਰਜਾਈ ਚਲਣਾ ਨਾਨਕ ਲਿਖਿਆ ਨਾਲਿ ॥੧॥
+[DERIVED-TRANSLIT] hukam rajaaee chalanaa naanak likhiaa naal |1|
+[SOURCE] [Ang 1.7] ਹੁਕਮੀ ਹੋਵਨਿ ਆਕਾਰ ਹੁਕਮੁ ਨ ਕਹਿਆ ਜਾਈ ॥
+[DERIVED-TRANSLIT] hukamee hovan aakaar hukam na kahiaa jaaee |
+[SOURCE] [Ang 1.8] ਹੁਕਮੀ ਹੋਵਨਿ ਜੀਅ ਹੁਕਮਿ ਮਿਲੈ ਵਡਿਆਈ ॥
+[DERIVED-TRANSLIT] hukamee hovan jeea hukam milai vaddiaaee |
+[SOURCE] [Ang 1.8] ਹੁਕਮੀ ਉਤਮੁ ਨੀਚੁ ਹੁਕਮਿ ਲਿਖਿ ਦੁਖ ਸੁਖ ਪਾਈਅਹਿ ॥
+[DERIVED-TRANSLIT] hukamee utam neech hukam likh dukh sukh paaeeeh |
+[SOURCE] [Ang 1.9] ਇਕਨਾ ਹੁਕਮੀ ਬਖਸੀਸ ਇਕਿ ਹੁਕਮੀ ਸਦਾ ਭਵਾਈਅਹਿ ॥
+[DERIVED-TRANSLIT] eikanaa hukamee bakhasees ik hukamee sadaa bhavaaeeeh |
+[SOURCE] [Ang 1.9] ਹੁਕਮੈ ਅੰਦਰਿ ਸਭੁ ਕੋ ਬਾਹਰਿ ਹੁਕਮ ਨ ਕੋਇ ॥
+[DERIVED-TRANSLIT] hukamai andar sabh ko baahar hukam na koe |
+[SOURCE] [Ang 1.10] ਨਾਨਕ ਹੁਕਮੈ ਜੇ ਬੁਝੈ ਤ ਹਉਮੈ ਕਹੈ ਨ ਕੋਇ ॥੨॥
+[DERIVED-TRANSLIT] naanak hukamai je bujhai ta haumai kahai na koe |2|
+[SOURCE] [Ang 1.10] ਗਾਵੈ ਕੋ ਤਾਣੁ ਹੋਵੈ ਕਿਸੈ ਤਾਣੁ ॥
+[DERIVED-TRANSLIT] gaavai ko taan hovai kisai taan |
+[SOURCE] [Ang 1.11] ਗਾਵੈ ਕੋ ਦਾਤਿ ਜਾਣੈ ਨੀਸਾਣੁ ॥
+[DERIVED-TRANSLIT] gaavai ko daat jaanai neesaan |
+[SOURCE] [Ang 1.11] ਗਾਵੈ ਕੋ ਗੁਣ ਵਡਿਆਈਆ ਚਾਰ ॥
+[DERIVED-TRANSLIT] gaavai ko gun vaddiaaeea chaar |
+[SOURCE] [Ang 1.11] ਗਾਵੈ ਕੋ ਵਿਦਿਆ ਵਿਖਮੁ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] gaavai ko vidiaa vikham veechaar |
+[SOURCE] [Ang 1.12] ਗਾਵੈ ਕੋ ਸਾਜਿ ਕਰੇ ਤਨੁ ਖੇਹ ॥
+[DERIVED-TRANSLIT] gaavai ko saaj kare tan kheh |
+[SOURCE] [Ang 1.12] ਗਾਵੈ ਕੋ ਜੀਅ ਲੈ ਫਿਰਿ ਦੇਹ ॥
+[DERIVED-TRANSLIT] gaavai ko jeea lai fir deh |
+[SOURCE] [Ang 1.12] ਗਾਵੈ ਕੋ ਜਾਪੈ ਦਿਸੈ ਦੂਰਿ ॥
+[DERIVED-TRANSLIT] gaavai ko jaapai disai door |
+[SOURCE] [Ang 2.1] ਗਾਵੈ ਕੋ ਵੇਖੈ ਹਾਦਰਾ ਹਦੂਰਿ ॥
+[DERIVED-TRANSLIT] gaavai ko vekhai haadaraa hadoor |
+[SOURCE] [Ang 2.1] ਕਥਨਾ ਕਥੀ ਨ ਆਵੈ ਤੋਟਿ ॥
+[DERIVED-TRANSLIT] kathanaa kathee na aavai tott |
+[SOURCE] [Ang 2.1] ਕਥਿ ਕਥਿ ਕਥੀ ਕੋਟੀ ਕੋਟਿ ਕੋਟਿ ॥
+[DERIVED-TRANSLIT] kath kath kathee kottee kott kott |
+[SOURCE] [Ang 2.2] ਦੇਦਾ ਦੇ ਲੈਦੇ ਥਕਿ ਪਾਹਿ ॥
+[DERIVED-TRANSLIT] dedaa de laide thak paeh |
+[SOURCE] [Ang 2.2] ਜੁਗਾ ਜੁਗੰਤਰਿ ਖਾਹੀ ਖਾਹਿ ॥
+[DERIVED-TRANSLIT] jugaa jugantar khaahee khaeh |
+[SOURCE] [Ang 2.2] ਹੁਕਮੀ ਹੁਕਮੁ ਚਲਾਏ ਰਾਹੁ ॥
+[DERIVED-TRANSLIT] hukamee hukam chalaae raahu |
+[SOURCE] [Ang 2.3] ਨਾਨਕ ਵਿਗਸੈ ਵੇਪਰਵਾਹੁ ॥੩॥
+[DERIVED-TRANSLIT] naanak vigasai veparavaahu |3|
+[SOURCE] [Ang 2.3] ਸਾਚਾ ਸਾਹਿਬੁ ਸਾਚੁ ਨਾਇ ਭਾਖਿਆ ਭਾਉ ਅਪਾਰੁ ॥
+[DERIVED-TRANSLIT] saachaa saahib saach naae bhaakhiaa bhaau apaar |
+[SOURCE] [Ang 2.3] ਆਖਹਿ ਮੰਗਹਿ ਦੇਹਿ ਦੇਹਿ ਦਾਤਿ ਕਰੇ ਦਾਤਾਰੁ ॥
+[DERIVED-TRANSLIT] aakheh mangeh dehi dehi daat kare daataar |
+[SOURCE] [Ang 2.4] ਫੇਰਿ ਕਿ ਅਗੈ ਰਖੀਐ ਜਿਤੁ ਦਿਸੈ ਦਰਬਾਰੁ ॥
+[DERIVED-TRANSLIT] fer ki agai rakheeai jit disai darabaar |
+[SOURCE] [Ang 2.4] ਮੁਹੌ ਕਿ ਬੋਲਣੁ ਬੋਲੀਐ ਜਿਤੁ ਸੁਣਿ ਧਰੇ ਪਿਆਰੁ ॥
+[DERIVED-TRANSLIT] muhau ki bolan boleeai jit sun dhare piaar |
+[SOURCE] [Ang 2.5] ਅੰਮ੍ਰਿਤ ਵੇਲਾ ਸਚੁ ਨਾਉ ਵਡਿਆਈ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] amrit velaa sach naau vaddiaaee veechaar |
+[SOURCE] [Ang 2.5] ਕਰਮੀ ਆਵੈ ਕਪੜਾ ਨਦਰੀ ਮੋਖੁ ਦੁਆਰੁ ॥
+[DERIVED-TRANSLIT] karamee aavai kaparraa nadaree mokh duaar |
+[SOURCE] [Ang 2.6] ਨਾਨਕ ਏਵੈ ਜਾਣੀਐ ਸਭੁ ਆਪੇ ਸਚਿਆਰੁ ॥੪॥
+[DERIVED-TRANSLIT] naanak evai jaaneeai sabh aape sachiaar |4|
+[SOURCE] [Ang 2.6] ਥਾਪਿਆ ਨ ਜਾਇ ਕੀਤਾ ਨ ਹੋਇ ॥
+[DERIVED-TRANSLIT] thaapiaa na jaae keetaa na hoe |
+[SOURCE] [Ang 2.7] ਆਪੇ ਆਪਿ ਨਿਰੰਜਨੁ ਸੋਇ ॥
+[DERIVED-TRANSLIT] aape aap niranjan soe |
+[SOURCE] [Ang 2.7] ਜਿਨਿ ਸੇਵਿਆ ਤਿਨਿ ਪਾਇਆ ਮਾਨੁ ॥
+[DERIVED-TRANSLIT] jin seviaa tin paaeaa maan |
+[SOURCE] [Ang 2.7] ਨਾਨਕ ਗਾਵੀਐ ਗੁਣੀ ਨਿਧਾਨੁ ॥
+[DERIVED-TRANSLIT] naanak gaaveeai gunee nidhaan |
+[SOURCE] [Ang 2.8] ਗਾਵੀਐ ਸੁਣੀਐ ਮਨਿ ਰਖੀਐ ਭਾਉ ॥
+[DERIVED-TRANSLIT] gaaveeai suneeai man rakheeai bhaau |
+[SOURCE] [Ang 2.8] ਦੁਖੁ ਪਰਹਰਿ ਸੁਖੁ ਘਰਿ ਲੈ ਜਾਇ ॥
+[DERIVED-TRANSLIT] dukh parahar sukh ghar lai jaae |
+[SOURCE] [Ang 2.8] ਗੁਰਮੁਖਿ ਨਾਦੰ ਗੁਰਮੁਖਿ ਵੇਦੰ ਗੁਰਮੁਖਿ ਰਹਿਆ ਸਮਾਈ ॥
+[DERIVED-TRANSLIT] guramukh naadan guramukh vedan guramukh rahiaa samaaee |
+[SOURCE] [Ang 2.9] ਗੁਰੁ ਈਸਰੁ ਗੁਰੁ ਗੋਰਖੁ ਬਰਮਾ ਗੁਰੁ ਪਾਰਬਤੀ ਮਾਈ ॥
+[DERIVED-TRANSLIT] gur eesar gur gorakh baramaa gur paarabatee maaee |
+[SOURCE] [Ang 2.9] ਜੇ ਹਉ ਜਾਣਾ ਆਖਾ ਨਾਹੀ ਕਹਣਾ ਕਥਨੁ ਨ ਜਾਈ ॥
+[DERIVED-TRANSLIT] je hau jaanaa aakhaa naahee kahanaa kathan na jaaee |
+[SOURCE] [Ang 2.10] ਗੁਰਾ ਇਕ ਦੇਹਿ ਬੁਝਾਈ ॥
+[DERIVED-TRANSLIT] guraa ik dehi bujhaaee |
+[SOURCE] [Ang 2.10] ਸਭਨਾ ਜੀਆ ਕਾ ਇਕੁ ਦਾਤਾ ਸੋ ਮੈ ਵਿਸਰਿ ਨ ਜਾਈ ॥੫॥
+[DERIVED-TRANSLIT] sabhanaa jeea kaa ik daataa so mai visar na jaaee |5|
+[SOURCE] [Ang 2.11] ਤੀਰਥਿ ਨਾਵਾ ਜੇ ਤਿਸੁ ਭਾਵਾ ਵਿਣੁ ਭਾਣੇ ਕਿ ਨਾਇ ਕਰੀ ॥
+[DERIVED-TRANSLIT] teerath naavaa je tis bhaavaa vin bhaane ki naae karee |
+[SOURCE] [Ang 2.11] ਜੇਤੀ ਸਿਰਠਿ ਉਪਾਈ ਵੇਖਾ ਵਿਣੁ ਕਰਮਾ ਕਿ ਮਿਲੈ ਲਈ ॥
+[DERIVED-TRANSLIT] jetee siratth upaaee vekhaa vin karamaa ki milai lee |
+[SOURCE] [Ang 2.12] ਮਤਿ ਵਿਚਿ ਰਤਨ ਜਵਾਹਰ ਮਾਣਿਕ ਜੇ ਇਕ ਗੁਰ ਕੀ ਸਿਖ ਸੁਣੀ ॥
+[DERIVED-TRANSLIT] mat vich ratan javaahar maanik je ik gur kee sikh sunee |
+[SOURCE] [Ang 2.12] ਗੁਰਾ ਇਕ ਦੇਹਿ ਬੁਝਾਈ ॥
+[DERIVED-TRANSLIT] guraa ik dehi bujhaaee |
+[SOURCE] [Ang 2.13] ਸਭਨਾ ਜੀਆ ਕਾ ਇਕੁ ਦਾਤਾ ਸੋ ਮੈ ਵਿਸਰਿ ਨ ਜਾਈ ॥੬॥
+[DERIVED-TRANSLIT] sabhanaa jeea kaa ik daataa so mai visar na jaaee |6|
+[SOURCE] [Ang 2.13] ਜੇ ਜੁਗ ਚਾਰੇ ਆਰਜਾ ਹੋਰ ਦਸੂਣੀ ਹੋਇ ॥
+[DERIVED-TRANSLIT] je jug chaare aarajaa hor dasoonee hoe |
+[SOURCE] [Ang 2.14] ਨਵਾ ਖੰਡਾ ਵਿਚਿ ਜਾਣੀਐ ਨਾਲਿ ਚਲੈ ਸਭੁ ਕੋਇ ॥
+[DERIVED-TRANSLIT] navaa khanddaa vich jaaneeai naal chalai sabh koe |
+[SOURCE] [Ang 2.14] ਚੰਗਾ ਨਾਉ ਰਖਾਇ ਕੈ ਜਸੁ ਕੀਰਤਿ ਜਗਿ ਲੇਇ ॥
+[DERIVED-TRANSLIT] changaa naau rakhaae kai jas keerat jag lee |
+[SOURCE] [Ang 2.15] ਜੇ ਤਿਸੁ ਨਦਰਿ ਨ ਆਵਈ ਤ ਵਾਤ ਨ ਪੁਛੈ ਕੇ ॥
+[DERIVED-TRANSLIT] je tis nadar na aavee ta vaat na puchhai ke |
+[SOURCE] [Ang 2.15] ਕੀਟਾ ਅੰਦਰਿ ਕੀਟੁ ਕਰਿ ਦੋਸੀ ਦੋਸੁ ਧਰੇ ॥
+[DERIVED-TRANSLIT] keettaa andar keett kar dosee dos dhare |
+[SOURCE] [Ang 2.15] ਨਾਨਕ ਨਿਰਗੁਣਿ ਗੁਣੁ ਕਰੇ ਗੁਣਵੰਤਿਆ ਗੁਣੁ ਦੇ ॥
+[DERIVED-TRANSLIT] naanak niragun gun kare gunavantiaa gun de |
+[SOURCE] [Ang 2.16] ਤੇਹਾ ਕੋਇ ਨ ਸੁਝਈ ਜਿ ਤਿਸੁ ਗੁਣੁ ਕੋਇ ਕਰੇ ॥੭॥
+[DERIVED-TRANSLIT] tehaa koe na sujhee ji tis gun koe kare |7|
+[SOURCE] [Ang 2.16] ਸੁਣਿਐ ਸਿਧ ਪੀਰ ਸੁਰਿ ਨਾਥ ॥
+[DERIVED-TRANSLIT] suniai sidh peer sur naath |
+[SOURCE] [Ang 2.17] ਸੁਣਿਐ ਧਰਤਿ ਧਵਲ ਆਕਾਸ ॥
+[DERIVED-TRANSLIT] suniai dharat dhaval aakaas |
+[SOURCE] [Ang 2.17] ਸੁਣਿਐ ਦੀਪ ਲੋਅ ਪਾਤਾਲ ॥
+[DERIVED-TRANSLIT] suniai deep loa paataal |
+[SOURCE] [Ang 2.17] ਸੁਣਿਐ ਪੋਹਿ ਨ ਸਕੈ ਕਾਲੁ ॥
+[DERIVED-TRANSLIT] suniai pohi na sakai kaal |
+[SOURCE] [Ang 2.18] ਨਾਨਕ ਭਗਤਾ ਸਦਾ ਵਿਗਾਸੁ ॥
+[DERIVED-TRANSLIT] naanak bhagataa sadaa vigaas |
+[SOURCE] [Ang 2.18] ਸੁਣਿਐ ਦੂਖ ਪਾਪ ਕਾ ਨਾਸੁ ॥੮॥
+[DERIVED-TRANSLIT] suniai dookh paap kaa naas |8|
+[SOURCE] [Ang 2.18] ਸੁਣਿਐ ਈਸਰੁ ਬਰਮਾ ਇੰਦੁ ॥
+[DERIVED-TRANSLIT] suniai eesar baramaa ind |
+[SOURCE] [Ang 2.19] ਸੁਣਿਐ ਮੁਖਿ ਸਾਲਾਹਣ ਮੰਦੁ ॥
+[DERIVED-TRANSLIT] suniai mukh saalaahan mand |
+[SOURCE] [Ang 2.19] ਸੁਣਿਐ ਜੋਗ ਜੁਗਤਿ ਤਨਿ ਭੇਦ ॥
+[DERIVED-TRANSLIT] suniai jog jugat tan bhed |
+[SOURCE] [Ang 2.19] ਸੁਣਿਐ ਸਾਸਤ ਸਿਮ੍ਰਿਤਿ ਵੇਦ ॥
+[DERIVED-TRANSLIT] suniai saasat simrit ved |
+[SOURCE] [Ang 2.19] ਨਾਨਕ ਭਗਤਾ ਸਦਾ ਵਿਗਾਸੁ ॥
+[DERIVED-TRANSLIT] naanak bhagataa sadaa vigaas |
+[SOURCE] [Ang 3.1] ਸੁਣਿਐ ਦੂਖ ਪਾਪ ਕਾ ਨਾਸੁ ॥੯॥
+[DERIVED-TRANSLIT] suniai dookh paap kaa naas |9|
+[SOURCE] [Ang 3.1] ਸੁਣਿਐ ਸਤੁ ਸੰਤੋਖੁ ਗਿਆਨੁ ॥
+[DERIVED-TRANSLIT] suniai sat santokh giaan |
+[SOURCE] [Ang 3.1] ਸੁਣਿਐ ਅਠਸਠਿ ਕਾ ਇਸਨਾਨੁ ॥
+[DERIVED-TRANSLIT] suniai atthasatth kaa isanaan |
+[SOURCE] [Ang 3.2] ਸੁਣਿਐ ਪੜਿ ਪੜਿ ਪਾਵਹਿ ਮਾਨੁ ॥
+[DERIVED-TRANSLIT] suniai parr parr paaveh maan |
+[SOURCE] [Ang 3.2] ਸੁਣਿਐ ਲਾਗੈ ਸਹਜਿ ਧਿਆਨੁ ॥
+[DERIVED-TRANSLIT] suniai laagai sehaj dhiaan |
+[SOURCE] [Ang 3.2] ਨਾਨਕ ਭਗਤਾ ਸਦਾ ਵਿਗਾਸੁ ॥
+[DERIVED-TRANSLIT] naanak bhagataa sadaa vigaas |
+[SOURCE] [Ang 3.3] ਸੁਣਿਐ ਦੂਖ ਪਾਪ ਕਾ ਨਾਸੁ ॥੧੦॥
+[DERIVED-TRANSLIT] suniai dookh paap kaa naas |10|
+[SOURCE] [Ang 3.3] ਸੁਣਿਐ ਸਰਾ ਗੁਣਾ ਕੇ ਗਾਹ ॥
+[DERIVED-TRANSLIT] suniai saraa gunaa ke gaah |
+[SOURCE] [Ang 3.3] ਸੁਣਿਐ ਸੇਖ ਪੀਰ ਪਾਤਿਸਾਹ ॥
+[DERIVED-TRANSLIT] suniai sekh peer paatisaah |
+[SOURCE] [Ang 3.3] ਸੁਣਿਐ ਅੰਧੇ ਪਾਵਹਿ ਰਾਹੁ ॥
+[DERIVED-TRANSLIT] suniai andhe paaveh raahu |
+[SOURCE] [Ang 3.4] ਸੁਣਿਐ ਹਾਥ ਹੋਵੈ ਅਸਗਾਹੁ ॥
+[DERIVED-TRANSLIT] suniai haath hovai asagaahu |
+[SOURCE] [Ang 3.4] ਨਾਨਕ ਭਗਤਾ ਸਦਾ ਵਿਗਾਸੁ ॥
+[DERIVED-TRANSLIT] naanak bhagataa sadaa vigaas |
+[SOURCE] [Ang 3.4] ਸੁਣਿਐ ਦੂਖ ਪਾਪ ਕਾ ਨਾਸੁ ॥੧੧॥
+[DERIVED-TRANSLIT] suniai dookh paap kaa naas |11|
+[SOURCE] [Ang 3.5] ਮੰਨੇ ਕੀ ਗਤਿ ਕਹੀ ਨ ਜਾਇ ॥
+[DERIVED-TRANSLIT] mane kee gat kahee na jaae |
+[SOURCE] [Ang 3.5] ਜੇ ਕੋ ਕਹੈ ਪਿਛੈ ਪਛੁਤਾਇ ॥
+[DERIVED-TRANSLIT] je ko kahai pichhai pachhutaae |
+[SOURCE] [Ang 3.5] ਕਾਗਦਿ ਕਲਮ ਨ ਲਿਖਣਹਾਰੁ ॥
+[DERIVED-TRANSLIT] kaagad kalam na likhanahaar |
+[SOURCE] [Ang 3.5] ਮੰਨੇ ਕਾ ਬਹਿ ਕਰਨਿ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] mane kaa beh karan veechaar |
+[SOURCE] [Ang 3.6] ਐਸਾ ਨਾਮੁ ਨਿਰੰਜਨੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] aisaa naam niranjan hoe |
+[SOURCE] [Ang 3.6] ਜੇ ਕੋ ਮੰਨਿ ਜਾਣੈ ਮਨਿ ਕੋਇ ॥੧੨॥
+[DERIVED-TRANSLIT] je ko man jaanai man koe |12|
+[SOURCE] [Ang 3.6] ਮੰਨੈ ਸੁਰਤਿ ਹੋਵੈ ਮਨਿ ਬੁਧਿ ॥
+[DERIVED-TRANSLIT] manai surat hovai man budh |
+[SOURCE] [Ang 3.7] ਮੰਨੈ ਸਗਲ ਭਵਣ ਕੀ ਸੁਧਿ ॥
+[DERIVED-TRANSLIT] manai sagal bhavan kee sudh |
+[SOURCE] [Ang 3.7] ਮੰਨੈ ਮੁਹਿ ਚੋਟਾ ਨਾ ਖਾਇ ॥
+[DERIVED-TRANSLIT] manai muhi chottaa naa khaae |
+[SOURCE] [Ang 3.7] ਮੰਨੈ ਜਮ ਕੈ ਸਾਥਿ ਨ ਜਾਇ ॥
+[DERIVED-TRANSLIT] manai jam kai saath na jaae |
+[SOURCE] [Ang 3.7] ਐਸਾ ਨਾਮੁ ਨਿਰੰਜਨੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] aisaa naam niranjan hoe |
+[SOURCE] [Ang 3.8] ਜੇ ਕੋ ਮੰਨਿ ਜਾਣੈ ਮਨਿ ਕੋਇ ॥੧੩॥
+[DERIVED-TRANSLIT] je ko man jaanai man koe |13|
+[SOURCE] [Ang 3.8] ਮੰਨੈ ਮਾਰਗਿ ਠਾਕ ਨ ਪਾਇ ॥
+[DERIVED-TRANSLIT] manai maarag tthaak na paae |
+[SOURCE] [Ang 3.8] ਮੰਨੈ ਪਤਿ ਸਿਉ ਪਰਗਟੁ ਜਾਇ ॥
+[DERIVED-TRANSLIT] manai pat siau paragatt jaae |
+[SOURCE] [Ang 3.9] ਮੰਨੈ ਮਗੁ ਨ ਚਲੈ ਪੰਥੁ ॥
+[DERIVED-TRANSLIT] manai mag na chalai panth |
+[SOURCE] [Ang 3.9] ਮੰਨੈ ਧਰਮ ਸੇਤੀ ਸਨਬੰਧੁ ॥
+[DERIVED-TRANSLIT] manai dharam setee sanabandh |
+[SOURCE] [Ang 3.9] ਐਸਾ ਨਾਮੁ ਨਿਰੰਜਨੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] aisaa naam niranjan hoe |
+[SOURCE] [Ang 3.9] ਜੇ ਕੋ ਮੰਨਿ ਜਾਣੈ ਮਨਿ ਕੋਇ ॥੧੪॥
+[DERIVED-TRANSLIT] je ko man jaanai man koe |14|
+[SOURCE] [Ang 3.10] ਮੰਨੈ ਪਾਵਹਿ ਮੋਖੁ ਦੁਆਰੁ ॥
+[DERIVED-TRANSLIT] manai paaveh mokh duaar |
+[SOURCE] [Ang 3.10] ਮੰਨੈ ਪਰਵਾਰੈ ਸਾਧਾਰੁ ॥
+[DERIVED-TRANSLIT] manai paravaarai saadhaar |
+[SOURCE] [Ang 3.10] ਮੰਨੈ ਤਰੈ ਤਾਰੇ ਗੁਰੁ ਸਿਖ ॥
+[DERIVED-TRANSLIT] manai tarai taare gur sikh |
+[SOURCE] [Ang 3.10] ਮੰਨੈ ਨਾਨਕ ਭਵਹਿ ਨ ਭਿਖ ॥
+[DERIVED-TRANSLIT] manai naanak bhaveh na bhikh |
+[SOURCE] [Ang 3.11] ਐਸਾ ਨਾਮੁ ਨਿਰੰਜਨੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] aisaa naam niranjan hoe |
+[SOURCE] [Ang 3.11] ਜੇ ਕੋ ਮੰਨਿ ਜਾਣੈ ਮਨਿ ਕੋਇ ॥੧੫॥
+[DERIVED-TRANSLIT] je ko man jaanai man koe |15|
+[SOURCE] [Ang 3.11] ਪੰਚ ਪਰਵਾਣ ਪੰਚ ਪਰਧਾਨੁ ॥
+[DERIVED-TRANSLIT] panch paravaan panch paradhaan |
+[SOURCE] [Ang 3.12] ਪੰਚੇ ਪਾਵਹਿ ਦਰਗਹਿ ਮਾਨੁ ॥
+[DERIVED-TRANSLIT] panche paaveh darageh maan |
+[SOURCE] [Ang 3.12] ਪੰਚੇ ਸੋਹਹਿ ਦਰਿ ਰਾਜਾਨੁ ॥
+[DERIVED-TRANSLIT] panche soheh dar raajaan |
+[SOURCE] [Ang 3.12] ਪੰਚਾ ਕਾ ਗੁਰੁ ਏਕੁ ਧਿਆਨੁ ॥
+[DERIVED-TRANSLIT] panchaa kaa gur ek dhiaan |
+[SOURCE] [Ang 3.12] ਜੇ ਕੋ ਕਹੈ ਕਰੈ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] je ko kahai karai veechaar |
+[SOURCE] [Ang 3.13] ਕਰਤੇ ਕੈ ਕਰਣੈ ਨਾਹੀ ਸੁਮਾਰੁ ॥
+[DERIVED-TRANSLIT] karate kai karanai naahee sumaar |
+[SOURCE] [Ang 3.13] ਧੌਲੁ ਧਰਮੁ ਦਇਆ ਕਾ ਪੂਤੁ ॥
+[DERIVED-TRANSLIT] dhaual dharam deaa kaa poot |
+[SOURCE] [Ang 3.13] ਸੰਤੋਖੁ ਥਾਪਿ ਰਖਿਆ ਜਿਨਿ ਸੂਤਿ ॥
+[DERIVED-TRANSLIT] santokh thaap rakhiaa jin soot |
+[SOURCE] [Ang 3.14] ਜੇ ਕੋ ਬੁਝੈ ਹੋਵੈ ਸਚਿਆਰੁ ॥
+[DERIVED-TRANSLIT] je ko bujhai hovai sachiaar |
+[SOURCE] [Ang 3.14] ਧਵਲੈ ਉਪਰਿ ਕੇਤਾ ਭਾਰੁ ॥
+[DERIVED-TRANSLIT] dhavalai upar ketaa bhaar |
+[SOURCE] [Ang 3.14] ਧਰਤੀ ਹੋਰੁ ਪਰੈ ਹੋਰੁ ਹੋਰੁ ॥
+[DERIVED-TRANSLIT] dharatee hor parai hor hor |
+[SOURCE] [Ang 3.14] ਤਿਸ ਤੇ ਭਾਰੁ ਤਲੈ ਕਵਣੁ ਜੋਰੁ ॥
+[DERIVED-TRANSLIT] tis te bhaar talai kavan jor |
+[SOURCE] [Ang 3.15] ਜੀਅ ਜਾਤਿ ਰੰਗਾ ਕੇ ਨਾਵ ॥
+[DERIVED-TRANSLIT] jeea jaat rangaa ke naav |
+[SOURCE] [Ang 3.15] ਸਭਨਾ ਲਿਖਿਆ ਵੁੜੀ ਕਲਾਮ ॥
+[DERIVED-TRANSLIT] sabhanaa likhiaa vurree kalaam |
+[SOURCE] [Ang 3.15] ਏਹੁ ਲੇਖਾ ਲਿਖਿ ਜਾਣੈ ਕੋਇ ॥
+[DERIVED-TRANSLIT] ehu lekhaa likh jaanai koe |
+[SOURCE] [Ang 3.15] ਲੇਖਾ ਲਿਖਿਆ ਕੇਤਾ ਹੋਇ ॥
+[DERIVED-TRANSLIT] lekhaa likhiaa ketaa hoe |
+[SOURCE] [Ang 3.16] ਕੇਤਾ ਤਾਣੁ ਸੁਆਲਿਹੁ ਰੂਪੁ ॥
+[DERIVED-TRANSLIT] ketaa taan suaalihu roop |
+[SOURCE] [Ang 3.16] ਕੇਤੀ ਦਾਤਿ ਜਾਣੈ ਕੌਣੁ ਕੂਤੁ ॥
+[DERIVED-TRANSLIT] ketee daat jaanai kauan koot |
+[SOURCE] [Ang 3.16] ਕੀਤਾ ਪਸਾਉ ਏਕੋ ਕਵਾਉ ॥
+[DERIVED-TRANSLIT] keetaa pasaau eko kavaau |
+[SOURCE] [Ang 3.17] ਤਿਸ ਤੇ ਹੋਏ ਲਖ ਦਰੀਆਉ ॥
+[DERIVED-TRANSLIT] tis te hoe lakh dareeaau |
+[SOURCE] [Ang 3.17] ਕੁਦਰਤਿ ਕਵਣ ਕਹਾ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] kudarat kavan kahaa veechaar |
+[SOURCE] [Ang 3.17] ਵਾਰਿਆ ਨ ਜਾਵਾ ਏਕ ਵਾਰ ॥
+[DERIVED-TRANSLIT] vaariaa na jaavaa ek vaar |
+[SOURCE] [Ang 3.18] ਜੋ ਤੁਧੁ ਭਾਵੈ ਸਾਈ ਭਲੀ ਕਾਰ ॥
+[DERIVED-TRANSLIT] jo tudh bhaavai saaee bhalee kaar |
+[SOURCE] [Ang 3.18] ਤੂ ਸਦਾ ਸਲਾਮਤਿ ਨਿਰੰਕਾਰ ॥੧੬॥
+[DERIVED-TRANSLIT] too sadaa salaamat nirankaar |16|
+[SOURCE] [Ang 3.18] ਅਸੰਖ ਜਪ ਅਸੰਖ ਭਾਉ ॥
+[DERIVED-TRANSLIT] asankh jap asankh bhaau |
+[SOURCE] [Ang 3.19] ਅਸੰਖ ਪੂਜਾ ਅਸੰਖ ਤਪ ਤਾਉ ॥
+[DERIVED-TRANSLIT] asankh poojaa asankh tap taau |
+[SOURCE] [Ang 3.19] ਅਸੰਖ ਗਰੰਥ ਮੁਖਿ ਵੇਦ ਪਾਠ ॥
+[DERIVED-TRANSLIT] asankh garanth mukh ved paatth |
+[SOURCE] [Ang 3.19] ਅਸੰਖ ਜੋਗ ਮਨਿ ਰਹਹਿ ਉਦਾਸ ॥
+[DERIVED-TRANSLIT] asankh jog man raheh udaas |
+[SOURCE] [Ang 4.1] ਅਸੰਖ ਭਗਤ ਗੁਣ ਗਿਆਨ ਵੀਚਾਰ ॥
+[DERIVED-TRANSLIT] asankh bhagat gun giaan veechaar |
+[SOURCE] [Ang 4.1] ਅਸੰਖ ਸਤੀ ਅਸੰਖ ਦਾਤਾਰ ॥
+[DERIVED-TRANSLIT] asankh satee asankh daataar |
+[SOURCE] [Ang 4.1] ਅਸੰਖ ਸੂਰ ਮੁਹ ਭਖ ਸਾਰ ॥
+[DERIVED-TRANSLIT] asankh soor muh bhakh saar |
+[SOURCE] [Ang 4.2] ਅਸੰਖ ਮੋਨਿ ਲਿਵ ਲਾਇ ਤਾਰ ॥
+[DERIVED-TRANSLIT] asankh mon liv laae taar |
+[SOURCE] [Ang 4.2] ਕੁਦਰਤਿ ਕਵਣ ਕਹਾ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] kudarat kavan kahaa veechaar |
+[SOURCE] [Ang 4.2] ਵਾਰਿਆ ਨ ਜਾਵਾ ਏਕ ਵਾਰ ॥
+[DERIVED-TRANSLIT] vaariaa na jaavaa ek vaar |
+[SOURCE] [Ang 4.2] ਜੋ ਤੁਧੁ ਭਾਵੈ ਸਾਈ ਭਲੀ ਕਾਰ ॥
+[DERIVED-TRANSLIT] jo tudh bhaavai saaee bhalee kaar |
+[SOURCE] [Ang 4.3] ਤੂ ਸਦਾ ਸਲਾਮਤਿ ਨਿਰੰਕਾਰ ॥੧੭॥
+[DERIVED-TRANSLIT] too sadaa salaamat nirankaar |17|
+[SOURCE] [Ang 4.3] ਅਸੰਖ ਮੂਰਖ ਅੰਧ ਘੋਰ ॥
+[DERIVED-TRANSLIT] asankh moorakh andh ghor |
+[SOURCE] [Ang 4.3] ਅਸੰਖ ਚੋਰ ਹਰਾਮਖੋਰ ॥
+[DERIVED-TRANSLIT] asankh chor haraamakhor |
+[SOURCE] [Ang 4.4] ਅਸੰਖ ਅਮਰ ਕਰਿ ਜਾਹਿ ਜੋਰ ॥
+[DERIVED-TRANSLIT] asankh amar kar jaeh jor |
+[SOURCE] [Ang 4.4] ਅਸੰਖ ਗਲਵਢ ਹਤਿਆ ਕਮਾਹਿ ॥
+[DERIVED-TRANSLIT] asankh galavadt hatiaa kamaeh |
+[SOURCE] [Ang 4.4] ਅਸੰਖ ਪਾਪੀ ਪਾਪੁ ਕਰਿ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] asankh paapee paap kar jaeh |
+[SOURCE] [Ang 4.4] ਅਸੰਖ ਕੂੜਿਆਰ ਕੂੜੇ ਫਿਰਾਹਿ ॥
+[DERIVED-TRANSLIT] asankh koorriaar koorre firaeh |
+[SOURCE] [Ang 4.5] ਅਸੰਖ ਮਲੇਛ ਮਲੁ ਭਖਿ ਖਾਹਿ ॥
+[DERIVED-TRANSLIT] asankh malechh mal bhakh khaeh |
+[SOURCE] [Ang 4.5] ਅਸੰਖ ਨਿੰਦਕ ਸਿਰਿ ਕਰਹਿ ਭਾਰੁ ॥
+[DERIVED-TRANSLIT] asankh nindak sir kareh bhaar |
+[SOURCE] [Ang 4.5] ਨਾਨਕੁ ਨੀਚੁ ਕਹੈ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] naanak neech kahai veechaar |
+[SOURCE] [Ang 4.6] ਵਾਰਿਆ ਨ ਜਾਵਾ ਏਕ ਵਾਰ ॥
+[DERIVED-TRANSLIT] vaariaa na jaavaa ek vaar |
+[SOURCE] [Ang 4.6] ਜੋ ਤੁਧੁ ਭਾਵੈ ਸਾਈ ਭਲੀ ਕਾਰ ॥
+[DERIVED-TRANSLIT] jo tudh bhaavai saaee bhalee kaar |
+[SOURCE] [Ang 4.6] ਤੂ ਸਦਾ ਸਲਾਮਤਿ ਨਿਰੰਕਾਰ ॥੧੮॥
+[DERIVED-TRANSLIT] too sadaa salaamat nirankaar |18|
+[SOURCE] [Ang 4.7] ਅਸੰਖ ਨਾਵ ਅਸੰਖ ਥਾਵ ॥
+[DERIVED-TRANSLIT] asankh naav asankh thaav |
+[SOURCE] [Ang 4.7] ਅਗੰਮ ਅਗੰਮ ਅਸੰਖ ਲੋਅ ॥
+[DERIVED-TRANSLIT] agam agam asankh loa |
+[SOURCE] [Ang 4.7] ਅਸੰਖ ਕਹਹਿ ਸਿਰਿ ਭਾਰੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] asankh kaheh sir bhaar hoe |
+[SOURCE] [Ang 4.7] ਅਖਰੀ ਨਾਮੁ ਅਖਰੀ ਸਾਲਾਹ ॥
+[DERIVED-TRANSLIT] akharee naam akharee saalaah |
+[SOURCE] [Ang 4.8] ਅਖਰੀ ਗਿਆਨੁ ਗੀਤ ਗੁਣ ਗਾਹ ॥
+[DERIVED-TRANSLIT] akharee giaan geet gun gaah |
+[SOURCE] [Ang 4.8] ਅਖਰੀ ਲਿਖਣੁ ਬੋਲਣੁ ਬਾਣਿ ॥
+[DERIVED-TRANSLIT] akharee likhan bolan baan |
+[SOURCE] [Ang 4.8] ਅਖਰਾ ਸਿਰਿ ਸੰਜੋਗੁ ਵਖਾਣਿ ॥
+[DERIVED-TRANSLIT] akharaa sir sanjog vakhaan |
+[SOURCE] [Ang 4.9] ਜਿਨਿ ਏਹਿ ਲਿਖੇ ਤਿਸੁ ਸਿਰਿ ਨਾਹਿ ॥
+[DERIVED-TRANSLIT] jin ehi likhe tis sir naeh |
+[SOURCE] [Ang 4.9] ਜਿਵ ਫੁਰਮਾਏ ਤਿਵ ਤਿਵ ਪਾਹਿ ॥
+[DERIVED-TRANSLIT] jiv furamaae tiv tiv paeh |
+[SOURCE] [Ang 4.9] ਜੇਤਾ ਕੀਤਾ ਤੇਤਾ ਨਾਉ ॥
+[DERIVED-TRANSLIT] jetaa keetaa tetaa naau |
+[SOURCE] [Ang 4.10] ਵਿਣੁ ਨਾਵੈ ਨਾਹੀ ਕੋ ਥਾਉ ॥
+[DERIVED-TRANSLIT] vin naavai naahee ko thaau |
+[SOURCE] [Ang 4.10] ਕੁਦਰਤਿ ਕਵਣ ਕਹਾ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] kudarat kavan kahaa veechaar |
+[SOURCE] [Ang 4.10] ਵਾਰਿਆ ਨ ਜਾਵਾ ਏਕ ਵਾਰ ॥
+[DERIVED-TRANSLIT] vaariaa na jaavaa ek vaar |
+[SOURCE] [Ang 4.10] ਜੋ ਤੁਧੁ ਭਾਵੈ ਸਾਈ ਭਲੀ ਕਾਰ ॥
+[DERIVED-TRANSLIT] jo tudh bhaavai saaee bhalee kaar |
+[SOURCE] [Ang 4.11] ਤੂ ਸਦਾ ਸਲਾਮਤਿ ਨਿਰੰਕਾਰ ॥੧੯॥
+[DERIVED-TRANSLIT] too sadaa salaamat nirankaar |19|
+[SOURCE] [Ang 4.11] ਭਰੀਐ ਹਥੁ ਪੈਰੁ ਤਨੁ ਦੇਹ ॥
+[DERIVED-TRANSLIT] bhareeai hath pair tan deh |
+[SOURCE] [Ang 4.11] ਪਾਣੀ ਧੋਤੈ ਉਤਰਸੁ ਖੇਹ ॥
+[DERIVED-TRANSLIT] paanee dhotai utaras kheh |
+[SOURCE] [Ang 4.12] ਮੂਤ ਪਲੀਤੀ ਕਪੜੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] moot paleetee kaparr hoe |
+[SOURCE] [Ang 4.12] ਦੇ ਸਾਬੂਣੁ ਲਈਐ ਓਹੁ ਧੋਇ ॥
+[DERIVED-TRANSLIT] de saaboon leeai ohu dhoe |
+[SOURCE] [Ang 4.12] ਭਰੀਐ ਮਤਿ ਪਾਪਾ ਕੈ ਸੰਗਿ ॥
+[DERIVED-TRANSLIT] bhareeai mat paapaa kai sang |
+[SOURCE] [Ang 4.13] ਓਹੁ ਧੋਪੈ ਨਾਵੈ ਕੈ ਰੰਗਿ ॥
+[DERIVED-TRANSLIT] ohu dhopai naavai kai rang |
+[SOURCE] [Ang 4.13] ਪੁੰਨੀ ਪਾਪੀ ਆਖਣੁ ਨਾਹਿ ॥
+[DERIVED-TRANSLIT] punee paapee aakhan naeh |
+[SOURCE] [Ang 4.13] ਕਰਿ ਕਰਿ ਕਰਣਾ ਲਿਖਿ ਲੈ ਜਾਹੁ ॥
+[DERIVED-TRANSLIT] kar kar karanaa likh lai jaahu |
+[SOURCE] [Ang 4.13] ਆਪੇ ਬੀਜਿ ਆਪੇ ਹੀ ਖਾਹੁ ॥
+[DERIVED-TRANSLIT] aape beej aape hee khaahu |
+[SOURCE] [Ang 4.14] ਨਾਨਕ ਹੁਕਮੀ ਆਵਹੁ ਜਾਹੁ ॥੨੦॥
+[DERIVED-TRANSLIT] naanak hukamee aavahu jaahu |20|
+[SOURCE] [Ang 4.14] ਤੀਰਥੁ ਤਪੁ ਦਇਆ ਦਤੁ ਦਾਨੁ ॥
+[DERIVED-TRANSLIT] teerath tap deaa dat daan |
+[SOURCE] [Ang 4.14] ਜੇ ਕੋ ਪਾਵੈ ਤਿਲ ਕਾ ਮਾਨੁ ॥
+[DERIVED-TRANSLIT] je ko paavai til kaa maan |
+[SOURCE] [Ang 4.15] ਸੁਣਿਆ ਮੰਨਿਆ ਮਨਿ ਕੀਤਾ ਭਾਉ ॥
+[DERIVED-TRANSLIT] suniaa maniaa man keetaa bhaau |
+[SOURCE] [Ang 4.15] ਅੰਤਰਗਤਿ ਤੀਰਥਿ ਮਲਿ ਨਾਉ ॥
+[DERIVED-TRANSLIT] antaragat teerath mal naau |
+[SOURCE] [Ang 4.15] ਸਭਿ ਗੁਣ ਤੇਰੇ ਮੈ ਨਾਹੀ ਕੋਇ ॥
+[DERIVED-TRANSLIT] sabh gun tere mai naahee koe |
+[SOURCE] [Ang 4.16] ਵਿਣੁ ਗੁਣ ਕੀਤੇ ਭਗਤਿ ਨ ਹੋਇ ॥
+[DERIVED-TRANSLIT] vin gun keete bhagat na hoe |
+[SOURCE] [Ang 4.16] ਸੁਅਸਤਿ ਆਥਿ ਬਾਣੀ ਬਰਮਾਉ ॥
+[DERIVED-TRANSLIT] suasat aath baanee baramaau |
+[SOURCE] [Ang 4.16] ਸਤਿ ਸੁਹਾਣੁ ਸਦਾ ਮਨਿ ਚਾਉ ॥
+[DERIVED-TRANSLIT] sat suhaan sadaa man chaau |
+[SOURCE] [Ang 4.16] ਕਵਣੁ ਸੁ ਵੇਲਾ ਵਖਤੁ ਕਵਣੁ ਕਵਣ ਥਿਤਿ ਕਵਣੁ ਵਾਰੁ ॥
+[DERIVED-TRANSLIT] kavan su velaa vakhat kavan kavan thit kavan vaar |
+[SOURCE] [Ang 4.17] ਕਵਣਿ ਸਿ ਰੁਤੀ ਮਾਹੁ ਕਵਣੁ ਜਿਤੁ ਹੋਆ ਆਕਾਰੁ ॥
+[DERIVED-TRANSLIT] kavan si rutee maahu kavan jit hoaa aakaar |
+[SOURCE] [Ang 4.17] ਵੇਲ ਨ ਪਾਈਆ ਪੰਡਤੀ ਜਿ ਹੋਵੈ ਲੇਖੁ ਪੁਰਾਣੁ ॥
+[DERIVED-TRANSLIT] vel na paaeea panddatee ji hovai lekh puraan |
+[SOURCE] [Ang 4.18] ਵਖਤੁ ਨ ਪਾਇਓ ਕਾਦੀਆ ਜਿ ਲਿਖਨਿ ਲੇਖੁ ਕੁਰਾਣੁ ॥
+[DERIVED-TRANSLIT] vakhat na paaeo kaadeea ji likhan lekh kuraan |
+[SOURCE] [Ang 4.18] ਥਿਤਿ ਵਾਰੁ ਨਾ ਜੋਗੀ ਜਾਣੈ ਰੁਤਿ ਮਾਹੁ ਨਾ ਕੋਈ ॥
+[DERIVED-TRANSLIT] thit vaar naa jogee jaanai rut maahu naa koee |
+[SOURCE] [Ang 4.19] ਜਾ ਕਰਤਾ ਸਿਰਠੀ ਕਉ ਸਾਜੇ ਆਪੇ ਜਾਣੈ ਸੋਈ ॥
+[DERIVED-TRANSLIT] jaa karataa siratthee kau saaje aape jaanai soee |
+[SOURCE] [Ang 4.19] ਕਿਵ ਕਰਿ ਆਖਾ ਕਿਵ ਸਾਲਾਹੀ ਕਿਉ ਵਰਨੀ ਕਿਵ ਜਾਣਾ ॥
+[DERIVED-TRANSLIT] kiv kar aakhaa kiv saalaahee kiau varanee kiv jaanaa |
+[SOURCE] [Ang 5.1] ਨਾਨਕ ਆਖਣਿ ਸਭੁ ਕੋ ਆਖੈ ਇਕ ਦੂ ਇਕੁ ਸਿਆਣਾ ॥
+[DERIVED-TRANSLIT] naanak aakhan sabh ko aakhai ik doo ik siaanaa |
+[SOURCE] [Ang 5.1] ਵਡਾ ਸਾਹਿਬੁ ਵਡੀ ਨਾਈ ਕੀਤਾ ਜਾ ਕਾ ਹੋਵੈ ॥
+[DERIVED-TRANSLIT] vaddaa saahib vaddee naaee keetaa jaa kaa hovai |
+[SOURCE] [Ang 5.2] ਨਾਨਕ ਜੇ ਕੋ ਆਪੌ ਜਾਣੈ ਅਗੈ ਗਇਆ ਨ ਸੋਹੈ ॥੨੧॥
+[DERIVED-TRANSLIT] naanak je ko aapau jaanai agai geaa na sohai |21|
+[SOURCE] [Ang 5.2] ਪਾਤਾਲਾ ਪਾਤਾਲ ਲਖ ਆਗਾਸਾ ਆਗਾਸ ॥
+[DERIVED-TRANSLIT] paataalaa paataal lakh aagaasaa aagaas |
+[SOURCE] [Ang 5.3] ਓੜਕ ਓੜਕ ਭਾਲਿ ਥਕੇ ਵੇਦ ਕਹਨਿ ਇਕ ਵਾਤ ॥
+[DERIVED-TRANSLIT] orrak orrak bhaal thake ved kehan ik vaat |
+[SOURCE] [Ang 5.3] ਸਹਸ ਅਠਾਰਹ ਕਹਨਿ ਕਤੇਬਾ ਅਸੁਲੂ ਇਕੁ ਧਾਤੁ ॥
+[DERIVED-TRANSLIT] sehas atthaarah kehan katebaa asuloo ik dhaat |
+[SOURCE] [Ang 5.4] ਲੇਖਾ ਹੋਇ ਤ ਲਿਖੀਐ ਲੇਖੈ ਹੋਇ ਵਿਣਾਸੁ ॥
+[DERIVED-TRANSLIT] lekhaa hoe ta likheeai lekhai hoe vinaas |
+[SOURCE] [Ang 5.4] ਨਾਨਕ ਵਡਾ ਆਖੀਐ ਆਪੇ ਜਾਣੈ ਆਪੁ ॥੨੨॥
+[DERIVED-TRANSLIT] naanak vaddaa aakheeai aape jaanai aap |22|
+[SOURCE] [Ang 5.5] ਸਾਲਾਹੀ ਸਾਲਾਹਿ ਏਤੀ ਸੁਰਤਿ ਨ ਪਾਈਆ ॥
+[DERIVED-TRANSLIT] saalaahee saalaeh etee surat na paaeea |
+[SOURCE] [Ang 5.5] ਨਦੀਆ ਅਤੈ ਵਾਹ ਪਵਹਿ ਸਮੁੰਦਿ ਨ ਜਾਣੀਅਹਿ ॥
+[DERIVED-TRANSLIT] nadeea atai vaah paveh samund na jaaneeeh |
+[SOURCE] [Ang 5.6] ਸਮੁੰਦ ਸਾਹ ਸੁਲਤਾਨ ਗਿਰਹਾ ਸੇਤੀ ਮਾਲੁ ਧਨੁ ॥
+[DERIVED-TRANSLIT] samund saah sulataan girahaa setee maal dhan |
+[SOURCE] [Ang 5.6] ਕੀੜੀ ਤੁਲਿ ਨ ਹੋਵਨੀ ਜੇ ਤਿਸੁ ਮਨਹੁ ਨ ਵੀਸਰਹਿ ॥੨੩॥
+[DERIVED-TRANSLIT] keerree tul na hovanee je tis manahu na veesareh |23|
+[SOURCE] [Ang 5.6] ਅੰਤੁ ਨ ਸਿਫਤੀ ਕਹਣਿ ਨ ਅੰਤੁ ॥
+[DERIVED-TRANSLIT] ant na sifatee kehan na ant |
+[SOURCE] [Ang 5.7] ਅੰਤੁ ਨ ਕਰਣੈ ਦੇਣਿ ਨ ਅੰਤੁ ॥
+[DERIVED-TRANSLIT] ant na karanai den na ant |
+[SOURCE] [Ang 5.7] ਅੰਤੁ ਨ ਵੇਖਣਿ ਸੁਣਣਿ ਨ ਅੰਤੁ ॥
+[DERIVED-TRANSLIT] ant na vekhan sunan na ant |
+[SOURCE] [Ang 5.7] ਅੰਤੁ ਨ ਜਾਪੈ ਕਿਆ ਮਨਿ ਮੰਤੁ ॥
+[DERIVED-TRANSLIT] ant na jaapai kiaa man mant |
+[SOURCE] [Ang 5.8] ਅੰਤੁ ਨ ਜਾਪੈ ਕੀਤਾ ਆਕਾਰੁ ॥
+[DERIVED-TRANSLIT] ant na jaapai keetaa aakaar |
+[SOURCE] [Ang 5.8] ਅੰਤੁ ਨ ਜਾਪੈ ਪਾਰਾਵਾਰੁ ॥
+[DERIVED-TRANSLIT] ant na jaapai paaraavaar |
+[SOURCE] [Ang 5.8] ਅੰਤ ਕਾਰਣਿ ਕੇਤੇ ਬਿਲਲਾਹਿ ॥
+[DERIVED-TRANSLIT] ant kaaran kete bilalaeh |
+[SOURCE] [Ang 5.9] ਤਾ ਕੇ ਅੰਤ ਨ ਪਾਏ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] taa ke ant na paae jaeh |
+[SOURCE] [Ang 5.9] ਏਹੁ ਅੰਤੁ ਨ ਜਾਣੈ ਕੋਇ ॥
+[DERIVED-TRANSLIT] ehu ant na jaanai koe |
+[SOURCE] [Ang 5.9] ਬਹੁਤਾ ਕਹੀਐ ਬਹੁਤਾ ਹੋਇ ॥
+[DERIVED-TRANSLIT] bahutaa kaheeai bahutaa hoe |
+[SOURCE] [Ang 5.9] ਵਡਾ ਸਾਹਿਬੁ ਊਚਾ ਥਾਉ ॥
+[DERIVED-TRANSLIT] vaddaa saahib aoochaa thaau |
+[SOURCE] [Ang 5.10] ਊਚੇ ਉਪਰਿ ਊਚਾ ਨਾਉ ॥
+[DERIVED-TRANSLIT] aooche upar aoochaa naau |
+[SOURCE] [Ang 5.10] ਏਵਡੁ ਊਚਾ ਹੋਵੈ ਕੋਇ ॥
+[DERIVED-TRANSLIT] evadd aoochaa hovai koe |
+[SOURCE] [Ang 5.10] ਤਿਸੁ ਊਚੇ ਕਉ ਜਾਣੈ ਸੋਇ ॥
+[DERIVED-TRANSLIT] tis aooche kau jaanai soe |
+[SOURCE] [Ang 5.10] ਜੇਵਡੁ ਆਪਿ ਜਾਣੈ ਆਪਿ ਆਪਿ ॥
+[DERIVED-TRANSLIT] jevadd aap jaanai aap aap |
+[SOURCE] [Ang 5.11] ਨਾਨਕ ਨਦਰੀ ਕਰਮੀ ਦਾਤਿ ॥੨੪॥
+[DERIVED-TRANSLIT] naanak nadaree karamee daat |24|
+[SOURCE] [Ang 5.11] ਬਹੁਤਾ ਕਰਮੁ ਲਿਖਿਆ ਨਾ ਜਾਇ ॥
+[DERIVED-TRANSLIT] bahutaa karam likhiaa naa jaae |
+[SOURCE] [Ang 5.11] ਵਡਾ ਦਾਤਾ ਤਿਲੁ ਨ ਤਮਾਇ ॥
+[DERIVED-TRANSLIT] vaddaa daataa til na tamaae |
+[SOURCE] [Ang 5.12] ਕੇਤੇ ਮੰਗਹਿ ਜੋਧ ਅਪਾਰ ॥
+[DERIVED-TRANSLIT] kete mangeh jodh apaar |
+[SOURCE] [Ang 5.12] ਕੇਤਿਆ ਗਣਤ ਨਹੀ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] ketiaa ganat nahee veechaar |
+[SOURCE] [Ang 5.12] ਕੇਤੇ ਖਪਿ ਤੁਟਹਿ ਵੇਕਾਰ ॥
+[DERIVED-TRANSLIT] kete khap tutteh vekaar |
+[SOURCE] [Ang 5.12] ਕੇਤੇ ਲੈ ਲੈ ਮੁਕਰੁ ਪਾਹਿ ॥
+[DERIVED-TRANSLIT] kete lai lai mukar paeh |
+[SOURCE] [Ang 5.13] ਕੇਤੇ ਮੂਰਖ ਖਾਹੀ ਖਾਹਿ ॥
+[DERIVED-TRANSLIT] kete moorakh khaahee khaeh |
+[SOURCE] [Ang 5.13] ਕੇਤਿਆ ਦੂਖ ਭੂਖ ਸਦ ਮਾਰ ॥
+[DERIVED-TRANSLIT] ketiaa dookh bhookh sad maar |
+[SOURCE] [Ang 5.13] ਏਹਿ ਭਿ ਦਾਤਿ ਤੇਰੀ ਦਾਤਾਰ ॥
+[DERIVED-TRANSLIT] ehi bhi daat teree daataar |
+[SOURCE] [Ang 5.13] ਬੰਦਿ ਖਲਾਸੀ ਭਾਣੈ ਹੋਇ ॥
+[DERIVED-TRANSLIT] band khalaasee bhaanai hoe |
+[SOURCE] [Ang 5.14] ਹੋਰੁ ਆਖਿ ਨ ਸਕੈ ਕੋਇ ॥
+[DERIVED-TRANSLIT] hor aakh na sakai koe |
+[SOURCE] [Ang 5.14] ਜੇ ਕੋ ਖਾਇਕੁ ਆਖਣਿ ਪਾਇ ॥
+[DERIVED-TRANSLIT] je ko khaaeik aakhan paae |
+[SOURCE] [Ang 5.14] ਓਹੁ ਜਾਣੈ ਜੇਤੀਆ ਮੁਹਿ ਖਾਇ ॥
+[DERIVED-TRANSLIT] ohu jaanai jeteea muhi khaae |
+[SOURCE] [Ang 5.14] ਆਪੇ ਜਾਣੈ ਆਪੇ ਦੇਇ ॥
+[DERIVED-TRANSLIT] aape jaanai aape dee |
+[SOURCE] [Ang 5.15] ਆਖਹਿ ਸਿ ਭਿ ਕੇਈ ਕੇਇ ॥
+[DERIVED-TRANSLIT] aakheh si bhi keee kee |
+[SOURCE] [Ang 5.15] ਜਿਸ ਨੋ ਬਖਸੇ ਸਿਫਤਿ ਸਾਲਾਹ ॥
+[DERIVED-TRANSLIT] jis no bakhase sifat saalaah |
+[SOURCE] [Ang 5.15] ਨਾਨਕ ਪਾਤਿਸਾਹੀ ਪਾਤਿਸਾਹੁ ॥੨੫॥
+[DERIVED-TRANSLIT] naanak paatisaahee paatisaahu |25|
+[SOURCE] [Ang 5.16] ਅਮੁਲ ਗੁਣ ਅਮੁਲ ਵਾਪਾਰ ॥
+[DERIVED-TRANSLIT] amul gun amul vaapaar |
+[SOURCE] [Ang 5.16] ਅਮੁਲ ਵਾਪਾਰੀਏ ਅਮੁਲ ਭੰਡਾਰ ॥
+[DERIVED-TRANSLIT] amul vaapaaree amul bhanddaar |
+[SOURCE] [Ang 5.16] ਅਮੁਲ ਆਵਹਿ ਅਮੁਲ ਲੈ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] amul aaveh amul lai jaeh |
+[SOURCE] [Ang 5.17] ਅਮੁਲ ਭਾਇ ਅਮੁਲਾ ਸਮਾਹਿ ॥
+[DERIVED-TRANSLIT] amul bhaae amulaa samaeh |
+[SOURCE] [Ang 5.17] ਅਮੁਲੁ ਧਰਮੁ ਅਮੁਲੁ ਦੀਬਾਣੁ ॥
+[DERIVED-TRANSLIT] amul dharam amul deebaan |
+[SOURCE] [Ang 5.17] ਅਮੁਲੁ ਤੁਲੁ ਅਮੁਲੁ ਪਰਵਾਣੁ ॥
+[DERIVED-TRANSLIT] amul tul amul paravaan |
+[SOURCE] [Ang 5.17] ਅਮੁਲੁ ਬਖਸੀਸ ਅਮੁਲੁ ਨੀਸਾਣੁ ॥
+[DERIVED-TRANSLIT] amul bakhasees amul neesaan |
+[SOURCE] [Ang 5.18] ਅਮੁਲੁ ਕਰਮੁ ਅਮੁਲੁ ਫੁਰਮਾਣੁ ॥
+[DERIVED-TRANSLIT] amul karam amul furamaan |
+[SOURCE] [Ang 5.18] ਅਮੁਲੋ ਅਮੁਲੁ ਆਖਿਆ ਨ ਜਾਇ ॥
+[DERIVED-TRANSLIT] amulo amul aakhiaa na jaae |
+[SOURCE] [Ang 5.18] ਆਖਿ ਆਖਿ ਰਹੇ ਲਿਵ ਲਾਇ ॥
+[DERIVED-TRANSLIT] aakh aakh rahe liv laae |
+[SOURCE] [Ang 5.19] ਆਖਹਿ ਵੇਦ ਪਾਠ ਪੁਰਾਣ ॥
+[DERIVED-TRANSLIT] aakheh ved paatth puraan |
+[SOURCE] [Ang 5.19] ਆਖਹਿ ਪੜੇ ਕਰਹਿ ਵਖਿਆਣ ॥
+[DERIVED-TRANSLIT] aakheh parre kareh vakhiaan |
+[SOURCE] [Ang 5.19] ਆਖਹਿ ਬਰਮੇ ਆਖਹਿ ਇੰਦ ॥
+[DERIVED-TRANSLIT] aakheh barame aakheh ind |
+[SOURCE] [Ang 6.1] ਆਖਹਿ ਗੋਪੀ ਤੈ ਗੋਵਿੰਦ ॥
+[DERIVED-TRANSLIT] aakheh gopee tai govind |
+[SOURCE] [Ang 6.1] ਆਖਹਿ ਈਸਰ ਆਖਹਿ ਸਿਧ ॥
+[DERIVED-TRANSLIT] aakheh eesar aakheh sidh |
+[SOURCE] [Ang 6.1] ਆਖਹਿ ਕੇਤੇ ਕੀਤੇ ਬੁਧ ॥
+[DERIVED-TRANSLIT] aakheh kete keete budh |
+[SOURCE] [Ang 6.1] ਆਖਹਿ ਦਾਨਵ ਆਖਹਿ ਦੇਵ ॥
+[DERIVED-TRANSLIT] aakheh daanav aakheh dev |
+[SOURCE] [Ang 6.2] ਆਖਹਿ ਸੁਰਿ ਨਰ ਮੁਨਿ ਜਨ ਸੇਵ ॥
+[DERIVED-TRANSLIT] aakheh sur nar mun jan sev |
+[SOURCE] [Ang 6.2] ਕੇਤੇ ਆਖਹਿ ਆਖਣਿ ਪਾਹਿ ॥
+[DERIVED-TRANSLIT] kete aakheh aakhan paeh |
+[SOURCE] [Ang 6.2] ਕੇਤੇ ਕਹਿ ਕਹਿ ਉਠਿ ਉਠਿ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] kete keh keh utth utth jaeh |
+[SOURCE] [Ang 6.3] ਏਤੇ ਕੀਤੇ ਹੋਰਿ ਕਰੇਹਿ ॥
+[DERIVED-TRANSLIT] ete keete hor karehi |
+[SOURCE] [Ang 6.3] ਤਾ ਆਖਿ ਨ ਸਕਹਿ ਕੇਈ ਕੇਇ ॥
+[DERIVED-TRANSLIT] taa aakh na sakeh keee kee |
+[SOURCE] [Ang 6.3] ਜੇਵਡੁ ਭਾਵੈ ਤੇਵਡੁ ਹੋਇ ॥
+[DERIVED-TRANSLIT] jevadd bhaavai tevadd hoe |
+[SOURCE] [Ang 6.3] ਨਾਨਕ ਜਾਣੈ ਸਾਚਾ ਸੋਇ ॥
+[DERIVED-TRANSLIT] naanak jaanai saachaa soe |
+[SOURCE] [Ang 6.4] ਜੇ ਕੋ ਆਖੈ ਬੋਲੁਵਿਗਾੜੁ ॥
+[DERIVED-TRANSLIT] je ko aakhai boluvigaarr |
+[SOURCE] [Ang 6.4] ਤਾ ਲਿਖੀਐ ਸਿਰਿ ਗਾਵਾਰਾ ਗਾਵਾਰੁ ॥੨੬॥
+[DERIVED-TRANSLIT] taa likheeai sir gaavaaraa gaavaar |26|
+[SOURCE] [Ang 6.4] ਸੋ ਦਰੁ ਕੇਹਾ ਸੋ ਘਰੁ ਕੇਹਾ ਜਿਤੁ ਬਹਿ ਸਰਬ ਸਮਾਲੇ ॥
+[DERIVED-TRANSLIT] so dar kehaa so ghar kehaa jit beh sarab samaale |
+[SOURCE] [Ang 6.5] ਵਾਜੇ ਨਾਦ ਅਨੇਕ ਅਸੰਖਾ ਕੇਤੇ ਵਾਵਣਹਾਰੇ ॥
+[DERIVED-TRANSLIT] vaaje naad anek asankhaa kete vaavanahaare |
+[SOURCE] [Ang 6.5] ਕੇਤੇ ਰਾਗ ਪਰੀ ਸਿਉ ਕਹੀਅਨਿ ਕੇਤੇ ਗਾਵਣਹਾਰੇ ॥
+[DERIVED-TRANSLIT] kete raag paree siau kaheean kete gaavanahaare |
+[SOURCE] [Ang 6.6] ਗਾਵਹਿ ਤੁਹਨੋ ਪਉਣੁ ਪਾਣੀ ਬੈਸੰਤਰੁ ਗਾਵੈ ਰਾਜਾ ਧਰਮੁ ਦੁਆਰੇ ॥
+[DERIVED-TRANSLIT] gaaveh tuhano paun paanee baisantar gaavai raajaa dharam duaare |
+[SOURCE] [Ang 6.6] ਗਾਵਹਿ ਚਿਤੁ ਗੁਪਤੁ ਲਿਖਿ ਜਾਣਹਿ ਲਿਖਿ ਲਿਖਿ ਧਰਮੁ ਵੀਚਾਰੇ ॥
+[DERIVED-TRANSLIT] gaaveh chit gupat likh jaaneh likh likh dharam veechaare |
+[SOURCE] [Ang 6.7] ਗਾਵਹਿ ਈਸਰੁ ਬਰਮਾ ਦੇਵੀ ਸੋਹਨਿ ਸਦਾ ਸਵਾਰੇ ॥
+[DERIVED-TRANSLIT] gaaveh eesar baramaa devee sohan sadaa savaare |
+[SOURCE] [Ang 6.7] ਗਾਵਹਿ ਇੰਦ ਇਦਾਸਣਿ ਬੈਠੇ ਦੇਵਤਿਆ ਦਰਿ ਨਾਲੇ ॥
+[DERIVED-TRANSLIT] gaaveh ind idaasan baitthe devatiaa dar naale |
+[SOURCE] [Ang 6.8] ਗਾਵਹਿ ਸਿਧ ਸਮਾਧੀ ਅੰਦਰਿ ਗਾਵਨਿ ਸਾਧ ਵਿਚਾਰੇ ॥
+[DERIVED-TRANSLIT] gaaveh sidh samaadhee andar gaavan saadh vichaare |
+[SOURCE] [Ang 6.8] ਗਾਵਨਿ ਜਤੀ ਸਤੀ ਸੰਤੋਖੀ ਗਾਵਹਿ ਵੀਰ ਕਰਾਰੇ ॥
+[DERIVED-TRANSLIT] gaavan jatee satee santokhee gaaveh veer karaare |
+[SOURCE] [Ang 6.9] ਗਾਵਨਿ ਪੰਡਿਤ ਪੜਨਿ ਰਖੀਸਰ ਜੁਗੁ ਜੁਗੁ ਵੇਦਾ ਨਾਲੇ ॥
+[DERIVED-TRANSLIT] gaavan panddit parran rakheesar jug jug vedaa naale |
+[SOURCE] [Ang 6.9] ਗਾਵਹਿ ਮੋਹਣੀਆ ਮਨੁ ਮੋਹਨਿ ਸੁਰਗਾ ਮਛ ਪਇਆਲੇ ॥
+[DERIVED-TRANSLIT] gaaveh mohaneea man mohan suragaa machh peaale |
+[SOURCE] [Ang 6.10] ਗਾਵਨਿ ਰਤਨ ਉਪਾਏ ਤੇਰੇ ਅਠਸਠਿ ਤੀਰਥ ਨਾਲੇ ॥
+[DERIVED-TRANSLIT] gaavan ratan upaae tere atthasatth teerath naale |
+[SOURCE] [Ang 6.10] ਗਾਵਹਿ ਜੋਧ ਮਹਾਬਲ ਸੂਰਾ ਗਾਵਹਿ ਖਾਣੀ ਚਾਰੇ ॥
+[DERIVED-TRANSLIT] gaaveh jodh mahaabal sooraa gaaveh khaanee chaare |
+[SOURCE] [Ang 6.11] ਗਾਵਹਿ ਖੰਡ ਮੰਡਲ ਵਰਭੰਡਾ ਕਰਿ ਕਰਿ ਰਖੇ ਧਾਰੇ ॥
+[DERIVED-TRANSLIT] gaaveh khandd manddal varabhanddaa kar kar rakhe dhaare |
+[SOURCE] [Ang 6.11] ਸੇਈ ਤੁਧੁਨੋ ਗਾਵਹਿ ਜੋ ਤੁਧੁ ਭਾਵਨਿ ਰਤੇ ਤੇਰੇ ਭਗਤ ਰਸਾਲੇ ॥
+[DERIVED-TRANSLIT] seee tudhuno gaaveh jo tudh bhaavan rate tere bhagat rasaale |
+[SOURCE] [Ang 6.12] ਹੋਰਿ ਕੇਤੇ ਗਾਵਨਿ ਸੇ ਮੈ ਚਿਤਿ ਨ ਆਵਨਿ ਨਾਨਕੁ ਕਿਆ ਵੀਚਾਰੇ ॥
+[DERIVED-TRANSLIT] hor kete gaavan se mai chit na aavan naanak kiaa veechaare |
+[SOURCE] [Ang 6.13] ਸੋਈ ਸੋਈ ਸਦਾ ਸਚੁ ਸਾਹਿਬੁ ਸਾਚਾ ਸਾਚੀ ਨਾਈ ॥
+[DERIVED-TRANSLIT] soee soee sadaa sach saahib saachaa saachee naaee |
+[SOURCE] [Ang 6.13] ਹੈ ਭੀ ਹੋਸੀ ਜਾਇ ਨ ਜਾਸੀ ਰਚਨਾ ਜਿਨਿ ਰਚਾਈ ॥
+[DERIVED-TRANSLIT] hai bhee hosee jaae na jaasee rachanaa jin rachaaee |
+[SOURCE] [Ang 6.14] ਰੰਗੀ ਰੰਗੀ ਭਾਤੀ ਕਰਿ ਕਰਿ ਜਿਨਸੀ ਮਾਇਆ ਜਿਨਿ ਉਪਾਈ ॥
+[DERIVED-TRANSLIT] rangee rangee bhaatee kar kar jinasee maaeaa jin upaaee |
+[SOURCE] [Ang 6.14] ਕਰਿ ਕਰਿ ਵੇਖੈ ਕੀਤਾ ਆਪਣਾ ਜਿਵ ਤਿਸ ਦੀ ਵਡਿਆਈ ॥
+[DERIVED-TRANSLIT] kar kar vekhai keetaa aapanaa jiv tis dee vaddiaaee |
+[SOURCE] [Ang 6.15] ਜੋ ਤਿਸੁ ਭਾਵੈ ਸੋਈ ਕਰਸੀ ਹੁਕਮੁ ਨ ਕਰਣਾ ਜਾਈ ॥
+[DERIVED-TRANSLIT] jo tis bhaavai soee karasee hukam na karanaa jaaee |
+[SOURCE] [Ang 6.15] ਸੋ ਪਾਤਿਸਾਹੁ ਸਾਹਾ ਪਾਤਿਸਾਹਿਬੁ ਨਾਨਕ ਰਹਣੁ ਰਜਾਈ ॥੨੭॥
+[DERIVED-TRANSLIT] so paatisaahu saahaa paatisaahib naanak rehan rajaaee |27|
+[SOURCE] [Ang 6.16] ਮੁੰਦਾ ਸੰਤੋਖੁ ਸਰਮੁ ਪਤੁ ਝੋਲੀ ਧਿਆਨ ਕੀ ਕਰਹਿ ਬਿਭੂਤਿ ॥
+[DERIVED-TRANSLIT] mundaa santokh saram pat jholee dhiaan kee kareh bibhoot |
+[SOURCE] [Ang 6.16] ਖਿੰਥਾ ਕਾਲੁ ਕੁਆਰੀ ਕਾਇਆ ਜੁਗਤਿ ਡੰਡਾ ਪਰਤੀਤਿ ॥
+[DERIVED-TRANSLIT] khinthaa kaal kuaaree kaaeaa jugat ddanddaa parateet |
+[SOURCE] [Ang 6.17] ਆਈ ਪੰਥੀ ਸਗਲ ਜਮਾਤੀ ਮਨਿ ਜੀਤੈ ਜਗੁ ਜੀਤੁ ॥
+[DERIVED-TRANSLIT] aaee panthee sagal jamaatee man jeetai jag jeet |
+[SOURCE] [Ang 6.17] ਆਦੇਸੁ ਤਿਸੈ ਆਦੇਸੁ ॥
+[DERIVED-TRANSLIT] aades tisai aades |
+[SOURCE] [Ang 6.17] ਆਦਿ ਅਨੀਲੁ ਅਨਾਦਿ ਅਨਾਹਤਿ ਜੁਗੁ ਜੁਗੁ ਏਕੋ ਵੇਸੁ ॥੨੮॥
+[DERIVED-TRANSLIT] aad aneel anaad anaahat jug jug eko ves |28|
+[SOURCE] [Ang 6.18] ਭੁਗਤਿ ਗਿਆਨੁ ਦਇਆ ਭੰਡਾਰਣਿ ਘਟਿ ਘਟਿ ਵਾਜਹਿ ਨਾਦ ॥
+[DERIVED-TRANSLIT] bhugat giaan deaa bhanddaaran ghatt ghatt vaajeh naad |
+[SOURCE] [Ang 6.19] ਆਪਿ ਨਾਥੁ ਨਾਥੀ ਸਭ ਜਾ ਕੀ ਰਿਧਿ ਸਿਧਿ ਅਵਰਾ ਸਾਦ ॥
+[DERIVED-TRANSLIT] aap naath naathee sabh jaa kee ridh sidh avaraa saad |
+[SOURCE] [Ang 6.19] ਸੰਜੋਗੁ ਵਿਜੋਗੁ ਦੁਇ ਕਾਰ ਚਲਾਵਹਿ ਲੇਖੇ ਆਵਹਿ ਭਾਗ ॥
+[DERIVED-TRANSLIT] sanjog vijog due kaar chalaaveh lekhe aaveh bhaag |
+[SOURCE] [Ang 7.1] ਆਦੇਸੁ ਤਿਸੈ ਆਦੇਸੁ ॥
+[DERIVED-TRANSLIT] aades tisai aades |
+[SOURCE] [Ang 7.1] ਆਦਿ ਅਨੀਲੁ ਅਨਾਦਿ ਅਨਾਹਤਿ ਜੁਗੁ ਜੁਗੁ ਏਕੋ ਵੇਸੁ ॥੨੯॥
+[DERIVED-TRANSLIT] aad aneel anaad anaahat jug jug eko ves |29|
+[SOURCE] [Ang 7.2] ਏਕਾ ਮਾਈ ਜੁਗਤਿ ਵਿਆਈ ਤਿਨਿ ਚੇਲੇ ਪਰਵਾਣੁ ॥
+[DERIVED-TRANSLIT] ekaa maaee jugat viaaee tin chele paravaan |
+[SOURCE] [Ang 7.2] ਇਕੁ ਸੰਸਾਰੀ ਇਕੁ ਭੰਡਾਰੀ ਇਕੁ ਲਾਏ ਦੀਬਾਣੁ ॥
+[DERIVED-TRANSLIT] eik sansaaree ik bhanddaaree ik laae deebaan |
+[SOURCE] [Ang 7.2] ਜਿਵ ਤਿਸੁ ਭਾਵੈ ਤਿਵੈ ਚਲਾਵੈ ਜਿਵ ਹੋਵੈ ਫੁਰਮਾਣੁ ॥
+[DERIVED-TRANSLIT] jiv tis bhaavai tivai chalaavai jiv hovai furamaan |
+[SOURCE] [Ang 7.3] ਓਹੁ ਵੇਖੈ ਓਨਾ ਨਦਰਿ ਨ ਆਵੈ ਬਹੁਤਾ ਏਹੁ ਵਿਡਾਣੁ ॥
+[DERIVED-TRANSLIT] ohu vekhai onaa nadar na aavai bahutaa ehu viddaan |
+[SOURCE] [Ang 7.3] ਆਦੇਸੁ ਤਿਸੈ ਆਦੇਸੁ ॥
+[DERIVED-TRANSLIT] aades tisai aades |
+[SOURCE] [Ang 7.4] ਆਦਿ ਅਨੀਲੁ ਅਨਾਦਿ ਅਨਾਹਤਿ ਜੁਗੁ ਜੁਗੁ ਏਕੋ ਵੇਸੁ ॥੩੦॥
+[DERIVED-TRANSLIT] aad aneel anaad anaahat jug jug eko ves |30|
+[SOURCE] [Ang 7.4] ਆਸਣੁ ਲੋਇ ਲੋਇ ਭੰਡਾਰ ॥
+[DERIVED-TRANSLIT] aasan loe loe bhanddaar |
+[SOURCE] [Ang 7.5] ਜੋ ਕਿਛੁ ਪਾਇਆ ਸੁ ਏਕਾ ਵਾਰ ॥
+[DERIVED-TRANSLIT] jo kichh paaeaa su ekaa vaar |
+[SOURCE] [Ang 7.5] ਕਰਿ ਕਰਿ ਵੇਖੈ ਸਿਰਜਣਹਾਰੁ ॥
+[DERIVED-TRANSLIT] kar kar vekhai sirajanahaar |
+[SOURCE] [Ang 7.5] ਨਾਨਕ ਸਚੇ ਕੀ ਸਾਚੀ ਕਾਰ ॥
+[DERIVED-TRANSLIT] naanak sache kee saachee kaar |
+[SOURCE] [Ang 7.5] ਆਦੇਸੁ ਤਿਸੈ ਆਦੇਸੁ ॥
+[DERIVED-TRANSLIT] aades tisai aades |
+[SOURCE] [Ang 7.6] ਆਦਿ ਅਨੀਲੁ ਅਨਾਦਿ ਅਨਾਹਤਿ ਜੁਗੁ ਜੁਗੁ ਏਕੋ ਵੇਸੁ ॥੩੧॥
+[DERIVED-TRANSLIT] aad aneel anaad anaahat jug jug eko ves |31|
+[SOURCE] [Ang 7.6] ਇਕ ਦੂ ਜੀਭੌ ਲਖ ਹੋਹਿ ਲਖ ਹੋਵਹਿ ਲਖ ਵੀਸ ॥
+[DERIVED-TRANSLIT] eik doo jeebhau lakh hohi lakh hoveh lakh vees |
+[SOURCE] [Ang 7.7] ਲਖੁ ਲਖੁ ਗੇੜਾ ਆਖੀਅਹਿ ਏਕੁ ਨਾਮੁ ਜਗਦੀਸ ॥
+[DERIVED-TRANSLIT] lakh lakh gerraa aakheeeh ek naam jagadees |
+[SOURCE] [Ang 7.7] ਏਤੁ ਰਾਹਿ ਪਤਿ ਪਵੜੀਆ ਚੜੀਐ ਹੋਇ ਇਕੀਸ ॥
+[DERIVED-TRANSLIT] et raeh pat pavarreea charreeai hoe ikees |
+[SOURCE] [Ang 7.8] ਸੁਣਿ ਗਲਾ ਆਕਾਸ ਕੀ ਕੀਟਾ ਆਈ ਰੀਸ ॥
+[DERIVED-TRANSLIT] sun galaa aakaas kee keettaa aaee rees |
+[SOURCE] [Ang 7.8] ਨਾਨਕ ਨਦਰੀ ਪਾਈਐ ਕੂੜੀ ਕੂੜੈ ਠੀਸ ॥੩੨॥
+[DERIVED-TRANSLIT] naanak nadaree paaeeai koorree koorrai tthees |32|
+[SOURCE] [Ang 7.9] ਆਖਣਿ ਜੋਰੁ ਚੁਪੈ ਨਹ ਜੋਰੁ ॥
+[DERIVED-TRANSLIT] aakhan jor chupai neh jor |
+[SOURCE] [Ang 7.9] ਜੋਰੁ ਨ ਮੰਗਣਿ ਦੇਣਿ ਨ ਜੋਰੁ ॥
+[DERIVED-TRANSLIT] jor na mangan den na jor |
+[SOURCE] [Ang 7.9] ਜੋਰੁ ਨ ਜੀਵਣਿ ਮਰਣਿ ਨਹ ਜੋਰੁ ॥
+[DERIVED-TRANSLIT] jor na jeevan maran neh jor |
+[SOURCE] [Ang 7.9] ਜੋਰੁ ਨ ਰਾਜਿ ਮਾਲਿ ਮਨਿ ਸੋਰੁ ॥
+[DERIVED-TRANSLIT] jor na raaj maal man sor |
+[SOURCE] [Ang 7.10] ਜੋਰੁ ਨ ਸੁਰਤੀ ਗਿਆਨਿ ਵੀਚਾਰਿ ॥
+[DERIVED-TRANSLIT] jor na suratee giaan veechaar |
+[SOURCE] [Ang 7.10] ਜੋਰੁ ਨ ਜੁਗਤੀ ਛੁਟੈ ਸੰਸਾਰੁ ॥
+[DERIVED-TRANSLIT] jor na jugatee chhuttai sansaar |
+[SOURCE] [Ang 7.10] ਜਿਸੁ ਹਥਿ ਜੋਰੁ ਕਰਿ ਵੇਖੈ ਸੋਇ ॥
+[DERIVED-TRANSLIT] jis hath jor kar vekhai soe |
+[SOURCE] [Ang 7.11] ਨਾਨਕ ਉਤਮੁ ਨੀਚੁ ਨ ਕੋਇ ॥੩੩॥
+[DERIVED-TRANSLIT] naanak utam neech na koe |33|
+[SOURCE] [Ang 7.11] ਰਾਤੀ ਰੁਤੀ ਥਿਤੀ ਵਾਰ ॥
+[DERIVED-TRANSLIT] raatee rutee thitee vaar |
+[SOURCE] [Ang 7.11] ਪਵਣ ਪਾਣੀ ਅਗਨੀ ਪਾਤਾਲ ॥
+[DERIVED-TRANSLIT] pavan paanee aganee paataal |
+[SOURCE] [Ang 7.12] ਤਿਸੁ ਵਿਚਿ ਧਰਤੀ ਥਾਪਿ ਰਖੀ ਧਰਮ ਸਾਲ ॥
+[DERIVED-TRANSLIT] tis vich dharatee thaap rakhee dharam saal |
+[SOURCE] [Ang 7.12] ਤਿਸੁ ਵਿਚਿ ਜੀਅ ਜੁਗਤਿ ਕੇ ਰੰਗ ॥
+[DERIVED-TRANSLIT] tis vich jeea jugat ke rang |
+[SOURCE] [Ang 7.12] ਤਿਨ ਕੇ ਨਾਮ ਅਨੇਕ ਅਨੰਤ ॥
+[DERIVED-TRANSLIT] tin ke naam anek anant |
+[SOURCE] [Ang 7.13] ਕਰਮੀ ਕਰਮੀ ਹੋਇ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] karamee karamee hoe veechaar |
+[SOURCE] [Ang 7.13] ਸਚਾ ਆਪਿ ਸਚਾ ਦਰਬਾਰੁ ॥
+[DERIVED-TRANSLIT] sachaa aap sachaa darabaar |
+[SOURCE] [Ang 7.13] ਤਿਥੈ ਸੋਹਨਿ ਪੰਚ ਪਰਵਾਣੁ ॥
+[DERIVED-TRANSLIT] tithai sohan panch paravaan |
+[SOURCE] [Ang 7.13] ਨਦਰੀ ਕਰਮਿ ਪਵੈ ਨੀਸਾਣੁ ॥
+[DERIVED-TRANSLIT] nadaree karam pavai neesaan |
+[SOURCE] [Ang 7.14] ਕਚ ਪਕਾਈ ਓਥੈ ਪਾਇ ॥
+[DERIVED-TRANSLIT] kach pakaaee othai paae |
+[SOURCE] [Ang 7.14] ਨਾਨਕ ਗਇਆ ਜਾਪੈ ਜਾਇ ॥੩੪॥
+[DERIVED-TRANSLIT] naanak geaa jaapai jaae |34|
+[SOURCE] [Ang 7.14] ਧਰਮ ਖੰਡ ਕਾ ਏਹੋ ਧਰਮੁ ॥
+[DERIVED-TRANSLIT] dharam khandd kaa eho dharam |
+[SOURCE] [Ang 7.15] ਗਿਆਨ ਖੰਡ ਕਾ ਆਖਹੁ ਕਰਮੁ ॥
+[DERIVED-TRANSLIT] giaan khandd kaa aakhahu karam |
+[SOURCE] [Ang 7.15] ਕੇਤੇ ਪਵਣ ਪਾਣੀ ਵੈਸੰਤਰ ਕੇਤੇ ਕਾਨ ਮਹੇਸ ॥
+[DERIVED-TRANSLIT] kete pavan paanee vaisantar kete kaan mahes |
+[SOURCE] [Ang 7.15] ਕੇਤੇ ਬਰਮੇ ਘਾੜਤਿ ਘੜੀਅਹਿ ਰੂਪ ਰੰਗ ਕੇ ਵੇਸ ॥
+[DERIVED-TRANSLIT] kete barame ghaarrat gharreeeh roop rang ke ves |
+[SOURCE] [Ang 7.16] ਕੇਤੀਆ ਕਰਮ ਭੂਮੀ ਮੇਰ ਕੇਤੇ ਕੇਤੇ ਧੂ ਉਪਦੇਸ ॥
+[DERIVED-TRANSLIT] keteea karam bhoomee mer kete kete dhoo upades |
+[SOURCE] [Ang 7.16] ਕੇਤੇ ਇੰਦ ਚੰਦ ਸੂਰ ਕੇਤੇ ਕੇਤੇ ਮੰਡਲ ਦੇਸ ॥
+[DERIVED-TRANSLIT] kete ind chand soor kete kete manddal des |
+[SOURCE] [Ang 7.17] ਕੇਤੇ ਸਿਧ ਬੁਧ ਨਾਥ ਕੇਤੇ ਕੇਤੇ ਦੇਵੀ ਵੇਸ ॥
+[DERIVED-TRANSLIT] kete sidh budh naath kete kete devee ves |
+[SOURCE] [Ang 7.17] ਕੇਤੇ ਦੇਵ ਦਾਨਵ ਮੁਨਿ ਕੇਤੇ ਕੇਤੇ ਰਤਨ ਸਮੁੰਦ ॥
+[DERIVED-TRANSLIT] kete dev daanav mun kete kete ratan samund |
+[SOURCE] [Ang 7.18] ਕੇਤੀਆ ਖਾਣੀ ਕੇਤੀਆ ਬਾਣੀ ਕੇਤੇ ਪਾਤ ਨਰਿੰਦ ॥
+[DERIVED-TRANSLIT] keteea khaanee keteea baanee kete paat narind |
+[SOURCE] [Ang 7.18] ਕੇਤੀਆ ਸੁਰਤੀ ਸੇਵਕ ਕੇਤੇ ਨਾਨਕ ਅੰਤੁ ਨ ਅੰਤੁ ॥੩੫॥
+[DERIVED-TRANSLIT] keteea suratee sevak kete naanak ant na ant |35|
+[SOURCE] [Ang 7.19] ਗਿਆਨ ਖੰਡ ਮਹਿ ਗਿਆਨੁ ਪਰਚੰਡੁ ॥
+[DERIVED-TRANSLIT] giaan khandd meh giaan parachandd |
+[SOURCE] [Ang 7.19] ਤਿਥੈ ਨਾਦ ਬਿਨੋਦ ਕੋਡ ਅਨੰਦੁ ॥
+[DERIVED-TRANSLIT] tithai naad binod kodd anand |
+[SOURCE] [Ang 8.1] ਸਰਮ ਖੰਡ ਕੀ ਬਾਣੀ ਰੂਪੁ ॥
+[DERIVED-TRANSLIT] saram khandd kee baanee roop |
+[SOURCE] [Ang 8.1] ਤਿਥੈ ਘਾੜਤਿ ਘੜੀਐ ਬਹੁਤੁ ਅਨੂਪੁ ॥
+[DERIVED-TRANSLIT] tithai ghaarrat gharreeai bahut anoop |
+[SOURCE] [Ang 8.1] ਤਾ ਕੀਆ ਗਲਾ ਕਥੀਆ ਨਾ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] taa keea galaa katheea naa jaeh |
+[SOURCE] [Ang 8.1] ਜੇ ਕੋ ਕਹੈ ਪਿਛੈ ਪਛੁਤਾਇ ॥
+[DERIVED-TRANSLIT] je ko kahai pichhai pachhutaae |
+[SOURCE] [Ang 8.2] ਤਿਥੈ ਘੜੀਐ ਸੁਰਤਿ ਮਤਿ ਮਨਿ ਬੁਧਿ ॥
+[DERIVED-TRANSLIT] tithai gharreeai surat mat man budh |
+[SOURCE] [Ang 8.2] ਤਿਥੈ ਘੜੀਐ ਸੁਰਾ ਸਿਧਾ ਕੀ ਸੁਧਿ ॥੩੬॥
+[DERIVED-TRANSLIT] tithai gharreeai suraa sidhaa kee sudh |36|
+[SOURCE] [Ang 8.3] ਕਰਮ ਖੰਡ ਕੀ ਬਾਣੀ ਜੋਰੁ ॥
+[DERIVED-TRANSLIT] karam khandd kee baanee jor |
+[SOURCE] [Ang 8.3] ਤਿਥੈ ਹੋਰੁ ਨ ਕੋਈ ਹੋਰੁ ॥
+[DERIVED-TRANSLIT] tithai hor na koee hor |
+[SOURCE] [Ang 8.3] ਤਿਥੈ ਜੋਧ ਮਹਾਬਲ ਸੂਰ ॥
+[DERIVED-TRANSLIT] tithai jodh mahaabal soor |
+[SOURCE] [Ang 8.3] ਤਿਨ ਮਹਿ ਰਾਮੁ ਰਹਿਆ ਭਰਪੂਰ ॥
+[DERIVED-TRANSLIT] tin meh raam rahiaa bharapoor |
+[SOURCE] [Ang 8.4] ਤਿਥੈ ਸੀਤੋ ਸੀਤਾ ਮਹਿਮਾ ਮਾਹਿ ॥
+[DERIVED-TRANSLIT] tithai seeto seetaa mahimaa maeh |
+[SOURCE] [Ang 8.4] ਤਾ ਕੇ ਰੂਪ ਨ ਕਥਨੇ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] taa ke roop na kathane jaeh |
+[SOURCE] [Ang 8.4] ਨਾ ਓਹਿ ਮਰਹਿ ਨ ਠਾਗੇ ਜਾਹਿ ॥
+[DERIVED-TRANSLIT] naa ohi mareh na tthaage jaeh |
+[SOURCE] [Ang 8.4] ਜਿਨ ਕੈ ਰਾਮੁ ਵਸੈ ਮਨ ਮਾਹਿ ॥
+[DERIVED-TRANSLIT] jin kai raam vasai man maeh |
+[SOURCE] [Ang 8.5] ਤਿਥੈ ਭਗਤ ਵਸਹਿ ਕੇ ਲੋਅ ॥
+[DERIVED-TRANSLIT] tithai bhagat vaseh ke loa |
+[SOURCE] [Ang 8.5] ਕਰਹਿ ਅਨੰਦੁ ਸਚਾ ਮਨਿ ਸੋਇ ॥
+[DERIVED-TRANSLIT] kareh anand sachaa man soe |
+[SOURCE] [Ang 8.5] ਸਚ ਖੰਡਿ ਵਸੈ ਨਿਰੰਕਾਰੁ ॥
+[DERIVED-TRANSLIT] sach khandd vasai nirankaar |
+[SOURCE] [Ang 8.6] ਕਰਿ ਕਰਿ ਵੇਖੈ ਨਦਰਿ ਨਿਹਾਲ ॥
+[DERIVED-TRANSLIT] kar kar vekhai nadar nihaal |
+[SOURCE] [Ang 8.6] ਤਿਥੈ ਖੰਡ ਮੰਡਲ ਵਰਭੰਡ ॥
+[DERIVED-TRANSLIT] tithai khandd manddal varabhandd |
+[SOURCE] [Ang 8.6] ਜੇ ਕੋ ਕਥੈ ਤ ਅੰਤ ਨ ਅੰਤ ॥
+[DERIVED-TRANSLIT] je ko kathai ta ant na ant |
+[SOURCE] [Ang 8.6] ਤਿਥੈ ਲੋਅ ਲੋਅ ਆਕਾਰ ॥
+[DERIVED-TRANSLIT] tithai loa loa aakaar |
+[SOURCE] [Ang 8.7] ਜਿਵ ਜਿਵ ਹੁਕਮੁ ਤਿਵੈ ਤਿਵ ਕਾਰ ॥
+[DERIVED-TRANSLIT] jiv jiv hukam tivai tiv kaar |
+[SOURCE] [Ang 8.7] ਵੇਖੈ ਵਿਗਸੈ ਕਰਿ ਵੀਚਾਰੁ ॥
+[DERIVED-TRANSLIT] vekhai vigasai kar veechaar |
+[SOURCE] [Ang 8.7] ਨਾਨਕ ਕਥਨਾ ਕਰੜਾ ਸਾਰੁ ॥੩੭॥
+[DERIVED-TRANSLIT] naanak kathanaa kararraa saar |37|
+[SOURCE] [Ang 8.8] ਜਤੁ ਪਾਹਾਰਾ ਧੀਰਜੁ ਸੁਨਿਆਰੁ ॥
+[DERIVED-TRANSLIT] jat paahaaraa dheeraj suniaar |
+[SOURCE] [Ang 8.8] ਅਹਰਣਿ ਮਤਿ ਵੇਦੁ ਹਥੀਆਰੁ ॥
+[DERIVED-TRANSLIT] aharan mat ved hatheeaar |
+[SOURCE] [Ang 8.8] ਭਉ ਖਲਾ ਅਗਨਿ ਤਪ ਤਾਉ ॥
+[DERIVED-TRANSLIT] bhau khalaa agan tap taau |
+[SOURCE] [Ang 8.9] ਭਾਂਡਾ ਭਾਉ ਅੰਮ੍ਰਿਤੁ ਤਿਤੁ ਢਾਲਿ ॥
+[DERIVED-TRANSLIT] bhaanddaa bhaau amrit tith dtaal |
+[SOURCE] [Ang 8.9] ਘੜੀਐ ਸਬਦੁ ਸਚੀ ਟਕਸਾਲ ॥
+[DERIVED-TRANSLIT] gharreeai sabad sachee ttakasaal |
+[SOURCE] [Ang 8.9] ਜਿਨ ਕਉ ਨਦਰਿ ਕਰਮੁ ਤਿਨ ਕਾਰ ॥
+[DERIVED-TRANSLIT] jin kau nadar karam tin kaar |
+[SOURCE] [Ang 8.10] ਨਾਨਕ ਨਦਰੀ ਨਦਰਿ ਨਿਹਾਲ ॥੩੮॥
+[DERIVED-TRANSLIT] naanak nadaree nadar nihaal |38|
+[SOURCE] [Ang 8.10] ਸਲੋਕੁ ॥
+[DERIVED-TRANSLIT] salok |
+[SOURCE] [Ang 8.10] ਪਵਣੁ ਗੁਰੂ ਪਾਣੀ ਪਿਤਾ ਮਾਤਾ ਧਰਤਿ ਮਹਤੁ ॥
+[DERIVED-TRANSLIT] pavan guroo paanee pitaa maataa dharat mehat |
+[SOURCE] [Ang 8.11] ਦਿਵਸੁ ਰਾਤਿ ਦੁਇ ਦਾਈ ਦਾਇਆ ਖੇਲੈ ਸਗਲ ਜਗਤੁ ॥
+[DERIVED-TRANSLIT] divas raat due daaee daaeaa khelai sagal jagat |
+[SOURCE] [Ang 8.11] ਚੰਗਿਆਈਆ ਬੁਰਿਆਈਆ ਵਾਚੈ ਧਰਮੁ ਹਦੂਰਿ ॥
+[DERIVED-TRANSLIT] changiaaeea buriaaeea vaachai dharam hadoor |
+[SOURCE] [Ang 8.12] ਕਰਮੀ ਆਪੋ ਆਪਣੀ ਕੇ ਨੇੜੈ ਕੇ ਦੂਰਿ ॥
+[DERIVED-TRANSLIT] karamee aapo aapanee ke nerrai ke door |
+[SOURCE] [Ang 8.12] ਜਿਨੀ ਨਾਮੁ ਧਿਆਇਆ ਗਏ ਮਸਕਤਿ ਘਾਲਿ ॥
+[DERIVED-TRANSLIT] jinee naam dhiaaeaa ge masakat ghaal |
+[SOURCE] [Ang 8.12] ਨਾਨਕ ਤੇ ਮੁਖ ਉਜਲੇ ਕੇਤੀ ਛੁਟੀ ਨਾਲਿ ॥੧॥
+[DERIVED-TRANSLIT] naanak te mukh ujale ketee chhuttee naal |1|
+
+=== LAYER 2: DERIVED SCHOLARLY APPARATUS (COMPLETE MACAULIFFE 1909 TRANSLATION, PAURIS I–XXXVIII) ===
+
+[DERIVED] DIVINE SERVICES BY GURU NANAK
+
+[DERIVED] AND OTHER GURUS
+
+[DERIVED] THE JAPJI
+
+[DERIVED] There
+[DERIVED] is but one God whose name is true, the Creator,
+[DERIVED] devoid of fear and enmity, immortal, unborn, self-existent;
+[DERIVED] by the favour of the Guru.
+
+[DERIVED] Repeat His Name
+
+[DERIVED] The True One was in the beginning; the True One was in the primal age.
+
+[DERIVED] The True One is
+[DERIVED] now also, O Nanak; the True One also shall be.
+
+## [DERIVED] Japjī Sāhib — Paurī I (Macauliffe 1909)
+
+[DERIVED] By thinking I cannot obtain a conception
+[DERIVED] of Him,
+[DERIVED] even though I think hundreds of thousands of times.
+
+[DERIVED] Even though I be silent and keep my attention firmly fixed on Him, I cannot preserve silence.
+
+[DERIVED] The hunger of the hungry
+[DERIVED] for God
+[DERIVED] subsideth not though they obtain the load of the worlds.
+
+[DERIVED] If man should have thousands and hundreds of thousands of devices, even one would not assist him in obtaining God.
+
+[DERIVED] How shall
+[DERIVED] man
+[DERIVED] become true before God ? How shall the veil of falsehood be rent ?
+
+[DERIVED] By walking, O Nanak, according to the will
+[DERIVED] of the Commander as preordained.
+
+## [DERIVED] Japjī Sāhib — Paurī II (Macauliffe 1909)
+
+[DERIVED] By His order bodies are produced ; His order cannot be
+[DERIVED] described.
+
+[DERIVED] By His order souls
+[DERIVED] are infused into them ; by His order
+[DERIVED] greatness is obtained.
+
+[DERIVED] By His order men are high or low ; by His order they
+[DERIVED] obtain preordained pain or pleasure.
+
+[DERIVED] By His order some obtain their reward ;
+[DERIVED] by His order
+[DERIVED] others must ever wander in transmigration.
+
+[DERIVED] All are subject to His order ; none is exempt from it.
+
+[DERIVED] He who understandeth God's order, O Nanak, is never
+[DERIVED] guilty of egoism.
+
+## [DERIVED] Japjī Sāhib — Paurī III (Macauliffe 1909)
+
+[DERIVED] Who can sing His power ? Who hath power to sing it ?
+
+[DERIVED] Who can sing His gifts or know His signs ?
+
+[DERIVED] Who can sing His attributes, His greatness, and His deeds?
+
+[DERIVED] Who can sing His knowledge whose study is arduous ?
+
+[DERIVED] Who can sing Him, who fashioneth the body and
+[DERIVED] again
+[DERIVED] destroyeth it ?
+
+[DERIVED] Who can sing Him, who taketh away life and again restoreth it ?
+
+[DERIVED] Who can sing Him, who appeareth to be far, but is known to be near.
+
+[DERIVED] Who can sing Him, who is
+[DERIVED] all
+[DERIVED] -seeing and omnipresent ?
+
+[DERIVED] In describing Him there would never be an end.
+
+[DERIVED] Millions of men give millions upon millions of descriptions of Him,
+[DERIVED] but they fail to describe Him
+[DERIVED] .
+
+[DERIVED] The Giver giveth ; the receiver groweth weary of receiving.
+
+[DERIVED] In every age man subsisteth by
+[DERIVED] His bounty
+[DERIVED] .
+
+[DERIVED] The Commander by His order hath laid out the way
+[DERIVED] of the world
+[DERIVED] .
+
+[DERIVED] Nanak, God the unconcerned is happy.
+
+## [DERIVED] Japjī Sāhib — Paurī IV (Macauliffe 1909)
+
+[DERIVED] True is the Lord, true is His name ; it is uttered with endless love.
+
+[DERIVED] People
+[DERIVED] pray and beg, 'Give us, give us' ; the Giver giveth His gifts ;
+
+[DERIVED] Then what can we offer Him whereby His court may be seen ?
+
+[DERIVED] What words shall we utter with our lips, on hearing which He may love us ?
+
+[DERIVED] At the ambrosial hour of
+[DERIVED] morning
+[DERIVED] meditate on the true Name and
+[DERIVED] God's
+[DERIVED] greatness.
+
+[DERIVED] The Kind One will give us a robe of honour, and by His favour we shall reach the gate of salvation.
+
+[DERIVED] Nanak, we shall thus know that God is altogether true.
+
+## [DERIVED] Japjī Sāhib — Paurī V (Macauliffe 1909)
+
+[DERIVED] He is not established, nor is He created.
+
+[DERIVED] The pure one existeth by Himself.
+
+[DERIVED] They who worshipped Him have obtained honour.
+
+[DERIVED] Nanak, sing His
+[DERIVED] praises
+[DERIVED] who is the Treasury of excellences.
+
+[DERIVED] Sing and hear and put His love into your hearts.
+
+[DERIVED] Thus
+[DERIVED] shall your sorrows be removed, and you shall be absorbed in Him who is the abode of happiness.
+
+[DERIVED] Under the Guru s instruction God's word
+[DERIVED] is heard
+[DERIVED] ; under the Guru's instruction its knowledge is acquired; under the Guru's instruction
+[DERIVED] man learns that
+[DERIVED] God is everywhere contained.
+
+[DERIVED] The Guru is Shiv ; the Guru is Vishnu and Brahma ; the Guru is Parbati, Lakhshmi,
+[DERIVED] and Saraswati.
+
+[DERIVED] If I knew Him, should I not describe Him ? He cannot be described by words.
+
+[DERIVED] My Guru hath explained one thing to me-
+
+[DERIVED] That there is
+[DERIVED] but
+[DERIVED] one Bestower on all living beings ; may I not forget Him !
+
+## [DERIVED] Japjī Sāhib — Paurī VI (Macauliffe 1909)
+
+[DERIVED] If I please Him, that is my place of pilgrimage to bathe in ; if I please Him not, what ablutions shall I make ?
+
+[DERIVED] What can all the created beings I behold obtain without
+[DERIVED] previous
+[DERIVED] good acts ?
+
+[DERIVED] Precious stones, jewels, and gems
+[DERIVED] shall be treasured up
+[DERIVED] in thy heart if thou hearken to even one word of the Guru.
+
+[DERIVED] The Guru hath explained one thing to me -
+
+[DERIVED] That there is
+[DERIVED] but
+[DERIVED] one Bestower on all living beings ; may I not forget Him !
+
+## [DERIVED] Japjī Sāhib — Paurī VII (Macauliffe 1909)
+
+[DERIVED] Were man to live through the four ages, yea ten times longer ;
+
+[DERIVED] Were he to be known on the nine continents, and were everybody to follow in his train ;
+
+[DERIVED] Were he to obtain a great name and praise and renown in the world ;
+
+[DERIVED] If God's look of favour fell not on him, no one would notice him.
+
+[DERIVED] He would be accounted a worm among worms, and even sinners would impute sin to him.
+
+[DERIVED] Nanak, God may bestow virtue on those who are devoid of it, as well as on those who already possess it ;
+[DERIVED] But no such person is seen as can bestow virtue upon Him.
+
+## [DERIVED] Japjī Sāhib — Paurī VIII (Macauliffe 1909)
+
+[DERIVED] By hearing the name of God men become Sidhs, Pirs, Surs, 1
+[DERIVED] and Naths ;
+[DERIVED] By hearing the Name man under standeth the real nature of
+[DERIVED] the earth, its supporting bull, 2 and Heaven ;
+[DERIVED] By hearing the Name man obtaineth a knowledge of the
+[DERIVED] continents, the worlds, and the nether regions.
+[DERIVED] By hearing the Name death doth not affect one. 3
+[DERIVED] Nanak, the saints are ever happy.
+[DERIVED] By hearing the Name sorrow and sin are no more.
+
+## [DERIVED] Japjī Sāhib — Paurī IX (Macauliffe 1909)
+
+[DERIVED] By hearing the Name man becometh as Shiv, Brahma,
+[DERIVED] and Indar.
+[DERIVED] By hearing the Name even the low become highly lauded. 4
+[DERIVED] By hearing the Name the way of Jog and the secrets of
+[DERIVED] the body are obtained.
+[DERIVED] By hearing the Name man understandeth the real nature of
+[DERIVED] the Shastars, the Simritis, and the Veds.
+[DERIVED] Nanak, the saints are ever happy.
+[DERIVED] By hearing the Name sorrow and sin are no more.
+
+## [DERIVED] Japjī Sāhib — Paurī X (Macauliffe 1909)
+
+[DERIVED] By hearing the Name truth, contentment, and divine
+[DERIVED] knowledge are obtained.
+[DERIVED] Hearing the Name is equal to bathing at the sixty-eight
+[DERIVED] places of pilgrimage.
+[DERIVED] By hearing the Name and reading it man obtaineth
+[DERIVED] honour. 5
+
+[DERIVED] 1 Surs are spiritual heroes.
+
+[DERIVED] 2 The bull which the Hindus believe supports the earth. This is
+[DERIVED] not believed in by the Sikhs. See below, pauri xvi.
+
+[DERIVED] 3 Man shall not die again, but obtain deliverance.
+
+[DERIVED] 4 Also translated By hearing the Name one is praised by high and low.
+
+[DERIVED] 5 Also translated On hearing the Name man obtaineth honour by the knowledge acquired.
+
+[DERIVED] By hearing the Name the mind is composed and fixed on God. 1
+
+[DERIVED] Nanak, the saints are ever happy.
+
+[DERIVED] By hearing the Name sorrow and sin are no more.
+
+## [DERIVED] Japjī Sāhib — Paurī XI (Macauliffe 1909)
+
+[DERIVED] By hearing the Name, the depth of the sea of virtue is
+[DERIVED] sounded. 2
+[DERIVED] By hearing the Name men become Shaikhs, Pirs, and
+[DERIVED] Emperors.
+[DERIVED] By hearing the Name a blind man findeth his way
+[DERIVED] By hearing the Name the unfathomable becometh fathom
+[DERIVED] able.
+[DERIVED] Nanak, the saints are ever happy.
+[DERIVED] By hearing the Name sorrow and sin are no more.
+
+## [DERIVED] Japjī Sāhib — Paurī XII (Macauliffe 1909)
+
+[DERIVED] The condition of him who obeyeth God cannot be described.
+[DERIVED] Whoever trieth to describe it, shall afterward repent.
+[DERIVED] There is no paper, or pen, or writer
+[DERIVED] To describe the condition of him who obeyeth God.
+[DERIVED] So pure is His name
+[DERIVED] Whoever obeyeth God knoweth the pleasure of it in his
+[DERIVED] own heart. 3
+
+## [DERIVED] Japjī Sāhib — Paurī XIII (Macauliffe 1909)
+
+[DERIVED] By obeying Him wisdom and understanding enter the mind ;
+[DERIVED] By obeying Him man knoweth all worlds ;
+[DERIVED] By obeying Him man suffereth not punishment;
+[DERIVED] By obeying Him man shall not depart with Jam 4
+[DERIVED] So pure is God s name
+[DERIVED] Whoever obeyeth God knoweth the pleasure of it in his
+[DERIVED] own heart.
+
+[DERIVED] 1 Or by hearing the Name man easily meditateth upon God.
+
+[DERIVED] 2 Also translated man acquireth the best virtues.
+
+[DERIVED] 3 Literally he knows it in his own mind, that is, he obtains a pleasure which is incommunicable.
+
+[DERIVED] 4 The god of death, previously called Dharmraj. This verse means that man shall not die again, but be absorbed in God.
+
+## [DERIVED] Japjī Sāhib — Paurī XIV (Macauliffe 1909)
+
+[DERIVED] By obeying Him man's path is not obstructed ;
+
+[DERIVED] By obeying Him man departeth with honour and distinction ;
+
+[DERIVED] By obeying Him man proceedeth in ecstasy
+[DERIVED] on his way ;
+
+[DERIVED] By obeying Him man formeth an alliance with virtue -
+
+[DERIVED] So pure is God's name -
+
+[DERIVED] Whoever obeyeth God knoweth the pleasure of it in his own heart.
+
+## [DERIVED] Japjī Sāhib — Paurī XV (Macauliffe 1909)
+
+[DERIVED] By obeying Him man attaineth the gate of salvation ;
+
+[DERIVED] By obeying Him man is saved with his family ;
+
+[DERIVED] By obeying Him the Guru is saved, and saveth his disciples ;
+
+[DERIVED] By obeying Him, O Nanak, man wandereth not in quest of alms
+[DERIVED] -
+
+[DERIVED] So pure is God's name -
+
+[DERIVED] Whoever obeyeth God knoweth the pleasure of it in his own heart.
+
+## [DERIVED] Japjī Sāhib — Paurī XVI (Macauliffe 1909)
+
+[DERIVED] The elect
+[DERIVED] are acceptable, the elect are distinguished ;
+
+[DERIVED] The elect obtain honour in God's court ;
+
+[DERIVED] The elect shed lustre
+[DERIVED] on the courts of kings.
+
+[DERIVED] The attention of the elect is bestowed on the one Guru.
+
+[DERIVED] If any one say he can form an idea of God,
+[DERIVED] he may say so
+[DERIVED] ,
+[DERIVED] But
+[DERIVED] the Creator s works cannot be numbered.
+
+[DERIVED] The bull
+[DERIVED] that is spoken of
+[DERIVED] is righteousness, the offspring of mercy,
+
+[DERIVED] Which supported by patience maintaineth the order of nature.
+
+[DERIVED] Whoever understandeth this is a true man.
+
+[DERIVED] What a load there is upon the bull !
+
+[DERIVED] Beyond this earth there are more worlds, more and more.
+
+[DERIVED] What power can support their weight ?
+
+[DERIVED] The names of living things, their species, and colours
+
+[DERIVED] Have all been written with a flowing pen.
+
+[DERIVED] Doth any one know how to write an account of them ?
+
+[DERIVED] If the account were written, how great it would be !
+
+[DERIVED] What power and beautiful form are Thine, O God !
+
+[DERIVED] Who hath power
+[DERIVED] to know how great Thy gifts are ?
+
+[DERIVED] By one word
+[DERIVED] Thou didst effect the expansion
+[DERIVED] of the world
+[DERIVED] ,
+
+[DERIVED] Whereby hundreds of thousands of rivers were produced.
+
+[DERIVED] What power have I to describe Thee ?
+
+[DERIVED] So powerless am I
+[DERIVED] , that I cannot even once be a sacrifice unto Thee.
+
+[DERIVED] Whatever pleaseth Thee is good.
+
+[DERIVED] Thou, Formless One, art ever secure.
+
+## [DERIVED] Japjī Sāhib — Paurī XVII (Macauliffe 1909)
+
+[DERIVED] Numberless thy worshippers,
+[DERIVED] and numberless Thy lovers ;
+
+[DERIVED] Numberless Thine adorers, and numberless they who perform austerities for Thee ;
+
+[DERIVED] Numberless the reciters of
+[DERIVED] sacred
+[DERIVED] books and Veds ;
+[DERIVED] Numberless Thy Jogis whose hearts are indifferent
+[DERIVED] to the world
+[DERIVED] ;
+
+[DERIVED] Numberless the saints who ponder on Thine attributes and divine knowledge ;
+
+[DERIVED] Numberless Thy true men ; numberless Thine almsgivers ;
+
+[DERIVED] Numberless Thy heroes who face the steel of their enemies ;
+
+[DERIVED] Numberless Thy silent
+[DERIVED] worshippers
+[DERIVED] who lovingly fix their thoughts upon Thee.
+
+[DERIVED] What power have I to describe Thee ?
+
+[DERIVED] So lowly am I
+[DERIVED] , that I cannot even once be a sacrifice unto Thee.
+
+[DERIVED] Whatever pleaseth Thee is good.
+
+[DERIVED] O Formless One, Thou art ever secure.
+
+## [DERIVED] Japjī Sāhib — Paurī XVIII (Macauliffe 1909)
+
+[DERIVED] Numberless are the fools appallingly blind ;
+
+[DERIVED] Numberless are the thieves and devourers of others' property ;
+
+[DERIVED] Numberless those who establish their sovereignty by force ;
+
+[DERIVED] Numberless the cut-throats and murderers ;
+
+[DERIVED] Numberless the sinners
+[DERIVED] who pride themselves
+[DERIVED] on committing sin ;
+
+[DERIVED] Numberless the liars who roam about lying ;
+
+[DERIVED] Numberless the filthy
+[DERIVED] who enjoy filthy gain ;
+
+[DERIVED] Numberless the slanderers who carry loads
+[DERIVED] of calumny
+[DERIVED] on their heads ;
+
+[DERIVED] Nanak thus describeth the degraded.
+
+[DERIVED] So lowly am I
+[DERIVED] , I cannot even once be a sacrifice unto Thee.
+
+[DERIVED] Whatever pleaseth Thee is good.
+
+[DERIVED] Formless One, Thou art ever secure.
+
+## [DERIVED] Japjī Sāhib — Paurī XIX (Macauliffe 1909)
+
+[DERIVED] Numberless
+[DERIVED] Thy
+[DERIVED] names, and numberless
+[DERIVED] Thy
+[DERIVED] places.
+
+[DERIVED] Completely beyond reach are Thy numberless worlds.
+
+[DERIVED] Numberless they who repeat
+[DERIVED] Thy name
+[DERIVED] with
+[DERIVED] all
+[DERIVED] the strength of their intellects.
+
+[DERIVED] By letters
+
+[DERIVED] we repeat
+[DERIVED] Thy name, by letters we praise Thee ;
+
+[DERIVED] By letters
+[DERIVED] we acquire
+[DERIVED] divine knowledge, and sing Thy praises and Thine attributes ;
+[DERIVED] By letters we write and utter the word
+
+[DERIVED] of God
+[DERIVED] ;
+
+[DERIVED] By the letters
+[DERIVED] recorded
+[DERIVED] on man's head his destiny is declared.
+
+[DERIVED] He who inscribeth them on others, beareth them not on His own head.
+
+[DERIVED] As He ordaineth, so shall man obtain.
+
+[DERIVED] As great Thy creation, O God, so great is Thy fame
+
+[DERIVED] There is no place without
+[DERIVED] Thy
+[DERIVED] name.
+
+[DERIVED] What power have I to describe Thee ?
+
+[DERIVED] So lowly am I
+[DERIVED] , that I cannot even once be a sacrifice unto Thee
+
+[DERIVED] Whatever pleaseth Thee is good.
+
+[DERIVED] Formless One, Thou art ever secure.
+
+## [DERIVED] Japjī Sāhib — Paurī XX (Macauliffe 1909)
+
+[DERIVED] When the hands, feet, and
+[DERIVED] other members
+[DERIVED] of the body are covered with filth,
+
+[DERIVED] It is removed by washing with water.
+
+[DERIVED] When thy clothes are polluted,
+
+[DERIVED] Apply soap, and the impurity shall be washed away.
+
+[DERIVED] So when the mind is defiled by sin,
+
+[DERIVED] It is cleansed by the love
+[DERIVED] of the Name.
+
+[DERIVED] Men do not become saints or sinners by merely calling themselves so.
+[DERIVED] The recording angels
+[DERIVED] take with them a record of man's acts.
+
+[DERIVED] It is he himself soweth, and he himself eateth.
+
+[DERIVED] Nanak, man suffereth transmigration by God's order.
+
+## [DERIVED] Japjī Sāhib — Paurī XXI (Macauliffe 1909)
+
+[DERIVED] Pilgrimage, austerities, mercy, and almsgiving on general and special occasions
+
+[DERIVED] Whosoever performeth,
+[DERIVED] may obtain
+[DERIVED] some little honour ;
+
+[DERIVED] But he who heareth and obeyeth and loveth God in his heart,
+
+[DERIVED] Shall wash off his
+[DERIVED] impurity
+[DERIVED] in the place of pilgrimage within him.
+
+[DERIVED] All virtues are Thine, O Lord ; none are mine.
+
+[DERIVED] There is no devotion without virtue.
+
+[DERIVED] From the Self-existent
+[DERIVED] proceeded
+[DERIVED] Maya (athi), whence issued a word which produced Brahma and the rest
+[DERIVED] -
+
+[DERIVED] 'Thou art true, Thou art beautiful, there is ever pleasure in Thy heart !'
+
+[DERIVED] What the time, what the epoch, what the lunar day, and what the week-day,
+
+[DERIVED] What the season, and what the month when the world was created,
+
+[DERIVED] The Pandits did not discover ; had they done so, they would have recorded it in the Purans.
+
+[DERIVED] Nor did the Qazis
+[DERIVED] discover it ; had they done so, they would have recorded it in the Quran :
+
+[DERIVED] Neither the Jogi nor any other
+[DERIVED] mortal
+[DERIVED] knows the lunar day, or the week-day, or the season, or the month.
+
+[DERIVED] Only the Creator who fashioned the world knoweth when He did so.
+
+[DERIVED] How shall I address Thee, O God ? how shall I praise Thee ? how shall I describe Thee ? and how shall I know Thee?
+[DERIVED] Saith Nanak, everybody speaketh of Thee, one wiser than another.
+
+[DERIVED] Great is the Lord, great is His name ; what He doeth cometh to pass.
+
+[DERIVED] Nanak, he who is proud shall not be honoured on his arrival in the next world.
+
+## [DERIVED] Japjī Sāhib — Paurī XXII (Macauliffe 1909)
+
+[DERIVED] There are hundreds of thousands of nether and upper regions.
+
+[DERIVED] Men have grown weary at last of searching
+[DERIVED] for God's
+[DERIVED] limits ; the Veds say one thing,
+[DERIVED] that God has no limit
+[DERIVED] .
+
+[DERIVED] The thousands of Purans
+[DERIVED] and Muhammadan books tell that in reality there is but one principle.
+
+[DERIVED] If God can be described by writing, then describe Him ;
+[DERIVED] but
+[DERIVED] such description is impossible.
+
+[DERIVED] Nanak, call Him great ; only He Himself knoweth how great He is.
+
+## [DERIVED] Japjī Sāhib — Paurī XXIII (Macauliffe 1909)
+
+[DERIVED] Praisers praise God, but have not acquired a knowledge of Him,
+
+[DERIVED] As rivers and streams fall into the sea, but know not
+[DERIVED] its extent
+[DERIVED] .
+
+[DERIVED] Kings and emperors who possess oceans and mountains of property and wealth,
+
+[DERIVED] Are not equal to the worm which forgetteth not God in its heart.
+
+## [DERIVED] Japjī Sāhib — Paurī XXIV (Macauliffe 1909)
+
+[DERIVED] There is no limit to God s praises ;
+[DERIVED] to those who repeat
+[DERIVED] them
+[DERIVED] there is no limit.
+
+[DERIVED] There is no limit to His mercy, and to His gifts there is no limit.
+
+[DERIVED] There is no limit to what God seeth, no limit to what He heareth.
+
+[DERIVED] The limit of the secret of His heart cannot be known.
+
+[DERIVED] The limit of His creation cannot be known ; neither His near nor His far side can be discovered.
+
+[DERIVED] To know His limits how many vex their hearts.
+
+[DERIVED] His limits cannot be ascertained ;
+
+[DERIVED] Nobody knoweth His limits.
+
+[DERIVED] The more we say, the more
+[DERIVED] there remains
+[DERIVED] to be said.
+
+[DERIVED] Great is the Lord, and exalted is His seat.
+
+[DERIVED] His exalted name is higher than the most exalted.
+
+[DERIVED] Were any one else ever so exalted,
+
+[DERIVED] Then he would know that exalted Being :
+
+[DERIVED] How great He is He knoweth Himself.
+
+[DERIVED] Nanak, God bestoweth gifts
+[DERIVED] on whom He looketh
+[DERIVED] with favour and mercy.
+
+## [DERIVED] Japjī Sāhib — Paurī XXV (Macauliffe 1909)
+
+[DERIVED] His many bounties
+[DERIVED] cannot be recorded,
+
+[DERIVED] He is a great giver and hath not a particle of covetousness.
+
+[DERIVED] How many, yea countless heroes beg of Him !
+
+[DERIVED] How many others whose number cannot be conceived !
+
+[DERIVED] How many pine away in sin !
+
+[DERIVED] How many persons receive yet deny God's gifts !
+
+[DERIVED] How many fools there are who merely eat !
+
+[DERIVED] How many are ever dying in distress and hunger !
+
+[DERIVED] Giver, these are also Thy gifts.
+[DERIVED] Rebirth
+[DERIVED] and deliverance depend on Thy will :
+
+[DERIVED] Nobody can interfere with it.
+
+[DERIVED] If any fool
+[DERIVED] try to interfere with it
+
+[DERIVED] He shall himself know the punishment he shall suffer,
+
+[DERIVED] God himself knoweth
+[DERIVED] to whom He may give
+[DERIVED] , and He Himself giveth :
+
+[DERIVED] Very few acknowledge this.
+
+[DERIVED] He to whom God hath given the
+[DERIVED] boon
+[DERIVED] of praising and lauding Him,
+
+[DERIVED] Nanak, is the King of kings.
+
+## [DERIVED] Japjī Sāhib — Paurī XXVI (Macauliffe 1909)
+
+[DERIVED] Priceless are Thine attributes, O God, and priceless Thy dealings ;
+
+[DERIVED] Priceless Thy dealers, priceless Thy storehouses ;
+
+[DERIVED] Priceless what cometh from Thee, and priceless what is taken away ;
+
+[DERIVED] Priceless Thy rate and priceless the time
+[DERIVED] for dealing
+[DERIVED] ;
+
+[DERIVED] Priceless Thy justice and priceless Thy court ;
+
+[DERIVED] Priceless Thy weights and priceless Thy measures ;
+
+[DERIVED] Priceless Thy gifts and priceless Thy marks ;
+
+[DERIVED] Priceless Thy mercy and priceless Thine ordinances.
+
+[DERIVED] How beyond all price
+[DERIVED] Thou art
+[DERIVED] cannot be stated.
+
+[DERIVED] Ever speaking of Thee men continue to fix their thoughts on Thee.
+
+[DERIVED] They who read the Veds and Purans speak of Thee ;
+
+[DERIVED] Learned men speak of Thee and deliver discourses on Thee ;
+
+[DERIVED] Brahmas speak of Thee, and Indars speak of Thee ;
+
+[DERIVED] The milkmaids and Krishan speak of Thee
+
+[DERIVED] Shivs speak of Thee, the Sidhs speak of Thee ;
+
+[DERIVED] All the Budhas Thou hast created speak of Thee ;
+
+[DERIVED] The demons speak of Thee, the gods speak of Thee ;
+
+[DERIVED] Thy demigods, men, munis,
+[DERIVED] and servants speak of Thee ;
+
+[DERIVED] How many speak of Thee or attempt to speak of Thee !
+
+[DERIVED] How many depart while speaking of Thee !
+
+[DERIVED] If Thou wert to create as many more as Thou hast created,
+
+[DERIVED] Even then few of them would be able to speak
+[DERIVED] adequately of Thee
+[DERIVED] .
+
+[DERIVED] Thou mayest be as great as Thou pleasest.
+
+[DERIVED] Nanak, only the True One Himself knoweth how great He is.
+
+[DERIVED] If any one were to speak improperly of God,
+
+[DERIVED] Write him down as the most ignorant of men.
+
+## [DERIVED] Japjī Sāhib — Paurī XXVII (Macauliffe 1909)
+
+[DERIVED] What is that gate, what is that mansion where Thou, God, sittest and watchest over all things ?
+
+[DERIVED] How many various and countless instruments are played ! How many musicians,
+
+[DERIVED] How many musical measures with their consorts, and how many singers sing Thee !
+
+[DERIVED] Wind, water, and fire sing Thee ; Dharmraj sings at Thy gate.
+
+[DERIVED] The recording angels,
+[DERIVED] who know how to write, and on whose record Dharmraj judgeth sing Thee.
+
+[DERIVED] Ishar,
+[DERIVED] Brahma, and Devi, ever beautiful as adorned
+[DERIVED] by Thee
+[DERIVED] , sing Thee.
+[DERIVED] Indar seated on his throne with the gods at Thy gate sing Thee.
+
+[DERIVED] Sidhs in meditation sing Thee ; holy men in contemplation sing Thee.
+
+[DERIVED] The continent, the true, and the patient sing Thee ; unyielding heroes sing Thee.
+
+[DERIVED] The pandits and the supreme Rikhis,
+[DERIVED] reading their Veds, sing Thee in every age.
+
+[DERIVED] The lovely celestial maids who beguile the heart in the upper, middle, and nether regions sing Thee.
+
+[DERIVED] The jewels created by Thee with the sixty-eight places of Hindu pilgrimage sing Thee.
+
+[DERIVED] Mighty warriors and divine heroes sing Thee ; the four sources of life sing Thee.
+
+[DERIVED] The continents, the worlds, and the universe made and supported by Thy hands sing Thee.
+
+[DERIVED] The saints who please Thee, and who are imbued with Thy love
+[DERIVED] sing Thee.
+
+[DERIVED] The many others who sing Thee I cannot remember ; how could Nanak recount them ?
+
+[DERIVED] That God is ever true, He is the true Lord, and the true Name.
+
+[DERIVED] He who made this world is and shall be ; He shall neither depart, nor be made to depart.
+
+[DERIVED] He who created things of different colours, descriptions, and species,
+
+[DERIVED] Beholdeth His handiwork which attesteth His greatness.
+
+[DERIVED] He will do what pleaseth Himself ; no order may be issued to Him.
+
+[DERIVED] He is King, the King of kings, O Nanak ; all remain subject to His will.
+
+## [DERIVED] Japjī Sāhib — Paurī XXVIII (Macauliffe 1909)
+
+[DERIVED] Make contentment and modesty thine earrings, self-respect thy wallet, meditation the ashes to smear on thy body ;
+
+[DERIVED] Make thy body, which is only a morsel for death, thy beggar's coat, and faith thy rule of life and thy staff.
+
+[DERIVED] Make association with men thine Ai Panth,
+[DERIVED] and the conquest of thy heart the conquest of the world.
+
+[DERIVED] Hail !
+[DERIVED] Hail to Him,
+
+[DERIVED] The primal, the pure,
+[DERIVED] without beginning, the indestructible, the same in every age !
+
+## [DERIVED] Japjī Sāhib — Paurī XXIX (Macauliffe 1909)
+
+[DERIVED] Make divine knowledge thy food, compassion thy store-keeper, and the voice which is in every heart the pipe
+[DERIVED] to call to repast
+[DERIVED] .
+
+[DERIVED] Make Him who hath strung the whole world
+[DERIVED] on His string
+[DERIVED] thy spiritual Lord ; let wealth and supernatural power be relishes for others.
+
+[DERIVED] Union and separation is the law which regulateth the world.
+[DERIVED] By destiny we receive our portion.
+
+[DERIVED] Hail ! Hail to Him,
+
+[DERIVED] The primal, the pure, without beginning, the indestructible, the same in every age !
+
+## [DERIVED] Japjī Sāhib — Paurī XXX (Macauliffe 1909)
+
+[DERIVED] One Maya in union
+[DERIVED] with
+[DERIVED] God gave birth to three acceptable children.
+
+[DERIVED] One of them is the creator, the second the provider, the third performeth the function of destroyer.
+
+[DERIVED] As it pleaseth God, He directeth them by His orders.
+
+[DERIVED] He beholdeth them, but is not seen by them. This is very marvellous.
+
+[DERIVED] Hail ! Hail to Him,
+
+[DERIVED] The primal, the pure, without beginning, the indestructible, the same in every age !
+
+## [DERIVED] Japjī Sāhib — Paurī XXXI (Macauliffe 1909)
+
+[DERIVED] His seat and His storehouses
+[DERIVED] are in every world.
+
+[DERIVED] What was to be put into them was put in at one time.
+
+[DERIVED] The Creator beholdeth His creation.
+
+[DERIVED] Nanak, true is the work of the True One.
+
+[DERIVED] Hail ! Hail to Him,
+
+[DERIVED] The primal, the pure, without beginning, the indestructible, the same in every age !
+
+## [DERIVED] Japjī Sāhib — Paurī XXXII (Macauliffe 1909)
+
+[DERIVED] Were one tongue to become a hundred thousand, and a hundred thousand to become twentyfold more,
+
+[DERIVED] I would utter the name of the one Lord of the world hundreds of thousands of times
+[DERIVED] with all my tongues
+[DERIVED] .
+
+[DERIVED] In this way I should ascend the stairs of the Lord, and become one with Him.
+
+[DERIVED] On hearing of the exaltation of the religious the vile become jealous.
+
+[DERIVED] Nanak,
+[DERIVED] the former
+[DERIVED] have found the Kind One, while false is the boasting of the false.
+
+## [DERIVED] Japjī Sāhib — Paurī XXXIII (Macauliffe 1909)
+
+[DERIVED] I have no strength to speak and no strength to be silent.
+
+[DERIVED] I have no strength to ask and no strength to give ;
+
+[DERIVED] I have no strength to live, and no strength to die ;
+
+[DERIVED] I have no strength to acquire empire or wealth which produce a commotion in the heart.
+
+[DERIVED] I have no strength to meditate on Thee or ponder on divine knowledge ;
+
+[DERIVED] I have no strength
+[DERIVED] to find
+[DERIVED] the way to escape from the world.
+
+[DERIVED] He in whose arm there is strength, may see what he can do.
+
+[DERIVED] Nanak, no one is of superior or inferior
+[DERIVED] strength
+[DERIVED] before God.
+
+## [DERIVED] Japjī Sāhib — Paurī XXXIV (Macauliffe 1909)
+
+[DERIVED] God created nights, seasons, lunar days, and week days,
+
+[DERIVED] Wind, water, fire, and the nether regions.
+
+[DERIVED] In the midst of these He established the earth as a temple.
+
+[DERIVED] In it
+[DERIVED] He placed
+[DERIVED] living beings of different habits and kinds.
+
+[DERIVED] Their names are various and endless,
+
+[DERIVED] And they are judged according to their acts.
+
+[DERIVED] True is God, and true is His court.
+
+[DERIVED] There the elect are accepted and honoured.
+
+[DERIVED] The Merciful One marketh them according to their acts.
+
+[DERIVED] The bad and the good shall there be distinguished.
+
+[DERIVED] Nanak, on arrival there, this shall be seen.
+
+## [DERIVED] Japjī Sāhib — Paurī XXXV (Macauliffe 1909)
+
+[DERIVED] Such is the practice in the realm of righteousness.
+
+[DERIVED] I now describe the condition of the realm of knowledge.
+
+[DERIVED] How many winds, waters, and fires ! how many Krishans and Shivs !
+
+[DERIVED] How many Brahmas
+[DERIVED] who fashioned worlds !
+[DERIVED] how many
+[DERIVED] forms, colours, and garbs !
+
+[DERIVED] How many lands of grace
+[DERIVED] like this
+[DERIVED] !
+[DERIVED] how many mountains ! how many Dhrus and instructors
+[DERIVED] such as his.
+
+[DERIVED] How many Indars, how many moons and suns, how many regions and countries !
+
+[DERIVED] How many Sidhs, Budhs, how many Naths ! how many goddesses and representations of them
+
+[DERIVED] How many demigods and demons ! how many saints, how many jewels and seas !
+
+[DERIVED] How many sources of life ! how many languages ! and how many lines of kings !
+
+[DERIVED] How many possessors of divine knowledge ! how many worshippers ! Nanak, there is no end of them.
+
+## [DERIVED] Japjī Sāhib — Paurī XXXVI (Macauliffe 1909)
+
+[DERIVED] In the realm of knowledge the light of divine knowledge is resplendent.
+
+[DERIVED] There are heard songs from which millions of joys and pleasures
+[DERIVED] proceed
+[DERIVED] .
+
+[DERIVED] Beauty is the attribute of the realm of happiness.
+
+[DERIVED] There things are fashioned in an incomparable manner.
+
+[DERIVED] What is done there cannot be described.
+
+[DERIVED] Whoever endeavoureth to describe it shall afterwards repent.
+
+[DERIVED] There are fashioned knowledge, wisdom, intellect, and understanding ;
+
+[DERIVED] And there too is fashioned the skill of demigods and men of supernatural power.
+
+## [DERIVED] Japjī Sāhib — Paurī XXXVII (Macauliffe 1909)
+
+[DERIVED] Force is the attribute of the realm of action.
+
+[DERIVED] Incomparable are they who dwell therein.
+
+[DERIVED] There are very powerful warriors and heroes
+
+[DERIVED] They are filled with the
+[DERIVED] might
+[DERIVED] of Ram.-
+
+[DERIVED] There are many Sitas
+[DERIVED] in the midst of greatness,
+
+[DERIVED] Their beauty cannot be described-
+
+[DERIVED] They die not, neither are they led astray
+
+[DERIVED] In whose hearts God dwelleth.
+
+[DERIVED] There dwell congregations of saints ;
+
+[DERIVED] They rejoice ; the True One is in their hearts.
+
+[DERIVED] God dwelleth in the true realm.
+
+[DERIVED] He looketh on its denizens with an eye of favour, and rendereth them happy.
+
+[DERIVED] There are continents, worlds, and universes.
+
+[DERIVED] Whoever trieth to describe them shall never arrive at an end.
+[DERIVED] There are worlds upon worlds and forms upon forms.
+
+[DERIVED] They
+[DERIVED] fulfil
+[DERIVED] their functions according to God's orders :
+
+[DERIVED] God beholding and contemplating them is pleased.
+
+[DERIVED] Nanak, to describe
+[DERIVED] them
+[DERIVED] would be impossible.
+
+## [DERIVED] Japjī Sāhib — Paurī XXXVIII (Macauliffe 1909)
+
+[DERIVED] Make continence thy furnace, resignation thy goldsmith,
+
+[DERIVED] Understanding thine anvil, divine knowledge thy tools,
+
+[DERIVED] The fear
+[DERIVED] of God
+[DERIVED] thy bellows, austerities thy fire,
+
+[DERIVED] Divine love thy crucible, and melt God s name therein.
+
+[DERIVED] In such a true mint the Word shall be coined.
+
+[DERIVED] This is the practice of those on whom God looketh with an eye of favour.
+
+[DERIVED] Nanak, the Kind One by a glance maketh them happy.
+
+[DERIVED] SLOK
+
+[DERIVED] The air is the guru, water our father, and the great earth our mother ;
+
+[DERIVED] Day and night are our two nurses, male and female, who set the whole world a-playing.
+
+[DERIVED] Merits and demerits shall be read out in the presence of the Judge.
+
+[DERIVED] According to men s acts, some shall be near, and others distant
+[DERIVED] from God
+[DERIVED] .
+
+[DERIVED] They who have pondered on the Name and departed after the completion of their toil,
+
+[DERIVED] Shall have their countenances made bright, O Nanak ; how many shall be emancipated in company with them !
+
+[DERIVED] ↑
+
+[DERIVED] The Japji is considered by the Sikhs a key to their sacred volume and an epitome of its doctrines. It is silently repeated by the Sikhs early in the morning. Every Sikh must have it by heart, otherwise he is not deemed orthodox. It is the duty of all Sikhs, even if they cannot read, to have themselves taught this great morning divine service. The composition appears to have been the work of Guru Nanak in advanced age.
+
+[DERIVED] ↑
+
+[DERIVED] Karta purukh
+[DERIVED] . It is perhaps not necessary to translate the word
+[DERIVED] purukh
+[DERIVED] . It means male or creative agency. The all-pervading spirit in union with a female element uttered a word from which sprang creation.
+
+[DERIVED] ↑
+
+[DERIVED] Saibhan
+[DERIVED] is derived from the Sanskrit
+[DERIVED] swayambhu
+[DERIVED] , which we have found in this passage in a very ancient Sikh MS.
+
+[DERIVED] ↑
+
+[DERIVED] Gur Parsād
+[DERIVED] . We have translated these words in deference to the opinions of the majority of the Sikhs ; but with several learned gyānis we have no doubt that they were intended as epithets of God - the great and bountiful. Guru Nānak had no human guru ; as we have already seen, his guru was God. It was during the spiritual supremacy of his successors the favour of the Guru was invoked, and deemed indispensable for deliverance. Moreover, though
+[DERIVED] gur parsād
+[DERIVED] does sometimes in the Granth Sāhib mean the Guru s favour, this appears to be more often expressed by
+[DERIVED] gur parsādi
+[DERIVED] .
+
+[DERIVED] ↑
+
+[DERIVED] Bhi
+[DERIVED] . There are two
+[DERIVED] bhi
+[DERIVED] s in this line which some say are idiomatic. We have very little doubt that the first
+[DERIVED] bhi
+[DERIVED] is an obsolete past tense of the defective verb
+[DERIVED] bhu
+[DERIVED] , and that the verse ought to be translated—'The True One is, was, and also shall be. Compare –'Guru Nānak, Shahu hai, bhi, hosi.'—Sūhi Ashtapadi I.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated-
+
+[DERIVED] God
+[DERIVED] was true in the beginning, He was true in the primal age;
+
+[DERIVED] He is true now also, Nanak, and He also will be true.
+
+[DERIVED] This translation appears to be unmeaning, for it is not doubted that God was true in all ages. With the translation in the text compare Έγο εἰμι πᾴν τὁ γεγονὁς, καὶ ὸν, καὶ ὲσὀμενον, 'I am all that was, and
+[DERIVED] is, and will be.'—Inscription on a Greek temple.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated How shall the line of falsehood be broken ?
+
+[DERIVED] ↑
+
+[DERIVED] Rajāi
+[DERIVED] , the Arabic
+[DERIVED] razā
+[DERIVED] , the divine pleasure.
+
+[DERIVED] ↑
+
+[DERIVED] In these two lines some suppose
+[DERIVED] akār
+[DERIVED] to refer to the non-sentient,
+[DERIVED] jiv
+[DERIVED] to the sentient world.
+
+[DERIVED] ↑
+
+[DERIVED] That is, to be blended with God.
+
+[DERIVED] ↑
+
+[DERIVED] Literally - would not be guilty of saying
+[DERIVED] haun main
+[DERIVED] , i.e. I exist by myself independently of God. This is the sin of spiritual pride.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - Whoever has the power.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - He who knows his signs.
+
+[DERIVED] ↑
+
+[DERIVED] Chār
+[DERIVED] is understood to be a contracted form of
+[DERIVED] achār
+[DERIVED] . Some translate the word excellent, and make it an epithet of
+[DERIVED] wadiāi
+[DERIVED] .
+
+[DERIVED] ↑
+
+[DERIVED] This and the preceding lines of this pauri are also translated -
+
+[DERIVED] Some sing His power according to their abilities ;
+
+[DERIVED] Some sing His gifts according to their knowledge of His signs ;
+
+[DERIVED] Some sing His attributes, His greatness, and His deeds;
+
+[DERIVED] Some sing His knowledge whose study is arduous ;
+
+[DERIVED] Some sing that He fashioneth the body and again destroyeth it ;
+
+[DERIVED] Some that He taketh away the soul and again restoreth it ;
+
+[DERIVED] Some that He appeareth far from mortal gaze ;
+
+[DERIVED] Some that He is all-seeing and omnipresent.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - His attributes are described in endless languages.
+
+[DERIVED] ↑
+
+[DERIVED] This verse is also translated - By our former acts we acquire this
+[DERIVED] human
+[DERIVED] vesture, and by God's favour reach the gate of salvation.
+
+[DERIVED] The body is first formed, and then the soul from another body enters it. God decides in what body the soul is to have residence until the body perishes. The acts of previous births are adjusted when the soul attains a human body. It is the acts done in a human body which accompany the soul to future states of existence.
+
+[DERIVED] ↑
+
+[DERIVED] This verse is commonly translated - we shall then
+[DERIVED] know
+[DERIVED] that God is all in all Himself; but this translation does not appear to harmonize with the preceding part of the pauri.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - and you shall take happiness to your homes.
+
+[DERIVED] ↑
+
+[DERIVED] This very difficult verse is also translated-
+
+[DERIVED] (a) Under the Guru's instruction God's word
+[DERIVED] is heard
+[DERIVED] ; under the Guru's instruction the knowledge of it
+[DERIVED] is acquired
+[DERIVED] ; it is contained in the Guru's instruction.
+
+[DERIVED] (b) The voice of God is found as well in other compositions as in the Veds ; the voice of God is all-pervading.
+
+[DERIVED] (c) The pious know the Guru's instruction,
+[DERIVED] that
+[DERIVED] God is every where contained.
+
+[DERIVED] (d) The voice of the Guru is as the Veds for the holy ; they are absorbed in it.
+
+[DERIVED] ↑
+
+[DERIVED] The Hindu goddess of wealth and riches, consort of Vishnu, and mother of Kam the god of love.
+
+[DERIVED] ↑
+
+[DERIVED] The goddess of eloquence and learning and patroness of arts and sciences.
+
+[DERIVED] This verse is also translated-
+
+[DERIVED] (a) He is greater than Shiv ; greater than Vishnu and Brahma ; greater than Pārbati, Lakhshmi, and Saraswati.
+
+[DERIVED] (b) For the holy the Guru is Shiv; the Guru is Vishnu and Brahma ; the Guru is Pārbati, Lakhshmi, and Saraswati.
+
+[DERIVED] The tenth Guru says :-
+
+[DERIVED] Khanda prithme sāj ke Jin sab sansār upāiya
+[DERIVED] -
+
+[DERIVED] God first created the sword, the emblem of Death, and then the world.
+
+[DERIVED] So here Shiv obtains precedence as the agent of destruction. The word uttered by God became the source of knowledge of Him through the Guru in the three forms of Shiv, Vishnu, and Brahma.
+
+[DERIVED] ↑
+
+[DERIVED] That is, to show him respect.
+
+[DERIVED] ↑
+
+[DERIVED] Magun
+[DERIVED] . This word is understood to be for
+[DERIVED] magan
+[DERIVED] . Those who read
+[DERIVED] magu na
+[DERIVED] translate-
+
+[DERIVED] (
+[DERIVED] a
+[DERIVED] ) By obeying Him man proceedeth not by the path of destruction.
+
+[DERIVED] (
+[DERIVED] b
+[DERIVED] ) Man proceedeth by the broad, not the narrow way.
+
+[DERIVED] ↑
+
+[DERIVED] This is explained to mean does not wander in transmigration.
+
+[DERIVED] ↑
+
+[DERIVED] Panch
+[DERIVED] , literally five. The number conveys the idea of selection. There is a Hindustāni proverb,
+[DERIVED] Pānchon men Parameshwar hai
+[DERIVED] , Where five are assembled, God is in the midst of them. Others say that
+[DERIVED] panch
+[DERIVED] refers to the five classes of persons previously mentioned those who walk according to God's will, who know Him to be true, who praise Him, who hear His name, and who obey Him.
+
+[DERIVED] ↑
+
+[DERIVED] This is the interpretation of
+[DERIVED] sohahi
+[DERIVED] given by Bhai Chanda Singh in his commentary on the Granth Sāhib.
+
+[DERIVED] ↑
+
+[DERIVED] The elect have one God as their Guru or spiritual guide, and meditate on Him.
+
+[DERIVED] ↑
+
+[DERIVED] Sūt
+[DERIVED] , the thread on which the world is strung. The Guru means by patience the adjusted balance of the world, everything being in equipoise.
+
+[DERIVED] ↑
+
+[DERIVED] Here Guru Nānak obviously rejects the Hindu story that the earth is supported by a bull.
+
+[DERIVED] ↑
+
+[DERIVED] We understand
+[DERIVED] kūt
+[DERIVED] as the Arabic
+[DERIVED] kuwwat
+[DERIVED] . If
+[DERIVED] kūt
+[DERIVED] be held to mean food, a meaning which the word so pronounced also bears in Arabic, the verse will be translated - Who knoweth the extent of Thy gifts of sustenance ?
+
+[DERIVED] ↑
+
+[DERIVED] The Hindus believe this is
+[DERIVED] Eko aham, bahu syām
+[DERIVED] , I am one, let Me become many.
+
+[DERIVED] ↑
+
+[DERIVED] Literally - repetitions of God's name. Here the word is used by metonymy for those who repeat God's name.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - Numberless are those who issue oppressive orders.
+
+[DERIVED] ↑
+
+[DERIVED] Malechh
+[DERIVED] . Whose desires are filthy, and who are deemed the lowest of the low, complete outcasts. In the Guru's time the word
+[DERIVED] malechh
+[DERIVED] was applied by Hindus as a term of opprobrium to Muhammadans. The Hindus still apply it to all who are not of their own persuasion.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated -
+
+[DERIVED] (
+[DERIVED] a
+[DERIVED] ) With their bodies reversed, that is, standing on their heads, a form of religious austerity practised in India.
+
+[DERIVED] (
+[DERIVED] b
+[DERIVED] ) They who try to describe Thee shall have to carry loads
+[DERIVED] of sin
+[DERIVED] on their heads.
+
+[DERIVED] ↑
+
+[DERIVED] Letters here appear to mean sacred literature.
+
+[DERIVED] ↑
+
+[DERIVED] Bān
+[DERIVED] generally means custom. Here it is understood to be used for
+[DERIVED] bāni
+[DERIVED] , a word.
+
+[DERIVED] ↑
+
+[DERIVED] Water in which the dye of the Name has been dissolved.
+
+[DERIVED] ↑
+
+[DERIVED] The verse is also translated - 'Blessing on Thee ! is
+[DERIVED] said to have been
+[DERIVED] the first salutation that Brahma addressed Thee.
+
+[DERIVED] ↑
+
+[DERIVED] Guru Nānak means the scribes who reduced the Qurān to writing.
+
+[DERIVED] ↑
+
+[DERIVED] The verse is also translated - The Veds have at last grown weary of searching for God's limits, but they cannot give the slightest description of Him.
+
+[DERIVED] ↑
+
+[DERIVED] There being only eighteen Purāns, the expression in the text means a thousand times eighteen or an indefinite number. The word
+[DERIVED] sahans
+[DERIVED] is also understood by the gyānis to refer to rikhis and learned men in indefinite numbers.
+
+[DERIVED] ↑
+
+[DERIVED] That is, that God is the root or principle of all things.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - As the sea is the king
+[DERIVED] of streams, so is God
+[DERIVED] the monarch
+[DERIVED] of all
+[DERIVED] . They who possess mountainous wealth, &c.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - There is no limit to the Praised One.
+
+[DERIVED] ↑
+
+[DERIVED] A metaphor taken from the banks of a river.
+
+[DERIVED] ↑
+
+[DERIVED] Billāh
+[DERIVED] , literally, cry in pain.
+
+[DERIVED] ↑
+
+[DERIVED] Karm
+[DERIVED] , in Sanskrit, is work ; in Persian, kindness, favour, or bounty. The context seems to show that the latter is intended.
+
+[DERIVED] ↑
+
+[DERIVED] Compare
+[DERIVED] Man vekārin veria
+[DERIVED] , the mind is encompassed with sin. Guru Amar Dās.
+
+[DERIVED] ↑
+
+[DERIVED] Band
+[DERIVED] , to be enclosed in a womb.
+
+[DERIVED] ↑
+
+[DERIVED] Khāik
+[DERIVED] . This word is also found in the Sri Rāg ki Wār, Slok 2 -
+[DERIVED] thāo nāhin khāika
+[DERIVED] , there is no place for the fool.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated -
+
+[DERIVED] To those few
+[DERIVED] , O Nānak, the King of kings
+
+[DERIVED] Giveth the boon of praising and lauding Him.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated -
+
+[DERIVED] To those few
+[DERIVED] , O Nānak, the King of kings
+
+[DERIVED] Giveth the boon of praising and lauding Him.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - Priceless is Thy love, and priceless they who are absorbed in it.
+
+[DERIVED] ↑
+
+[DERIVED] We read pramān for parwān. If the latter be read, the translation will be - Thy weights and priceless Thine acceptance of mortals. A third translation is - Priceless Thy scale and priceless Thy weights.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated -Repeating
+[DERIVED] that Thou art priceless
+[DERIVED] , men continue to fix their attention on Thee.
+
+[DERIVED] ↑
+
+[DERIVED] Inspired saints who are popularly supposed to have attained divine nature.
+
+[DERIVED] ↑
+
+[DERIVED] Chitr and Gupt. Chitr means visible, Gupt invisible. According to the Sikhs, Chitr records man's overt acts, Gupt the designs of his heart. Both then report to Dharmrāj. In Sanskrit literature Chitrgupt is one person, the recorder of Yama.
+
+[DERIVED] ↑
+
+[DERIVED] A title of Shiv.
+
+[DERIVED] ↑
+
+[DERIVED] There are said to be seven supreme Rikhis. The Veds were written by Rikhis.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - The lovely
+[DERIVED] celestial maids
+[DERIVED] who beguile the heart sing Thee in the upper, and the fish in the lower regions.
+
+[DERIVED] ↑
+
+[DERIVED] Rasāle
+[DERIVED] is, literally, an abode of pleasure.
+
+[DERIVED] ↑
+
+[DERIVED] The following is offered as a free blank verse paraphrase of this pauri :-
+
+[DERIVED] What is that gate, that mansion what, where Thou
+
+[DERIVED] Dost sit and watch o'er all Thy wondrous works ?
+
+[DERIVED] Many the harps and songs which tune Thy praise,
+
+[DERIVED] Yea countless; Thy musicians who can tell?
+
+[DERIVED] How many measures sung with high delight,
+
+[DERIVED] And voices which exalt Thy peerless name !
+
+[DERIVED] To Thee sing water, wind, and breathing fire ;
+
+[DERIVED] To Thee sings Dharamrāj in regions drear ;
+
+[DERIVED] To Thee sing th' angels who men's deeds record
+
+[DERIVED] For judgement final by that king of death.
+
+[DERIVED] To Thee sing Shiva, Brahma, and the Queen
+
+[DERIVED] Of Heav'n with radiant beauty ever crown'd.
+
+[DERIVED] To Thee sing Indar and th' attendant gods
+
+[DERIVED] Around Thy throne and seraphs at Thy gate.
+
+[DERIVED] To Thee sing Sidhs in meditation deep,
+
+[DERIVED] And holy men who ponder but on Thee.
+
+[DERIVED] To Thee sing chaste and patient of mankind,
+
+[DERIVED] Unyielding heroes of true faith approved.
+
+[DERIVED] To Thee sing pandits and the chiefs of saints ;
+
+[DERIVED] The ages four and Veds to them assigned.
+
+[DERIVED] To Thee sing maidens who delight the sense,
+
+[DERIVED] This world of ours, high heaven, and hell below.
+
+[DERIVED] To Thee sing gems from Vishnu's sea that rose,
+
+[DERIVED] And eight and sixty spots of pilgrims haunt.
+
+[DERIVED] To Thee sing heroes and the men of might ;
+
+[DERIVED] The sources four from which all life doth spring.
+
+[DERIVED] To Thee sing regions, orbs, and universe,
+
+[DERIVED] Created, cherish'd, and upheld by Thee !
+
+[DERIVED] To Thee sing those whose deeds delight Thine eye,
+
+[DERIVED] The hosts who wear the colours of Thy faith.
+
+[DERIVED] All things beside which sing Thy glorious name,
+
+[DERIVED] Could ne'er be told by Nanak's lowly song.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - Creation shall depart, but not He who made it.
+
+[DERIVED] ↑
+
+[DERIVED] This and the following three pauris were composed by Guru Nānak after the Jogis had pressed him to adopt their dress and their religion.
+
+[DERIVED] ↑
+
+[DERIVED] This verse is also translated - Make the chastening of thy body not yet wedded to death thy patched coat, and faith thy beggar's staff.
+
+[DERIVED] ↑
+
+[DERIVED] A sect of Jogis.
+
+[DERIVED] ↑
+
+[DERIVED] Adesh
+[DERIVED] , the ordinary salutation of Jogis. This word is derived from
+[DERIVED] ādi
+[DERIVED] , primal and
+[DERIVED] Īsh
+[DERIVED] or
+[DERIVED] Īshwar
+[DERIVED] , God. Guru Nānak means that this salutation should only be offered to God.
+
+[DERIVED] ↑
+
+[DERIVED] Anīl
+[DERIVED] literally, not of a blue colour, as Krishan is represented.
+
+[DERIVED] ↑
+
+[DERIVED] Also translated - favourable and unfavourable destinies shape men's actions.
+
+[DERIVED] ↑
+
+[DERIVED] Chele
+[DERIVED] , literally, disciples.
+
+[DERIVED] ↑
+
+[DERIVED] Lai
+[DERIVED] may either mean absorption or reaper (
+[DERIVED] lāve
+[DERIVED] ). Both meanings convey the idea of destruction.
+
+[DERIVED] ↑
+
+[DERIVED] To supply human necessities.
+
+[DERIVED] ↑
+
+[DERIVED] That is, before man is born, his portion is fully allotted him.
+
+[DERIVED] ↑
+
+[DERIVED] Literally - on hearing matters connected with heaven worms grow jealous.
+
+[DERIVED] ↑
+
+[DERIVED] This hyperbole means that man has no strength to do anything without God's assistance.
+
+[DERIVED] ↑
+
+[DERIVED] The Hindus believe it was through the agency of Brahma God created the world.
+
+[DERIVED] ↑
+
+[DERIVED] Where men reap the results of their acts.
+
+[DERIVED] ↑
+
+[DERIVED] Nārad, who instructed Dhru to obtain his exalted dignity. Nārad is said to have been a son of Brahma. His father advised him to marry, but he rejected his advice saying it was only proper to love Krishan. Father and son then began to curse each other with immoral and disastrous results for both. One of Nārad's epithets is Strife-maker.
+
+[DERIVED] ↑
+
+[DERIVED] Sharm khand
+[DERIVED] .
+[DERIVED] Sharm
+[DERIVED] is here not the Persian
+[DERIVED] sharm
+[DERIVED] , shame, nor the Sanskrit
+[DERIVED] shram
+[DERIVED] , toil. It is the Sanskrit
+[DERIVED] sharman
+[DERIVED] , happiness. The verse is also translated - Beautiful are the words of those who have attained the realm of the happy.
+
+[DERIVED] ↑
+
+[DERIVED] That is, the world.
+
+[DERIVED] ↑
+
+[DERIVED] Sīta's name is apparently introduced here as she was the wife of Rām mentioned in the preceding line.
+
+[DERIVED] ↑
+
+[DERIVED] Na thāge jāh
+[DERIVED] , literally - are not deceived.
+
+[DERIVED] ↑
+
+[DERIVED] Sach Khand.
+
+[DERIVED] ↑
+
+[DERIVED] Literally - would be as hard as iron.
+
+[DERIVED] ↑
+
+[DERIVED] Here the denizens of the world are likened to children. Their father is said to be water, the human sperm ; the earth like a mother affords them nutriment; day supplies them with occupation; the night lulls them to rest ; and the breath of the Guru imparts divine instruction.
+
+[DERIVED] In the East it is usual for the rich to have two nurses for a child - a female nurse by night, and a male nurse to accompany and play with it by day.
+
+[DERIVED] ↑
+
+[DERIVED] The worship of God and the necessity of labour for one's livelihood are eminently Sikh principles.
+
+[DERIVED] ↑
+
+[DERIVED] This slok is generally believed to be the composition of Guru Angad.

@@ -1,0 +1,22 @@
+{
+  "schema": "senvia.glyphstream.migration.v1",
+  "fromVersion": "GD-0.2.1",
+  "toVersion": "GD-0.3.0",
+  "registryVersion": "GR-0.2.1",
+  "status": "ALREADY_INSTALLED_VERIFIED",
+  "recordedUtc": "2026-12-17T20:45:50Z",
+  "patches": [
+    "GD1.1: Explicit PASS/FAIL/UNTESTED calibration states",
+    "GD1.2: Deterministic 5-tier evidence ranking & deduplication",
+    "GD1.3: Shared normalizeConfidence & finite input rejection",
+    "GD1.4: Overflow-safe 250ms temporal sync & mismatch reasons",
+    "GD1.5: GlyphstreamEvidenceLedger structured audit & GS/1 wire persistence",
+    "GD2.1: Instance-owned GlyphstreamMotionEvidence",
+    "GD2.2: Multi-instance spatial binding across fauna & water pairs",
+    "GD2.3: Acoustic emitter attribution rules (AUTHORITATIVE_SOURCE_IDENTITY / INDEPENDENT_CORROBORATION for EMITS)",
+    "GD2.4: Source/time/frequency/class-aware pairwise acoustic conflict integrity",
+    "GD2.5: Independent Fauna/Audio, Water/Audio & Kinematic/Spatial branches"
+  ],
+  "backupDirectory": "SenviaShellApp/build/gd030_backups/20261217_124550",
+  "rollbackCommand": "python3 -I tools/install_glyphstream_gd030.py --rollback SenviaShellApp/build/gd030_backups/20261217_124550"
+}

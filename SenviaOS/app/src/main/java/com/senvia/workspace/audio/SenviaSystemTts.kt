@@ -1,0 +1,386 @@
+package com.senvia.workspace.audio
+
+import android.content.Context
+import android.os.Bundle
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import com.senvia.workspace.config.SenviaLocaleManager
+import com.senvia.workspace.config.SenviaPreferences
+import java.io.File
+import java.util.Locale
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.sin
+
+/**
+ * Multi-Language Google TTS (`com.google.android.tts`) Male & Female Voice Engine.
+ *
+ * Binds explicitly to Google Speech Services (`com.google.android.tts`) when present on the
+ * device (with automatic fallback to the system default `TextToSpeech` engine), resolves real
+ * offline Male & Female Google `Voice` packs across all 13 SenviaOS locales (`en-US`, `es-ES`,
+ * `fr-FR`, `de-DE`, `pt-BR`, `it-IT`, `ja-JP`, `ko-KR`, `zh-CN`, `zh-TW`, `ar-SA`, `hi-IN`,
+ * `ru-RU`), supports WAV synthesis via `synthesizeToFile`, and drives the 3-column
+ * `ConsoleVoiceModulatorView` while speaking.
+ */
+object SenviaSystemTts {
+
+    const val GOOGLE_TTS_PACKAGE = "com.google.android.tts"
+
+    data class VoiceChoice(
+        val name: String,
+        val genderTag: String,
+        val localeTag: String,
+        val offline: Boolean,
+    )
+
+    private var tts: TextToSpeech? = null
+    private var boundEnginePkg: String = ""
+    private val ready = AtomicBoolean(false)
+    private val initializing = AtomicBoolean(false)
+    private val speakingNow = AtomicBoolean(false)
+    private val seq = AtomicInteger(1)
+    private val pending = ConcurrentLinkedQueue<Pair<String, Boolean>>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var animPhase: Double = 0.0
+
+    @Volatile var activeVoiceSummary: String = "Google TTS (Initializing...)"
+        private set
+
+    private val modulatorTick = object : Runnable {
+        override fun run() {
+            if (!speakingNow.get()) {
+                EngineEarBridge.pushModulatorBars(0, 0, 0)
+                return
+            }
+            animPhase += 0.52
+            val low = (380 + (sin(animPhase * 1.1) * 260.0).toInt()).coerceIn(110, 920)
+            val mid = (540 + (sin(animPhase * 1.7 + 0.8) * 340.0).toInt()).coerceIn(180, 980)
+            val hi = (320 + (sin(animPhase * 2.3 + 1.6) * 250.0).toInt()).coerceIn(90, 880)
+            EngineEarBridge.pushModulatorBars(low, mid, hi)
+            mainHandler.postDelayed(this, 55L)
+        }
+    }
+
+    val isSpeaking: Boolean
+        get() = speakingNow.get()
+
+    fun init(context: Context, forceRebind: Boolean = false) {
+        val appCtx = context.applicationContext
+        val preferGoogle = SenviaPreferences.ttsEngineMode(appCtx) == SenviaPreferences.TTS_ENGINE_GOOGLE
+        val desiredPkg = if (preferGoogle && isPackageInstalled(appCtx, GOOGLE_TTS_PACKAGE)) {
+            GOOGLE_TTS_PACKAGE
+        } else {
+            ""
+        }
+
+        if (!forceRebind && tts != null && (ready.get() || initializing.get()) && boundEnginePkg == desiredPkg) {
+            val existing = tts
+            if (existing != null && ready.get()) {
+                applySelectedVoiceAndProsody(appCtx, existing)
+            }
+            return
+        }
+        if (!initializing.compareAndSet(false, true)) return
+
+        runCatching { tts?.shutdown() }
+        ready.set(false)
+        boundEnginePkg = desiredPkg
+
+        val listener = TextToSpeech.OnInitListener { status ->
+            initializing.set(false)
+            if (status == TextToSpeech.SUCCESS) {
+                val engine = tts
+                if (engine != null) {
+                    configureEngineInstance(appCtx, engine)
+                    ready.set(true)
+                    drainPending(appCtx)
+                }
+            } else if (desiredPkg.isNotEmpty()) {
+                // Fallback cleanly to default Android TTS engine if Google TTS package rejected bind
+                boundEnginePkg = ""
+                tts = TextToSpeech(appCtx) { fbStatus ->
+                    if (fbStatus == TextToSpeech.SUCCESS) {
+                        val fbEngine = tts
+                        if (fbEngine != null) {
+                            configureEngineInstance(appCtx, fbEngine)
+                            ready.set(true)
+                            drainPending(appCtx)
+                        }
+                    }
+                }
+            }
+        }
+
+        tts = if (desiredPkg.isNotEmpty()) {
+            TextToSpeech(appCtx, listener, desiredPkg)
+        } else {
+            TextToSpeech(appCtx, listener)
+        }
+    }
+
+    private fun isPackageInstalled(context: Context, pkg: String): Boolean =
+        runCatching {
+            context.packageManager.getPackageInfo(pkg, 0)
+            true
+        }.getOrDefault(false)
+
+    private fun configureEngineInstance(context: Context, engine: TextToSpeech) {
+        bindTargetLocale(context, engine)
+        engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                speakingNow.set(true)
+                mainHandler.post {
+                    mainHandler.removeCallbacks(modulatorTick)
+                    mainHandler.post(modulatorTick)
+                }
+            }
+
+            override fun onDone(utteranceId: String?) {
+                speakingNow.set(false)
+                mainHandler.post { EngineEarBridge.pushModulatorBars(0, 0, 0) }
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                speakingNow.set(false)
+                mainHandler.post { EngineEarBridge.pushModulatorBars(0, 0, 0) }
+            }
+        })
+        applySelectedVoiceAndProsody(context, engine)
+    }
+
+    private fun bindTargetLocale(context: Context, engine: TextToSpeech): Locale {
+        val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
+        val desired = activeSpec.toLocale()
+        val r1 = runCatching { engine.setLanguage(desired) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        if (r1 != TextToSpeech.LANG_MISSING_DATA && r1 != TextToSpeech.LANG_NOT_SUPPORTED) {
+            return desired
+        }
+        val langOnly = Locale(desired.language)
+        val r2 = runCatching { engine.setLanguage(langOnly) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        if (r2 != TextToSpeech.LANG_MISSING_DATA && r2 != TextToSpeech.LANG_NOT_SUPPORTED) {
+            return langOnly
+        }
+        val r3 = runCatching { engine.setLanguage(Locale.US) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+        if (r3 == TextToSpeech.LANG_MISSING_DATA || r3 == TextToSpeech.LANG_NOT_SUPPORTED) {
+            runCatching { engine.setLanguage(Locale.ENGLISH) }
+        }
+        return Locale.US
+    }
+
+    private fun matchesLanguageSpec(voiceLocale: Locale?, spec: SenviaLocaleManager.HumanLanguageSpec): Boolean {
+        if (voiceLocale == null) return false
+        val vLang = voiceLocale.language.lowercase(Locale.US)
+        val sLoc = spec.toLocale()
+        val sLang = sLoc.language.lowercase(Locale.US)
+        if (sLang == "zh") {
+            if (vLang != "zh" && vLang != "cmn") return false
+            val vCountry = voiceLocale.country.uppercase(Locale.US)
+            val vScript = voiceLocale.script.lowercase(Locale.US)
+            val wantsTrad = spec.code.equals("zh-TW", ignoreCase = true)
+            return if (wantsTrad) {
+                vCountry in setOf("TW", "HK", "MO") || vScript == "hant"
+            } else {
+                vCountry !in setOf("TW", "HK", "MO") && vScript != "hant"
+            }
+        }
+        return vLang == sLang
+    }
+
+    fun listInstalledVoicesForActiveLanguage(context: Context): List<VoiceChoice> {
+        init(context)
+        val engine = tts ?: return emptyList()
+        val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
+        val rawVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        return rawVoices
+            .filter { v -> matchesLanguageSpec(v.locale, activeSpec) }
+            .map { v ->
+                VoiceChoice(
+                    name = v.name,
+                    genderTag = classifyVoiceGender(v),
+                    localeTag = v.locale?.toLanguageTag() ?: activeSpec.bcp47Tag,
+                    offline = !v.isNetworkConnectionRequired,
+                )
+            }
+            .sortedWith(compareBy<VoiceChoice>({ !it.offline }, { it.genderTag }, { it.name }))
+    }
+
+    fun listAllInstalledVoices(context: Context): List<VoiceChoice> {
+        init(context)
+        val engine = tts ?: return emptyList()
+        val rawVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        return rawVoices
+            .map { v ->
+                VoiceChoice(
+                    name = v.name,
+                    genderTag = classifyVoiceGender(v),
+                    localeTag = v.locale?.toLanguageTag() ?: "und",
+                    offline = !v.isNetworkConnectionRequired,
+                )
+            }
+            .sortedWith(compareBy<VoiceChoice>({ !it.offline }, { it.localeTag }, { it.genderTag }, { it.name }))
+    }
+
+    fun listInstalledEnglishVoices(context: Context): List<VoiceChoice> {
+        init(context)
+        val engine = tts ?: return emptyList()
+        val rawVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        return rawVoices
+            .filter { v -> v.locale?.language?.startsWith("en", ignoreCase = true) == true }
+            .map { v ->
+                VoiceChoice(
+                    name = v.name,
+                    genderTag = classifyVoiceGender(v),
+                    localeTag = v.locale?.toLanguageTag() ?: "en-US",
+                    offline = !v.isNetworkConnectionRequired,
+                )
+            }
+            .sortedWith(compareBy<VoiceChoice>({ !it.offline }, { it.genderTag }, { it.name }))
+    }
+
+    private fun classifyVoiceGender(v: Voice): String {
+        val low = (v.name + " " + v.features.joinToString(" ")).lowercase(Locale.US)
+        // Multi-language Google TTS (`com.google.android.tts`) Male & Female pack markers across 13 locales
+        val maleMarkers = listOf(
+            "#male", "gender=male", "_male", "-male",
+            "-iom", "-iog", "-iol", "-tpd", "-rjs", "-gbd",
+            "-eed", "-eef", "-frd", "-frb", "-ded", "-deb", "-ptd", "-itd",
+            "-jad", "-jac", "-kod", "-koc", "-ccd", "-ccc", "-ard", "-arb", "-hid", "-rud",
+        )
+        val femaleMarkers = listOf(
+            "#female", "gender=female", "_female", "-female",
+            "-sfg", "-iob", "-tpf", "-tpc", "-tpg", "-gba", "-gbc",
+            "-eea", "-eec", "-fra", "-frc", "-dea", "-pta", "-ita",
+            "-jaa", "-jab", "-koa", "-kob", "-cca", "-ccb", "-ara", "-hia", "-rua",
+        )
+        return when {
+            maleMarkers.any { it in low } -> SenviaPreferences.TTS_GENDER_MALE
+            femaleMarkers.any { it in low } -> SenviaPreferences.TTS_GENDER_FEMALE
+            else -> "NEUTRAL"
+        }
+    }
+
+    private fun applySelectedVoiceAndProsody(context: Context, engine: TextToSpeech) {
+        val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
+        val preferredCountry = activeSpec.toLocale().country.uppercase(Locale.US)
+        bindTargetLocale(context, engine)
+
+        val genderWanted = SenviaPreferences.ttsVoiceGender(context)
+        val explicitName = SenviaPreferences.ttsExplicitVoiceName(context)
+        val allVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        val matchingLangVoices = allVoices
+            .filter { matchesLanguageSpec(it.locale, activeSpec) }
+            .sortedWith(
+                compareBy<Voice>(
+                    { it.isNetworkConnectionRequired },
+                    { !(it.locale?.country.equals(preferredCountry, ignoreCase = true)) },
+                    { it.name },
+                )
+            )
+
+        val chosenVoice: Voice? = when {
+            explicitName.isNotBlank() -> allVoices.firstOrNull { it.name == explicitName }
+            matchingLangVoices.isNotEmpty() -> {
+                val exactGender = matchingLangVoices.firstOrNull { classifyVoiceGender(it) == genderWanted }
+                if (exactGender != null) {
+                    exactGender
+                } else if (matchingLangVoices.size >= 2) {
+                    if (genderWanted == SenviaPreferences.TTS_GENDER_MALE) matchingLangVoices.last() else matchingLangVoices.first()
+                } else {
+                    matchingLangVoices.firstOrNull()
+                }
+            }
+            else -> null
+        }
+
+        var matchedGenderPack = false
+        if (chosenVoice != null) {
+            runCatching { engine.voice = chosenVoice }
+            matchedGenderPack = classifyVoiceGender(chosenVoice) == genderWanted
+        }
+
+        val userPitch = SenviaPreferences.ttsGooglePitch(context)
+        val effectivePitch = if (!matchedGenderPack && explicitName.isBlank()) {
+            // Ensure unmistakable Male vs Female timbre even if only a single neutral voice pack is installed offline
+            if (genderWanted == SenviaPreferences.TTS_GENDER_FEMALE) {
+                userPitch.coerceAtLeast(1.14f)
+            } else {
+                userPitch.coerceAtMost(0.84f)
+            }
+        } else {
+            userPitch
+        }
+
+        engine.setPitch(effectivePitch)
+        engine.setSpeechRate(SenviaPreferences.ttsCadenceSpeed(context))
+        val engTag = if (boundEnginePkg == GOOGLE_TTS_PACKAGE) "Google TTS" else "System TTS"
+        val voiceLabel = chosenVoice?.name?.substringAfterLast('-')?.take(14) ?: activeSpec.bcp47Tag
+        activeVoiceSummary = "$engTag • ${activeSpec.bcp47Tag} • $genderWanted ($voiceLabel • ${"%.2f".format(Locale.US, effectivePitch)}x pitch)"
+    }
+
+    fun stop() {
+        speakingNow.set(false)
+        EngineEarBridge.stopFormantSpeech()
+        runCatching { tts?.stop() }
+        mainHandler.post { EngineEarBridge.pushModulatorBars(0, 0, 0) }
+    }
+
+    fun speak(
+        context: Context,
+        text: String,
+        urgentFlush: Boolean = false,
+        forceSpeakEvenIfSystemMuted: Boolean = false,
+    ) {
+        if (!forceSpeakEvenIfSystemMuted && !SenviaPreferences.systemTtsEnabled(context)) return
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+
+        init(context)
+        val engine = tts
+        if (!ready.get() || engine == null) {
+            pending.offer(clean to urgentFlush)
+            return
+        }
+        applySelectedVoiceAndProsody(context, engine)
+        val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
+        engine.speak(clean, mode, params, "senvia_gtts_${seq.getAndIncrement()}")
+    }
+
+    fun exportGoogleTtsWav(context: Context, text: String, onDone: (File?) -> Unit) {
+        val appCtx = context.applicationContext
+        init(appCtx)
+        val engine = tts
+        if (!ready.get() || engine == null) {
+            onDone(null)
+            return
+        }
+        applySelectedVoiceAndProsody(appCtx, engine)
+        val activeSpec = SenviaLocaleManager.activeLanguageSpec(appCtx)
+        val outDir = File(Environment.getExternalStorageDirectory(), "Senvia/Media/Audio").apply { mkdirs() }
+        val genderSlug = SenviaPreferences.ttsVoiceGender(appCtx).lowercase(Locale.US)
+        val langSlug = activeSpec.code.lowercase(Locale.US).replace('-', '_')
+        val outFile = File(outDir, "senvia_gtts_${langSlug}_${genderSlug}_${System.currentTimeMillis() / 1000L}.wav")
+        val uttId = "senvia_wav_${seq.getAndIncrement()}"
+        val res = runCatching {
+            engine.synthesizeToFile(text.ifBlank { activeSpec.ttsReadyGreeting }, Bundle(), outFile, uttId)
+        }.getOrDefault(TextToSpeech.ERROR)
+        if (res == TextToSpeech.SUCCESS) {
+            mainHandler.postDelayed({ onDone(outFile.takeIf { it.isFile }) }, 900L)
+        } else {
+            onDone(null)
+        }
+    }
+
+    private fun drainPending(context: Context) {
+        while (true) {
+            val item = pending.poll() ?: break
+            speak(context, item.first, item.second)
+        }
+    }
+}

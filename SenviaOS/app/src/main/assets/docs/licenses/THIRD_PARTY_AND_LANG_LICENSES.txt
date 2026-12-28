@@ -1,0 +1,41 @@
+==============================================================================
+SENVIAOS v1.7.4 — PACKAGE, RUNTIME & LANGUAGE LICENSES
+==============================================================================
+1. SenviaOS Shell, Canopy, Shinbashira, Guard, Grove & Engine Ear
+   Copyright (c) 2025-2026 John Patrick Cronin III. All rights reserved.
+2. Kotlin Standard Library & JetBrains Tooling: Apache License 2.0
+3. Android Open Source Project (AOSP) SDK: Apache License 2.0
+4. ggml-org/llama.cpp & ggml-org/whisper.cpp: MIT License
+5. Ollama (ollama/ollama): MIT License
+6. cURL (Daniel Stenberg): curl License (MIT/X-derivate)
+7. GNU Bash 5.2 & GNU Wget (standalone CLI binaries): GPL-3.0-or-later
+8. jq (MIT), ripgrep (MIT/Unlicense), fd-find (MIT/Apache-2.0)
+9. Sherpa-ONNX & LiteRT YAMNet: Apache License 2.0
+10. SQLite 3 Engine: Public Domain
+11. Tesseract OCR & tessdata_fast (13 Language Models): Apache License 2.0
+12. Python 3 (CPython / python-build-standalone): PSF License Version 2
+13. QuickJS / QuickJS-NG ES2023 Engine: MIT License
+14. Lua 5.4 Interpreter (PUC-Rio): MIT License
+15. TinyCC (tcc) & LLVM/Clang Toolchain: LGPL-2.1 / Apache-2.0 with LLVM Exception
+==============================================================================
+
+================================================================================
+OPEN-SOURCE 3D FAUNA MODELS & COMPARATIVE VERTEBRATE ANATOMY REFERENCES (CC0 1.0 / PUBLIC DOMAIN)
+================================================================================
+1. PixelMannen — Low-Poly Fox (`fox-and-shiba`, 576 triangles including 214-triangle 3D tail)
+   Source : https://opengameart.org/content/fox-and-shiba
+   Verify : https://asset-explorer.needle.tools/Fox | https://github.com/bevyengine/bevy/issues/5399
+   License: CC0 1.0 Universal (Public Domain Dedication — https://creativecommons.org/publicdomain/zero/1.0/)
+
+2. kernelCAD Editable Low-Poly Rigged Animal Catalog (Deer 672 tris, Rabbit 400 tris,
+   Turtle 332 tris, Duck/Waterfowl 272 tris, Owl/Avian 500 tris, Frog 496 tris)
+   Source : https://kernelcad.com/catalog/characters/ (deer, rabbit, turtle, duck, owl, frog, fox)
+   License: CC0 1.0 Universal (Public Domain Dedication)
+
+3. W. Ellenberger, H. Baum & H. Dittrich — Handbuch der Anatomie der Tiere fuer Kuenstler
+   (1901-1911; Dover Publications edition 'An Atlas of Animal Anatomy for Artists', ISBN 9780486200828 / 9780486316710)
+   Status : Original 1901-1911 German osteology & superficial myology plates (plus George Stubbs 1766
+            & Georges Cuvier 1849 comparative plates) are in the Public Domain.
+
+4. Smithsonian Institution Open Access 3D Digitization Program (https://3d.si.edu/)
+   License: CC0 1.0 Universal vertebrate skeletal proportion reference.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Senvia OS Shell</string>
+    <string name="senvia_ai_tile_label" translatable="false">Senvia AI</string>
+    <string name="senvia_ai_tile_ready">Ready</string>
+    <string name="senvia_ai_tile_paused">Paused</string>
+    <string name="nav_shell">Shell</string>
+    <string name="nav_phone">Phone</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_grove">Library</string>
+    <string name="nav_term">Term</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">Audio</string>
+    <string name="nav_guard">Guard</string>
+    <string name="nav_cfg">Cfg</string>
+</resources>

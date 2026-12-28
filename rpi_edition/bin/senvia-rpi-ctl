@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+BIN="$SCRIPT_DIR/build/senvia_rpi_motor_pid"
+
+ensure_built() {
+    if [ ! -x "$BIN" ]; then
+        mkdir -p "$SCRIPT_DIR/build"
+        gcc -std=c11 -O2 -Wall -Wextra -Werror "$SCRIPT_DIR/src/senvia_rpi_motor_pid.c" -o "$BIN" -lm
+    fi
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    build)
+        ensure_built
+        echo "Built $BIN"
+        ;;
+    self-test)
+        ensure_built
+        "$BIN" --self-test
+        python3 "$SCRIPT_DIR/senvia_rpi_server.py" --self-test
+        ;;
+    status)
+        ensure_built
+        "$BIN" --json-status
+        ;;
+    serve)
+        ensure_built
+        exec python3 "$SCRIPT_DIR/senvia_rpi_server.py" --host "${2:-0.0.0.0}" --port "${3:-8095}"
+        ;;
+    *)
+        echo "Usage: senvia-rpi-ctl {build|self-test|status|serve [host] [port]}" >&2
+        exit 1
+        ;;
+esac

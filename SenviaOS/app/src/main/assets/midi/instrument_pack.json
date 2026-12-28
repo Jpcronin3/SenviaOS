@@ -1,0 +1,169 @@
+{
+  "pack": "SenviaOS Engine Ear HD Studio Soundbank v2",
+  "version": "1.7.8",
+  "sampleRateHz": 44100,
+  "instruments": [
+    {
+      "id": 0,
+      "code": "VOX_FORMANT",
+      "name": "Vox Formant Choir HD",
+      "gmProgram": 52,
+      "engine": "PolyBLEP Glottal + 3-Band Vowel SVF ([I]/[E]/[A]/[O]/[U])",
+      "adsrMs": {
+        "attack": 18,
+        "decay": 120,
+        "sustainPermille": 820,
+        "release": 240
+      },
+      "defaultCutoffHz": 2800
+    },
+    {
+      "id": 1,
+      "code": "GRAND_PIANO",
+      "name": "Concert Grand Piano HD",
+      "gmProgram": 0,
+      "engine": "Inharmonic Multi-Partial Stiff String + Soundboard Body & Felt Hammer",
+      "adsrMs": {
+        "attack": 6,
+        "decay": 380,
+        "sustainPermille": 440,
+        "release": 460
+      },
+      "defaultCutoffHz": 3800
+    },
+    {
+      "id": 2,
+      "code": "TINE_EPIANO",
+      "name": "Suitcase Tine E-Piano HD",
+      "gmProgram": 4,
+      "engine": "Nyquist-Scaled FM Rhodes Tine + Stereo Detuned Chorus",
+      "adsrMs": {
+        "attack": 8,
+        "decay": 320,
+        "sustainPermille": 520,
+        "release": 420
+      },
+      "defaultCutoffHz": 3200
+    },
+    {
+      "id": 3,
+      "code": "ACID_303",
+      "name": "Acid 303 Bass HD",
+      "gmProgram": 38,
+      "engine": "PolyBLEP Saw/Square + Resonant SVF & Soft Tanh Overdrive",
+      "adsrMs": {
+        "attack": 4,
+        "decay": 190,
+        "sustainPermille": 640,
+        "release": 130
+      },
+      "defaultCutoffHz": 1850
+    },
+    {
+      "id": 4,
+      "code": "WARM_PAD",
+      "name": "Analog Warm Pad HD",
+      "gmProgram": 89,
+      "engine": "Triple PolyBLEP Supersaw + 24dB 4-Pole Tanh Ladder Filter",
+      "adsrMs": {
+        "attack": 140,
+        "decay": 260,
+        "sustainPermille": 880,
+        "release": 680
+      },
+      "defaultCutoffHz": 2400
+    },
+    {
+      "id": 5,
+      "code": "PLUCK_HARP",
+      "name": "Koto Pluck Harp HD",
+      "gmProgram": 46,
+      "engine": "Fractional All-Pass Karplus-Strong Plucked String Waveguide",
+      "adsrMs": {
+        "attack": 3,
+        "decay": 440,
+        "sustainPermille": 200,
+        "release": 380
+      },
+      "defaultCutoffHz": 4200
+    },
+    {
+      "id": 6,
+      "code": "DRAWBAR_ORGAN",
+      "name": "B3 Drawbar Organ HD",
+      "gmProgram": 16,
+      "engine": "Nyquist-Guarded Additive Drawbar Pipes + Key Click Transient",
+      "adsrMs": {
+        "attack": 5,
+        "decay": 60,
+        "sustainPermille": 950,
+        "release": 110
+      },
+      "defaultCutoffHz": 3600
+    },
+    {
+      "id": 7,
+      "code": "BRASS_LEAD",
+      "name": "Poly Brass Lead HD",
+      "gmProgram": 62,
+      "engine": "Detuned PolyBLEP Dual-Saw + Pulse Brass Filter Swell",
+      "adsrMs": {
+        "attack": 36,
+        "decay": 180,
+        "sustainPermille": 760,
+        "release": 220
+      },
+      "defaultCutoffHz": 2650
+    },
+    {
+      "id": 8,
+      "code": "CRYSTAL_BELL",
+      "name": "FM Crystal Bell HD",
+      "gmProgram": 10,
+      "engine": "Dual-Carrier Inharmonic FM Chime (2.756x Ratio)",
+      "adsrMs": {
+        "attack": 4,
+        "decay": 520,
+        "sustainPermille": 280,
+        "release": 540
+      },
+      "defaultCutoffHz": 5200
+    },
+    {
+      "id": 9,
+      "code": "CHIP_PULSE",
+      "name": "8-Bit Chip Pulse HD",
+      "gmProgram": 80,
+      "engine": "Anti-Aliased PolyBLEP Variable Duty-Cycle Pulse + Sub Square",
+      "adsrMs": {
+        "attack": 2,
+        "decay": 90,
+        "sustainPermille": 780,
+        "release": 85
+      },
+      "defaultCutoffHz": 4600
+    }
+  ],
+  "extendedVoices": [
+    { "id": 10, "code": "JUNGLE_MARIMBA", "name": "Jungle Marimba HD", "gmProgram": 12 },
+    { "id": 11, "code": "KOSHI_BELL", "name": "Koshi Wind Bell HD", "gmProgram": 14 },
+    { "id": 12, "code": "ELECTRIC_GUITAR", "name": "Electric Guitar HD", "gmProgram": 29 },
+    { "id": 13, "code": "DEEP_SUB_BASS", "name": "Deep Sub Bass HD", "gmProgram": 39 },
+    { "id": 14, "code": "FM_ORGAN_BASS", "name": "FM Organ Bass HD", "gmProgram": 36 },
+    { "id": 15, "code": "REESE_BASS", "name": "Reese Bass HD", "gmProgram": 38 },
+    { "id": 16, "code": "MOOG_LADDER_BASS", "name": "Moog Ladder Bass HD", "gmProgram": 38 },
+    { "id": 17, "code": "PLUCK_HOUSE_BASS", "name": "Pluck House Bass HD", "gmProgram": 34 }
+  ],
+  "drumKits": [
+    { "id": 0, "code": "KIT_808", "name": "808 Sub Kit HD", "gmChannel": 10 },
+    { "id": 1, "code": "KIT_909", "name": "909 Punch Kit HD", "gmChannel": 10 },
+    { "id": 2, "code": "KIT_STUDIO", "name": "Acoustic Studio Kit HD", "gmChannel": 10 },
+    { "id": 3, "code": "KIT_CHIP", "name": "Chip CR-78 Kit HD", "gmChannel": 10 }
+  ],
+  "arpeggiator": {
+    "circleOfFifthsPitchClasses": [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5],
+    "independentGenerativeRateHz": { "min": 0.50, "default": 4.50, "max": 16.00 },
+    "midiCc": 74,
+    "cutoffRangeHz": [200, 4200]
+  }
+}

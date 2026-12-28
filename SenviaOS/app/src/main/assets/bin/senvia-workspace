@@ -1,0 +1,24 @@
+#!/system/bin/sh
+set -eu
+cmd="${1:-}"
+loc_raw="${2:-}"
+rel_raw="${3:-}"
+
+if [ "$cmd" != "open-path" ] || [ -z "$loc_raw" ]; then
+    echo "Usage: senvia-workspace open-path {HOME|DOCUMENTS|DOWNLOADS|PROJECTS|MODELS|MEDIA|GROVE|ALPHEU_VISION|EXCHANGE} [rel_path]" >&2
+    exit 1
+fi
+
+case "$loc_raw" in
+    HOME|DOCUMENTS|DOWNLOADS|PROJECTS|MODELS|MEDIA|GROVE|ALPHEU_VISION|EXCHANGE) ;;
+    *) echo "ERROR: Disallowed workspace location '$loc_raw'" >&2; exit 1 ;;
+esac
+
+case "$rel_raw" in
+    *..* | /*) echo "ERROR: Relative path must not contain '..' or leading '/'" >&2; exit 1 ;;
+esac
+
+am start -n com.senvia.workspace/com.senvia.workspace.files.SenviaFilesActivity \
+    --es senvia.location "$loc_raw" \
+    --es senvia.rel_path "$rel_raw" >/dev/null
+echo "Opened Senvia Workspace: $loc_raw/${rel_raw}"

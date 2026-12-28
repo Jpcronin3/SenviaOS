@@ -1,0 +1,243 @@
+#!/system/bin/sh
+# SenviaOS v1.0.8 Packed Component Installer (`senvia-pack-installer`)
+set -eu
+
+if [ -n "${SENVIA_ROOT_OVERRIDE:-}" ]; then
+    SENVIA_ROOT="$SENVIA_ROOT_OVERRIDE"
+elif [ -d "/data/local/senvia/bin" ] && [ -w "/data/local/senvia/bin" ]; then
+    SENVIA_ROOT="/data/local/senvia"
+elif [ -n "${SENVIA_APP_RUNTIME:-}" ] && mkdir -p "$SENVIA_APP_RUNTIME/bin" 2>/dev/null && [ -w "$SENVIA_APP_RUNTIME/bin" ]; then
+    SENVIA_ROOT="$SENVIA_APP_RUNTIME"
+elif mkdir -p "/data/local/senvia/bin" 2>/dev/null && [ -w "/data/local/senvia/bin" ]; then
+    SENVIA_ROOT="/data/local/senvia"
+else
+    SENVIA_ROOT="${HOME:-/data/local/tmp}/.senvia_runtime"
+fi
+
+SHARED_SENVIA="${SENVIA_SHARED_ROOT:-/storage/emulated/0/Senvia}"
+AUDIO_MODELS_DIR="$SHARED_SENVIA/Models/Audio"
+LANG_MODELS_DIR="$SHARED_SENVIA/Models/Language"
+BIN_DIR="$SENVIA_ROOT/bin"
+LIB_DIR="$SENVIA_ROOT/lib"
+CFG_DIR="$SENVIA_ROOT/config"
+
+mkdir -p "$BIN_DIR" "$LIB_DIR" "$CFG_DIR" "$AUDIO_MODELS_DIR" "$LANG_MODELS_DIR" 2>/dev/null || true
+
+CURL_PINNED_URL="${CURL_STATIC_URL:-https://github.com/moparisthebest/static-curl/releases/download/v8.11.0/curl-aarch64}"
+CURL_STUNNEL_URL="${CURL_STUNNEL_URL:-https://github.com/stunnel/static-curl/releases/download/8.23.0-1/curl-linux-aarch64-musl-8.23.0-1.tar.xz}"
+CACERT_URL="${CACERT_URL:-https://curl.se/ca/cacert-2026-07-16.pem}"
+OLLAMA_VERSION="${OLLAMA_VERSION:-v0.5.13}"
+OLLAMA_TGZ_URL="${OLLAMA_TGZ_URL:-https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-arm64.tgz}"
+
+is_elf_or_valid_script() {
+    f="$1"
+    [ -s "$f" ] || return 1
+    magic="$(dd if="$f" bs=1 count=4 2>/dev/null | od -A n -t x1 | tr -d ' \n')"
+    [ "$magic" = "7f454c46" ] && return 0
+    head2="$(dd if="$f" bs=1 count=2 2>/dev/null || true)"
+    [ "$head2" = "#!" ] && return 0
+    return 1
+}
+
+fetch_url_to() {
+    url="$1"
+    dest="$2"
+    [ "${SENVIA_OFFLINE_TEST:-0}" = "1" ] && return 1
+    tmp="${dest}.part.$$"
+
+    for c in "/data/local/senvia/bin/curl.bin" "$BIN_DIR/curl.bin" "/data/data/com.termux/files/usr/bin/curl"; do
+        if [ -x "$c" ] && "$c" --version >/dev/null 2>&1; then
+            if [ -f "$CFG_DIR/cacert.pem" ]; then
+                "$c" -fL --retry 2 --cacert "$CFG_DIR/cacert.pem" -A "SenviaOS/1.0.8" "$url" -o "$tmp" && mv -f "$tmp" "$dest" && return 0
+            else
+                "$c" -fL --retry 2 -k -A "SenviaOS/1.0.8" "$url" -o "$tmp" && mv -f "$tmp" "$dest" && return 0
+            fi
+        fi
+    done
+
+    APK_PATH="${SENVIA_APK_PATH:-$(pm path com.senvia.workspace 2>/dev/null | head -n 1 | sed 's/^package://')}"
+    if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
+        APP_PROC="/system/bin/app_process64"
+        [ -x "$APP_PROC" ] || APP_PROC="/system/bin/app_process"
+        if CLASSPATH="$APK_PATH" "$APP_PROC" /system/bin com.senvia.workspace.net.SenviaCliNet curl -fL --retry 2 "$url" -o "$tmp"; then
+            mv -f "$tmp" "$dest"
+            return 0
+        fi
+    fi
+
+    if command -v curl >/dev/null 2>&1; then
+        curl -fL --retry 2 -A "SenviaOS/1.0.8" "$url" -o "$tmp" && mv -f "$tmp" "$dest" && return 0
+    fi
+    if command -v wget >/dev/null 2>&1; then
+        wget --no-check-certificate -O "$tmp" "$url" && mv -f "$tmp" "$dest" && return 0
+    fi
+    rm -f "$tmp" 2>/dev/null || true
+    return 1
+}
+
+write_apk_bridge_bin() {
+    tool_name="$1"
+    target_bin="$2"
+    cat > "$target_bin" <<EOF
+#!/system/bin/sh
+APK_PATH="\${SENVIA_APK_PATH:-\$(pm path com.senvia.workspace 2>/dev/null | head -n 1 | sed 's/^package://')}"
+APP_PROC="/system/bin/app_process64"
+[ -x "\$APP_PROC" ] || APP_PROC="/system/bin/app_process"
+export CLASSPATH="\$APK_PATH"
+exec "\$APP_PROC" /system/bin com.senvia.workspace.net.SenviaCliNet $tool_name "\$@"
+EOF
+    chmod 0755 "$target_bin"
+}
+
+mirror_to_root_if_su() {
+    if command -v su >/dev/null 2>&1 && [ "$SENVIA_ROOT" != "/data/local/senvia" ]; then
+        su -c "mkdir -p /data/local/senvia/bin /data/local/senvia/lib /data/local/senvia/config && cp -Rf '$BIN_DIR/.' /data/local/senvia/bin/ && cp -Rf '$CFG_DIR/.' /data/local/senvia/config/ && chmod -R 0755 /data/local/senvia/bin" 2>/dev/null || true
+    fi
+}
+
+ensure_tls_bundle() {
+    if [ ! -s "$CFG_DIR/cacert.pem" ]; then
+        fetch_url_to "$CACERT_URL" "$CFG_DIR/cacert.pem" || fetch_url_to "https://curl.se/ca/cacert.pem" "$CFG_DIR/cacert.pem" || true
+    fi
+    if [ -s "$CFG_DIR/cacert.pem" ]; then
+        cat > "$CFG_DIR/wgetrc" <<EOF
+ca_certificate = $CFG_DIR/cacert.pem
+check_certificate = on
+EOF
+    fi
+}
+
+install_curl() {
+    ensure_tls_bundle
+    if fetch_url_to "$CURL_PINNED_URL" "$BIN_DIR/curl.bin" && is_elf_or_valid_script "$BIN_DIR/curl.bin"; then
+        chmod 0755 "$BIN_DIR/curl.bin"
+    else
+        rm -f "$BIN_DIR/curl.bin" 2>/dev/null || true
+        TMP_XZ="$SENVIA_ROOT/curl_stunnel.tar.xz"
+        if fetch_url_to "$CURL_STUNNEL_URL" "$TMP_XZ" && tar -xJf "$TMP_XZ" -C "$SENVIA_ROOT" 2>/dev/null; then
+            FC="$(find "$SENVIA_ROOT" -maxdepth 3 -type f -name "curl" | head -n 1)"
+            [ -n "$FC" ] && cp -f "$FC" "$BIN_DIR/curl.bin" && chmod 0755 "$BIN_DIR/curl.bin"
+        fi
+        rm -f "$TMP_XZ" 2>/dev/null || true
+    fi
+    if [ ! -x "$BIN_DIR/curl.bin" ] || ! "$BIN_DIR/curl.bin" --version >/dev/null 2>&1; then
+        write_apk_bridge_bin curl "$BIN_DIR/curl.bin"
+    fi
+    mirror_to_root_if_su
+    echo "[pack] curl ready ($BIN_DIR/curl.bin)"
+}
+
+install_wget() {
+    ensure_tls_bundle
+    if [ -x "/data/data/com.termux/files/usr/bin/pkg" ]; then
+        PATH="/data/data/com.termux/files/usr/bin:$PATH" PREFIX="/data/data/com.termux/files/usr" \
+            /data/data/com.termux/files/usr/bin/pkg install -y wget >/dev/null 2>&1 || true
+        if [ -x "/data/data/com.termux/files/usr/bin/wget" ]; then
+            cp -f "/data/data/com.termux/files/usr/bin/wget" "$BIN_DIR/wget.bin"
+            chmod 0755 "$BIN_DIR/wget.bin"
+        fi
+    fi
+    if [ ! -x "$BIN_DIR/wget.bin" ] || ! is_elf_or_valid_script "$BIN_DIR/wget.bin"; then
+        if fetch_url_to "https://raw.githubusercontent.com/dikeckaan/magisk-zte-f50-bin-utils/main/system/bin/wget" "$BIN_DIR/wget.bin" && is_elf_or_valid_script "$BIN_DIR/wget.bin"; then
+            chmod 0755 "$BIN_DIR/wget.bin"
+        else
+            rm -f "$BIN_DIR/wget.bin" 2>/dev/null || true
+            write_apk_bridge_bin wget "$BIN_DIR/wget.bin"
+        fi
+    fi
+    mirror_to_root_if_su
+    echo "[pack] wget ready ($BIN_DIR/wget.bin)"
+}
+
+install_ollama() {
+    ensure_tls_bundle
+    if [ -x "/data/data/com.termux/files/usr/bin/pkg" ]; then
+        PATH="/data/data/com.termux/files/usr/bin:$PATH" PREFIX="/data/data/com.termux/files/usr" \
+            /data/data/com.termux/files/usr/bin/pkg install -y ollama >/dev/null 2>&1 && {
+                cp -f "/data/data/com.termux/files/usr/bin/ollama" "$BIN_DIR/ollama.bin"
+                chmod 0755 "$BIN_DIR/ollama.bin"
+                mirror_to_root_if_su
+                echo "[pack] Termux Bionic ollama staged ($BIN_DIR/ollama.bin)"
+                return 0
+            } || true
+    fi
+    TMP_TGZ="$SENVIA_ROOT/ollama-arm64.tgz"
+    fetch_url_to "$OLLAMA_TGZ_URL" "$TMP_TGZ"
+    TMP_EXT="$SENVIA_ROOT/ollama_ext"
+    rm -rf "$TMP_EXT"; mkdir -p "$TMP_EXT"
+    tar -xzf "$TMP_TGZ" -C "$TMP_EXT"
+    FOUND_OL="$(find "$TMP_EXT" -type f -name "ollama" | head -n 1)"
+    [ -n "$FOUND_OL" ] && cp -f "$FOUND_OL" "$BIN_DIR/ollama.bin" && chmod 0755 "$BIN_DIR/ollama.bin"
+    rm -rf "$TMP_TGZ" "$TMP_EXT"
+    mirror_to_root_if_su
+    echo "[pack] Ollama ARM64 staged ($BIN_DIR/ollama.bin)"
+}
+
+install_audio_model() {
+    mid="${1:-}"
+    ensure_tls_bundle
+    mkdir -p "$AUDIO_MODELS_DIR"
+    case "$mid" in
+        ear-silero-vad) fetch_url_to "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx" "$AUDIO_MODELS_DIR/silero_vad.onnx" ;;
+        ear-yamnet-small) fetch_url_to "https://huggingface.co/litert-community/MediaPipe-AudioClassifier-YAMNet/resolve/main/yamnet.tflite" "$AUDIO_MODELS_DIR/yamnet.tflite" ;;
+        ear-ced-mini)
+            TMP_BZ="$AUDIO_MODELS_DIR/ced_mini.tar.bz2"
+            fetch_url_to "https://github.com/k2-fsa/sherpa-onnx/releases/download/audio-tagging-models/sherpa-onnx-ced-mini-audio-tagging-2024-09-14.tar.bz2" "$TMP_BZ"
+            tar -xjf "$TMP_BZ" -C "$AUDIO_MODELS_DIR" 2>/dev/null || true
+            printf 'READY\n' > "$AUDIO_MODELS_DIR/ced_mini.ready"
+            rm -f "$TMP_BZ"
+            ;;
+        ear-whisper-tiny-en) fetch_url_to "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin" "$AUDIO_MODELS_DIR/ggml-tiny.en.bin" ;;
+        ear-whisper-base-en) fetch_url_to "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin" "$AUDIO_MODELS_DIR/ggml-base.en.bin" ;;
+        ear-whisper-small-en) fetch_url_to "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin" "$AUDIO_MODELS_DIR/ggml-small.en.bin" ;;
+        *) echo "Unknown audio model id '$mid'" >&2; exit 1 ;;
+    esac
+    echo "[audio] Staged $mid in $AUDIO_MODELS_DIR"
+}
+
+remove_component() {
+    cid="${1:-}"
+    case "$cid" in
+        curl) rm -f "$BIN_DIR/curl.bin" "/data/local/senvia/bin/curl.bin" 2>/dev/null || true ;;
+        wget) rm -f "$BIN_DIR/wget.bin" "/data/local/senvia/bin/wget.bin" 2>/dev/null || true ;;
+        ollama) rm -f "$BIN_DIR/ollama.bin" "/data/local/senvia/bin/ollama.bin" 2>/dev/null || true ;;
+        ear-silero-vad) rm -f "$AUDIO_MODELS_DIR/silero_vad.onnx" ;;
+        ear-yamnet-small) rm -f "$AUDIO_MODELS_DIR/yamnet.tflite" ;;
+        ear-ced-mini) rm -rf "$AUDIO_MODELS_DIR"/sherpa-onnx-ced-mini* "$AUDIO_MODELS_DIR/ced_mini.ready" ;;
+        ear-whisper-tiny-en) rm -f "$AUDIO_MODELS_DIR/ggml-tiny.en.bin" ;;
+        ear-whisper-base-en) rm -f "$AUDIO_MODELS_DIR/ggml-base.en.bin" ;;
+        ear-whisper-small-en) rm -f "$AUDIO_MODELS_DIR/ggml-small.en.bin" ;;
+        *) echo "Unknown component '$cid'" >&2; exit 1 ;;
+    esac
+}
+
+check_bin() {
+    name="$1"
+    for p in "$BIN_DIR/${name}.bin" "/data/local/senvia/bin/${name}.bin" "/data/data/com.termux/files/usr/bin/$name"; do
+        if [ -x "$p" ]; then printf 'INSTALLED (%s)' "$p"; return 0; fi
+    done
+    if [ "$name" = "curl" ] || [ "$name" = "wget" ]; then
+        printf 'BUILT_IN_BORINGSSL_READY'
+    else
+        printf 'NOT_STAGED'
+    fi
+}
+
+action="${1:-status}"
+case "$action" in
+    status)
+        echo "senvia_root=$SENVIA_ROOT"
+        echo "curl=$(check_bin curl)"
+        echo "wget=$(check_bin wget)"
+        echo "ollama=$(check_bin ollama)"
+        echo "cacert=$( [ -s "$CFG_DIR/cacert.pem" ] && echo "PRESENT ($CFG_DIR/cacert.pem)" || echo "SYSTEM_TRUST_STORE" )"
+        echo "audio_models_dir=$AUDIO_MODELS_DIR"
+        ;;
+    install-curl) install_curl ;;
+    install-wget) install_wget ;;
+    install-ollama) install_ollama ;;
+    install-all) install_curl; install_wget; install_ollama ;;
+    install-audio-model) install_audio_model "${2:-}" ;;
+    remove) remove_component "${2:-}" ;;
+    *) echo "Usage: senvia-pack-installer {status|install-all|install-curl|install-wget|install-ollama|install-audio-model <id>|remove <id>}" >&2; exit 1 ;;
+esac

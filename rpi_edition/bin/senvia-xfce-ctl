@@ -1,0 +1,127 @@
+#!/bin/sh
+# ==============================================================================
+# SenviaOS v1.7.8 — Sovereign XFCE4 Desktop Overlay Controller
+# Works across:
+#   - Raspberry Pi ARM64 (XFCE 4.18+)
+#   - Lighthouse 64 Mariner 6.01 (XFCE 4.10)
+#   - Lighthouse Pup Mariner 5.03 (XFCE 4.6 / 4.8)
+# ==============================================================================
+set -eu
+
+open_web_app() {
+    url="$1"
+    for br in chromium chromium-browser google-chrome; do
+        if command -v "$br" >/dev/null 2>&1; then
+            exec "$br" --app="$url"
+        fi
+    done
+    for br in defaultbrowser firefox seamonkey midori; do
+        if command -v "$br" >/dev/null 2>&1; then
+            exec "$br" "$url"
+        fi
+    done
+    echo "Open in browser: $url"
+}
+
+open_terminal_cmd() {
+    cmd_str="$1"
+    if command -v xfce4-terminal >/dev/null 2>&1; then
+        exec xfce4-terminal --title="SenviaOS Canopy Console" -e "sh -c '$cmd_str; echo; read -r _'"
+    elif command -v rxvt >/dev/null 2>&1; then
+        exec rxvt -bg '#030D12' -fg '#E2F8FB' -e sh -c "$cmd_str; echo; read -r _"
+    elif command -v xterm >/dev/null 2>&1; then
+        exec xterm -bg '#030D12' -fg '#E2F8FB' -e sh -c "$cmd_str; echo; read -r _"
+    else
+        exec sh -c "$cmd_str"
+    fi
+}
+
+apply_xfce_theme() {
+    tid="${1:-}"
+    if [ -x /usr/local/bin/senvia-theme-ctl ]; then
+        if [ -n "$tid" ]; then
+            /usr/local/bin/senvia-theme-ctl apply "$tid"
+        else
+            cur="$(cat "${HOME:-/root}/.config/senvia/active_theme" /etc/senvia/active_theme 2>/dev/null | head -n 1 || echo canopy_cyan)"
+            /usr/local/bin/senvia-theme-ctl apply "${cur:-canopy_cyan}"
+        fi
+        return 0
+    fi
+    if command -v xfconf-query >/dev/null 2>&1; then
+        xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "SenviaOS-Canopy" 2>/dev/null || true
+        xfconf-query -c xfwm4 -p /general/theme -n -t string -s "SenviaOS-Canopy" 2>/dev/null || true
+        xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true 2>/dev/null || true
+        for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E "last-image$|image-path$" || true); do
+            xfconf-query -c xfce4-desktop -p "$prop" -s "/usr/share/backgrounds/senvia/senvia_desktop_wallpaper.png" 2>/dev/null || true
+        done
+        echo "[XFCE] Applied SenviaOS-Canopy theme & Canopy wallpaper live via xfconf-query."
+    else
+        echo "[XFCE] Pre-staged XML configs active in /etc/xdg/xfce4 & /root/.config/xfce4."
+    fi
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    boot-autostart)
+        [ -x /etc/init.d/senvia-os ] && /etc/init.d/senvia-os start >/dev/null 2>&1 || true
+        apply_xfce_theme >/dev/null 2>&1 || true
+        [ -x /usr/local/bin/senvia-display-ctl ] && /usr/local/bin/senvia-display-ctl auto >/dev/null 2>&1 || true
+        if [ -n "${DISPLAY:-}" ] && [ -f /usr/local/senvia-os/senvia_xfce_hud.py ]; then
+            nohup python3 /usr/local/senvia-os/senvia_xfce_hud.py >/dev/null 2>&1 &
+        fi
+        ;;
+    apply-theme)
+        apply_xfce_theme "${2:-}"
+        ;;
+    start-session)
+        echo "startxfce4" > /etc/windowmanager 2>/dev/null || true
+        [ -x /etc/init.d/senvia-os ] && /etc/init.d/senvia-os start >/dev/null 2>&1 || true
+        if command -v startxfce4 >/dev/null 2>&1; then
+            exec startxfce4
+        else
+            echo "startxfce4 not installed in current shell; ensure Mariner XFCE4 SFS or xfce4 package is mounted." >&2
+            exit 1
+        fi
+        ;;
+    launch)
+        app="${2:-hub}"
+        case "$app" in
+            hud)      exec python3 /usr/local/senvia-os/senvia_xfce_hud.py ;;
+            lock)     exec python3 /usr/local/senvia-os/senvia_xfce_hud.py --lock ;;
+            hub)      open_web_app "http://127.0.0.1:8096/" ;;
+            pid)      open_web_app "http://127.0.0.1:8095/" ;;
+            grove)    open_web_app "http://127.0.0.1:8097/" ;;
+            vdj)      open_web_app "http://127.0.0.1:8098/" ;;
+            sentia)   open_web_app "http://127.0.0.1:8099/" ;;
+            sims)     open_web_app "http://127.0.0.1:8100/" ;;
+            obd)      open_web_app "http://127.0.0.1:8101/" ;;
+            guard)    open_web_app "http://127.0.0.1:8102/" ;;
+            files)    open_web_app "http://127.0.0.1:8103/" ;;
+            media|themes) open_web_app "http://127.0.0.1:8104/" ;;
+            sfs)      open_terminal_cmd "senvia-sfs-ctl list; echo; senvia-sfs-ctl pupsave-status" ;;
+            display)  open_terminal_cmd "senvia-display-ctl list; echo; senvia-display-ctl status" ;;
+            terminal)
+                if command -v xfce4-terminal >/dev/null 2>&1; then
+                    exec xfce4-terminal --title="SenviaOS Canopy Terminal"
+                else
+                    exec sh
+                fi
+                ;;
+            *)
+                echo "Unknown app: $app (use: hud|lock|hub|pid|grove|vdj|media|themes|sentia|sims|obd|guard|files|sfs|display|terminal)" >&2
+                exit 1
+                ;;
+        esac
+        ;;
+    status)
+        echo "=== SenviaOS XFCE4 Desktop Overlay Status ==="
+        echo "Window Manager : $(cat /etc/windowmanager 2>/dev/null || echo 'startxfce4 (staged)')"
+        echo "Themes (7)     : SenviaOS-Canopy, HotPink, DarkRed, NaturalGreens, AfterDusk, RetroAmber, RetroGreen"
+        echo "Resolutions    : 480p-touch, 720p, 1080p, 1440p, 4k (HiDPI)"
+        echo "All 11 Modules : :8095 PID | :8096 Hub | :8097 Grove | :8098 VDJ | :8099 Sentia | :8100 Sims | :8101 OBD | :8102 Guard | :8103 Files/CAD | :8104 Media+Themes"
+        ;;
+    *)
+        echo "Usage: senvia-xfce-ctl {boot-autostart|apply-theme [theme_id]|start-session|launch <hub|media|themes|sentia|pid|grove|vdj|sfs|terminal>|status}" >&2
+        exit 1
+        ;;
+esac

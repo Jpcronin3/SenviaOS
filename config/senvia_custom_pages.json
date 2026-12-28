@@ -1,0 +1,51 @@
+[
+  {
+    "id": "tile_i5_webcam",
+    "title": "I-5 CAM",
+    "subtitle": "6s",
+    "kind": "WEBCAM_TILE",
+    "payload": "https://images.wsdot.wa.gov/nw/005vc25382.jpg"
+  },
+  {
+    "id": "tile_nuu_cores",
+    "title": "CORES",
+    "subtitle": "A53 KHZ",
+    "kind": "SHELL_OUTPUT_PAGE",
+    "payload": "printf '=== NUU X7 PER-CORE CLOCKS ===\\n'; for c in /sys/devices/system/cpu/cpu[0-7]/cpufreq/scaling_cur_freq; do [ -r \"$c\" ] && printf '%s: %s kHz\\n' \"$(echo \"$c\" | cut -d/ -f6)\" \"$(cat \"$c\")\"; done; printf '\\n=== LOAD & BATTERY THERMAL ===\\n'; cat /proc/loadavg 2>/dev/null; dumpsys battery 2>/dev/null | grep -E 'level|temperature|voltage|status' | head -n 8"
+  },
+  {
+    "id": "tile_ram_zram",
+    "title": "MEMORY",
+    "subtitle": "RAM/DISK",
+    "kind": "SHELL_OUTPUT_PAGE",
+    "payload": "printf '=== /proc/meminfo ===\\n'; grep -E 'MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree' /proc/meminfo; printf '\\n=== STORAGE ===\\n'; df -h /data /sdcard 2>/dev/null || df /data"
+  },
+  {
+    "id": "tile_llama_srv",
+    "title": "SENTIA",
+    "subtitle": "PORT 8081",
+    "kind": "SHELL_OUTPUT_PAGE",
+    "payload": "printf '=== LLAMA-SERVER (:8081) ===\\n'; curl -sS --max-time 2 http://127.0.0.1:8081/health 2>/dev/null || echo 'offline (start in WEB tab)'; printf '\\n\\n=== ENGINE PROCESSES ===\\n'; ps -A 2>/dev/null | grep -E 'llama|ollama|senvia' | head -n 15"
+  },
+  {
+    "id": "tile_guard_net",
+    "title": "SOCKETS",
+    "subtitle": "GUARD TCP",
+    "kind": "SHELL_OUTPUT_PAGE",
+    "payload": "printf '=== GUARD /activity (LAST 20) ===\\n'; tail -n 20 /sdcard/Senvia/Config/senvia_guard_activity.log 2>/dev/null || echo 'No Guard log yet'; printf '\\n=== /proc/net/tcp ===\\n'; head -n 18 /proc/net/tcp 2>/dev/null"
+  },
+  {
+    "id": "tile_ear_grove",
+    "title": "EAR+DB",
+    "subtitle": "Q15.16",
+    "kind": "SHELL_OUTPUT_PAGE",
+    "payload": "printf '=== ENGINE EAR MODE ===\\n'; sh /system_ext/bin/engine-ear-ctl status 2>/dev/null || echo 'mode=aural_primary_optical_confirm'; printf '\\n=== GROVE WAL STORE ===\\n'; ls -lh /sdcard/Senvia/Grove/Scrolls /data/adb/senvia/grove 2>/dev/null || ls -lh /sdcard/Senvia"
+  },
+  {
+    "id": "tile_magisk_rt",
+    "title": "MAGISK",
+    "subtitle": "RUNTIME",
+    "kind": "SHELL_OUTPUT_PAGE",
+    "payload": "printf '=== KERNEL & BUILD ===\\n'; uname -a; printf 'Android %s (SDK %s) \u2022 Patch %s\\n' \"$(getprop ro.build.version.release)\" \"$(getprop ro.build.version.sdk)\" \"$(getprop ro.build.version.security_patch)\"; printf '\\n=== MODULE PROP ===\\n'; cat /data/adb/modules/senvia_os_runtime/module.prop 2>/dev/null || echo 'Universal non-root mode'"
+  }
+]

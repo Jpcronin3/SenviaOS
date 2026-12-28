@@ -1,0 +1,593 @@
+#!/system/bin/sh
+# Universal SenviaOS v1.1.4 CLI (`senvia-ctl`) — self-staging llama.cpp across Root, Shell & App UIDs!
+set -eu
+
+if [ -n "${SENVIA_ROOT_OVERRIDE:-}" ]; then
+    SENVIA_ROOT="$SENVIA_ROOT_OVERRIDE"
+elif [ -d "/data/local/senvia/bin" ] && [ -w "/data/local/senvia/bin" ]; then
+    SENVIA_ROOT="/data/local/senvia"
+elif [ -n "${SENVIA_APP_RUNTIME:-}" ] && mkdir -p "$SENVIA_APP_RUNTIME/bin" 2>/dev/null && [ -w "$SENVIA_APP_RUNTIME/bin" ]; then
+    SENVIA_ROOT="$SENVIA_APP_RUNTIME"
+elif mkdir -p "/data/local/senvia/bin" 2>/dev/null && [ -w "/data/local/senvia/bin" ]; then
+    SENVIA_ROOT="/data/local/senvia"
+else
+    SENVIA_ROOT="${HOME:-/data/local/tmp}/.senvia_runtime"
+fi
+
+SHARED_SENVIA="${SENVIA_SHARED_ROOT:-/storage/emulated/0/Senvia}"
+MODELS_DIR="$SHARED_SENVIA/Models/Language"
+GROVE_DIR="$SHARED_SENVIA/Grove"
+CONFIG_DIR="$SHARED_SENVIA/Config"
+LLAMA_CONF="$SENVIA_ROOT/config/llama.conf"
+FALLBACK_MODELS="$SENVIA_ROOT/models"
+HOME_DIR="$SENVIA_ROOT/home"
+LINUX_HOME="$SENVIA_ROOT/rootfs/home/senvia"
+LOG_FILE="$SENVIA_ROOT/log/ollama.log"
+LLAMA_LOG="$SENVIA_ROOT/log/llama-server.log"
+PID_FILE="$SENVIA_ROOT/ollama.pid"
+LLAMA_PID_FILE="$SENVIA_ROOT/llama-server.pid"
+
+export LD_LIBRARY_PATH="$SENVIA_ROOT/lib:/data/local/senvia/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+find_first_gguf() {
+    for search_d in /storage/*-*/Senvia/Models/Language "$MODELS_DIR" "$SHARED_SENVIA/Models" "/data/media/0/Senvia/Models/Language" "/data/media/0/Senvia/Models" "/data/media/0/Download" "/storage/emulated/0/Download" "$FALLBACK_MODELS" /data/local/senvia/models /data/data/com.termux/files/home/models /data/data/com.termux/files/home/llama.cpp/models; do
+        [ -d "$search_d" ] || continue
+        for g in "$search_d"/*.gguf; do
+            if [ -f "$g" ]; then
+                printf '%s' "$g"
+                return 0
+            fi
+        done
+    done
+    return 1
+}
+
+write_default_llama_conf() {
+    mkdir -p "$SENVIA_ROOT/config"
+    if [ ! -f "$LLAMA_CONF" ]; then
+        cat > "$LLAMA_CONF" <<'EOF'
+# SenviaOS Auto-Configured llama.cpp Profile (v1.1.4 Universal Android)
+LLAMA_THREADS=4
+LLAMA_CTX=2048
+LLAMA_BATCH=256
+LLAMA_TEMP=0.2
+LLAMA_HOST=127.0.0.1
+LLAMA_PORT=8081
+DEFAULT_GGUF=""
+EOF
+    fi
+    if grep -q '^DEFAULT_GGUF=""' "$LLAMA_CONF" 2>/dev/null; then
+        first_gguf="$(find_first_gguf || true)"
+        if [ -n "$first_gguf" ]; then
+            sed "s|^DEFAULT_GGUF=\"\"|DEFAULT_GGUF=\"$first_gguf\"|" "$LLAMA_CONF" > "${LLAMA_CONF}.tmp" \
+                && mv "${LLAMA_CONF}.tmp" "$LLAMA_CONF"
+        fi
+    fi
+}
+
+init_workspace_tree() {
+    for d in \
+        Config Config/fonts Home Documents Downloads Projects \
+        Models/Language Models/Vision Models/Image Models/Audio Models/Video Models/Embeddings \
+        Media/Images Media/Audio Media/Audio/Recordings Media/Audio/Playlists Media/Video \
+        Grove/Library Grove/Archive Grove/Archive/Proposals Grove/Scrolls Grove/Glyphs Grove/Curriculum Grove/Artifacts Grove/Exports \
+        Alpheu-Vision \
+        Exchange/Android-to-Linux Exchange/Linux-to-Android \
+        Logs Logs/OBD \
+        Trash; do
+        mkdir -p "$SHARED_SENVIA/$d" 2>/dev/null || true
+    done
+
+    mkdir -p "$SENVIA_ROOT/bin" "$SENVIA_ROOT/lib" "$SENVIA_ROOT/config" "$FALLBACK_MODELS" "$HOME_DIR" "$SENVIA_ROOT/log" "$SENVIA_ROOT/webui" "$SENVIA_ROOT/grove"
+    write_default_llama_conf
+
+    for src_base in "/product/etc/senvia/grove/seed/artifacts/Scrolls" "/data/local/senvia/grove/seed/artifacts/Scrolls" "$SENVIA_ROOT/grove/seed/artifacts/Scrolls"; do
+        if [ -d "$src_base" ]; then
+            for md in "$src_base"/*.md; do
+                [ -f "$md" ] || continue
+                base_name="$(basename "$md")"
+                if [ ! -f "$GROVE_DIR/Scrolls/$base_name" ]; then
+                    cp "$md" "$GROVE_DIR/Scrolls/$base_name" 2>/dev/null || true
+                fi
+            done
+        fi
+    done
+
+    mkdir -p "$LINUX_HOME/.config" "$LINUX_HOME/.cache" "$LINUX_HOME/.local/share"
+    for pair in \
+        "Documents:/mnt/senvia/documents" \
+        "Downloads:/mnt/senvia/downloads" \
+        "Projects:/mnt/senvia/projects" \
+        "Models:/mnt/senvia/models" \
+        "Media:/mnt/senvia/media" \
+        "Grove:/mnt/senvia/grove"; do
+        name="${pair%%:*}"
+        target="${pair#*:}"
+        rm -f "$LINUX_HOME/$name"
+        ln -s "$target" "$LINUX_HOME/$name" 2>/dev/null || true
+    done
+}
+
+resolve_models_dir() {
+    for sd_cand in /storage/*-*/Senvia/Models/Language; do
+        if [ -d "$sd_cand" ] && [ -w "$sd_cand" ]; then
+            printf '%s' "$sd_cand"
+            return 0
+        fi
+    done
+    if mkdir -p "$MODELS_DIR" 2>/dev/null && [ -w "$MODELS_DIR" ]; then
+        printf '%s' "$MODELS_DIR"
+    else
+        mkdir -p "$FALLBACK_MODELS"
+        printf '%s' "$FALLBACK_MODELS"
+    fi
+}
+
+find_llama_cli() {
+    if [ -n "${SENVIA_NATIVE_LIB_DIR:-}" ] && [ -x "${SENVIA_NATIVE_LIB_DIR}/libllama_cli.so" ]; then
+        printf '%s' "${SENVIA_NATIVE_LIB_DIR}/libllama_cli.so"
+        return 0
+    fi
+    for apk_c in /data/app/*/com.senvia.workspace-*/lib/arm64/libllama_cli.so /data/app/com.senvia.workspace-*/lib/arm64/libllama_cli.so; do
+        if [ -x "$apk_c" ]; then printf '%s' "$apk_c"; return 0; fi
+    done
+    for candidate in \
+        "$SENVIA_ROOT/bin/llama-cli.bin" \
+        "/data/local/senvia/bin/llama-cli.bin" \
+        "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/llama-cli.bin" \
+        "/data/data/com.termux/files/usr/bin/llama-cli" \
+        "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-cli"; do
+        if [ -x "$candidate" ]; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+find_llama_server() {
+    if [ -n "${SENVIA_NATIVE_LIB_DIR:-}" ] && [ -x "${SENVIA_NATIVE_LIB_DIR}/libllama_server.so" ]; then
+        printf '%s' "${SENVIA_NATIVE_LIB_DIR}/libllama_server.so"
+        return 0
+    fi
+    for apk_s in /data/app/*/com.senvia.workspace-*/lib/arm64/libllama_server.so /data/app/com.senvia.workspace-*/lib/arm64/libllama_server.so; do
+        if [ -x "$apk_s" ]; then printf '%s' "$apk_s"; return 0; fi
+    done
+    for candidate in \
+        "$SENVIA_ROOT/bin/llama-server.bin" \
+        "/data/local/senvia/bin/llama-server.bin" \
+        "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/llama-server.bin" \
+        "/data/data/com.termux/files/usr/bin/llama-server" \
+        "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server"; do
+        if [ -x "$candidate" ]; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+find_ollama() {
+    for candidate in \
+        "/system_ext/bin/ollama" \
+        "$SENVIA_ROOT/bin/ollama" \
+        "/data/local/senvia/bin/ollama" \
+        "/data/data/com.termux/files/usr/bin/ollama"; do
+        if [ -x "$candidate" ]; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+setup_llama_auto() {
+    init_workspace_tree
+    if find_llama_cli >/dev/null 2>&1; then
+        write_default_llama_conf
+        echo "llama-cli is ready ($(find_llama_cli)) with config $LLAMA_CONF."
+        return 0
+    fi
+
+    if [ -x "/data/data/com.termux/files/usr/bin/pkg" ]; then
+        echo "[setup-llama] Installing prebuilt llama-cpp via Termux pkg..."
+        PATH="/data/data/com.termux/files/usr/bin:$PATH" \
+            PREFIX="/data/data/com.termux/files/usr" \
+            /data/data/com.termux/files/usr/bin/pkg install -y llama-cpp && {
+                write_default_llama_conf
+                echo "[setup-llama] Termux llama-cli & llama-server installed."
+                return 0
+            }
+    fi
+
+    DL_TOOL=""
+    if command -v curl >/dev/null 2>&1; then DL_TOOL="curl -fsSL -A SenviaOS/0.9.7"
+    elif command -v wget >/dev/null 2>&1; then DL_TOOL="wget -qO-"
+    elif [ -x "/data/data/com.termux/files/usr/bin/curl" ]; then DL_TOOL="/data/data/com.termux/files/usr/bin/curl -fsSL -A SenviaOS/0.9.7"
+    fi
+
+    if [ -z "$DL_TOOL" ]; then
+        echo "ERROR: No curl/wget on shell PATH; open Senvia Config or WebUI and tap 'Stage llama-cli' to download via JVM HTTPS!" >&2
+        exit 1
+    fi
+
+    echo "[setup-llama] Resolving latest ggml-org/llama.cpp Android ARM64 release..."
+    LATEST_TAG=""
+    if command -v curl >/dev/null 2>&1; then
+        LATEST_TAG="$(curl -sI -A SenviaOS/1.1.0 https://github.com/ggml-org/llama.cpp/releases/latest 2>/dev/null | awk -F '/tag/' '/^[Ll]ocation:/ {print $2}' | tr -d '\r\n ')"
+    fi
+    [ -n "$LATEST_TAG" ] || LATEST_TAG="b12844"
+    URL="https://github.com/ggml-org/llama.cpp/releases/download/${LATEST_TAG}/llama-${LATEST_TAG}-bin-android-arm64.tar.gz"
+
+    TMP_PKG="$SENVIA_ROOT/llama-android.pkg"
+    TMP_EXT="$SENVIA_ROOT/llama_extract"
+    rm -rf "$TMP_PKG" "$TMP_EXT"
+    mkdir -p "$TMP_EXT" "$SENVIA_ROOT/bin" "$SENVIA_ROOT/lib"
+    echo "[setup-llama] Downloading $URL ..."
+    $DL_TOOL "$URL" > "$TMP_PKG"
+    case "$URL" in
+        *.zip) unzip -q -o "$TMP_PKG" -d "$TMP_EXT" ;;
+        *)     tar -xzf "$TMP_PKG" -C "$TMP_EXT" ;;
+    esac
+
+    find "$TMP_EXT" -type f -name "*.so*" -exec cp -f {} "$SENVIA_ROOT/lib/" \;
+    for slib in "$SENVIA_ROOT"/lib/*.so; do [ -f "$slib" ] && ln -sf "$(basename "$slib")" "${slib}.0" 2>/dev/null || cp -f "$slib" "${slib}.0" 2>/dev/null || true; done
+    for b in llama-cli llama-server llama-bench; do
+        fbin="$(find "$TMP_EXT" -type f -name "$b" | head -n 1)"
+        if [ -n "$fbin" ]; then
+            cp -f "$fbin" "$SENVIA_ROOT/bin/${b}.bin"
+            chmod 0755 "$SENVIA_ROOT/bin/${b}.bin"
+        fi
+    done
+    rm -rf "$TMP_PKG" "$TMP_EXT"
+
+    if command -v su >/dev/null 2>&1 && [ "$SENVIA_ROOT" != "/data/local/senvia" ]; then
+        su -c "mkdir -p /data/local/senvia/bin /data/local/senvia/lib && cp -Rf '$SENVIA_ROOT/bin/.' /data/local/senvia/bin/ && cp -Rf '$SENVIA_ROOT/lib/.' /data/local/senvia/lib/ && chmod -R 0755 /data/local/senvia/bin /data/local/senvia/lib" 2>/dev/null || true
+    fi
+
+    write_default_llama_conf
+    echo "[setup-llama] Installed $(find_llama_cli) + configured $LLAMA_CONF."
+}
+
+export HOME="$HOME_DIR"
+export OLLAMA_HOST="127.0.0.1:11434"
+export OLLAMA_ORIGINS="*"
+
+cmd="${1:-status}"
+case "$cmd" in
+    init-workspace)
+        init_workspace_tree
+        echo "Initialized Senvia v1.1.4 Workspace ($SENVIA_ROOT) & llama.conf."
+        ;;
+    webui-init)
+        init_workspace_tree
+        . "$LLAMA_CONF"
+        if [ -f "$LLAMA_PID_FILE" ] && kill -0 "$(cat "$LLAMA_PID_FILE")" 2>/dev/null; then
+            echo "READY:llama-server@$(cat "$LLAMA_PID_FILE")"
+            exit 0
+        fi
+        if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+            echo "READY:ollama@$(cat "$PID_FILE")"
+            exit 0
+        fi
+        GGUF_CAND="${DEFAULT_GGUF:-}"
+        [ -n "$GGUF_CAND" ] && [ -f "$GGUF_CAND" ] || GGUF_CAND="$(find_first_gguf || true)"
+        if [ -n "$GGUF_CAND" ] && [ -f "$GGUF_CAND" ] && LSRV="$(find_llama_server 2>/dev/null)"; then
+            nohup "$LSRV" -m "$GGUF_CAND" --host "${LLAMA_HOST:-127.0.0.1}" --port "${LLAMA_PORT:-8081}" -c "${LLAMA_CTX:-2048}" -t "${LLAMA_THREADS:-4}" >>"$LLAMA_LOG" 2>&1 &
+            echo "$!" > "$LLAMA_PID_FILE"
+            echo "STARTED:llama-server@$! ($GGUF_CAND)"
+            exit 0
+        fi
+        if OBIN="$(find_ollama 2>/dev/null)"; then
+            export OLLAMA_MODELS="$(resolve_models_dir)"
+            nohup "$OBIN" serve >>"$LOG_FILE" 2>&1 &
+            echo "$!" > "$PID_FILE"
+            echo "STARTED:ollama@$!"
+            exit 0
+        fi
+        echo "CLI_INITIALIZED_AWAITING_GGUF ($(resolve_models_dir))"
+        ;;
+    setup-llama)
+        setup_llama_auto
+        ;;
+    setup-pack|install-pack)
+        shift || true
+        for p in "$SENVIA_ROOT/bin/senvia-pack-installer" "/data/local/senvia/bin/senvia-pack-installer" "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/senvia-pack-installer" "/system_ext/bin/senvia-pack-installer"; do
+            if [ -f "$p" ]; then exec /system/bin/sh "$p" "${1:-install-all}" "${2:-}"; fi
+        done
+        echo "ERROR: senvia-pack-installer not found" >&2; exit 1
+        ;;
+    install-curl|install-wget|install-ollama)
+        for p in "$SENVIA_ROOT/bin/senvia-pack-installer" "/data/local/senvia/bin/senvia-pack-installer" "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/senvia-pack-installer" "/system_ext/bin/senvia-pack-installer"; do
+            if [ -f "$p" ]; then exec /system/bin/sh "$p" "$cmd"; fi
+        done
+        echo "ERROR: senvia-pack-installer not found" >&2; exit 1
+        ;;
+    install-audio)
+        for p in "$SENVIA_ROOT/bin/senvia-pack-installer" "/data/local/senvia/bin/senvia-pack-installer" "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/senvia-pack-installer" "/system_ext/bin/senvia-pack-installer"; do
+            if [ -f "$p" ]; then exec /system/bin/sh "$p" install-audio-model "${2:-ear-yamnet-small}"; fi
+        done
+        echo "ERROR: senvia-pack-installer not found" >&2; exit 1
+        ;;
+    chat)
+        shift || true
+        write_default_llama_conf
+        . "$LLAMA_CONF"
+        LCLI="$(find_llama_cli)" || { setup_llama_auto; LCLI="$(find_llama_cli)"; }
+        MODEL_USE="${DEFAULT_GGUF:-}"
+        [ -n "$MODEL_USE" ] && [ -f "$MODEL_USE" ] || MODEL_USE="$(find_first_gguf || true)"
+        [ -n "$MODEL_USE" ] && [ -f "$MODEL_USE" ] || {
+            echo "No .gguf model found yet. Drop a .gguf into $(resolve_models_dir)" >&2
+            exit 1
+        }
+        exec "$LCLI" -m "$MODEL_USE" -t "${LLAMA_THREADS:-4}" -c "${LLAMA_CTX:-2048}" -b "${LLAMA_BATCH:-256}" --temp "${LLAMA_TEMP:-0.2}" "$@"
+        ;;
+    start-llama)
+        init_workspace_tree
+        . "$LLAMA_CONF"
+        GGUF_PATH="${2:-${DEFAULT_GGUF:-}}"
+        [ -n "$GGUF_PATH" ] && [ -f "$GGUF_PATH" ] || GGUF_PATH="$(find_first_gguf || true)"
+        CTX_SIZE="${3:-${LLAMA_CTX:-2048}}"
+        [ -n "$GGUF_PATH" ] && [ -f "$GGUF_PATH" ] || { echo "Usage: senvia-ctl start-llama /path/to/model.gguf [ctx=2048]" >&2; exit 1; }
+        LBIN="$(find_llama_server)" || { setup_llama_auto; LBIN="$(find_llama_server)"; }
+        if [ -f "$LLAMA_PID_FILE" ] && kill -0 "$(cat "$LLAMA_PID_FILE")" 2>/dev/null; then
+            echo "llama-server is already running (pid=$(cat "$LLAMA_PID_FILE"))."
+            exit 0
+        fi
+        nohup "$LBIN" -m "$GGUF_PATH" --host "${LLAMA_HOST:-127.0.0.1}" --port "${LLAMA_PORT:-8081}" -c "$CTX_SIZE" -t "${LLAMA_THREADS:-4}" >>"$LLAMA_LOG" 2>&1 &
+        echo "$!" > "$LLAMA_PID_FILE"
+        echo "Started low-RAM llama-server on ${LLAMA_HOST:-127.0.0.1}:${LLAMA_PORT:-8081} (pid=$!, ctx=$CTX_SIZE, model=$GGUF_PATH)."
+        ;;
+    stop-llama)
+        [ -f "$LLAMA_PID_FILE" ] && { kill "$(cat "$LLAMA_PID_FILE")" 2>/dev/null || true; rm -f "$LLAMA_PID_FILE"; }
+        echo "Stopped llama-server."
+        ;;
+    start)
+        init_workspace_tree
+        export OLLAMA_MODELS="$(resolve_models_dir)"
+        BIN="$(find_ollama)" || { echo "ERROR: ollama binary not found" >&2; exit 1; }
+        if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+            echo "ollama is already running (pid=$(cat "$PID_FILE"))."
+            exit 0
+        fi
+        nohup "$BIN" serve >>"$LOG_FILE" 2>&1 &
+        echo "$!" > "$PID_FILE"
+        echo "Started ollama serve on $OLLAMA_HOST (pid=$!, models=$OLLAMA_MODELS)."
+        ;;
+    stop)
+        [ -f "$PID_FILE" ] && { kill "$(cat "$PID_FILE")" 2>/dev/null || true; rm -f "$PID_FILE"; }
+        [ -f "$LLAMA_PID_FILE" ] && { kill "$(cat "$LLAMA_PID_FILE")" 2>/dev/null || true; rm -f "$LLAMA_PID_FILE"; }
+        echo "Stopped local inference daemons."
+        ;;
+    status)
+        write_default_llama_conf
+        LCLI="$(find_llama_cli 2>/dev/null || echo 'not-installed (tap Stage llama-cli in Cfg/WebUI)')"
+        LSRV="$(find_llama_server 2>/dev/null || echo 'not-installed')"
+        OBIN="$(find_ollama 2>/dev/null || echo 'not-installed')"
+        MDIR="$(resolve_models_dir)"
+        DEF_G="$(find_first_gguf 2>/dev/null || echo 'none')"
+        echo "senvia_root=$SENVIA_ROOT"
+        echo "llama_cli_bin=$LCLI"
+        echo "llama_server_bin=$LSRV"
+        echo "llama_config=$LLAMA_CONF"
+        echo "default_gguf=$DEF_G"
+        echo "ollama_bin=$OBIN"
+        echo "models_dir=$MDIR"
+        if [ -f "$LLAMA_PID_FILE" ] && kill -0 "$(cat "$LLAMA_PID_FILE")" 2>/dev/null; then
+            echo "llama_daemon=running (pid=$(cat "$LLAMA_PID_FILE"), port=8081)"
+        else
+            echo "llama_daemon=stopped"
+        fi
+        ;;
+    import-gguf)
+        GGUF_PATH="${2:-}"
+        MODEL_NAME="${3:-senvia-local}"
+        [ -f "$GGUF_PATH" ] || { echo "Usage: senvia-ctl import-gguf /path/to/model.gguf [model-name]" >&2; exit 1; }
+        BIN="$(find_ollama)" || { echo "ERROR: ollama binary not found" >&2; exit 1; }
+        export OLLAMA_MODELS="$(resolve_models_dir)"
+        MF="$SENVIA_ROOT/Modelfile.$MODEL_NAME"
+        printf 'FROM %s\nPARAMETER temperature 0.2\nPARAMETER num_ctx 2048\n' "$GGUF_PATH" > "$MF"
+        "$BIN" create "$MODEL_NAME" -f "$MF"
+        echo "Registered offline GGUF model '$MODEL_NAME' in $OLLAMA_MODELS."
+        ;;
+    setup-oss)
+        mkdir -p "$SENVIA_ROOT/bin"
+        if command -v curl >/dev/null 2>&1; then
+            curl -fsSL "https://github.com/robxu9/bash-static/releases/download/5.2.015-1.2.9-2/bash-linux-aarch64" -o "$SENVIA_ROOT/bin/bash" && chmod 0755 "$SENVIA_ROOT/bin/bash" || true
+            curl -fsSL "https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-arm64" -o "$SENVIA_ROOT/bin/jq" && chmod 0755 "$SENVIA_ROOT/bin/jq" || true
+        fi
+        ;;
+    langs-status)
+        RT_BIN="${SENVIA_APP_RUNTIME:-$SENVIA_ROOT}/bin"
+        PATH="$RT_BIN:/data/local/senvia/bin:/data/data/com.termux/files/usr/bin:/system_ext/bin:/system/bin:${PATH:-}"
+        echo "python3=$(command -v python3 2>/dev/null || echo 'not-staged')"
+        echo "javascript=$(command -v qjs 2>/dev/null || command -v node 2>/dev/null || echo 'not-staged (senvia-js wrapper ready)')"
+        echo "lua=$(command -v lua5.4 2>/dev/null || command -v lua 2>/dev/null || echo 'not-staged (senvia-lua wrapper ready)')"
+        echo "c_compiler=$(command -v tcc 2>/dev/null || command -v clang 2>/dev/null || command -v gcc 2>/dev/null || echo 'not-staged (senvia-cc wrapper ready)')"
+        echo "shell=$(command -v bash 2>/dev/null || echo '/system/bin/sh')"
+        ;;
+    install-langs)
+        mkdir -p "$SENVIA_ROOT/bin"
+        if [ -x "/data/data/com.termux/files/usr/bin/pkg" ]; then
+            echo "[install-langs] Provisioning python, quickjs, nodejs-lts, lua54, tinycc & clang via Termux pkg..."
+            PATH="/data/data/com.termux/files/usr/bin:$PATH" \
+                PREFIX="/data/data/com.termux/files/usr" \
+                /data/data/com.termux/files/usr/bin/pkg install -y python quickjs nodejs-lts lua54 tinycc clang || true
+        fi
+        if command -v curl >/dev/null 2>&1; then
+            if ! command -v bash >/dev/null 2>&1; then
+                curl -fsSL "https://github.com/robxu9/bash-static/releases/download/5.2.015-1.2.9-2/bash-linux-aarch64" -o "$SENVIA_ROOT/bin/bash" && chmod 0755 "$SENVIA_ROOT/bin/bash" || true
+            fi
+            if ! command -v lua >/dev/null 2>&1 && ! command -v lua5.4 >/dev/null 2>&1; then
+                curl -fsSL "https://github.com/Static-Binaries/Lua-Static/releases/download/v5.4.6/lua-aarch64" -o "$SENVIA_ROOT/bin/lua.bin" && chmod 0755 "$SENVIA_ROOT/bin/lua.bin" && ln -sf lua.bin "$SENVIA_ROOT/bin/lua" || true
+            fi
+            if ! command -v qjs >/dev/null 2>&1; then
+                curl -fsSL "https://github.com/quickjs-ng/quickjs/releases/download/v0.8.0/qjs-linux-aarch64" -o "$SENVIA_ROOT/bin/qjs.bin" && chmod 0755 "$SENVIA_ROOT/bin/qjs.bin" && ln -sf qjs.bin "$SENVIA_ROOT/bin/qjs" || true
+            fi
+        fi
+        exec /system/bin/sh "$0" langs-status
+        ;;
+    uninstall)
+        UNINST_SH="$(command -v senvia-uninstall 2>/dev/null || echo "$SENVIA_ROOT/bin/senvia-uninstall")"
+        exec /system/bin/sh "$UNINST_SH"
+        ;;
+    heritage-sources)
+        FOUND_HS=0
+        for hdir in \
+            "${SENVIA_HERITAGE_SOURCES_OVERRIDE:-}" \
+            "/storage/emulated/0/Senvia/Grove/Heritage/Sources" \
+            "/data/data/com.senvia.workspace/files/heritage/sources" \
+            "/system/product/etc/senvia/heritage/sources"; do
+            if [ -n "$hdir" ] && [ -d "$hdir" ]; then
+                echo "=== POTOS Heritage Library Bundled Textual Sources ($hdir) ==="
+                ls -1 "$hdir"/*.txt 2>/dev/null || true
+                FOUND_HS=1
+                break
+            fi
+        done
+        if [ "$FOUND_HS" -eq 0 ]; then
+            echo "Heritage sources staged inside APK assets/heritage/sources/ (open Grove -> Heritage Library to stage to Files)."
+        fi
+        ;;
+    crash-log)
+        FOUND_CRASH=0
+        for cpath in \
+            "${SENVIA_CRASH_LOG_OVERRIDE:-}" \
+            "/data/data/com.senvia.workspace/files/logs/crash_history.log" \
+            "/data/data/com.senvia.workspace/files/logs/crash_last.txt" \
+            "${SENVIA_APP_RUNTIME:-/nonexistent}/../logs/crash_history.log" \
+            "/storage/emulated/0/Senvia/Logs/crash_history.log" \
+            "/storage/emulated/0/Senvia/Logs/crash_last.txt"; do
+            if [ -n "$cpath" ] && [ -f "$cpath" ] && [ -s "$cpath" ]; then
+                echo "=== SenviaOS Crash & UI Fault Diagnostics ($cpath) ==="
+                cat "$cpath"
+                FOUND_CRASH=1
+                break
+            fi
+        done
+        if [ "$FOUND_CRASH" -eq 0 ]; then
+            echo "No crashes or guarded UI faults recorded."
+        fi
+        ;;
+    clear-crash-log)
+        for cpath in \
+            "${SENVIA_CRASH_LOG_OVERRIDE:-}" \
+            "/data/data/com.senvia.workspace/files/logs/crash_history.log" \
+            "/data/data/com.senvia.workspace/files/logs/crash_last.txt" \
+            "${SENVIA_APP_RUNTIME:-/nonexistent}/../logs/crash_history.log" \
+            "${SENVIA_APP_RUNTIME:-/nonexistent}/../logs/crash_last.txt" \
+            "/storage/emulated/0/Senvia/Logs/crash_history.log" \
+            "/storage/emulated/0/Senvia/Logs/crash_last.txt"; do
+            [ -n "$cpath" ] && rm -f "$cpath" 2>/dev/null || true
+        done
+        echo "Cleared recorded SenviaOS crash logs."
+        ;;
+    obd-status)
+        OBD_FOUND=0
+        for odir in             "${SENVIA_OBD_LOG_OVERRIDE:-}"             "$SHARED_SENVIA/Logs/OBD"             "/storage/emulated/0/Senvia/Logs/OBD"             "/data/data/com.senvia.workspace/files/logs/obd"; do
+            if [ -n "$odir" ] && [ -d "$odir" ]; then
+                CSV_CNT="$(ls -1 "$odir"/obd_trip_*.csv 2>/dev/null | wc -l | tr -d ' ')"
+                DTC_CNT="$(ls -1 "$odir"/obd_dtc_report_*.json 2>/dev/null | wc -l | tr -d ' ')"
+                echo "obd_log_dir=$odir"
+                echo "trip_csv_files=$CSV_CNT"
+                echo "dtc_json_reports=$DTC_CNT"
+                LATEST_CSV="$(ls -1t "$odir"/obd_trip_*.csv 2>/dev/null | head -n 1 || true)"
+                if [ -n "$LATEST_CSV" ] && [ -f "$LATEST_CSV" ]; then
+                    echo "latest_trip_csv=$LATEST_CSV"
+                    head -n 1 "$LATEST_CSV" 2>/dev/null || true
+                    tail -n 2 "$LATEST_CSV" 2>/dev/null || true
+                fi
+                LATEST_DTC="$(ls -1t "$odir"/obd_dtc_report_*.json 2>/dev/null | head -n 1 || true)"
+                if [ -n "$LATEST_DTC" ] && [ -f "$LATEST_DTC" ]; then
+                    echo "latest_dtc_report=$LATEST_DTC"
+                fi
+                OBD_FOUND=1
+                break
+            fi
+        done
+        if [ "$OBD_FOUND" -eq 0 ]; then
+            echo "obd_log_dir=$SHARED_SENVIA/Logs/OBD (no trips logged yet — open OBD Cockpit -> Start CSV Log)"
+        fi
+        ;;
+    obd-logs)
+        OBD_LISTED=0
+        for odir in             "${SENVIA_OBD_LOG_OVERRIDE:-}"             "$SHARED_SENVIA/Logs/OBD"             "/storage/emulated/0/Senvia/Logs/OBD"             "/data/data/com.senvia.workspace/files/logs/obd"; do
+            if [ -n "$odir" ] && [ -d "$odir" ]; then
+                echo "=== SenviaOS OBD-II Trip & Diagnostic Logs ($odir) ==="
+                ls -lh "$odir" 2>/dev/null || true
+                OBD_LISTED=1
+                break
+            fi
+        done
+        if [ "$OBD_LISTED" -eq 0 ]; then
+            echo "No OBD-II trip logs or DTC reports recorded yet."
+        fi
+        ;;
+    pickup-lock)
+        SUB="${2:-status}"
+        case "$SUB" in
+            off|suppress|disable|0)
+                for k in doze_pulse_on_pick_up wake_gesture_enabled ambient_tilt_to_wake lift_to_wake moto_display_pick_up peek_display_enabled; do
+                    settings put secure "$k" 0 2>/dev/null || true
+                done
+                settings put secure lock_screen_lock_after_timeout 60000 2>/dev/null || true
+                settings put system peak_display_pickup 0 2>/dev/null || true
+                settings put global lid_controls_sleep 0 2>/dev/null || true
+                echo "pickup_lock_screen=SUPPRESSED (lift-to-wake=0, moto_display_pick_up=0, lock_after_timeout=60000ms)"
+                ;;
+            on|restore|enable|1)
+                for k in doze_pulse_on_pick_up wake_gesture_enabled ambient_tilt_to_wake moto_display_pick_up; do
+                    settings put secure "$k" 1 2>/dev/null || true
+                done
+                settings put secure lock_screen_lock_after_timeout 5000 2>/dev/null || true
+                settings put global lid_controls_sleep 1 2>/dev/null || true
+                echo "pickup_lock_screen=STOCK_RESTORED (lift-to-wake=1, lock_after_timeout=5000ms)"
+                ;;
+            status|*)
+                DP="$(settings get secure doze_pulse_on_pick_up 2>/dev/null || echo unknown)"
+                WG="$(settings get secure wake_gesture_enabled 2>/dev/null || echo unknown)"
+                MP="$(settings get secure moto_display_pick_up 2>/dev/null || echo unknown)"
+                LT="$(settings get secure lock_screen_lock_after_timeout 2>/dev/null || echo unknown)"
+                echo "doze_pulse_on_pick_up=$DP"
+                echo "wake_gesture_enabled=$WG"
+                echo "moto_display_pick_up=$MP"
+                echo "lock_screen_lock_after_timeout=$LT"
+                ;;
+        esac
+        ;;
+    roles-status)
+        HOME_HOLDER="$(cmd role get-role-holders android.app.role.HOME 2>/dev/null | tr -d '\r\n ' || true)"
+        DIAL_HOLDER="$(cmd role get-role-holders android.app.role.DIALER 2>/dev/null | tr -d '\r\n ' || true)"
+        [ -n "$HOME_HOLDER" ] || HOME_HOLDER="query-via-ui-concierge"
+        [ -n "$DIAL_HOLDER" ] || DIAL_HOLDER="query-via-ui-concierge"
+        echo "preferred_home_holder=$HOME_HOLDER"
+        echo "preferred_dialer_holder=$DIAL_HOLDER"
+        echo "senvia_package=com.senvia.workspace"
+        ;;
+    update-check)
+        MOD_VER="unprivileged-app-mode"
+        for mp in /data/adb/modules/senvia_os_workspace/module.prop /system/product/etc/senvia/module.prop; do
+            if [ -f "$mp" ]; then
+                MOD_VER="$(grep '^version=' "$mp" 2>/dev/null | head -n 1 | cut -d= -f2- || echo unknown)"
+                break
+            fi
+        done
+        UPD_DIR="$SHARED_SENVIA/Updates"
+        mkdir -p "$UPD_DIR" 2>/dev/null || true
+        STAGED_CNT="$(ls -1 "$UPD_DIR"/*.apk "$UPD_DIR"/*.zip 2>/dev/null | wc -l | tr -d ' ')"
+        echo "senvia_cli_release=v1.7.8-universal"
+        echo "magisk_module_version=$MOD_VER"
+        echo "updates_dir=$UPD_DIR"
+        echo "staged_update_packages=$STAGED_CNT"
+        ;;
+    tune-android)
+        settings put global settings_enable_monitor_phantom_procs false 2>/dev/null || true
+        device_config set_sync_disabled_for_tests persistent 2>/dev/null || true
+        device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null || true
+        echo "Disabled Android phantom process killer limits."
+        ;;
+    *)
+        echo "Usage: senvia-ctl {status|roles-status|update-check|webui-init|setup-llama|chat|start-llama [gguf] [ctx]|stop-llama|init-workspace|start|stop|import-gguf <gguf>|langs-status|install-langs|heritage-sources|obd-status|obd-logs|pickup-lock [off|on|status]|crash-log|clear-crash-log|tune-android}" >&2
+        exit 1
+        ;;
+esac

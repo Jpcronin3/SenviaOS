@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="senvia_ai_tile_ready">جاهز</string>
+    <string name="senvia_ai_tile_paused">متوقف مؤقتاً</string>
+    <string name="nav_shell">الرئيسية</string>
+    <string name="nav_phone">الهاتف</string>
+    <string name="nav_apps">التطبيقات</string>
+    <string name="nav_files">الملفات</string>
+    <string name="nav_grove">Library</string>
+    <string name="nav_term">الطرفية</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">الصوت</string>
+    <string name="nav_guard">الحماية</string>
+    <string name="nav_cfg">الإعدادات</string>
+</resources>

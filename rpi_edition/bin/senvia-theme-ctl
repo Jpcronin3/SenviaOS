@@ -1,0 +1,107 @@
+#!/bin/sh
+# ==============================================================================
+# SenviaOS v1.7.8 — Live 7-Theme Systemwide Switcher (XFCE4 + GTK2/3 + Terminal + Web)
+# Supports all 7 official SenviaOS themes:
+#   canopy_cyan | hot_pink | dark_red_duo | natural_greens |
+#   after_dusk  | retro_amber_crt | retro_green_crt
+# ==============================================================================
+set -eu
+
+THEME_STATE_SYS="/etc/senvia/active_theme"
+THEME_STATE_USR="${HOME:-/root}/.config/senvia/active_theme"
+
+resolve_xfce_name() {
+    case "$1" in
+        canopy_cyan|SenviaOS-Canopy)             echo "SenviaOS-Canopy" ;;
+        hot_pink|SenviaOS-HotPink)               echo "SenviaOS-HotPink" ;;
+        dark_red_duo|SenviaOS-DarkRed)           echo "SenviaOS-DarkRed" ;;
+        natural_greens|SenviaOS-NaturalGreens)   echo "SenviaOS-NaturalGreens" ;;
+        after_dusk|SenviaOS-AfterDusk)           echo "SenviaOS-AfterDusk" ;;
+        retro_amber_crt|SenviaOS-RetroAmber)     echo "SenviaOS-RetroAmber" ;;
+        retro_green_crt|SenviaOS-RetroGreen)     echo "SenviaOS-RetroGreen" ;;
+        *)                                       echo "SenviaOS-Canopy" ;;
+    esac
+}
+
+resolve_theme_id() {
+    case "$1" in
+        canopy_cyan|SenviaOS-Canopy)             echo "canopy_cyan" ;;
+        hot_pink|SenviaOS-HotPink)               echo "hot_pink" ;;
+        dark_red_duo|SenviaOS-DarkRed)           echo "dark_red_duo" ;;
+        natural_greens|SenviaOS-NaturalGreens)   echo "natural_greens" ;;
+        after_dusk|SenviaOS-AfterDusk)           echo "after_dusk" ;;
+        retro_amber_crt|SenviaOS-RetroAmber)     echo "retro_amber_crt" ;;
+        retro_green_crt|SenviaOS-RetroGreen)     echo "retro_green_crt" ;;
+        *)                                       echo "canopy_cyan" ;;
+    esac
+}
+
+current_theme_id() {
+    if [ -f "$THEME_STATE_USR" ]; then
+        resolve_theme_id "$(tr -d '\r\n ' < "$THEME_STATE_USR")"
+    elif [ -f "$THEME_STATE_SYS" ]; then
+        resolve_theme_id "$(tr -d '\r\n ' < "$THEME_STATE_SYS")"
+    else
+        echo "canopy_cyan"
+    fi
+}
+
+apply_theme() {
+    tid="$(resolve_theme_id "${1:-canopy_cyan}")"
+    xname="$(resolve_xfce_name "$tid")"
+    mkdir -p "$(dirname "$THEME_STATE_USR")" 2>/dev/null || true
+    printf '%s\n' "$tid" > "$THEME_STATE_USR" 2>/dev/null || true
+    if [ -w /etc/senvia ] || [ "$(id -u)" = "0" ]; then
+        mkdir -p /etc/senvia 2>/dev/null || true
+        printf '%s\n' "$tid" > "$THEME_STATE_SYS" 2>/dev/null || true
+    fi
+
+    # Update xfce4-terminal palette if staged
+    if [ -f "/etc/senvia/themes/terminalrc.${tid}" ]; then
+        mkdir -p "${HOME:-/root}/.config/xfce4/terminal" 2>/dev/null || true
+        cp "/etc/senvia/themes/terminalrc.${tid}" "${HOME:-/root}/.config/xfce4/terminal/terminalrc" 2>/dev/null || true
+    fi
+
+    # Choose themed wallpaper (fallback to default 1080p Canopy wallpaper)
+    wp="/usr/share/backgrounds/senvia/senvia_wallpaper_${tid}.png"
+    [ -f "$wp" ] || wp="/usr/share/backgrounds/senvia/senvia_desktop_wallpaper.png"
+
+    if command -v xfconf-query >/dev/null 2>&1; then
+        xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "$xname" 2>/dev/null || true
+        xfconf-query -c xfwm4 -p /general/theme -n -t string -s "$xname" 2>/dev/null || true
+        xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true 2>/dev/null || true
+        for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E "last-image$|image-path$" || true); do
+            xfconf-query -c xfce4-desktop -p "$prop" -s "$wp" 2>/dev/null || true
+        done
+        echo "[THEME] Applied $xname ($tid) + wallpaper live via xfconf-query."
+    else
+        echo "[THEME] Saved active theme: $xname ($tid)."
+    fi
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    list)
+        cat <<'EOF'
+canopy_cyan       SenviaOS-Canopy         Canopy Cyan (Default)
+hot_pink          SenviaOS-HotPink        Hot Pink
+dark_red_duo      SenviaOS-DarkRed        Dark Red Duo (Crimson & Oxblood)
+natural_greens    SenviaOS-NaturalGreens  Natural Greens (Forest & Sage)
+after_dusk        SenviaOS-AfterDusk      After Dusk (Twilight Grey & Fireflies)
+retro_amber_crt   SenviaOS-RetroAmber     Retro Amber CRT (Orange & Black)
+retro_green_crt   SenviaOS-RetroGreen     Retro Green CRT (Phosphor & Black)
+EOF
+        ;;
+    apply|set)
+        apply_theme "${2:-canopy_cyan}"
+        ;;
+    status|get)
+        tid="$(current_theme_id)"
+        xname="$(resolve_xfce_name "$tid")"
+        echo "SenviaOS Active Theme: $xname ($tid) | 7 official themes staged"
+        ;;
+    *)
+        echo "Usage: senvia-theme-ctl {list|status|apply <theme_id>}" >&2
+        exit 1
+        ;;
+esac

@@ -1,0 +1,86 @@
+#!/bin/sh
+# ==============================================================================
+# SenviaOS v1.7.8 — Local AI Runtime Controller (llama.cpp + Ollama + GGUF + OSS Suite)
+# Works across Raspberry Pi ARM64, Lighthouse 64 Mariner 6.01 (x86_64) & 5.03 (x86).
+# ==============================================================================
+set -eu
+
+SENVIA_ROOT="/usr/local/senvia-os"
+MODELS_DIR="${SENVIA_MODELS_DIR:-$SENVIA_ROOT/models}"
+PID_DIR="/var/run/senvia"
+LOG_DIR="/var/log/senvia"
+
+find_bin() {
+    for d in "$SENVIA_ROOT/oss/bin" "/usr/local/bin" "/usr/bin"; do
+        if [ -x "$d/$1" ]; then
+            echo "$d/$1"
+            return 0
+        fi
+    done
+    command -v "$1" 2>/dev/null || return 1
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    status)
+        echo "=== SenviaOS Local AI & Open-Source Suite Status ==="
+        for t in llama-server llama-cli ollama bash jq rg fd; do
+            p="$(find_bin "$t" || true)"
+            if [ -n "$p" ]; then
+                echo "  [OK]   $t -> $p"
+            else
+                echo "  [MISS] $t (run fetch_mariner_oss_suite.sh or mount 05_senvia_oss_ai_*.sfs)"
+            fi
+        done
+        echo "  Models dir: $MODELS_DIR"
+        if [ -d "$MODELS_DIR" ]; then
+            ls -lh "$MODELS_DIR"/*.gguf 2>/dev/null || echo "  (no .gguf models cached yet — run: senvia-ai-ctl pull-gguf)"
+        fi
+        ;;
+    start-llama)
+        bin="$(find_bin llama-server || true)"
+        [ -n "$bin" ] || { echo "llama-server not installed; mount 05_senvia_oss_ai_*.sfs" >&2; exit 1; }
+        model="${2:-$(ls "$MODELS_DIR"/*.gguf 2>/dev/null | head -n 1 || true)}"
+        [ -f "$model" ] || { echo "No .gguf model found in $MODELS_DIR. Run: senvia-ai-ctl pull-gguf" >&2; exit 1; }
+        mkdir -p "$PID_DIR" "$LOG_DIR"
+        nohup "$bin" -m "$model" --host 0.0.0.0 --port 8080 -c 4096 >"$LOG_DIR/llama_server.log" 2>&1 &
+        echo $! > "$PID_DIR/llama_server.pid"
+        echo "[AI] Started llama-server (:8080) with $(basename "$model")"
+        ;;
+    start-ollama)
+        bin="$(find_bin ollama || true)"
+        [ -n "$bin" ] || { echo "ollama not installed; mount 05_senvia_oss_ai_*.sfs" >&2; exit 1; }
+        mkdir -p "$PID_DIR" "$LOG_DIR"
+        OLLAMA_HOST=0.0.0.0:11434 nohup "$bin" serve >"$LOG_DIR/ollama.log" 2>&1 &
+        echo $! > "$PID_DIR/ollama.pid"
+        echo "[AI] Started Ollama (:11434)"
+        ;;
+    stop)
+        for pf in "$PID_DIR/llama_server.pid" "$PID_DIR/ollama.pid"; do
+            [ -f "$pf" ] && kill "$(cat "$pf")" 2>/dev/null || true
+            rm -f "$pf"
+        done
+        echo "[AI] Stopped local AI daemons."
+        ;;
+    pull-gguf)
+        mkdir -p "$MODELS_DIR"
+        if [ "${2:-}" = "--coder" ]; then
+            out="$MODELS_DIR/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
+            url="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf?download=true"
+        else
+            out="$MODELS_DIR/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+            url="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf?download=true"
+        fi
+        curl -fL -C - --progress-bar "$url" -o "$out"
+        echo "[AI] Downloaded starter GGUF -> $out"
+        ;;
+    build-llama-from-source)
+        echo "Building llama.cpp natively (supports ARM64 Pi, x86_64 6.01, and 32-bit x86 5.03):"
+        echo "  git clone --depth 1 https://github.com/ggml-org/llama.cpp && cd llama.cpp"
+        echo "  cmake -B build -DBUILD_SHARED_LIBS=OFF && cmake --build build -j --target llama-cli llama-server"
+        ;;
+    *)
+        echo "Usage: senvia-ai-ctl {status|start-llama [model.gguf]|start-ollama|stop|pull-gguf [--coder]|build-llama-from-source}" >&2
+        exit 1
+        ;;
+esac

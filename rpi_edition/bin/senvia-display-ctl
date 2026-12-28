@@ -1,0 +1,105 @@
+#!/bin/sh
+# ==============================================================================
+# SenviaOS v1.7.8 — Full-Resolution Display, Rotation & XFCE HiDPI Controller
+#
+# Profiles:
+#   480p-touch  -> 800x480   (96 DPI,  26px bar, 38px dock — RPi 7" DSI Touch)
+#   720p        -> 1280x720  (96 DPI,  28px bar, 42px dock — HD)
+#   1080p       -> 1920x1080 (96 DPI,  30px bar, 44px dock — Full HD default)
+#   1440p       -> 2560x1440 (120 DPI, 36px bar, 52px dock — QHD)
+#   4k          -> 3840x2160 (168 DPI, 44px bar, 64px dock — 4K UHD HiDPI)
+#   auto        -> Probes connected output via xrandr and applies matching profile
+# ==============================================================================
+set -eu
+
+BG_DIR="/usr/share/backgrounds/senvia"
+
+apply_profile() {
+    prof="$1"
+    rot="${2:-normal}"
+    case "$prof" in
+        480p-touch|800x480)
+            RES="800x480"; DPI="96"; TOP_H="26"; DOCK_H="38"; ICON_SZ="32"; WIN_SCALE="1" ;;
+        720p|1280x720)
+            RES="1280x720"; DPI="96"; TOP_H="28"; DOCK_H="42"; ICON_SZ="38"; WIN_SCALE="1" ;;
+        1080p|1920x1080)
+            RES="1920x1080"; DPI="96"; TOP_H="30"; DOCK_H="44"; ICON_SZ="42"; WIN_SCALE="1" ;;
+        1440p|2560x1440)
+            RES="2560x1440"; DPI="120"; TOP_H="36"; DOCK_H="52"; ICON_SZ="48"; WIN_SCALE="1" ;;
+        4k|2160p|3840x2160)
+            RES="3840x2160"; DPI="168"; TOP_H="44"; DOCK_H="64"; ICON_SZ="56"; WIN_SCALE="2" ;;
+        *)
+            echo "Unknown display profile: $prof (use: 480p-touch|720p|1080p|1440p|4k|auto)" >&2
+            exit 1 ;;
+    esac
+
+    WP="$BG_DIR/senvia_wallpaper_${RES}.png"
+    [ -f "$WP" ] || WP="$BG_DIR/senvia_desktop_wallpaper.png"
+
+    if [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null 2>&1; then
+        OUT="$(xrandr --query | awk '/ connected/{print $1; exit}')"
+        if [ -n "$OUT" ]; then
+            xrandr --output "$OUT" --mode "$RES" --rotate "$rot" 2>/dev/null || \
+            xrandr --output "$OUT" --auto --rotate "$rot" 2>/dev/null || true
+        fi
+    fi
+
+    if [ -n "${DISPLAY:-}" ] && command -v xfconf-query >/dev/null 2>&1; then
+        xfconf-query -c xsettings -p /Xft/DPI -n -t int -s "$DPI" 2>/dev/null || true
+        xfconf-query -c xsettings -p /Gdk/WindowScalingFactor -n -t int -s "$WIN_SCALE" 2>/dev/null || true
+        xfconf-query -c xfce4-panel -p /panels/panel-1/size -n -t uint -s "$TOP_H" 2>/dev/null || true
+        xfconf-query -c xfce4-panel -p /panels/panel-2/size -n -t uint -s "$DOCK_H" 2>/dev/null || true
+        xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -n -t uint -s "$ICON_SZ" 2>/dev/null || true
+        for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E "last-image$|image-path$" || true); do
+            xfconf-query -c xfce4-desktop -p "$prop" -s "$WP" 2>/dev/null || true
+        done
+    fi
+
+    echo "[DISPLAY] Applied profile=${prof} mode=${RES} rotate=${rot} dpi=${DPI} scale=${WIN_SCALE}x wallpaper=${WP}"
+}
+
+detect_auto_profile() {
+    if [ -n "${DISPLAY:-}" ] && command -v xrandr >/dev/null 2>&1; then
+        CUR_W="$(xrandr --current 2>/dev/null | awk '/\*/{split($1,a,"x"); print a[1]; exit}')"
+        case "${CUR_W:-1920}" in
+            3840|4096) echo "4k" ;;
+            2560)      echo "1440p" ;;
+            1920)      echo "1080p" ;;
+            1280|1366) echo "720p" ;;
+            800|1024)  echo "480p-touch" ;;
+            *)         echo "1080p" ;;
+        esac
+    else
+        echo "1080p"
+    fi
+}
+
+cmd="${1:-status}"
+case "$cmd" in
+    list)
+        echo "Available SenviaOS Display Profiles:"
+        echo "  480p-touch  (800x480   @ 96 DPI  — RPi 7\" DSI Touchscreen)"
+        echo "  720p        (1280x720  @ 96 DPI  — HD)"
+        echo "  1080p       (1920x1080 @ 96 DPI  — Full HD default)"
+        echo "  1440p       (2560x1440 @ 120 DPI — QHD)"
+        echo "  4k          (3840x2160 @ 168 DPI — 4K UHD HiDPI 2x)"
+        echo "  auto        (Detects active EDID/xrandr display mode)"
+        ;;
+    set)
+        prof="${2:-auto}"
+        rot="${3:-normal}"
+        [ "$prof" = "auto" ] && prof="$(detect_auto_profile)"
+        apply_profile "$prof" "$rot"
+        ;;
+    auto)
+        apply_profile "$(detect_auto_profile)" "${2:-normal}"
+        ;;
+    status)
+        echo "SenviaOS Display Controller: auto-detected=$(detect_auto_profile)"
+        echo "Supported Wallpapers: 800x480, 1280x720, 1920x1080, 2560x1440, 3840x2160"
+        ;;
+    *)
+        echo "Usage: senvia-display-ctl {list|status|auto [rotate]|set <480p-touch|720p|1080p|1440p|4k|auto> [normal|left|right|inverted]}" >&2
+        exit 1
+        ;;
+esac

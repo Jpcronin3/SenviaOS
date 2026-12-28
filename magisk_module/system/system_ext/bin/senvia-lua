@@ -1,0 +1,16 @@
+#!/system/bin/sh
+# SenviaOS Unified Lua 5.4 Scripting Runner (`senvia-lua`)
+set -eu
+
+RT_BIN="${SENVIA_APP_RUNTIME:-/nonexistent}/bin"
+export LD_LIBRARY_PATH="/data/local/senvia/lib:${SENVIA_APP_RUNTIME:-/nonexistent}/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+for cand in     "/data/local/senvia/bin/lua.bin"     "$RT_BIN/lua.bin"     "/data/local/senvia/bin/lua"     "$RT_BIN/lua"     "/data/data/com.termux/files/usr/bin/lua5.4"     "/data/data/com.termux/files/usr/bin/lua"     "/data/data/com.termux/files/usr/bin/luajit"     "/system_ext/bin/lua"     "$(command -v lua5.4 2>/dev/null || true)"     "$(command -v lua 2>/dev/null || true)"     "$(command -v luajit 2>/dev/null || true)"; do
+    if [ -n "$cand" ] && [ -f "$cand" ] && [ -x "$cand" ]; then
+        exec "$cand" "$@"
+    fi
+done
+
+echo "ERROR: No Lua runtime (lua / lua5.4) staged yet." >&2
+echo "Install via Senvia Cfg -> Section 5B -> 'Install Programming Language Runtimes' or 'senvia-ctl install-langs'." >&2
+exit 127

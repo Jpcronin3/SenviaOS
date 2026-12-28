@@ -1,0 +1,30 @@
+#!/system/bin/sh
+set -eu
+export LD_LIBRARY_PATH="${SENVIA_NATIVE_LIB_DIR:-/nonexistent}:${SENVIA_APP_RUNTIME:-/nonexistent}/lib:/data/local/senvia/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+BIN=""
+if [ -n "${SENVIA_NATIVE_LIB_DIR:-}" ] && [ -x "${SENVIA_NATIVE_LIB_DIR}/libllama_server.so" ]; then
+    BIN="${SENVIA_NATIVE_LIB_DIR}/libllama_server.so"
+fi
+if [ -z "$BIN" ]; then
+    for apk_lib in /data/app/*/com.senvia.workspace-*/lib/arm64/libllama_server.so /data/app/com.senvia.workspace-*/lib/arm64/libllama_server.so; do
+        if [ -x "$apk_lib" ]; then BIN="$apk_lib"; break; fi
+    done
+fi
+if [ -z "$BIN" ]; then
+    for c in "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/llama-server.bin" "/data/local/senvia/bin/llama-server.bin" "/data/data/com.termux/files/usr/bin/llama-server" "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server"; do
+        if [ -x "$c" ]; then BIN="$c"; break; fi
+    done
+fi
+
+if [ -z "$BIN" ]; then
+    for ctl_c in "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/senvia-ctl" "/data/local/senvia/bin/senvia-ctl" "/system_ext/bin/senvia-ctl"; do
+        if [ -f "$ctl_c" ]; then /system/bin/sh "$ctl_c" setup-llama; break; fi
+    done
+    for c in "${SENVIA_APP_RUNTIME:-/nonexistent}/bin/llama-server.bin" "/data/local/senvia/bin/llama-server.bin" "/data/data/com.termux/files/usr/bin/llama-server"; do
+        if [ -x "$c" ]; then BIN="$c"; break; fi
+    done
+fi
+
+[ -n "$BIN" ] || { echo "[llama-server] Engine unprovisioned — tap 'Provision Engine' in Web or Cfg." >&2; exit 1; }
+exec "$BIN" "$@"

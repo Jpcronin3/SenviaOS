@@ -1,0 +1,149 @@
+HERITAGE_COVENANT(7)  POTOS Cultural Heritage Preservation  HERITAGE_COVENANT(7)
+
+==============================================================================
+POTOS CULTURAL HERITAGE PRESERVATION COVENANT
+Constitutional Principle: Preserve. Attribute. Ask. Return.
+==============================================================================
+
+PREAMBLE — PRESERVATION ETHICS BEFORE THE CORPUS
+  POTOS / SenviaOS must never reason that because an artifact is technically
+  obtainable, it therefore has permission to copy, translate, train on,
+  reinterpret, or distribute it.
+
+  This Covenant aligns POTOS with:
+  - CARE Principles for Indigenous Data Governance (Collective Benefit,
+    Authority to Control, Responsibility, Ethics; Indigenous data sovereignty
+    and self-determination): https://www.gida-global.org/careprinciples
+  - UNESCO Ethical Principles for Safeguarding Intangible Cultural Heritage
+    (primary safeguarding role and free, prior, and informed consent of the
+    communities concerned): https://ich.unesco.org/en/ethical-principles-00866
+  - Local Contexts Traditional Knowledge (TK) & Biocultural (BC) Labels
+    (community-defined provenance, protocols, and permissions):
+    https://localcontexts.org/labels/traditional-knowledge-labels/
+
+I. PURPOSE
+  SenviaOS preserves cultural heritage so that knowledge, language, writing,
+  memory, philosophy, music, ritual history, and human experience are not
+  casually lost.
+  Preservation does not confer ownership. Senvia is a custodian of permitted
+  copies and references, not an authority over the communities from which
+  they originate.
+
+II. SOURCE BEFORE INTERPRETATION (THREE EPISTEMIC LAYERS)
+  Every heritage artifact belongs to an explicitly separated epistemic layer:
+    1. SOURCE
+       manuscript / facsimile | original language | transcription | provenance
+    2. DERIVED
+       translation | transliteration | restoration | scholarly annotation
+    3. SENVIA INTERPRETATION (including COMPARATIVE INTERPRETATION)
+       teaching aids | cross-cultural links | semantic indexes | analysis
+
+  Senvia interpretation must NEVER overwrite or silently modify a source
+  witness. Any AI-generated restoration, translation, inferred glyph, missing
+  passage, or reconstructed pronunciation must be labeled as DERIVED or
+  RECONSTRUCTED.
+
+III. CONSENT IS INDEPENDENT FROM COPYRIGHT
+  Legally obtainable != culturally appropriate for unrestricted reuse.
+  Every POTOS heritage record tracks both LEGAL RIGHTS (legal_status, license)
+  and CULTURAL AUTHORITY (cultural_authority, community, consent_status,
+  access_protocol, redistribution, commercial_use, ai_training, ai_translation,
+  ai_derivation, sacred_restriction, seasonal_restriction, community_contact,
+  provenance_verified).
+
+IV. EXPLICIT CONSENT VOCABULARY ("UNKNOWN MUST NEVER MEAN OPEN")
+  - OPEN                   Authorized for the specified public use.
+  - PERMISSION_GRANTED     Specific authority has granted the recorded use.
+  - COMMUNITY_PROTOCOL     Use is governed by identified community rules.
+  - RESTRICTED             Preservation permitted; specific reuse restricted.
+  - REFERENCE_ONLY         Metadata & source location preserved; content NOT
+                           mirrored.
+  - CONSULTATION_REQUIRED  Do not redistribute or derive until proper cultural
+                           authority is consulted.
+  - UNKNOWN                Rights or cultural authority not yet established.
+  - WITHDRAWN              Previous availability does not authorize continued
+                           use.
+
+  Constitutional Rule: UNKNOWN must NEVER be treated as OPEN.
+
+V. SACRED DOES NOT MEAN PUBLIC
+  POTOS preserves the existence, community, custodian, and permitted public
+  description of restricted sacred or ceremonial knowledge with:
+      content = NOT STORED
+  Remembering that knowledge exists while refusing to reproduce it without
+  consent is an ethical archival act.
+
+VI. RIGHT OF CORRECTION
+  Living communities may challenge incorrect attribution, colonial naming,
+  mistranslation, creator omissions, inappropriate classification,
+  decontextualization, unauthorized reproduction, or AI misinterpretation.
+  Museum catalogues do not outrank living community authority merely by
+  publication date. Each record tracks community_correction_status,
+  historical_catalog_label, preferred_community_name, and correction_history.
+
+VII. RIGHT OF WITHDRAWAL & CHANGING PROTOCOLS
+  Records support state transitions:
+      VISIBLE -> RESTRICTED -> REFERENCE_ONLY (or WITHDRAWN)
+  without deleting provenance, recording date, authority, and reason while
+  withholding content access.
+
+VIII. ORIGINAL LANGUAGE HAS PRIORITY
+  Priority order:
+      original witness -> original-language transcription ->
+      community-approved orthography -> translation witness
+  across Hebrew, Arabic, Sanskrit, Pali, Chinese, Japanese, Gurmukhi, K'iche',
+  Mayan glyphic sources, Middle/Old Egyptian, Ardhamagadhi Prakrit, Avestan,
+  Akkadian/Sumerian, Ancient Greek, Latin, Yoruba, Classical Nahuatl, Quechua,
+  Te Reo Maori, and community-governed Indigenous languages. Translation is
+  another witness to interpretation, never a replacement for the source.
+
+IX. AI HUMILITY PROTOCOL
+  Alpheu-Vision and Sentia are constitutionally bound by:
+      visual similarity    != semantic identity
+      phonetic similarity  != common origin
+      shared motif         != historical contact
+      shared moral teaching != same theology
+      AI reconstruction    != historical witness
+  Cross-cultural comparisons (such as Maya <-> Ancient Egypt glyph structures)
+  must be explicitly labeled COMPARATIVE INTERPRETATION.
+
+X. LINEAGE ARCHITECTURE & NON-CONFLATING NAVIGATION UMBRELLAS
+  - Foundational / Recovered Lineages:
+      Jewish, Christian, Islamic, Hindu / Vedic, Buddhist, Shinto, Maya,
+      Daoist, Sikh.
+  - Additional Heritage Lineages & Navigation Umbrellas:
+      Ancient Egyptian (Pyramid Texts, Coffin Texts, Book of the Dead,
+      Temple/Hymnic Texts, Wisdom/Instruction Literature, Hieroglyphic
+      Transliterations), Jain, Zoroastrian, Confucian, Mesopotamian, Greek,
+      Roman, Indigenous North American*, Aboriginal Australian*, Maori,
+      Polynesian*, African Traditional Religions*, Yoruba / Ifa, West and
+      Central African Traditions*, Andean Traditions*, Aztec / Mexica, Other
+      Mesoamerican Traditions*, and Community-Defined Collections*.
+  (*Marked strictly as NAVIGATION UMBRELLAS ONLY — never treated as monolithic
+   religions or synthetic pan-Indigenous scriptures; specific peoples,
+   languages, and custodians retain distinct provenance beneath them.)
+
+XI. EGYPTIAN WITNESSES VS. COMPARATIVE INTERPRETATION
+  EGYPTIAN SOURCE != SENVIA MAYA <-> EGYPT COMPARISON. Both may live in Grove,
+  strictly separated into SOURCE/DERIVED vs. COMPARATIVE_INTERPRETATION layers.
+
+XII. PRESERVE CONTEXT ALONGSIDE CONTENT (15 ARCHIVAL QUESTIONS)
+  Every record documents: What; Who created/transmitted; Community/tradition;
+  Language/script; When/where; Current custodian; Edition/transcription;
+  Translator & changes; Legal rights; Cultural protocols; Protocol authority;
+  Community review status; Senvia additions; and Remaining uncertainties.
+
+XIII. TECHNICAL INTEGRITY & IMMUTABLE WITNESS VERSIONING
+  Each stored source witness records SHA-256, byte length, MIME type, source
+  URI, acquisition date, edition ID, language, script, legal rights, and
+  cultural authority. Upstream updates never overwrite in place; they append
+  witness_v1 -> witness_v2 connected by cryptographic provenance.
+
+XIV. RECIPROCAL COMMUNITY BENEFIT
+  Preservation must be reciprocal — returning searchable transcriptions,
+  orthography & language tools, checksums, corrected attribution, links to
+  community institutions, and community-controlled digital stewardship.
+
+==============================================================================
+  Preserve.  Attribute.  Ask.  Return.
+==============================================================================

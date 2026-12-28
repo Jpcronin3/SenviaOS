@@ -1,0 +1,74 @@
+#!/bin/sh
+# SenviaOS v1.7.8 — Unified Mariner SFS Layer & Pupsave Manager
+# Supports:
+#   - Lighthouse 64 Mariner 6.01 (x86_64) via sfs_load / aufs
+#   - Lighthouse Pup Mariner 5.03 (x86 i686) via sfs_load / unionfs
+#   - Raspberry Pi ARM64 SenviaOS Mariner via mount -t squashfs / overlayfs
+set -eu
+
+SFS_MOUNT_ROOT="/mnt/senvia_sfs"
+
+cmd="${1:-list}"
+case "$cmd" in
+    list)
+        echo "=== SenviaOS Active SquashFS (.sfs) Layers ==="
+        if [ -r /proc/mounts ]; then
+            grep -E "squashfs|pup_ro|senvia_sfs" /proc/mounts || echo "(no squashfs layers currently mounted)"
+        else
+            echo "(non-Linux host: /proc/mounts unavailable)"
+        fi
+        ;;
+    load)
+        sfs_path="${2:-}"
+        if [ -z "$sfs_path" ] || [ ! -f "$sfs_path" ]; then
+            echo "Usage: senvia-sfs-ctl load /path/to/module.sfs" >&2
+            exit 1
+        fi
+        if command -v sfs_load >/dev/null 2>&1; then
+            exec sfs_load --cli --skip-fixmenus "$sfs_path"
+        fi
+        base="$(basename "$sfs_path" .sfs)"
+        mnt="$SFS_MOUNT_ROOT/$base"
+        mkdir -p "$mnt"
+        mount -t squashfs -o loop,ro "$sfs_path" "$mnt"
+        echo "Mounted SFS layer $sfs_path -> $mnt (OverlayFS / loopback)"
+        ;;
+    unload)
+        target="${2:-}"
+        if [ -z "$target" ]; then
+            echo "Usage: senvia-sfs-ctl unload <module.sfs|name>" >&2
+            exit 1
+        fi
+        if command -v sfs_load >/dev/null 2>&1; then
+            exec sfs_load --cli --unload "$target"
+        fi
+        base="$(basename "$target" .sfs)"
+        umount "$SFS_MOUNT_ROOT/$base"
+        echo "Unmounted $SFS_MOUNT_ROOT/$base"
+        ;;
+    verify)
+        sfs_path="${2:-}"
+        if [ -z "$sfs_path" ] || [ ! -f "$sfs_path" ]; then
+            echo "Usage: senvia-sfs-ctl verify /path/to/module.sfs" >&2
+            exit 1
+        fi
+        if command -v unsquashfs >/dev/null 2>&1; then
+            unsquashfs -s "$sfs_path"
+        else
+            ls -lh "$sfs_path"
+        fi
+        ;;
+    pupsave-status)
+        echo "=== SenviaOS / Mariner Persistence Status ==="
+        for p in /initrd/pup_rw /mnt/home /boot/firmware /etc/senvia/os-release.json; do
+            if [ -e "$p" ]; then
+                echo "FOUND: $p"
+            fi
+        done
+        df -h / 2>/dev/null || true
+        ;;
+    *)
+        echo "Usage: senvia-sfs-ctl {list|load <file.sfs>|unload <name>|verify <file.sfs>|pupsave-status}" >&2
+        exit 1
+        ;;
+esac

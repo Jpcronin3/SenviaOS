@@ -1,0 +1,89 @@
+{
+  "schema": "senvia.grove.shader_pack.v1",
+  "defaultShaderMode": "SDF_BLINN_GLAZE_RIM",
+  "defaultDisplayFidelity": "WARM_BALANCED",
+  "defaultLightRig": "FULL_SANCTUARY_RIG",
+  "defaultRayTraceMode": "RAY_TRACED_REFLECTIONS",
+  "defaultRasterMode": "SUPEREAGLE_2X_BLOOM",
+  "shaders": [
+    {
+      "file": "sdf_ceremonial_raymarch.frag.glsl",
+      "stage": "fragment_raymarch",
+      "origin": "Keep teacup_gui.cpp (2025-12-05)",
+      "features": [
+        "256-step SDF sphere trace",
+        "Golden Ratio Phi",
+        "smoothMin",
+        "Fresnel rim",
+        "reflect Blinn-Phong glaze"
+      ]
+    },
+    {
+      "file": "geometric_state.wgsl",
+      "stage": "wgpu_vertex_fragment",
+      "origin": "Drive Canopy Compositor v2.5.0 (2026-09-10)",
+      "features": [
+        "5 dimensionality modes",
+        "Reticule curved window",
+        "SDF Angle Glyphs (Triangle/Diamond/Box)",
+        "Osculating circle curvature contact kappa"
+      ]
+    },
+    {
+      "file": "invariant_solver.wgsl",
+      "stage": "wgpu_compute",
+      "origin": "Drive Canopy Invariant Solver v2.5.0 (2026-09-10)",
+      "features": [
+        "cs_solve_pairwise_invariants",
+        "cs_solve_triplet_convergence",
+        "30/45/60/90/120 deg quantized angle families"
+      ]
+    },
+    {
+      "file": "geometric_state.vert.glsl",
+      "stage": "vulkan_opengl_vertex",
+      "origin": "Drive Canopy Compositor GLSL 450",
+      "features": [
+        "CompositorUniforms displacement + dimensional_params"
+      ]
+    },
+    {
+      "file": "geometric_state.frag.glsl",
+      "stage": "vulkan_opengl_fragment",
+      "origin": "Drive Canopy Compositor GLSL 450",
+      "features": [
+        "Imaginary fault leak",
+        "Hypercomplex bloom",
+        "Incomplete 0.35 alpha"
+      ]
+    },
+    {
+      "file": "senvia_resonance_vshader.glsl",
+      "stage": "gles2_vertex",
+      "origin": "Keep & Drive SenviaOS Resonance Web AR Overlay",
+      "features": [
+        "8 Gaussian gravity wells exp(-d^2 / (2*r^2))",
+        "Z displacement + weighted resonance"
+      ]
+    },
+    {
+      "file": "senvia_resonance_fshader.glsl",
+      "stage": "gles2_fragment",
+      "origin": "Keep & Drive SenviaOS Resonance Web AR Overlay",
+      "features": [
+        "mix(NoiseColor, TruthColor, res)",
+        "5 Hz forgiveness_threshold pulse"
+      ]
+    },
+    {
+      "file": "sanctuary_ripple_stone.hlsl",
+      "stage": "urp_hlsl_post",
+      "origin": "Keep HallPostProcessSetup.cs & AestheticAssistantWindow.cs",
+      "features": [
+        "5-point Laplacian water wave",
+        "Bloom 0.35 / Vignette 0.25",
+        "emissiveCoupling=0.30 clamp<=1.50"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+================================================================================
+POTOS HERITAGE LIBRARY — UNABRIDGED FULL DOCUMENT // heritage:comparative-maya-egypt-glyph-note
+Title:                   Comparative Grammatology Monograph: Classic Maya Logosyllabic & Ancient Egyptian Logoconsonantal Writing Systems
+Constitutional Principle: Preserve. Attribute. Ask. Return.
+Epistemic Layer:         COMPARATIVE_INTERPRETATION
+Edition / Witness ID:    POTOS-Comparative-Grammatology-Monograph-Ch1-8
+Language & Script:       Scholarly English with Classic Ch'olan Maya Epigraphic Transcriptions & Middle Egyptian Transliteration/Unicode Hieroglyphs
+Consent Governance:      OPEN
+Canonical Repository:    https://www.mesoweb.com/
+================================================================================
+
+## Archival Provenance & Cultural Stewardship Protocol
+=== LAYER 3: ARCHIVAL PROVENANCE, EDITION & CULTURAL PROTOCOL ===
+Provenance & Critical Edition: POTOS 8-chapter comparative grammatological reference monograph grounded in Yuri Knorozov (1952), Tatiana Proskouriakoff (1960), David Stuart (1987), Kettunen & Helmke (2020), Jean-François Champollion (1822), Sir Alan Gardiner (1957), and James P. Allen (2014). Explicitly segregated in the COMPARATIVE_INTERPRETATION layer.
+Cultural Authority & Protocol: Follows POTOS Covenant Articles II & VIII: comparative scholarship must never conflate independent Mesoamerican and Nile Valley civilizations into diffusionist myths or overwrite primary community witnesses.
+Epistemic Separation Notice: [COMPARATIVE INTERPRETATION LAYER — NOT A MAYA OR EGYPTIAN PRIMARY SOURCE] This monograph is authored scholarly grammatology and never substitutes for Maya or Egyptian primary witnesses.
+
+## Chapter 1 — Epistemic Boundaries: Anti-Diffusionist Comparative Grammatology
+### [INTERPRETATION] Historical Independence of Lowland Mesoamerica and the Nile Valley
+Early modern European antiquarians repeatedly misread both Classic Maya monuments and Egyptian temple reliefs through Neoplatonic or diffusionist fantasies—treating visual signs as wordless esoteric emblems rather than precise recordings of spoken human languages. Nineteenth-century diffusionist writers compounded the error by speculating that Mesoamerican pyramids or glyphs derived from Old World contacts. Archaeological stratigraphy, radiocarbon and Long Count chronology, historical linguistics, and full phonetic decipherment decisively refuted all trans-oceanic diffusion claims.
+
+Classic Maya script evolved autogenously within Mesoamerica out of Preclassic Isthmian/Epi-Olmec, Zapotec, and Late Preclassic Lowland Maya calligraphic traditions (San Bartolo Pinturas Sub-1, c. 300–200 BCE), recording Prestige Classic Ch'olan (a branch of the Mayan language family alongside Yucatecan and K'iche'an). Ancient Egyptian hieroglyphic writing emerged independently along the Upper Egyptian Nile c. 3250–3100 BCE (Abydos Tomb U-j bone labels and Predynastic palettes), recording an autonomous branch of the Afroasiatic language phylum. Comparing the two systems is valuable precisely because two historically unconnected human societies solved the problem of visible speech through distinct, mathematically rigorous combinations of logography and phonography.
+
+## Chapter 2 — Structural Typology: Logosyllabic (CV) vs. Logoconsonantal (Root-and-Pattern)
+### [INTERPRETATION] Why Linguistic Morphology Shapes Script Architecture
+Writing systems adapt tightly to the phonological and morphological structure of the languages they encode:
+
+1. CLASSIC MAYA (LOGOSYLLABIC — LOGogram + CV SYLLABOGRAM): Mayan languages possess rich vowel contrasts (short, long, glottalized/rearticulated vowels) alongside ejective vs. pulmonic consonant series (p/b', t/t', tz/tz', ch/ch', k/k') and CVC root canons. Omitting vowels in Mayan would collapse core lexical and grammatical distinctions. Consequently, Classic Maya scribes combined ~500–600 word-signs (logograms, conventionally transcribed in BOLD UPPERCASE, e.g., B'ALAM 'jaguar', AJAW 'lord', K'IN 'sun/day', WITZ 'mountain') with a productive syllabary of ~85–100 open Consonant-Vowel (CV) syllabograms (transcribed in bold lowercase, e.g., b'a, la, ma, u, k'a, ja, wa).
+
+2. ANCIENT EGYPTIAN (LOGOCONSONANTAL — LOGOGRAM + CONSONANTAL PHONOGRAM + DETERMINATIVE): Like Semitic and Amazigh languages within Afroasiatic, Ancient Egyptian distributes lexical meaning across consonantal skeletons (2-radical, 3-radical, or 4-radical roots) while inflecting stems through internal vowel alternations, prefixes, and suffixes. Because readers speaking the living language supplied predictable vocalic patterns from context and syntax, Egyptian script recorded consonants without vowel signs, pairing logograms (marked in inscriptions by a single vertical stroke Z1, e.g., pr-Z1 'house', rA-Z1 'sun/mouth') with three tiers of consonantal phonograms and unpronounced semantic classifiers (determinatives).
+
+## Chapter 3 — Phonographic Mechanics & Spelling Conventions
+### [INTERPRETATION] Phonetic Complementation, Allographs, and Radical Skeletons
+Both traditions invented phonetic complements—redundant phonetic signs attached before or after a logogram to disambiguate polyvalent readings or confirm final consonants:
+
+- Classic Maya Phonetic Complementation & Full Syllabic Substitution: A scribe could write 'jaguar' purely as the logogram [B'ALAM], with a postposed phonetic complement [B'ALAM-ma] confirming the final -m, with a preposed complement [b'a-B'ALAM], or wholly syllabically as [b'a-la-ma] -> b'alam. Because Mayan roots are predominantly CVC while syllabograms are CV, final consonants were spelled with a silent vowel echoing (synharmony) or contrasting with (disharmony) the root vowel.
+- Knorozov's Synharmony and Houston-Stuart-Robertson Disharmony: Yuri Knorozov (1952) demonstrated that CVC words with simple short vowels normally employ synharmonic spelling (e.g., la-ka-ma -> lakam 'banner/wide', k'u-k'u -> k'uk' 'quetzal'). Subsequent epigraphic work by Stephen Houston, David Stuart, and John Robertson showed that disharmonic final syllables (e.g., b'a-ki -> b'aak 'bone/captive', mu-ti -> muut 'bird/omen', ch'o-ko -> ch'ok 'youth') systematically signal complex vowel nuclei (long vowels VV, glottal stops V'C, or aspirates VhC).
+- Egyptian Uniliterals, Biliterals, and Triliterals: Egyptian phonograms divide into ~24–26 uniliteral ('alphabetic') signs encoding a single consonant (A, j, y, a, w, b, p, f, m, n, r, h, H, x, X, z, s, S, q, k, g, t, T, d, D), ~85 biliteral signs encoding two consonants (mn, pr, wr, nb, kA, mAa), and ~50+ triliteral signs encoding three consonants (anx, nfr, Htp, xpr, sDm, nTr). Scribes routinely accompanied biliterals and triliterals with uniliterals: writing nfr (F35 heart-and-windpipe) + f (I9 horned viper) + r (D21 mouth) does NOT spell *nfrfr; f and r serve strictly as phonetic complements confirming the final two radicals of nfr ('good, beautiful, complete').
+
+## Chapter 4 — Semantic Classifiers (Determinatives) vs. Emblem & Glyph-Block Inflection
+### [INTERPRETATION] Word Boundaries, Determinatives, and Polyvalence
+Because Ancient Egyptian hieroglyphic lines run continuously without spaces between words, unpronounced semantic classifiers (determinatives) placed at the end of words perform two vital duties: they mark the end of a lexical word and disambiguate homophonous consonantal roots. For instance, the consonantal skeleton wn can be classified with a walking-legs sign (D54, motion/hasten), a radiant-sun sign (N8, shine/light), a sparrow sign of smallness/fault (G37, fault/blame), or an open-door context ('open').
+
+Classic Maya writing rarely uses silent post-lexical determinatives in the Egyptian manner (aside from occasional Preclassic/Early Classic cartouche frames around Day Signs and specific logographic framing elements). Instead, Maya calligraphy achieves immediate lexical segmentation through the GLYPH BLOCK (collating prefix + main sign + postfix/subfix + infix into a self-contained quadrangular calligraphic unit read in paired double columns A1-B1, A2-B2, top-to-bottom). Within a single glyph block, scribes routinely affixed ergative person markers (u- '3sg.ERG/POSS', y- before vowels), relational nouns, aspectual particles, and positional/passive suffixes (-laj, -wan, -aj).
+
+## Chapter 5 — Directionality, Calligraphic Media, and Cursive Registers
+### [INTERPRETATION] Stone Monuments, Bark-Paper Codices, and Papyrus Scrolls
+Each civilization maintained parallel monumental and cursive book hands adapted to local botanical writing substrates:
+
+- Maya Monumental & Codical Hands: Classic Lowland sculptors carved limestone stelae, lintels, panels, and stucco facades in deep relief, while court painters worked with fine hair brushes on polychrome ceramic vessels and lime-sized amate bark-paper screenfold books (hu'un). Despite widespread devastation during 16th-century colonial auto-da-fé burnings, four Pre-Columbian Maya screenfold codices survive (Dresden, Madrid, Paris, and the Maya Codex of Mexico / Grolier), displaying extraordinary astronomical tables (Venus synodic cycles, eclipse intervals, seasonal almanacs). Reading order normally proceeds left-to-right in paired vertical columns (A1 -> B1 -> A2 -> B2).
+- Egyptian Hieroglyphic, Cursive Hieroglyphic, Hieratic, and Demotic: Monumental hieroglyphs were carved or painted in columns or horizontal registers facing into the start of the line (if human and bird figures face right, read right-to-left; if they face left, read left-to-right). Alongside monumental hieroglyphs, Egyptian scribes wrote with rush pens and carbon/ochre ink on Cyperus papyrus rolls and limestone ostraca in Hieratic (from the Early Dynastic/Old Kingdom onward, predominantly right-to-left) and later Demotic (from the 7th century BCE), eventually transitioning in Late Antiquity to Coptic (Greek alphabet augmented by 6–7 Demotic-derived consonant letters, which preserved Egyptian vocalization).
+
+## Chapter 6 — History of Decipherment and Methodological Lessons
+### [INTERPRETATION] From Horapollo & Landa Misreadings to Phonetic Breakthroughs
+In both disciplines, decipherment stalled whenever scholars denied the phonetic capacity of pictorial signs:
+
+- Egyptian Decipherment (1799–1822): Discovery of the trilingual Memphis decree of Ptolemy V (196 BCE — Hieroglyphic, Demotic, and Koine Greek) enabled Thomas Young to isolate royal cartouche mechanics and Demotic correspondences, and Jean-François Champollion (Lettre à M. Dacier, 1822; Précis du système hiéroglyphique, 1824) proved via Coptic grammar and non-royal Egyptian names (Rameses, Thutmose) that phonetic hieroglyphs permeated native Egyptian vocabulary across all eras, not merely foreign Greek names.
+- Maya Decipherment (1880s–1980s): Ernst Förstemann decoded the vigesimal (base-20) Long Count calendar, lunar series, and Dresden Venus tables in the 1880s–1890s, yet mid-20th-century orthodoxy rejected phoneticism. Working from surviving Mayan languages and the 16th-century colonial syllabic sketch in Diego de Landa's Relación de las cosas de Yucatán (reinterpreted not as an A-B-C alphabet, but as Spanish letter-names mapped to CV Maya syllables), Yuri Knorozov (1952) unlocked CV logosyllabic reading. Heinrich Berlin (1958, Emblem Glyphs), Tatiana Proskouriakoff (1960, Piedras Negras dynastic history), the 1973 Primera Mesa Redonda de Palenque (Linda Schele, Floyd Lounsbury, Peter Mathews), and David Stuart's 1987 'Ten Phonetic Syllables' demonstration of graphic homophony/polyvalence established modern Mayanist epigraphy.
+
+## Chapter 7 — Comparative Feature Matrix & Annotated Primary Examples
+### [INTERPRETATION] Side-by-Side Grammatological Reference Table
+1. Language Family: Classic Maya -> Mayan (Ch'olan-Tzeltalan & Yucatecan) | Ancient Egyptian -> Afroasiatic (Autonomous Egyptian-Coptic branch).
+2. Earliest Attested Horizon: Classic/Preclassic Maya -> c. 300–200 BCE (San Bartolo) | Ancient Egyptian -> c. 3250–3100 BCE (Abydos U-j).
+3. Core Typology: Classic Maya -> Logosyllabic (Logogram + CV Syllabogram) | Ancient Egyptian -> Logoconsonantal (Logogram + 1C/2C/3C Phonogram + Determinative).
+4. Explicit Vowel Representation: Classic Maya -> YES (inherent in every CV syllabogram; disharmony marks vowel length/glottal/h) | Ancient Egyptian -> NO (consonantal root written; vocalization reconstructed via Coptic & cuneiform transcriptions).
+5. Unpronounced Semantic Classifiers: Classic Maya -> Rare (graphic framing/cartouches) | Ancient Egyptian -> Ubiquitous post-lexical determinatives (Gardiner categories A–Aa).
+6. Word Segmentation: Classic Maya -> Quadrangular paired-column glyph blocks | Ancient Egyptian -> Continuous register lines segmented by terminal determinatives.
+7. Numeral Base: Classic Maya -> Vigesimal (base-20 positional with explicit shell-sign ZERO, mi/mih) | Ancient Egyptian -> Decimal (base-10 additive powers of 10 from 1 to 1,000,000 Hh).
+
+Annotated Parallel Epigraphic Clauses:
+- Classic Maya Dedication Formula (Primary Standard Sequence / Kakaw Vessel): a-ALAY-ya K'AL-ja u-tz'i-b'a-li yu-k'i-b'i ta tzi-hi KAKAW -> alay k'ahlaj utz'ihb'aal yuk'ib' ta tzih kakaw ('Here is presented the painting/writing of his drinking-cup for fresh cacao'). Notice seamless alternation between logograms (ALAY, K'AL, KAKAW) and CV syllabograms (u-tz'i-b'a-li, yu-k'i-b'i).
+- Middle Egyptian Offering Formula (Htp-dj-nswt): Htp-dj-nswt wsjr nb Ddw nTr aA nb AbDw dj=f prt-xrw t Hnqt kA Apd Ss mnxt n kA n jmAxj -> 'An offering that the King gives (and) Osiris, lord of Busiris, great god, lord of Abydos, that he may give an invocation-offering of bread, beer, oxen, fowl, alabaster, and linen for the Ka of the revered one.' Notice triliteral/biliteral logograms (Htp, nTr, aA, nb), phonetic complements, and food/deity determinatives.
+
+## Chapter 8 — Living Linguistic Sovereignty & Archival Responsibilities
+### [INTERPRETATION] Community Continuity and Ethical Digital Stewardship
+A crucial human distinction accompanies any comparative study of Maya and Egyptian texts. While spoken Coptic survived into the modern era primarily as the treasured liturgical heritage of the Coptic Orthodox community alongside modern Egyptian national stewardship of Pharaonic monuments, Mayan languages remain vibrant first languages spoken daily by more than six million Indigenous Maya people across Guatemala, southern Mexico (Chiapas, Yucatán, Campeche, Quintana Roo, Tabasco), Belize, Honduras, and El Salvador across roughly thirty living languages (K'iche', Q'eqchi', Kaqchikel, Mam, Yukatek, Tzeltal, Tzotzil, Ch'ol, Ch'orti', Q'anjob'al, Ixil, Tz'utujil, and sister languages).
+
+Under the POTOS Cultural Heritage Preservation Covenant (Articles I–VIII), digital epigraphy and comparative linguistics must actively support living Maya linguistic revitalization—such as contemporary Maya epigraphers teaching ancestral glyphic literacy in Ch'ol, Yukatek, K'iche', and Kaqchikel workshops—while strictly respecting sacred ceremonial protocols around active daykeeping shrines, living prayers, and unconsented community recordings.
+
+## Chapter 9 — Reference Appendix A: Gardiner Egyptian Sign-List Taxonomy (Categories A–Aa) & Uniliteral Skeleton
+### [INTERPRETATION] Functional Overview of the 26 Gardiner Determinative & Phonogram Classes
+Sir Alan Gardiner's Egyptian Grammar (1927 / 3rd ed. 1957) organized Standard Middle Egyptian hieroglyphs into 26 visual categories still used in Unicode Egyptian Hieroglyphs (U+13000–U+1342F) and the Berlin-Brandenburg Thesaurus Linguae Aegyptiae:
+- Category A (Man and his Occupations, A1–A55): Seated man A1 (1sg suffix =j; masculine human determinative), man with hand to mouth A2 (eat, drink, speak, think, feel — e.g., sDm, mri, kAj), praising man A30 (dwA 'adore'), king wearing white/red crown A40–A45.
+- Category B (Woman and her Occupations, B1–B7): Seated woman B1 (feminine human/kinship determinative), pregnant woman B2, woman giving birth B3 (msi 'bear/give birth').
+- Category C (Anthropomorphic Deities, C1–C24): Seated deities with solar disk (Re C1–C2), falcon head (Horus), ibis head (Thoth C3), ram head (Khnum C4), feather of Ma'at (C10 mAat 'truth, cosmic balance, justice').
+- Category D (Parts of the Human Body, D1–D63): Head D1 (tp 'head/upon'), face D2 (Hr 'face/upon'), eye D4 (jrt 'eye'; jri 'make/do'), Wadjet eye D10 (wDAt), mouth D21 (uniliteral r; logogram rA 'mouth/utterance'), arms in negation D35 (nn / n 'not'), forearm offering D36 (uniliteral a), forearm holding loaf D37 (rdi / di 'give'), walking legs D54 (motion determinative), foot D58 (uniliteral b).
+- Categories E–L (Fauna — Mammals, Birds, Reptiles, Fish, Invertebrates): Bull E1 (kA), lion E23 (rw), hare E34 (biliteral wn), horned viper I9 (uniliteral f), cobra I10 (uniliteral D), scarab beetle L1 (triliteral xpr 'come into being, transform'), bee L2 (bjtj 'King of Lower Egypt').
+- Categories G (Birds, G1–G54): Egyptian vulture G1 (uniliteral A / glottal), chick of quail G43 (uniliteral w), owl G17 (uniliteral m), Horus falcon G5 (Hr), Pintail duck G39 (sA 'son'), swallow/sparrow contrast G36 (wr 'great') vs. G37 (nDs 'small, deficient').
+- Categories M–N (Flora, Sky, Earth, Water): Reed leaf M17 (uniliteral j), sedge plant M23 (sw / nswt 'King of Upper Egypt'), papyrus stem M13 (wAD 'fresh, green, flourish'), sky vault N1 (pt 'sky'), sun disk N5 (ra 'sun, day'), radiant sun over horizon N27 (Axt 'horizon'), ripple of water N35 (uniliteral n; triple N35A mw 'water'), foreign hill-country N25 (xAst 'highland, foreign land'), irrigated land N23 (tA 'earth, land').
+- Categories O–Y (Architecture, Ships, Furniture, Temple Equipment, Crowns, Rope, Stone/Pottery, Loaves, Writing): House plan O1 (biliteral pr 'house; go forth' as in prt m hrw), bolted door O34 (uniliteral z), stool Q3 (uniliteral p), throne Q1 (st 'seat'; Ast 'Isis'), ankh sandal-strap S34 (triliteral anx 'life, live'), folded cloth S29 (uniliteral s), twisted flax V28 (uniliteral H), wicker basket V30 (nb 'lord, all, every'), basket with handle V31 (uniliteral k), tether rope V13 (uniliteral T), bread loaf X1 (uniliteral t; feminine singular ending .t), papyrus scroll tied with cord Y1 (abstract concept, writing, knowledge determinative — mdAt 'book'), scribal palette, water-pot, and reed-holder Y3 (sS 'scribe, write').
+
+## Chapter 10 — Reference Appendix B: Classic Maya CV Syllabary Architecture & Long Count Chronology
+### [INTERPRETATION] Phonological Series, Morphosyntactic Frames, and Calendar Correlation
+Classic Ch'olan Maya orthography deploys open CV syllabic signs across five cardinal vowels (a, e, i, o, u) paired with plain and glottalized/ejective consonants:
+- Labial & Bilabial Series: ba/b'a, be/b'e, bi/b'i, bo/b'o, bu/b'u; pa, pe, pi, po, pu; ma, me, mi, mo, mu; wa, we, wi, wo, wu.
+- Alveolar & Affricate Series: ta, te, ti, to, tu; t'a, t'o, t'u; tza, tze, tzi, tzo, tzu; tz'a, tz'i, tz'o, tz'u; sa, se, si, so, su; na, ne, ni, no, nu; la, le, li, lo, lu.
+- Postalveolar & Palatal Series: cha, che, chi, cho, chu; ch'a, ch'e, ch'i, ch'o, ch'u; sha (xa), she (xe), shi (xi), sho (xo), shu (xu); ya, ye, yi, yo, yu.
+- Velar & Glottal Series: ka, ke, ki, ko, ku; k'a, k'e, k'i, k'o, k'u; ja (velar/glottal spirant h/j), je, ji, jo, ju; ha, he, hi, ho, hu; pure vocalic signs a, e, i, o, u.
+
+Core Classic Maya Morphosyntactic Clause Order (Verb-Object-Subject / Verb-Subject):
+1. Calendar Frame (Initial Series Long Count: b'ak'tun [144,000 days], k'atun [7,200 days], tun [360 days], winal [20 days], k'in [1 day] + 260-day Tzolk'in sacred round + 365-day Haab' solar year + Lunar Series Glyphs G, F, E, D, C, X, B, A).
+2. Verbal Predicate: Intransitive completive root/positional verbs (e.g., HUL-li -> huli 'he/she arrived', CHAM-mi -> chami 'he/she died', CHUM-la-ja -> chumlaj 'he/she was seated in office', K'AL-ja -> k'ahlaj 'it was bound/presented'), mediopassives in -uy (TZUTZ-yi -> tzutzuy 'it ended/completed'), and ergative transitive verbs (u-CHOK-wa -> uchokow 'he scattered [incense/drops]', u-TZ'AK-aj -> utz'akaj 'he ordered/counted').
+3. Nominal & Royal Titulary Phrase: Personal royal name + dynastic Emblem Glyph (K'UHUL [POLITY] AJAW, 'Holy Lord of [Polity]', e.g., K'uhul B'aakal Ajaw at Palenque/Lakamha', K'uhul Mutul Ajaw at Tikal/Yax Mutal, K'uhul Kanu'l Ajaw at Calakmul/Dzibanche) + parentage statements (u-MIJIN-li 'child of father', y-AL 'child of mother').

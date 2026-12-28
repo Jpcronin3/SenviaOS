@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="senvia_ai_tile_ready">준비됨</string>
+    <string name="senvia_ai_tile_paused">일시정지</string>
+    <string name="nav_shell">홈</string>
+    <string name="nav_phone">전화</string>
+    <string name="nav_apps">앱</string>
+    <string name="nav_files">파일</string>
+    <string name="nav_grove">Library</string>
+    <string name="nav_term">터미널</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">오디오</string>
+    <string name="nav_guard">보안</string>
+    <string name="nav_cfg">설정</string>
+</resources>

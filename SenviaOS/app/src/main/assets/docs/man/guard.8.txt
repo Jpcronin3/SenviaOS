@@ -1,0 +1,21 @@
+GUARD(8)                  SenviaOS System Manager's Manual            GUARD(8)
+
+NAME
+  guard - Sovereign Firewall, App:Port Auto-Rules, Live Socket Network Testing & Core curl Link
+
+DESCRIPTION
+  Guard surfaces pending network access requests simultaneously on the Home Canopy
+  and at the top of the Guard console as:
+      GUARD [shortApp : port]   [Approve]   [Deny]
+  Approving or denying immediately saves the rule for (shortApp, port) in
+  senvia_guard_app_port_rules.tsv. Includes a Term-styled /activity console,
+  Live /proc/net socket & CIDR network testing, SystemPackageGuide dependency advisor, and curl routing to Sentia Core (:8088).
+  v1.2.9 COMP_091 adds SSRF-safe CIDR & IPv4-mapped IPv6 validation across
+  127/8, 10/8, 172.16/12, 192.168/16, 169.254/16, ::1, fc00::/7, and fe80::/10.
+
+v1.3.0 GUARD HARDENING:
+  - Rules are keyed by canonical packageName|PROTOCOL|port (GUARD_RULE_SCHEMA_VERSION=2).
+  - Authoritative Guard logs reside in device-protected internal GuardLogRepository
+    with synchronized rotation and explicit credential-redacted export.
+  - Guard Integrity Scan performs Socket + ELF + 4KB Prefix Entropy Signal auditing
+    without conflating LISTEN sockets or high-entropy compressed data with malware.

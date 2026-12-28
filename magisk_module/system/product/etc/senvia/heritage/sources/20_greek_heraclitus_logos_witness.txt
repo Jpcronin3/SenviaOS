@@ -1,0 +1,2322 @@
+================================================================================
+POTOS HERITAGE LIBRARY — UNABRIDGED FULL DOCUMENT // heritage:expanded-greek-heraclitus
+Title:                   Heraclitus of Ephesus — Complete Surviving Fragments on the Logos (Diels-Kranz 22 B1–B126 Greek + Burnet 1–130)
+Constitutional Principle: Preserve. Attribute. Ask. Return.
+Epistemic Layer:         SOURCE_AND_DERIVED_SEPARATED
+Edition / Witness ID:    DK-22-Heraclitus-Complete-Polytonic-Greek-Burnet
+Language & Script:       Polytonic Ionian Ancient Greek + John Burnet Complete Public-Domain English Translation & Commentary
+Consent Governance:      OPEN
+Canonical Repository:    https://www.perseus.tufts.edu/
+================================================================================
+
+## Archival Provenance & Cultural Stewardship Protocol
+=== LAYER 3: ARCHIVAL PROVENANCE, EDITION & CULTURAL PROTOCOL ===
+Provenance & Critical Edition: Complete Diels-Kranz (Die Fragmente der Vorsokratiker, 22 B1–B126) Polytonic Ionian Greek fragments preserved in Sextus Empiricus, Hippolytus, Clement of Alexandria, Plutarch, and Stobaeus, paired with John Burnet's complete 130-fragment English translation and critical apparatus.
+Cultural Authority & Protocol: Perseus Digital Library, First1KGreek Open Greek & Latin Project, and Hellenic classical philology.
+Epistemic Separation Notice: === LAYER 1: SOURCE WITNESS === sections marked [SOURCE] present the primary-language textual witness; === LAYER 2: DERIVED SCHOLARLY APPARATUS === sections marked [DERIVED] present public-domain translations and apparatus that never overwrite the original-language witness.
+
+## Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) — Section 1
+### [SOURCE] Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) (Section 1)
+Ηράκλειτος, Βίλλα των παπύρων
+
+Πίνακας περιεχομένων
+
+1
+
+fragmentum B 1
+
+2
+
+fragmentum B 2
+
+3
+
+fragmentum B 3
+
+3.1
+
+fragmentum B 3a
+
+4
+
+fragmentum B 4
+
+5
+
+fragmentum B 5
+
+6
+
+fragmentum B 6
+
+6.1
+
+fragmentum B 6a
+
+6.2
+
+fragmentum B 6b
+
+7
+
+fragmentum B 7
+
+8
+
+fragmentum B 8
+
+9
+
+fragmentum B 9
+
+10
+
+fragmentum B 10
+
+11
+
+fragmentum B 11
+
+12
+
+fragmentum B 12
+
+13
+
+fragmentum B 13
+
+14
+
+fragmentum B 14
+
+15
+
+fragmentum B 15
+
+16
+
+fragmentum B 16
+
+17
+
+fragmentum B 17
+
+18
+
+fragmentum B 18
+
+19
+
+fragmentum B 19
+
+20
+
+fragmentum B 20
+
+21
+
+fragmentum B 21
+
+22
+
+fragmentum B 22
+
+23
+
+fragmentum B 23
+
+24
+
+fragmentum B 24
+
+25
+
+fragmentum B 25
+
+26
+
+fragmentum B 26
+
+27
+
+fragmentum B 27
+
+28
+
+fragmentum B 28
+
+29
+
+fragmentum B 29
+
+30
+
+fragmentum B 30
+
+31
+
+fragmentum B 31
+
+32
+
+fragmentum B 32
+
+33
+
+fragmentum B 33
+
+34
+
+fragmentum B 34
+
+35
+
+fragmentum B 35
+
+36
+
+fragmentum B 36
+
+37
+
+fragmentum B 37
+
+38
+
+fragmentum B 38
+
+39
+
+fragmentum B 39
+
+40
+
+fragmentum B 40
+
+41
+
+fragmentum B 41
+
+42
+
+fragmentum B 42
+
+43
+
+fragmentum B 43
+
+44
+
+fragmentum B 44
+
+45
+
+fragmentum B 45
+
+46
+
+fragmentum B 46
+
+47
+
+fragmentum B 47
+
+48
+
+fragmentum B 48
+
+49
+
+fragmentum B 49
+
+49.1
+
+fragmentum B 49a
+
+50
+
+fragmentum B 50
+
+51
+
+fragmentum B 51
+
+52
+
+fragmentum B 52
+
+53
+
+fragmentum B 53
+
+54
+
+fragmentum B 54
+
+55
+
+fragmentum B 55
+
+56
+
+fragmentum B 56
+
+57
+
+fragmentum B 57
+
+58
+
+fragmentum B 58
+
+59
+
+fragmentum B 59
+
+60
+
+fragmentum B 60
+
+61
+
+fragmentum B 61
+
+62
+
+fragmentum B 62
+
+63
+
+fragmentum B 63
+
+64
+
+fragmentum B 64
+
+64.1
+
+fragmentum B 64a
+
+65
+
+fragmentum B 65
+
+66
+
+fragmentum B 66
+
+67
+
+fragmentum B 67
+
+67.1
+
+fragmentum B 67a
+
+68
+
+fragmentum B 68
+
+69
+
+fragmentum B 69
+
+70
+
+fragmentum B 70
+
+71
+
+fragmentum B 71
+
+72
+
+fragmentum B 72
+
+73
+
+fragmentum B 73
+
+74
+
+fragmentum B 74
+
+75
+
+fragmentum B 75
+
+76
+
+fragmentum B 76
+
+77
+
+fragmentum B 77
+
+78
+
+fragmentum B 78
+
+79
+
+fragmentum B 79
+
+80
+
+fragmentum B 80
+
+81
+
+fragmentum B 81
+
+82
+
+fragmentum B 82
+
+83
+
+fragmentum B 83
+
+84
+
+fragmentum B 84a
+
+85
+
+fragmentum B 84b
+
+86
+
+fragmentum B 85
+
+87
+
+fragmentum B 86
+
+88
+
+fragmentum B 87
+
+89
+
+fragmentum B 88
+
+90
+
+fragmentum B 89
+
+91
+
+fragmentum B 90
+
+92
+
+fragmentum B 91
+
+93
+
+fragmentum B 92
+
+94
+
+fragmentum B 93
+
+95
+
+fragmentum B 94
+
+96
+
+fragmentum B 95 [=109]
+
+97
+
+fragmentum B 96
+
+98
+
+fragmentum B 97
+
+99
+
+fragmentum B 98
+
+100
+
+fragmentum B 99
+
+101
+
+fragmentum B 100
+
+102
+
+fragmentum B 101
+
+102.1
+
+fragmentum B 101a
+
+103
+
+fragmentum B 102
+
+104
+
+fragmentum B 103
+
+105
+
+fragmentum B 104
+
+106
+
+fragmentum B 105
+
+107
+
+fragmentum B 106
+
+108
+
+fragmentum B 107
+
+109
+
+fragmentum B 108
+
+110
+
+fragmentum B 110
+
+111
+
+fragmentum B 111
+
+112
+
+fragmentum B 112
+
+113
+
+fragmentum B 113
+
+114
+
+fragmentum B 114
+
+115
+
+fragmentum B 115
+
+116
+
+fragmentum B 116
+
+117
+
+fragmentum B 117
+
+118
+
+fragmentum B 118
+
+119
+
+fragmentum B 119
+
+120
+
+fragmentum B 120
+
+121
+
+fragmentum B 121
+
+122
+
+fragmentum B 122
+
+123
+
+fragmentum B 123
+
+124
+
+fragmentum B 124
+
+125
+
+fragmentum B 125
+
+125.1
+
+fragmentum B 125a
+
+126
+
+fragmentum B 126
+
+126.1
+
+fragmentum B 126a
+
+127
+
+fragmentum B 129
+
+fragmentum B 1
+
+τοῦ δὲ λόγου τοῦδ᾽ ἐόντος ἀεὶ ἀξύνετοι γίνονται ἄνθρωποι καὶ πρόσθεν ἢ ἀκοῦσαι καὶ ἀκούσαντες τὸ πρῶτον· γινομένων γὰρ πάντων κατὰ τὸν λόγον τόνδε ἀπείροισιν ἐοίκασι, πειρώμενοι καὶ ἐπέων καὶ ἔργων τοιούτων, ὁκοίων ἐγὼ διηγεῦμαι κατὰ φύσιν διαιρέων ἕκαστον καὶ φράζων ὅκως ἔχει· τοὺς δὲ ἄλλους ἀνθρώπους λανθάνει ὁκόσα ἐγερθέντες ποιοῦσιν, ὅκωσπερ ὁκόσα εὕδοντες ἐπιλανθάνονται.
+
+fragmentum B 2
+
+διὸ δεῖ ἕπεσθαι τῷ ξυνῷ, τουτέστι τῷ κοινῷ· ξυνὸς γὰρ ὁ κοινός. τοῦ λόγου δ᾽ ἐόντος ξυνοῦ ζώουσιν οἱ πολλοὶ ὡς ἱδίαν ἔχοντες φρόνησιν.
+
+fragmentum B 3
+
+(ὁ ἥλιος) εὖρος ποδὸς ἀνθρωπείου.
+
+fragmentum B 3a
+
+([Ἡράκλειτος ἐ]δήλωσε ὁ τὸ σμι[κρὸν παρὰ] τὰ κοινὰ [ἐπιφέρων· ἔδειξε γὰρ σα]φέστατα, [ὅ]σος, περικρύ[πτῳ] λόγῳ λέγων· [ἔστι γὰρ μὴ) ὁ ἥλιο]ς (οὐ κατὰ φύσιν) ἀνθρω[πείου] εὖρος ποδός ([οὐδὲ κατ᾽ εὖρος τοῦτο]) οὐχ ὑπερβάλλων μέτ[ρων ὅ]ρους (Ἐ[ρινύας φοβοῦμενος) εἰ δὲ μ]ὴ, Ἐρινύε[ς] νιν ἐξευρήσο[υσιν, (ἀλλὰ εἴρηται, ἵνα] . . .)
+
+fragmentum B 4
+
+si felicitas esset in delectationibus corporis, boves felices diceremus, cum inveniant orobum ad comedendum.
+Αν η ευτυχία βρισκόταν στις απολαύσεις του σώματος,θα λέγαμε τα βόδια ευτυχισμένα, κάθε φορά που βρίσκουν σπόρια για να φάνε
+
+fragmentum B 5
+
+καθαίρονται δ᾽ ἄλλως αἵματι μιαινόμενοι οἷον εἴ τις εἰς πηλὸν ἐμβὰς πηλῷ ἀπονίζοντο. μαίνεσθαι δ᾽ ἂν δοκοίη, εἴ τίς μιν ἀνθρώπων ἐπιφράσαιτο οὕτω ποιέοντα. καὶ τοῖς ἀγάλμασι δὲ τουτέοισιν εὔχονται, ὁκοῖον εἴ τις δόμοισι λεσχηνεύοιτο, οὔ τι γινώσκων θεοὺς οὔδ᾽ ἥρωας οἵτινές εἰσιν.
+
+fragmentum B 6
+
+(ὁ ἥλιος οὐ μόνον, καθάπερ ὁ Ἡράκλειτός φησι,) νέος ἐφ᾽ ἡμέρῃ (ἐστίν, ἀλλ᾽ ἀεὶ νέος συνεχῶς) . . . ἅπτεται καὶ σβέννυται.
+
+fragmentum B 6a
+
+ἀποσβέννυνται πολὺ μᾶλλον τοῦ Ἡρακλειτείου ἡλίου, ὅσον αὖθις οὐκ ἐξάπτονται.
+
+fragmentum B 6b
+
+ἀνάπτεσθαι καὶ σβέννυσθαι τὰ ἄστρα (καθ᾽ Ἡράκλειτον).
+
+fragmentum B 7
+
+εἰ πάντα τὰ ὄντα καπνὸς γένοιτο, ῥῖνες ἂν διαγνοῖεν.
+
+fragmentum B 8
+
+τὸ ἀντίξουν συμφέρον . . . ἐκ τῶν διαφερόντων καλλίστην ἁρμονίην.
+
+fragmentum B 9
+
+. . . ὄνους σύρματ᾽ ἂν ἑλέσθαι ἢ χρυσόν.
+
+fragmentum B 10
+
+συλλάψιες ὅλα καὶ οὐχ ὅλα, συμφερόμενον διαφερόμενον, συνᾷδον διᾷδον, καὶ ἐκ πάντων ἓν καὶ ἐξ ἑνὸς πάντα.
+
+## Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) — Section 2
+### [SOURCE] Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) (Section 2)
+fragmentum B 11
+
+. . . πᾶν ἑρπετὸν πληγῇ νέμεται.
+
+fragmentum B 12
+
+ποταμοῖσι τοῖσιν αὐτοῖσιν ἐμβαίνουσιν ἕτερα καὶ ἕτερα ὕδατα ἐπιῤῥεῖ· καὶ ψυχαὶ δὲ ἀπὸ τῶν ὑγρῶν ἀναθυμιῶνται.
+
+fragmentum B 13
+
+ὕες βορβόρῳ μᾶλλον χαίρουσιν ἢ καθαρῷ ὕδατι.
+
+fragmentum B 14
+
+νυκτιπόλοις, μάγοις, βάκχοις, λήναις, μύσταις· (τούτοις ἀπειλεῖ τὰ μετὰ θάνατον, τούτοις μαντεύεται τὸ πῦρ.) τὰ γὰρ νομιζόμενα κατ᾽ ἀνθρώπους μυστήρια ἀνιερωστὶ μυεῦεται.
+
+fragmentum B 15
+
+εἰ μὴ γὰρ Διονύσῳ πομπὴν ἐποιεῦντο καὶ ὕμνεον ᾆσμα αἰδοίοισιν, ἀναιδέστατα εἴργασται· ωὑτὸς δὲ Ἀίδης καὶ Διόνυσος, ὅτεῳ μαίνονται καὶ ληναΐζουσιν.
+
+fragmentum B 16
+
+τὸ μὴ δῦνόν ποτε πῶς ἄν τις λάθοι;
+
+fragmentum B 17
+
+οὐ γὰρ φρονέουσι τοιαῦτα πολλοί, ὁκόσοι ἐγκυρεῦσιν, οὐδὲ μαθόντες γινώσκουσιν, ἑωυτοῖσι δὲ δοκέουσι.
+
+fragmentum B 18
+
+ἐὰν μὴ ἔλπηθαι ἀνέλπιστον οὐκ ἐξευρήσει, ἀνεξερεύνητον ἐὸν καὶ ἄπορον.
+
+fragmentum B 19
+
+ἀκοῦσαι οὐκ ἐπιστάμενοι οὐδ᾽ εἰπεῖν.
+
+fragmentum B 20
+
+γενόμενοι ζώειν ἐθέλουσι μόρους τ᾽ ἔχειν (μᾶλλον δὲ ἀναπαύεσθαι) καὶ παῖδας καταλείπουσι μόρους γενέσθαι.
+
+fragmentum B 21
+
+θάνατός ἐστιν ὁκόσα ἐγερθέντες ὁρέομεν, ὁκόσα δὲ εὕδοντες ὕπνος.
+
+fragmentum B 22
+
+χρυσὸν γὰρ οἱ διζήμενοι γῆν πολλὴν ὀρύσσουσι καὶ εὑρίσκουσιν ὀλίγον.
+
+fragmentum B 23
+
+Δίκης ὄνομα οὐκ ἂν ᾔδεσαν, εἰ ταῦτα μὴ ἦν.
+
+fragmentum B 24
+
+ἀρηϊφάτους θεοὶ τιμῶσι καὶ ἄνθρωποι.
+
+fragmentum B 25
+
+μόροι γὰρ μέζονες μέζονας μοίρας λαγχάνουσι.
+
+fragmentum B 26
+
+ἄνθρωπος ἐν εὐφρόνῃ φάος ἅπτεται ἑωυτῷ ἀποσβεσθεὶς ὄψεις. ζῶν δὲ ἅπτεται τεθνεῶτος εὕδων, ἐγρηγορὼς ἅπτεται εὕδοντος.
+
+fragmentum B 27
+
+ἀνθρώπους μένει ἀποθανόντας, ἅσσα οὐκ ἔλπονται οὐδὲ δοκέουσιν.
+
+fragmentum B 28
+
+δοκέοντα γὰρ ὁ δοκιμώτατος γινώσκει φυλάσσει . . . Δίκη καταλάψεται ψευδῶν τέκτονας καὶ μάρτυρας.
+
+fragmentum B 29
+
+αἱρεῦνται γὰρ ἓν ἀντὶ ἁπάντων οἱ ἄριστοι, κλέος ἀέναον θνητῶν, οἱ δὲ πολλοὶ κεκόρηνται ὅκωσπερ κτήνεα.
+
+fragmentum B 30
+
+κόσμον τόνδε, τὸν αὐτὸν ἁπάντων, οὔτε τις θεῶν οὔτε ἀνθρώπων ἐποίησεν, ἀλλ᾽ ἦν ἀεὶ καὶ ἔστιν καὶ ἔσται πῦρ ἀείζωον ἁπτόμενον μέτρα καὶ ἀποσβεννύμενον μέτρα.
+
+fragmentum B 31
+
+πυρὸς τροπαὶ πρῶτον θάλασσα, θαλάσσης δὲ τὸ μὲν ἥμισυ γῆ, τὸ δὲ ἥμισυ πρηστήρ . . . θάλασσα διαχέεται καὶ μετρέεται εἰς τὸν αὐτὸν λόγον, ὁκοῖος πρόσθεν ἦν ἢ γενέσθαι γῆ.
+
+fragmentum B 32
+
+ἓν τὸ σοφὸν μοῦνον λέγεσθαι οὐκ ἐθέλει καὶ ἐθέλει Ζηνὸς ὄνομα.
+
+fragmentum B 33
+
+νόμος καὶ βουλῇ πείθεσθαι ἑνός.
+
+fragmentum B 34
+
+ἀξύνετοι ἀκούσαντες κωφοῖσιν ἐοίκασι· φάτις αὐτοῖσιν μαρτυρεῖ παρεόντας ἀπεῖναι.
+
+fragmentum B 35
+
+χρὴ εὖ μάλα πολλῶν ἵστορας φιλοσόφους ἄνδρας εἶναι.
+
+fragmentum B 36
+
+ψυχῇσιν θάνατος ὕδωρ γενέσθαι, ὕδατι δὲ θάνατος γῆν γενέσθαι, ἐκ γῆς δὲ ὕδωρ γίνεται, ἐξ ὕδατος δὲ ψυχή.
+
+fragmentum B 37
+
+sues caeno, cohortales aves pulvere lavari.
+
+fragmentum B 38
+
+Θαλῆς δοκεῖ πρῶτος ἀστρολογῆσαι.
+
+fragmentum B 39
+
+ἐν Πριήνῃ Βίας ἐγένετο ὁ Τευτάμεω, οὗ πλείων λόγος ἢ τῶν ἄλλων.
+
+fragmentum B 40
+
+πολυμαθίη νόον έχειν οὐ διδάσκει· Ἡσίοδον γὰρ ἂν ἐδίδαξε καὶ Πυθαγόρην αὖτίς τε Ξενοφάνεά τε καὶ Ἑκαταῖον.
+
+fragmentum B 41
+
+εἶναι γὰρ ἓν τὸ σοφόν, ἐπίστασθαι γνώμην, ὁτέη ἐκυβέρνησε πάντα διὰ πάντων.
+
+fragmentum B 42
+
+Ὅμηρος ἄξιος ἐκ τῶν ἀγώνων ἐκβάλλεσθαι καὶ ῥαπίζεσθαι καὶ Ἀρχίλοχος ὁμοίως.
+
+fragmentum B 43
+
+ὕβριν χρὴ σβεννύναι μᾶλλον ἢ πυρκαϊήν.
+
+fragmentum B 44
+
+μάχεσθαι χρὴ τὸν δῆμον ὑπὲρ τοῦ νόμου ὅκωσπερ τείχεος.
+
+fragmentum B 45
+
+ψυχῆς πείρατα ἰὼν οὐκ ἂν ἐξεύροιο πᾶσαν ἐπιπορευόμενος ὁδόν· οὕτω βαθὺν λόγον ἔχει.
+
+fragmentum B 46
+
+τήν τε οἴησιν ἱερὴν νοῦσον (ἔλεγε καὶ τὴν ὅρασιν ψεύδεσθαι).
+
+fragmentum B 47
+
+μὴ εἰκῆ περὶ τῶν μεγίστων συμβαλλώμεθα.
+
+fragmentum B 48
+
+τῷ οὖν τόξῳ ὄνομα βίος, ἔργον δὲ θάνατος.
+
+fragmentum B 49
+
+εἶς ἐμοὶ μύριοι, ἐὰν ἄριστος ᾖ.
+
+fragmentum B 49a
+
+ποταμοῖς τοῖς αὐτοῖς ἐμβαίνομέν τε καὶ οὐκ ἐμβαίνομεν, εἶμέν τε καὶ οὐκ εἶμεν.
+
+fragmentum B 50
+
+οὐκ ἐμοῦ, ἀλλὰ τοῦ λόγου ἀκούσαντας ὁμολογεῖν σοφόν ἐστιν ἓν πάντα εἶναι.
+
+fragmentum B 51
+
+οὐ ξυνιᾶσιν ὅκως διαφερόμενον ἑωυτῷ συμφέρεται· παλίντονος ἁρμονίη ὅκωσπερ τόξου καὶ λύρης.
+
+fragmentum B 52
+
+αἰὼν παῖς ἐστι παίζων πεσσεύων· παιδὸς ἡ βασιληίη.
+
+fragmentum B 53
+
+πόλεμος πάντων μὲν πατήρ ἐστι, πάντων δὲ βασιλεύς, καὶ τοὺς μὲν θεοὺς ἔδειξε τοὺς δὲ ἀνθρώπους, τοὺς μὲν δούλους ἐποίησε τοὺς δὲ ἐλευθέρους.
+
+fragmentum B 54
+
+ἁρμονίη ἀφανὴς φανερῆς κρείσσων.
+
+fragmentum B 55
+
+ὅσων ὄψις ἀκοὴ μάθησις, ταῦτα ἐγὼ προτιμέω.
+
+fragmentum B 56
+
+ἐξηπάτηνται οἱ ἄνθρωποι πρὸς τὴν γνῶσιν τῶν φανερῶν παραπλησίως Ὁμήρῳ, ὃς ἐγένετο τῶν Ἑλλήνων σοφώτερος πάντων. ἐκεῖνόν τε γὰρ παῖδες φθεῖρας κατακτείνοντες ἐξηπάτησαν εἰπόντες· ὅσα εἴδομεν καὶ ἐλάβομεν, ταῦτα ἀπολείπομεν, ὅσα δὲ οὔτε εἴδομεν οὔτ᾽ ἐλάβομεν, ταῦτα φέρομεν.
+
+fragmentum B 57
+
+διδάσκαλος δὲ πλείστων Ἡσίοδος· τοῦτον ἐπὶστανται πλεῖστα εἰδέναι, ὅστις ἡμέρην καὶ εὐφρόνην οὐκ ἐγίνωσκεν· ἔστι γὰρ ἕν.
+
+fragmentum B 58
+
+## Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) — Section 3
+### [SOURCE] Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) (Section 3)
+ἀγαθὸν καὶ κακὸν ‹ἕν καὶ ταὐτό›. οἱ γοῦν ἰητροὶ τέμνοντες, καίοντες ἐπαιτέονται μηδὲν ἄξιοι μισθὸν λαμβάνειν, ταὐτὰ ἐργαζόμενοι τὰ καὶ αἱ νοῦσοι.
+
+fragmentum B 59
+
+γναφείῳ ὁδὸς εὐθεῖα καὶ σκολιὴ μία ἐστὶ καὶ ἡ αὐτή.
+
+fragmentum B 60
+
+ὁδὸς ἄνω κάτω μία καὶ ωὑτή.
+
+fragmentum B 61
+
+θάλασσα ὕδωρ καθαρώτατον καὶ μιαρώτατον, ἰχθύσι μὲν πότιμον καὶ σωτήριον, ἀνθρώποις δὲ ἄποτον καὶ ὀλέθριον.
+
+fragmentum B 62
+
+ἀθάνατοι θνητοί, θνητοὶ ἀθάνατοι. ζῶντες τὸν ἐκείνων θάνατον, τὸν δὲ ἐκείνων βίον τεθνεῶτες.
+
+fragmentum B 63
+
+(ἔνθα δ᾽ ἐόντι ἐπανίστασθαι καὶ) φύλακας γίνεσθαι ἐγερτὶ ζώντων καὶ νεκρῶν.
+
+fragmentum B 64
+
+τὰ δὲ πάντα οἰακίζει Κεραυνός.
+
+fragmentum B 64a
+
+φρόνιμον (εἶναι) τὸ πῦρ.
+
+fragmentum B 65
+
+τὸ πῦρ χρησμοσύνη καὶ κόρος.
+
+fragmentum B 66
+
+πάντα γὰρ τὸ πῦρ ἐπελθὸν κρινεῖ καὶ καταλήψεται.
+
+fragmentum B 67
+
+ὁ θεὸς ἡμέρη εὐφρόνη, χειμὼν θέρος, πόλεμος εἰρήνη, κόρος λιμός. ἀλλοιοῦται δὲ ὅκωσπερ πῦρ, ὁπόταν συμμιγῇ θυώμασιν, ὀνομάζεται καθ᾽ ἡδονὴν ἑκάστου.
+
+fragmentum B 67a
+
+fragmentum B 68
+
+. . . ἄκεα (προσεῖπεν ὡς ἐξακεσόμενα τὰ δεινὰ καὶ τὰς ψυχὰς ἐξάντεις ἀπεργαζόμενα τῶν ἐν τῇ γενέσει συμφορῶν).
+
+fragmentum B 69
+
+. . . τὰ μὲν τῶν ἀποκεκαθαρμένων παντάπασιν ἀνθρώπων, οἷα ἐφ᾽ ἑνὸς ἄν ποτε γένοιτο σπανίως.
+
+fragmentum B 70
+
+παῖδες τὰ ἀθύρματα ἄνδρες γενόμενοι ἀπέῤῥιψαν. (τὰ ἀνθρώπινα δοξάσματα.)
+
+fragmentum B 71
+
+. . . τοῦ ἐπιλανθανομένου ᾗ ἡ ὁδὸς ἄγει.
+
+fragmentum B 72
+
+ᾧ μάλιστα διηνεκῶς ὁμιλοῦσι λόγῳ, τούτῳ διαφέρονται, καὶ οἷς καθ᾽ ἡμέρην ἐγκυροῦσι, ταῦτα αὐτοῖς ξένα φαίνεται.
+
+fragmentum B 73
+
+οὐ δεῖ ὥσπερ καθεύδοντας ποιεῖν καὶ λέγειν. καὶ γὰρ τότε δοκοῦμεν ποιεῖν καὶ λέγειν.
+
+fragmentum B 74
+
+οὐ δεῖ ὡς παῖδας τοκεώνων . . .
+
+fragmentum B 75
+
+τοὺς καθεύδοντας ἐργάτας εἶναι καὶ συνεργοὺς τῶν ἐν τῷ κόσμῳ γινομένων.
+
+fragmentum B 76
+
+ζῇ πῦρ τὸν γῆς θάνατον καὶ ἀὴρ ζῇ τὸν πυρὸς θάνατον, ὕδωρ ζῇ τὸν ἀέρος θάνατον, γῆ τὸν ὕδατος.
+
+fragmentum B 77
+
+. . . ψυχῇσι τέρψιν ἢ θάνατον ὑγρῇσι γενέσθαι.
+
+fragmentum B 78
+
+ἦθος γὰρ ἀνθρώπειον μὲν οὐκ ἔχει γνώμας, θεῖον δὲ ἔχει.
+
+fragmentum B 79
+
+ἀνὴρ νήπιος ἤκουσε πρὸς δαίμονος ὅκωσπερ παῖς πρὸς ἀνδρός.
+
+fragmentum B 80
+
+εἰδέναι δὲ χρὴ τὸν πόλεμον ἐόντα ξυνόν, καὶ δίκην ἔριν, καὶ γινόμενα πάντα κατ᾽ ἔριν καὶ χρεών.
+
+fragmentum B 81
+
+Πυθαγόρης κοπίδων ἐστὶν ἀρχηγός.
+
+fragmentum B 82
+
+πιθήκων ὁ κάλλιστος αἰσχρὸς ἀνθρώπων γένει συμβάλλειν.
+
+fragmentum B 83
+
+ἀνθρώπων ὁ σοφώτατος πρὸς θεὸν πίθηκος φανεῖται καὶ σοφίᾳ καὶ κάλλει καὶ τοῖς ἄλλοις πᾶσιν.
+
+fragmentum B 84a
+
+. . . μεταβάλλον ἀναπαύεται.
+
+fragmentum B 84b
+
+κάματός ἐστι τοῖς αὐτοῖς μοχθεῖν καὶ ἄρχεσθαι.
+
+fragmentum B 85
+
+θυμῷ μάχεσθαι χαλεπόν· ὅ τι γὰρ ἂν θέλῃ, ψυχῆς ὠνεῖτει.
+
+fragmentum B 86
+
+. . . ἀπιστίῃ διαφυγγάνει μὴ γιγνώσκεσθαι.
+
+fragmentum B 87
+
+βλὰξ ἄνθρωπος ἐπὶ παντὶ λόγῳ ἐπτοῆσθαι φιλεῖ.
+
+fragmentum B 88
+
+ταὐτὸ ζῶν καὶ τεθνηκὸς καὶ ἐγρηγορὸς καὶ καθεῦδον καὶ νέον καὶ γηραιόν· τάδε γὰρ μεταπεσόντα ἐκεῖνά ἐστι κἀκεῖνα πάλιν μεταπεσόντα ταῦτα.
+
+fragmentum B 89
+
+τοῖς ἐγρηγορόσιν ἕνα καὶ κοινὸν κόσμον εἶναι, (τῶν δὲ κοιμωμένων ἕκαστον εἰς ἴδιον ἀποστρέφεσθαι).
+
+fragmentum B 90
+
+πυρός τε ἀνταμοιβὴ τὰ πάντα καὶ πῦρ ἁπάντων ὅκωσπερ χρυσοῦ χρήματα καὶ χρημάτων χρυσός.
+
+fragmentum B 91
+
+ποταμῷι γὰρ οὐκ ἔστιν ἐμβῆναι δὶς τῷι αὐτῷι...σκίδνησι καὶ πάλιν συνάγει... καὶ πρόσεισι καὶ ἀπεισι. (ἔμπεδον οὐδέν).
+
+fragmentum B 92
+
+Σίβυλλα δὲ μαινομένῳ στόματι ἀγέλαστα καὶ ἀκαλλώπιστα καὶ ἀμύριστα φθεγγομένη χιλίων ἐτῶν ἐξικνεῖται τῇ φωνῇ διὰ τὸν θεόν.
+
+fragmentum B 93
+
+ὁ ἄναξ, οὗ τὸ μαντεῖόν ἐστι τὸ ἐν Δελφοῖς, οὔτε λέγει οὔτε κρύπτει ἀλλὰ σημαίνει.
+
+fragmentum B 94
+
+ἥλιος γὰρ οὐχ ὑπερβήσεται μέτρα· εἰ δὲ μή, Ἐρινύες μιν Δίκης ἐπίκουροι ἐξευρήσουσιν.
+
+fragmentum B 95 [=109]
+
+ἀμαθίην γὰρ ἄμεινον κρύπτειν, ἔργον δὲ ἐν ἀνέσει καὶ παρ᾽ οἶνον.
+
+fragmentum B 96
+
+νέκυες γὰρ κοπρίων ἐκβλητότεροι.
+
+fragmentum B 97
+
+κύνες γὰρ καταβαΰζουσιν ὧν ἂν μὴ γινώσκωσι.
+
+fragmentum B 98
+
+αἱ ψυχαὶ ὀσμῶνται καθ᾽ Ἅιδην.
+
+fragmentum B 99
+
+εἰ μὴ ἥλιος ἦν, ἕνεκα τῶν ἄλλων ἄστρων εὐφρόνη ἂν ἦν.
+
+fragmentum B 100
+
+. . . πάντων, ἃ φέρουσιν ὧραι.
+
+fragmentum B 101
+
+ἐδιζησάμην ἐμεωυτόν.
+
+fragmentum B 101a
+
+ὀφθαλμοὶ γὰρ τῶν ὤτων ἀκριβέστεροι μάρτυρες.
+
+fragmentum B 102
+
+τῷ μὲν θεῷ καλὰ πάντα καὶ ἀγαθὰ καὶ δίκαια, ἄνθρωποι δὲ ἃ μὲν ἄδικα ὑπειλήφασιν ἃ δὲ δίκαια.
+
+fragmentum B 103
+
+ξυνὸν γὰρ ἀρχὴ καὶ πέρας ἐπὶ κύκλου περιφερείας.
+
+fragmentum B 104
+
+τίς γὰρ αὐτῶν νόος ἢ φρήν; δήμων ἀοιδοῖσι πείθονται καὶ διδασκάλῳ χρείωνται ὁμίλῳ οὐκ εἰδότες ὅτι <οἱ πολλοὶ κακοί, ὀλίγοι δὲ ἀγαθοί>.
+
+fragmentum B 105
+
+ἀστρολόγον τὸν Ὅμηρον.
+
+fragmentum B 106
+
+(Ἡσίοδος ἠγνόει) φύσιν ἡμέρης ἁπάσης μίαν οὖσαν.
+
+fragmentum B 107
+
+κακοὶ μάρτυρες ἀνθρώποισιν ὀφθαλμοὶ καὶ ὦτα βαρβάρους ψυχὰς ἐχόντων.
+
+fragmentum B 108
+
+ὁκόσων λόγους ἤκουσα, οὐδεὶς ἀφικνεῖται ἐς τοῦτο, ὥστε γινώσκειν ὅτι σοφόν ἐστι πάντων κεχωρισμένον.
+
+## Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) — Section 4
+### [SOURCE] Heraclitus — Complete Polytonic Greek Fragments (DK 22 B1–B126) (Section 4)
+fragmentum B 110
+
+ἀνθρώποις γίνεσθαι ὁκόσα θέλουσιν οὐκ ἄμεινον.
+
+fragmentum B 111
+
+νοῦσος ὑγιείην ἐποίησεν ἡδὺ καὶ ἀγαθόν, λιμὸς κόρον, κάματος ἀνάπαυσιν.
+
+fragmentum B 112
+
+σωφρονεῖν ἀρετὴ μεγίστη, καὶ σοφίη ἀληθέα λέγειν καὶ ποιεῖν κατὰ φύσιν ἐπαίοντας.
+
+fragmentum B 113
+
+ξυνόν ἐστι πᾶσι τὸ φρονέειν.
+
+fragmentum B 114
+
+ξὺν νῷ λέγοντας ἰσχυρίζεσθαι χρὴ τῷ ξυνῷ πάντων, ὅκωσπερ νόμῳ πόλις, καὶ πολὺ ἰσχυροτέρως. τρέφονται γὰρ πάντες οἱ ἀνθρώπειοι νόμοι ὑπὸ ἑνὸς τοῦ θείου· κρατεῖ γὰρ τοσοῦτον ὁκόσον ἐθέλει καὶ ἐξαρκεῖ πᾶσι καὶ περιγίνεται.
+
+fragmentum B 115
+
+ψυχῆς ἐστι λόγος ἑωυτὸν αὔξων.
+
+fragmentum B 116
+
+ἀνθρώποισι πᾶσι μέτεστι γινώσκειν ἑωυτοὺς καὶ σωφρονεῖν.
+
+fragmentum B 117
+
+ἀνὴρ ὁκόταν μεθυσθῇ, ἄγεται ὑπὸ παιδὸς ἀνήβου σφαλλόμενος οὐκ ἐπᾴων ὅκη βαίνει, ὑγρὴν τὴν ψυχὴν ἔχων.
+
+fragmentum B 118
+
+αὔη ψυχὴ σοφωτάτη καὶ ἀρίστη.
+
+fragmentum B 119
+
+ἦθος ἀνθρώπῳ δαίμων.
+
+fragmentum B 120
+
+ἠοῦς καὶ ἑσπέρας τέρματα ἡ ἄρκτος καὶ ἀντίον τῆς ἄρκτου οὖρος αἰθρίου Διός.
+
+fragmentum B 121
+
+ἄξιον Ἐφεσίοις ἡβηδὸν ἀπάγξασθαι πᾶσι καὶ τοῖς ἀνήβοις τὴν πόλιν καταλιπεῖν, οἵτινες Ἑρμόδωρον ἄνδρα ἑωυτῶν ὀνῄστον ἐξέβαλον φάντες· ἡμέων μηδὲ εἷς ὀνῄστος ἔστω, εἰ δὲ μή, ἄλλη τε καὶ μετ᾽ ἄλλων.
+
+fragmentum B 122
+
+ἀγχιβασίην.
+
+fragmentum B 123
+
+φύσις κρύπτεσθαι φιλεῖ.
+
+fragmentum B 124
+
+...ὅκωσπερ σάρμα εἰκῆ κεχυμένων ὁ κάλλιστος κόσμος.
+
+fragmentum B 125
+
+καὶ ὁ κυκεὼν διίσταται μὴ κινούμενος.
+
+fragmentum B 125a
+
+μὴ ἐπιλίποι ὑμᾶς πλοῦτος, Ἐφέσιοι, ἵν᾽ ἐξελέγχοισθε πονηρευόμενοι.
+
+fragmentum B 126
+
+ψυχρὰ θέρεται, θερμὰ ψύχεται, ὑγρὰ αὐαίνεται, καρφαλέα νοτίζεται.
+
+fragmentum B 126a
+
+κατὰ λόγον δὲ ὡρέων συμβάλλεται ἑβδομὰς κατὰ σελήνην, διαιρεῖται δὲ κατὰ τὰς ἄρκτους, ἀθανάτου μνήμης σημείω.
+
+fragmentum B 129
+
+Πυθαγόρης Μνησάρχου ἱστορίην ἤσκησεν ἀνθρώπων μάλιστα πάντων καὶ ἐκλεξάμενος ταύτας τὰς συγγραφὰς ἐποιήσατο ἑωυτοῦ σοφίην, πολυμαθίην, κακοτεχνίην.
+
+## Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) — Section 1
+### [DERIVED] Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) (Section 1)
+Layout 1
+
+Fragments of Heraclitus
+
+Contents
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+9
+
+10
+
+11
+
+12
+
+13
+
+14
+
+15
+
+16
+
+17
+
+18
+
+19
+
+20
+
+21
+
+22
+
+23
+
+24
+
+25
+
+26
+
+27
+
+28
+
+29
+
+30
+
+31
+
+32
+
+33
+
+34
+
+35
+
+36
+
+37
+
+38
+
+39
+
+40
+
+41
+
+42
+
+43
+
+44
+
+45
+
+46
+
+47
+
+48
+
+49
+
+49a
+
+50
+
+51
+
+52
+
+53
+
+54
+
+55
+
+56
+
+57
+
+58
+
+59
+
+60
+
+61
+
+62
+
+63
+
+64
+
+65
+
+66
+
+67
+
+67a
+
+68
+
+69
+
+70
+
+71
+
+72
+
+73
+
+74
+
+75
+
+76
+
+77
+
+78
+
+79
+
+80
+
+81
+
+82-83
+
+84
+
+85
+
+86
+
+87
+
+88
+
+89
+
+90
+
+91
+
+92
+
+93
+
+94
+
+95
+
+96
+
+97
+
+98
+
+99
+
+100
+
+101
+
+101a
+
+102
+
+103
+
+104
+
+105
+
+106
+
+107
+
+108
+
+109
+
+110-111
+
+112
+
+113
+
+114
+
+115
+
+116
+
+117
+
+118
+
+119
+
+120
+
+121
+
+122
+
+123
+
+124
+
+125
+
+126
+
+127
+
+128
+
+129
+
+Fragment 1
+
+(2) Though this Word
+is true evermore, yet men are as unable to understand it when they hear it for the first time as before they have heard it at all. For, though all things come to pass in accordance with this Word, men seem as if they had no experience of them, when they make trial of words and deeds such as I set forth, dividing each thing according to its kind and showing how it truly is. But other men know not what they are doing when awake, even as they forget what they do in sleep. R. P. 32.
+
+Fragment 2
+
+(92) So we must follow the common,
+yet though my Word is common, the many live as if they had a wisdom of their own. R. P. 44.
+
+Fragment 3
+
+(The sun is the width of a human foot.)
+
+Fragment 4
+
+(51a)
+Oxen are happy when they find bitter vetches to eat. R. P. 48
+
+Fragment 5
+
+(129, 130) They vainly purify themselves by defiling themselves with blood, just as if one who had stepped into the mud were to wash his feet in mud. Any man who marked him doing thus, would deem him mad. R. P. 49 a.
+
+(126) And they pray to these images, as if one were to talk with a man's house, knowing not what gods or heroes are. R. P. 49 a.
+
+Fragment 6
+
+(32) The sun is new every day.
+
+Fragment 7
+
+(37) If all things were turned to smoke, the nostrils would distinguish them.
+
+Fragment 8
+
+(46) It is the opposite which is good for us.
+
+Fragment 9
+
+(51) Asses would rather have straw than gold. R. P. 37 a.
+
+Fragment 10
+
+(59) Couples are things whole and things not whole, what is drawn together and what is drawn asunder, the harmonious and the discordant. The one is made up of all things, and all things issue from the one.
+
+Fragment 11
+
+(55) Every beast is driven to pasture with blows.
+
+Fragment 12
+
+(41, 42) You cannot step twice into the same rivers; for fresh waters are ever flowing in upon you. R. P. 33.
+
+Fragment 13
+
+(54)
+. . .
+to delight in the mire.
+
+Fragment 14
+
+(124) Night-walkers, Magians, Bakchoi, Lenai, and the initiated
+. . .
+
+(125) The mysteries practised among men are unholy mysteries. R. P. 48.
+
+Fragment 15
+
+(127) For if it were not to Dionysos that they made a procession and sang the shameful phallic hymn, they would be acting most shamelessly. But Hades is the same as Dionysos in whose honour they go mad and rave. R. P. 49.
+
+Fragment 16
+
+(27) How can one hide from that which never sets?
+
+Fragment 17
+
+(5) The many do not take heed of such things as those they meet with, nor do they mark them when they are taught, though they think they do.
+
+Fragment 18
+
+(7) If you do not expect the unexpected, you will not find it; for it is hard to be sought out and difficult.
+
+Fragment 19
+
+(6) Knowing not how to listen nor how to speak.
+
+Fragment 20
+
+(86) When they are born, they wish to live and to meet with their dooms—or rather to rest—and they leave children behind them to meet with their dooms in turn.
+
+Fragment 21
+
+(64) All the things we see when awake are death, even as all we see in slumber are sleep. R. P. 42c.
+
+Fragment 22
+
+(8) Those who seek for gold dig up much earth and find a little. R. P. 44 b.
+
+Fragment 23
+
+(60) Men would not have known the name of justice if these things were not.
+
+Fragment 24
+
+(102) Gods and men honour those who are slain in battle. R. P. 49 a.
+
+Fragment 25
+
+(101) Greater deaths win greater portions. R. P. 49 a.
+
+Fragment 26
+
+(77) Man kindles a light for himself in the night-time, when he has died but is alive. The sleeper, whose vision has been put out, lights up from the dead; he that is awake lights up from the sleeping.
+
+Fragment 27
+
+(122) There awaits men when they die such things as they look not for nor dream of. R. P. 46 d.
+
+Fragment 28
+
+(118) The most esteemed of them knows but fancies,
+and holds fast to them, yet of a truth justice shall overtake the artificers of lies and the false witnesses.
+
+Fragment 29
+
+For even the best of them choose one thing above all others, immortal glory among mortals, while most of them are glutted like beasts.
+R. P. 31 a.
+
+Fragment 30
+
+(20) This world,
+which is the same for all, no one of gods or men has made; but it was ever, is now, and ever shall be an ever-living Fire, with measures of it kindling, and measures going out. R. P. 35.
+
+Fragment 31
+
+(21) The transformations of Fire are, first of all, sea; and half of the sea is earth, half whirlwind.
+. . .
+R. P. 35 b.
+
+(23) It becomes liquid sea, and is measured by the same tale as before it became earth.
+R. P. 39.
+
+Fragment 32
+
+(65) The wise is one only. It is unwilling and willing to be called by the name of Zeus. R. P. 40.
+
+Fragment 33
+
+(110) And it is law, too, to obey the counsel of one. R. P. 49 a.
+
+Fragment 34
+
+(3) Fools when they do hear are like the deaf: of them does the saying bear witness that they are absent when present. R. P. 31 a.
+
+Fragment 35
+
+(49) Men that love wisdom must be acquainted with very many things indeed.
+
+Fragment 36
+
+(68) For it is death to souls to become water, and death to water to become earth. But water comes from earth; and from water, soul. R. P. 38.
+
+Fragment 37
+
+(53) Swine wash in the mire, and barnyard fowls in dust.
+
+Fragment 38
+
+(33) (Thales foretold an eclipse.)
+
+Fragment 39
+
+(112) In Priene lived Bias, son of Teutamas, who is of more account than the rest. (He said, "Most men are bad.")
+
+Fragment 40
+
+(16) The learning of many things teacheth not understanding, else would it have taught Hesiod and Pythagoras, and again Xenophanes and Hekataios. R. P. 31.
+
+## Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) — Section 2
+### [DERIVED] Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) (Section 2)
+Fragment 41
+
+(19) Wisdom is one thing. It is to know the thought by which all things are steered through all things. R. P. 40.
+
+Fragment 42
+
+(119) Homer should be turned out of the lists and whipped, and Archilochos likewise. R. P. 31.
+
+Fragment 43
+
+(103) Wantonness needs putting out, even more than a house on fire. R. P. 49 a.
+
+Fragment 44
+
+(100) The people must fight for its law as for its walls. R. P. 43 b.
+
+Fragment 45
+
+(71) You will not find the boundaries of soul by travelling in any direction, so deep is the measure of it.
+R. P. 41 d.
+
+Fragment 46
+
+Self-conceit [is] a falling sickness (epilepsy) and eyesight a lying sense.
+
+Fragment 47
+
+(48) Let us not conjecture at random about the greatest things.
+
+Fragment 48
+
+(66) The bow (βιός) is called life (βίος) but its work is death. R. P. 49 a.
+
+Fragment 49
+
+(113) One is ten thousand to me, if he be the best. R. P. 31 a.
+
+Fragment 49a
+
+(81) We step and do not step into the same rivers; we are and are not. R. P. 33 a.
+
+Fragment 50
+
+(1) It is wise to hearken, not to me, but to my Word, and to confess that all things are one.
+R.P. 40.
+
+Fragment 51
+
+(45) Men do not know how what is at variance agrees with itself. It is an attunement of opposite tensions,
+like that of the bow and the lyre. R. P. 34.E
+
+Fragment 52
+
+(79) Time is a child playing draughts, the kingly power is a child's. R. P. 40 a.
+
+Fragment 53
+
+(44) War is the father of all and the king of all; and some he has made gods and some men, some bond and some free. R. P. 34.
+
+Fragment 54
+
+(47) The hidden attunement is better than the open. R. P. 34.
+
+Fragment 55
+
+(13) The things that can be seen, heard, and learned are what I prize the most. R .P. 42.
+
+Fragment 56
+
+Men allow themselves to be deceived as Homer was, who yet was wiser than all the Greeks; for some boys killing lice deceived him saying, "What we see and catch we leave behind; what we neither see nor catch we take with us."
+
+Fragment 57
+
+(35) Hesiod is most men's teacher. Men are sure he knew very many things, a man who did not know day or night! They are one.
+R. P. 39 b.
+
+Fragment 58
+
+(58) Physicians who cut, burn, stab, and rack the sick, demand a fee for it which they do not deserve to get. R. P. 47 c.
+
+Fragment 59
+
+(50) The straight and the crooked path of the fuller's comb is one and the same.
+
+Fragment 60
+
+(69) The way up and the way down is one and the same. R. P. 36 d.
+
+Fragment 61
+
+(52) The sea is the purest and the impurest water. Fish can drink it, and it is good for them; to men it is undrinkable and destructive. R. P. 47 c.
+
+Fragment 62
+
+(67) Mortals are immortals and immortals are mortals, the one living the others' death and dying the others' life. R. P. 46.
+
+Fragment 63
+
+(123)
+. . .
+
+that they rise up and become the wakeful guardians of the quick and dead. R. P. 46 d.
+
+Fragment 64
+
+(28) It is the thunderbolt that steers the course of all things. R. P. 35 b.
+
+Fragment 65
+
+(24) Fire is want and surfeit. R. P. 36 a.
+
+Fragment 66
+
+(26) Fire in its advance will judge and convict
+all things. R. P. 36 a.
+
+Fragment 67
+
+(36) God is day and night, winter and summer, war and peace, surfeit and hunger; but he takes various shapes, just as fire,
+when it is mingled with spices, is named according to the savour of each. R. P. 39 b.
+
+Fragment 67a
+
+ita vitalis calor a sole procedens omnibus quae vivunt vitam subministrat. cui sententiae Heraclitus adquiescens optimam similitudinem dat de aranea ad animam, de tela araneae ad corpus, sic(ut) aranea, ait, stans in medio telae sentit, quam cito musca aliquem filum suum corrumpit itaque illuc celeriter currit quasi de fili persectione dolens, sic hominis anima aliqua parte corporis laesa, illuc festine meat, quasi impatiens laesionis corporis, cui firme et proportionaliter iuncta est.
+
+[Hisdosus scholasticus,
+Commentary on the Timaeus
+, 17v.]
+
+Fragment 68
+
+(129) (Therefore Heraclitus rightly called them "atonements," since they are to make amends for evils and render the souls free from the dangers in generation.)
+
+Fragment 69
+
+(128) (Iamblichus, De Mysteriis, v. 15. I distinguish two kinds of sacrifices. First, those of men wholly purified, such as would rarely happen in the case of a single individual, as Heraclitus says, or of a certain very few men...)
+
+Fragment 70
+
+(A little better, then, Heraclitus has considered human opinions to be children's toys.)
+
+Fragment 71
+
+(Think too of him who forgets where the way leads.)
+
+Fragment 72
+
+(93) They are estranged from that with which they have most constant intercourse.
+R. P. 32 b.
+
+Fragment 73
+
+(94) It is not meet to act and speak like men asleep.
+
+Fragment 74
+
+(We ought not [behave] like children who learn from their parents.)
+
+Fragment 75
+
+(90) Those who are asleep are fellow-workers (in what goes on in the world).
+
+Fragment 76
+
+(25) Fire lives the death of air,
+and air lives the death of fire; water lives the death of earth, earth that of water. R.P. 37.
+
+Fragment 77
+
+(72) It is pleasure to souls to become moist. R. P. 46 c.
+
+Fragment 78
+
+(96) The way of man has no wisdom, but that of God has. R. P. 45.
+
+Fragment 79
+
+(97) Man is called a baby by God, even as a child by a man. R. P. 45.
+
+Fragment 80
+
+(62) We must know that war is common to all and strife is justice, and that all things come into being and pass away (?) through strife.
+
+Fragment 81
+
+(and according to Heraclitus rhetoric is the prince of liars.)
+
+Fragment 82-83
+
+(98, 99) The wisest man is an ape compared to God, just as the most beautiful ape is ugly compared to man.
+
+Fragment 84
+
+(83) It rests by changing.
+
+(82) It is a weariness to labour for the same masters and be ruled by them.
+
+Fragment 85
+
+(105–107) It is hard to fight with one's heart's desire.
+Whatever it wishes to get, it purchases at the cost of soul. R. P. 49 a.
+
+## Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) — Section 3
+### [DERIVED] Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) (Section 3)
+Fragment 86
+
+(116)
+. . .
+(The wise man) is not known because of men's want of belief.
+
+Fragment 87
+
+(117) The fool is fluttered at every word. R. P. 44 b.
+
+Fragment 88
+
+(78) And it is the same thing in us that is quick and dead, awake and asleep, young and old; the former are shifted
+and become the latter, and the latter in turn are shifted and become the former. R. P. 47.
+
+Fragment 89
+
+(95) The waking have one common world, but the sleeping turn aside each into a world of his own.
+
+Fragment 90
+
+(22) All things are an exchange for Fire, and Fire for all things, even as wares for gold and gold for wares. R. P. 35.
+
+Fragment 91
+
+(40) It scatters and it gathers; it advances and retires.
+
+Fragment 92
+
+(12) And the Sibyl, with raving lips uttering things mirthless,
+
+unbedizened, and unperfumed, reaches over a thousand years with her voice, thanks to the god in her. R. P. 30 a.
+
+Fragment 93
+
+(11) The lord whose is the oracle at Delphoi neither utters nor hides his meaning, but shows it by a sign. R. P. 30. a.
+
+Fragment 94
+
+(29) The sun will not overstep his measures; if he does, the Erinyes, the handmaids of Justice, will find him out. R. P. 39.
+
+Fragment 95
+
+(108, 109) It is best to hide folly; but it is hard in times of relaxation, over our cups.
+
+Fragment 96
+
+(85) Corpses are more fit to be cast out than dung.
+
+Fragment 97
+
+(115) Dogs bark at every one they do not know. R. P. 31 a.
+
+Fragment 98
+
+(38) Souls smell in Hades. R. P. 46 d.
+
+Fragment 99
+
+(31) If there were no sun it would be night, for all the other stars could do.
+
+Fragment 100
+
+(34)
+. . .
+the seasons that bring all things.
+
+Fragment 101
+
+(80) I have sought for myself. R. P. 48.
+
+Fragment 101a
+
+(15) The eyes are more exact witnesses than ears.
+
+Fragment 102
+
+(61) To God all things are fair and good and right, but men hold some things wrong and some right. R. P. 45.
+
+Fragment 103
+
+(70) In the circumference of a circle the beginning and end are common.
+
+Fragment 104
+
+(111) For what thought or wisdom have they? They follow the poets and take the crowd as their teacher, knowing not that there are many bad and few good.
+
+Fragment 105
+
+(Homer was an astronomer.)
+
+Fragment 106
+
+(120) One day is like any other.
+
+Fragment 107
+
+(4) Eyes and ears are bad witnesses to men if they have souls that understand not their language. R. P. 42.
+
+Fragment 108
+
+(18) Of all whose discourses I have heard, there is not one who attains to understanding that wisdom is apart from all. R.P. 32 b.
+
+Fragment 109
+
+(109) It is better to conceal ignorance than to expose it.
+
+Fragment 110-111
+
+(104) It is not good for men to get all they wish to get. It is sickness that makes health pleasant; evil,
+good; hunger, plenty; weariness, rest. R. P. 48 b.
+
+Fragment 112
+
+(107) Self-control is the highest virtue, and wisdom is to speak truth and consciously to act according to nature.
+
+Fragment 113
+
+(91a) Thought is common to all.
+
+Fragment 114
+
+(91b) Those who speak with understanding must hold fast to what is common to all as a city holds fast to its law, and even more strongly. For all human laws are fed by the one divine law. It prevails as much as it will, and suffices for all things with something to spare. R. P. 43.
+
+Fragment 115
+
+To the soul, belongs the self-multiplying Logos.
+
+Fragment 116
+
+(106) It pertains to all men to know themselves and to learn self-control.
+
+Fragment 117
+
+(73) A man, when he gets drunk, is led by a beardless lad, tripping, knowing not where he steps, having his soul moist. R. P. 42.
+
+Fragment 118
+
+(74-76) The dry soul is the wisest and best.
+R. P. 42.
+
+Fragment 119
+
+(121) Man's character is his fate.
+
+Fragment 120
+
+(30) The limit of dawn and evening is the Bear; and opposite the Bear is the boundary of bright Zeus.
+
+Fragment 121
+
+(114) The Ephesians would do well to hang themselves, every grown man of them, and leave the city to beardless lads; for they have cast out Hermodoros, the best man among them,
+
+saying, "We will have none who is best among us; if there be any such, let him be so elsewhere and among others."
+R. P. 29 b.
+
+Fragment 122
+
+(9) Debate.
+
+Fragment 123
+
+(10) Nature loves to hide. R. P. 34 f.
+
+Fragment 124
+
+The fairest Cosmos is merely a rubbish-heap poured out at random.
+
+Fragment 125
+
+(84) Even the posset separates if it is not stirred.
+
+Fragment 126
+
+(39) Cold things become warm, and what is warm cools; what is wet dries, and the parched is moistened.
+
+Fragment 127
+
+ὁ αὐτὸς πρὸς Αἰγυπτίους ἔφη· εἰ θεοί εἰσιν, ἵνα τί θρηνεῖτε αὐτούς; εἰ δὲ θρηνεῖτε αὐτούς, μηκέτι τούτους ἡγεῖσθε θεούς.
+
+[Fragment of a Greek Theosophist, 69.]
+
+Fragment 128
+
+ὅτι ὁ Ἡράκλειτος ὁρῶν τοὺς Ἕλληνας γέρα τοῖς δαίμοσιν ἀπονέμοντας εἶπεν·
+
+[Fragment of a Greek Theosophist, 74.]
+
+Fragment 129
+
+(17) Pythagoras, son of Mnesarchos, practised scientific inquiry beyond all other men, and making a selection of these writings, claimed for his own wisdom what was but a knowledge of many things and an imposture.
+R. P. 31 a.
+
+Footnotes
+
+↑
+
+The λόγος is primarily the discourse of Herakleitos himself; though, as he is a prophet, we may call it his "Word." It can neither mean a discourse addressed to Herakleitos nor yet "reason." (Cf. Zeller, p. 630,
+n.
+1; Eng. trans. ii. p. 7,
+n.
+2.) A difficulty has been raised about the words ἐόντος αἰεί. How could Herakleitos say that his discourse had always existed? The answer is that in Ionic ἐών means "true" when coupled with words like λόγος Cf. Herod. 1. 30, τῷ ἐόντι χρησάμενος λέγει; and even Aristoph.
+Frogs
+, 1052, οὐκ ὄντα λόγον. It is only by taking the words in this way that we can understand Aristotle's hesitation as to the proper punctuation (
+Rhet.
+Γ, 5. 1407 b 15; R.P. 30. a). The Stoic interpretation given by Marcus Aurelius, iv. 46 (R.P. 32 b), must be rejected. In any case, the Johannine doctrine of the λόγος has nothing to do with Herakleitos or with anything at all in Greek philosophy, but comes from the Hebrew Wisdom literature. See Rendel Harris, "The Origin of the Prologue to St. John's Gospel," in
+The Expositor
+, 1916, pp. 147
+sqq.
+
+## Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) — Section 4
+### [DERIVED] Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) (Section 4)
+↑
+
+Sext.
+Math.
+vii. 133, διὸ δεῖ ἕπεσθαι τῷ κοινῷ (so the MSS. ξυνῷ Schleiermacher). ξυνὸς γὰρ ὁ κοινός. Bywater omits the words, but I think they must belong to Herakleitos. Diels adopts Bekker's suggestion to read διὸ δεῖ ἕπεσθαι τῷ <ξυνῷ, τουτέστι τῷ> κοινῳ. I now think also that, if we understand the term λόγος in the sense explained above (p. 133,
+n.
+1), there is no reason to doubt the words which follow.
+
+↑
+
+See Bywater in
+Journ. Phil.
+ix. p. 230.
+
+↑
+
+This refers to the medical rule αἱ δ' ἰατρεῖαι διὰ τῶν ἐναντίων, e.g. βοηθεῖν τῷ θερμῷ ἐπὶ τὸ ψυχρόν.
+
+↑
+
+On fr. 59 see Diels in
+Berl. Sitzb.
+, 1901, p. 188. The reading συνάψιες seems to be well attested and gives an excellent sense. The alternative reading συλλάψιες is preferred by Hoffmann,
+Gr. Dial.
+iii. 240.
+
+↑
+
+On fr. 55 see Diels in
+Berl. Sitzb.
+, 1901, p. 188.
+
+↑
+
+I have departed from the punctuation of Bywater here, and supplied a fresh object to the verb as suggested by Gomperz (
+Arch.
+i. 100).
+
+↑
+
+Diels supposes that fr. 64 went on ὁκόσα δὲ τεθνηκότες ζωή. "Life, Sleep, Death is the threefold ladder in psychology, as in physics Fire, Water, Earth."
+
+↑
+
+By "these things" he probably meant all kinds of injustice.
+
+↑
+
+I adopt the fuller text of Diels here. It is clear that Death, Sleep, Waking correspond to Earth, Water, Air in Herakleitos (cf. fr. 68). I think, however, that we must take ἅπτεται in the same sense all through the fragment, so I do not translate "is in contact with," as Diels does.
+
+↑
+
+Reading δοκέοντα with Schleiermacher (or δοκέοντ' ὦν with Diels). I also read γινώσκει, φυλάσσει with Diels, who quotes the combination φυλάσσουσι καὶ γινώσκουσι from Hippokrates.
+
+↑
+
+This seems to refer to the "three lives," Chap. II. § 45, p. 98.
+
+↑
+
+The word κόσμος must mean "world" here, not merely "order"; for only the world could be identified with fire. This use of the word is Pythagorean, and Herakleitos may quite well have known it.
+
+↑
+
+It is important to notice that μέτρα is internal accusative with ἁπτόμενον, "with its measures kindling and its measures going out." This interpretation, which I gave in the first edition, is now adopted by Diels (
+Vors.
+³ 12 B 30
+n.
+).
+
+↑
+
+On the word πρηστήρ, see below, p. 149,
+n.
+1.
+
+↑
+
+The subject of fr. 23 is γῆ as we see from Diog. ix. 9 (R.P. 36), πάλιν τε αὖ τὴν γῆν χεῖσθαι; and Aet. i. 3, 11 (Dox. p. 284 a 1; b 5), ἔπειτα ἀναχαλωμένην τὴν γῆν ὑπὸ τοῦ πυρὸς χύσει (Dübner: φύσει, libri) ὕδωρ ἀποτελεῖσθαι. Herakleitos may have said γῆ θάλασσα διαχέεται, and Clement (
+Strom.
+v. p. 712) seems to imply this. The phrase μετρέεται εἰς τὸν αὐτὸν λόγον can only mean that the proportion of the measures remains constant. So Zeller (p. 690, n. 1),
+zu derselben Grösse.
+Diels (
+Vors.
+12 B 31
+n.
+) renders "nach demselben Wort (Gesetz)," but refers to Lucr. v. 257, which supports the other interpretation (
+pro parte sua
+).
+
+↑
+
+The words οὕτω βαθὺν λόγον ἔχει present no difficulty if we remember that λόγος means "measurement," as in fr. 23.
+
+↑
+
+Both Bywater and Diels accept Bergk's λόγου for δόγματος and Miller's εἶναι for εἰδεναι Cf. Philo, Leg.
+all.
+iii. c 3, quoted in Bywater's note.
+
+↑
+
+I cannot believe Herakleitos said both παλίντονος and παλίντροπος ἁρμονίη, and I prefer Plutarch's παλίντονος (R.P. 34 b) to the παλίντροπος of Hippolytos. Diels thinks that the polemic of Parmenides favours παλίντροπος, but see below, p. 164,
+n.
+1, and Chap. IV. p. 174,
+n.
+3.
+
+↑
+
+Hesiod said Day was the child of Night (
+Theog.
+124).
+
+↑
+
+I now read ἐπαιτέονται with Bernays and Diels.
+
+↑
+
+I have not ventured to include the words ἔνθα δ' ἐόντι at the beginning, as the text seems to me too uncertain. See, however, Diels's note.
+
+↑
+
+I understand ἐπελθόν of the πυρὸς ἔφοδος, for which see p. 151,
+n.
+1. Diels has pointed out that καταλαμβάνειν is the old word for "to convict."
+
+↑
+
+Reading ὅκωπερ πῦρ for ὅκωσπερ with Diels.
+
+↑
+
+The words λόγῳ τῳ τὰ ὅλα διοικοῦντι belong to Marcus Aurelius and not to Herakleitos.
+
+↑
+
+It is doubtful whether this fragment is quoted textually. It seems to imply the four elements of Empedokles.
+
+↑
+
+The word θυμός has its Homeric sense. The gratification of desire implies the exchange of dry soul-fire (fr. 74) for moisture (fr. 72). Aristotle misunderstood θυμός here as anger (
+Eth. Nic.
+B, 2. 1105 a 8).
+
+↑
+
+I understand μεταπεσόντα here as meaning "moved" from one γραμμή or division of the draught-board to another.
+
+↑
+
+We learn from Diog. ix. 10 (quoted below, p. 147) that Herakleitos explained why the sun was warmer and brighter than the moon, and this is doubtless a fragment of that passage.
+
+↑
+
+Adopting Heitz's κακὸν for καὶ with Diels.
+
+↑
+
+This fragment is interesting because of the antiquity of the corruptions it has suffered. According to Stephanus, who is followed by Bywater, we should read: Αὔη ψυχὴ σοφωτάτη καὶ ἀρίστη, ξηρή being a mere gloss upon αὔη. When once ξηρή got into the text; αὔη became αὐγή, and we get the sentence, "the dry light is the wisest soul," whence the
+siccum lumen
+of Bacon. Now this reading is as old as Plutarch, who, in his Life of Romulus (c. 28), takes αὐγή to mean lightning, as it sometimes does, and supposes the idea to be that the wise soul bursts through the prison of the body like dry lightning (whatever that may be) through a cloud. (It should be added that Diels now holds that a αὐγή ξηρὴ ψυχὴ σοφωτάτη καὶ αρίστη is the genuine reading.) Lastly, though Plutarch must have written αὐγή, the MSS. vary between αὕτη and αὐτή (cf.
+De def. or.
+432 f. αὕτη γὰρ ξηρὰ ψυχὴ in the MSS.). The next stage is the corruption of the αὐγή into οὗ γῆ. This yields the sentiment that "where the earth is dry, the soul is wisest," and is as old as Philo (see Bywater's notes).
+
+## Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) — Section 5
+### [DERIVED] Heraclitus — Complete Annotated English Fragments (John Burnet, Fr. 1–130) (Section 5)
+↑
+
+On the meaning of δαίμων here, see my edition of Aristotle's
+Ethics
+, pp. 1
+sq.
+
+↑
+
+Here it is clear that οὖρος = τέρματα, and therefore means "boundary," not "hill." Strabo, who quotes the fragment (i. 6, p. 3), is probably right in taking ἠοῦς καὶ ἑσπέρας as equivalent to ἀνατολῆς καὶ δύσεως and making the words refer to the "arctic" circle. As αἴθριος Ζεύς means the bright blue sky, it is impossible for its οὖρος to be the South Pole, as Diels suggests. It is more likely the horizon. I take the fragment as a protest against the Pythagorean theory of a southern hemisphere.
+
+↑
+
+He went to Italy and took part in framing the Twelve Tables at Rome. See p. 131,
+n.
+1.
+
+↑
+
+The best attested reading is ἐποιήσατο not ἐποίησεν, and ἐποιήσατο ἑαυτοῦ means "claimed as his own." The words ἐκλεξάμενος ταύτας τὰς συγγρφάς have been doubted since the time of Schleiermacher, and Diels now regards the whole fragment as spurious. This is because it was used to prove that Pythagoras wrote books (cf. Diels,
+Arch.
+iii. p. 451). As Bywater pointed out, however, the fragment itself only says that he read books. I would further suggest that the old-fashioned συγγραφάς is too good for a forger, and that the omission of the very thing to be proved would be remarkable. The last suggestion of a book by Pythagoras disappears with the reading ἐποιήσατο for ἐποίησεν. For the rendering given for κακοτεχνίη, compare its legal sense of "falsified evidence."
+
+Fragments from other sources
+
+Sources of fragments not in Burnet:
+
+↑
+
+Aetius,
+Opinions
+, ii. 21, 4
+
+↑
+
+Diogenes Laërtius,
+Lives of the Eminent Philosophers
+, ix. 7.
+
+↑
+3.0
+
+3.1
+
+G. Patrick, (1889)
+The Fragments of the Work of Heraclitus of Ephesus on Nature
+
+p.87
+
+↑
+
+G. Patrick, (1889)
+The Fragments of the Work of Heraclitus of Ephesus on Nature
+
+p.114
+
+↑
+
+G. Patrick, (1889)
+The Fragments of the Work of Heraclitus of Ephesus on Nature
+
+p.113
+
+↑
+
+Iamblichus,
+On the soul
+, in Stobaeus, ii, 1, 16.
+
+↑
+
+Marcus Aurelius,
+Meditations
+, iv. 46.
+
+↑
+
+Marcus Aurelius,
+Meditations
+, iv. 46.
+
+↑
+
+Philodemus,
+Rhetoric
+, i. col. 62. (
+The Rhetorica of Philodemus
+. Translation and Commentary by Harry M. Hubbell. (1920). Transactions of the Connecticut Academy of Arts and Sciences, Volume XXIII,
+page 336
+.)
+
+↑
+
+G. Patrick, (1889)
+The Fragments of the Work of Heraclitus of Ephesus on Nature
+
+p.110
+
+↑
+11.0
+
+11.1
+
+G. Patrick, (1889)
+The Fragments of the Work of Heraclitus of Ephesus on Nature
+
+p.109
+
+↑
+
+James Hastings et al. (1908)
+Encyclopaedia of Religion and Ethics
+, vol. 6,
+p. 593.
+
+↑
+
+G. Patrick, (1889)
+The Fragments of the Work of Heraclitus of Ephesus on Nature
+
+p.86
+
+↑
+
+James Hastings et al. (1908)
+Encyclopaedia of Religion and Ethics
+, vol. 6,
+p. 592.
+
+↑
+15.0
+
+15.1
+
+From Heraclitus: Fragments (Phoenix Supplementary Volume) by T.M. Robinson:
+The most recent edition of the fragments of Greek theosophists is by H. Erbse, Fragmente griechische Theosophien (Hamburg 1941)
+
+This work is a translation and has a separate copyright status to the applicable copyright protections of the original content.
+
+Original:
+
+This work was published before January 1, 1931, and is in the
+public domain
+worldwide because the author died at least 100 years ago.
+
+Public domain
+Public domain
+false
+false
+
+Translation:
+
+This work is in the
+public domain
+in the
+United States
+because it was published before January 1, 1931.
+
+The longest-living author of this work died in 1928, so this work is in the
+public domain
+in countries and areas where the copyright term is the author's
+life plus 97 years or less
+. This work may be in the
+public domain
+in countries and areas with longer native copyright terms that apply the
+rule of the shorter term
+to
+foreign works
+.
+
+Public domain
+Public domain
+false
+false

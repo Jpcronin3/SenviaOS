@@ -1,0 +1,34 @@
+# Gradle / Android / CMake / Python caches
+**/build/
+**/.gradle/
+**/.cxx/
+**/__pycache__/
+*.pyc
+kotlin_compile.log
+
+# Local SDK, IDE & signing secrets
+.idea/
+.DS_Store
+**/.DS_Store
+**/local.properties
+**/keystore.properties
+**/keystone.properties
+*.jks
+*.p12
+*.keystore
+
+# Local-only fallbacks & unstripped DWARF debug archives (kept on disk)
+/SenviaShellApp/
+/.local_unstripped_debug/
+/.senvia_patch_backup_*/
+
+# Large OS image / ISO caches (reproducible via rpi_edition builders)
+/RPI-SenviaOS.zip
+/rpi_edition/dist/
+/rpi_edition/build/
+/rpi_edition/.zip
+
+# Prebuilt staging: track stripped SenviaOS-1.8.0-debug.apk (40 MB) & tools, ignore >100 MB legacy/dev APKs & local GGUF weights
+/prebuilt/SenviaShell-*.apk
+/prebuilt/*-dev-*.apk
+/prebuilt/models/*.gguf

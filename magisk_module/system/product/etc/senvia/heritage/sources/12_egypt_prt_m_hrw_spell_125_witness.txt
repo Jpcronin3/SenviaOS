@@ -1,0 +1,1180 @@
+================================================================================
+POTOS HERITAGE LIBRARY — UNABRIDGED FULL DOCUMENT // heritage:egypt-book-of-the-dead
+Title:                   prt m hrw (Chapters of Coming Forth by Day) — Complete Papyrus of Ani (E.A. Wallis Budge, British Museum EA 10470)
+Constitutional Principle: Preserve. Attribute. Ask. Return.
+Epistemic Layer:         SOURCE_AND_DERIVED_SEPARATED
+Edition / Witness ID:    PapyrusOfAni-Budge1895-Complete
+Language & Script:       Middle / Traditional Religious Egyptian (Hieroglyphs & Budge Transliteration) + Complete Public-Domain Translation
+Consent Governance:      OPEN
+Canonical Repository:    https://totenbuch.awk.nrw.de/
+================================================================================
+
+## Archival Provenance & Cultural Stewardship Protocol
+=== LAYER 3: ARCHIVAL PROVENANCE, EDITION & CULTURAL PROTOCOL ===
+Provenance & Critical Edition: Complete unabridged text of The Book of the Dead: The Papyrus of Ani (Scribe of the Sacred Offerings of All the Gods at Thebes, British Museum EA 10470), translated and transliterated by E.A. Wallis Budge (1895, Project Gutenberg #7145), headed by the indigenous Egyptian rubric rw nw prt m hrw.
+Cultural Authority & Protocol: Egyptian Antiquities heritage collections & University of Bonn Totenbuch-Projekt. Foreground indigenous Egyptian title 'prt m hrw' ('Coming Forth by Day').
+Epistemic Separation Notice: === LAYER 1: SOURCE WITNESS === sections marked [SOURCE] present the primary-language textual witness; === LAYER 2: DERIVED SCHOLARLY APPARATUS === sections marked [DERIVED] present public-domain translations and apparatus that never overwrite the original-language witness.
+
+=== LAYER 1: SOURCE WITNESS & LAYER 2: DERIVED SCHOLARLY APPARATUS (COMPLETE PAPYRUS OF ANI) ===
+
+## [SOURCE] Indigenous Rubric & Spell 125 Ma'at Witness (Hieroglyphic & Egyptological Transliteration)
+[SOURCE] Rubric: 𓉐𓂋𓏏𓂻𓅓𓉔𓂋𓅱𓇳 — rw nw prt m hrw ('Utterances of Coming Forth by Day')
+[SOURCE] Tb 125A: jnḏ-ḥr.k nṯr ꜥꜣ nb Mꜣꜥtj — jj.n.j ḫr.k nb.j, jnt.j mꜣꜣ.j nfrw.k
+[SOURCE] Tb 125A: n jr.j jzft m st Mꜣꜥt | n šwꜣ.j nmḥw m jšt.f | n wꜣḥ.j ḥr dbḥw nw mḫꜣt | n ḫsf.j mw m tr.f
+
+[DERIVED] Produced by Jeroen Hellingman
+
+[DERIVED] THE BOOK OF THE DEAD.
+
+[DERIVED] by E. A. Wallis Budge.
+
+## [DERIVED] CHAPTER I
+
+[DERIVED] The Title.
+
+[DERIVED] "Book of the Dead" is the title now commonly given to the great
+[DERIVED] collection of funerary texts which the ancient Egyptian scribes
+[DERIVED] composed for the benefit of the dead. These consist of spells and
+[DERIVED] incantations, hymns and litanies, magical formulae and names, words
+[DERIVED] of power and prayers, and they are found cut or painted on walls of
+[DERIVED] pyramids and tombs, and painted on coffins and sarcophagi and rolls
+[DERIVED] of papyri. The title "Book of the Dead" is somewhat unsatisfactory
+[DERIVED] and misleading, for the texts neither form a connected work nor
+[DERIVED] belong to one period; they are miscellaneous in character, and tell
+[DERIVED] us nothing about the lives and works of the dead with whom they were
+[DERIVED] buried. Moreover, the Egyptians possessed many funerary works that
+[DERIVED] might rightly be called "Books of the Dead," but none of them bore a
+[DERIVED] name that could be translated by the title "Book of the Dead." This
+[DERIVED] title was given to the great collection of funerary texts in the first
+[DERIVED] quarter of the nineteenth century by the pioneer Egyptologists, who
+[DERIVED] possessed no exact knowledge of their contents. They were familiar
+[DERIVED] with the rolls of papyrus inscribed in the hieroglyphic and the
+[DERIVED] hieratic character, for copies of several had been published, [1]
+[DERIVED] but the texts in them were short and fragmentary. The publication of
+[DERIVED] the Facsimile [2] of the Papyrus of Peta-Amen-neb-nest-taui [3] by
+[DERIVED] M. Cadet in 1805 made a long hieroglyphic text and numerous coloured
+[DERIVED] vignettes available for study, and the French Egyptologists described
+[DERIVED] it as a copy of the "Rituel Funéraire" of the ancient Egyptians. Among
+[DERIVED] these was Champollion le Jeune, but later, on his return from Egypt,
+[DERIVED] he and others called it "Le Livre des Morts," "The Book of the Dead,"
+[DERIVED] "Das Todtenbuch," etc. These titles are merely translations of the
+[DERIVED] name given by the Egyptian tomb-robbers to every roll of inscribed
+[DERIVED] papyrus which they found with mummies, namely, "Kitâb-al-Mayyit,"
+[DERIVED] "Book of the dead man," or "Kitâb al-Mayyitun," "Book of the dead"
+[DERIVED] (plur.). These men knew nothing of the contents of such a roll, and
+[DERIVED] all they meant to say was that it was "a dead man's book," and that
+[DERIVED] it was found in his coffin with him.
+
+## [DERIVED] CHAPTER II
+
+[DERIVED] The Preservation of the Mummified Body in the Tomb by Thoth.
+
+[DERIVED] The objects found in the graves of the predynastic Egyptians, i.e.,
+[DERIVED] vessels of food, flint knives and other weapons, etc., prove that
+[DERIVED] these early dwellers in the Nile Valley believed in some kind of a
+[DERIVED] future existence. But as the art of writing was, unknown to them their
+[DERIVED] graves contain no inscriptions, and we can only infer from texts of
+[DERIVED] the dynastic period what their ideas about the Other World were. It is
+[DERIVED] clear that they did not consider it of great importance to preserve
+[DERIVED] the dead body in as complete and perfect state as possible, for in
+[DERIVED] many of their graves the heads, hands and feet have been found severed
+[DERIVED] from the trunks and lying at some distance from them. On the other
+[DERIVED] hand, the dynastic Egyptians, either as the result of a difference in
+[DERIVED] religious belief, or under the influence of invaders who had settled
+[DERIVED] in their country, attached supreme importance to the preservation and
+[DERIVED] integrity of the dead body, and they adopted every means known to them
+[DERIVED] to prevent its dismemberment and decay. They cleansed it and embalmed
+[DERIVED] it with drugs, spices and balsams; they anointed it with aromatic
+[DERIVED] oils and preservative fluids; they swathed it in hundreds of yards of
+[DERIVED] linen bandages; and then they sealed it up in a coffin or sarcophagus,
+[DERIVED] which they laid in a chamber hewn in the bowels of the mountain. All
+[DERIVED] these things were done to protect the physical body against damp,
+[DERIVED] dry rot and decay, and against the attacks of moth, beetles, worms
+[DERIVED] and wild animals. But these were not the only enemies of the dead
+[DERIVED] against which precautions had to be taken, for both the mummified
+[DERIVED] body and the spiritual elements which had inhabited it upon earth
+[DERIVED] had to be protected from a multitude of devils and fiends, and from
+[DERIVED] the powers of darkness generally. These powers of evil had hideous
+[DERIVED] and terrifying shapes and forms, and their haunts were well known,
+[DERIVED] for they infested the region through which the road of the dead lay
+[DERIVED] when passing from this world to the Kingdom of Osiris. The "great
+[DERIVED] gods" were afraid of them, and were obliged to protect themselves
+[DERIVED] by the use of spells and magical names, and words of power, which
+[DERIVED] were composed and written down by Thoth. In fact it was believed in
+[DERIVED] very early times in Egypt that Ra the Sun-god owed his continued
+[DERIVED] existence to the possession of a secret name with which Thoth had
+[DERIVED] provided him. And each morning the rising sun was menaced by a fearful
+[DERIVED] monster called Aapep, which lay hidden under the place of sunrise
+[DERIVED] waiting to swallow up the solar disk. It was impossible, even for the
+[DERIVED] Sun-god, to destroy this "Great Devil," but by reciting each morning
+[DERIVED] the powerful spell with which Thoth had provided him he was able to
+[DERIVED] paralyse all Aapep's limbs and to rise upon this world. Since then the
+[DERIVED] "great gods," even though benevolently disposed towards them, were not
+[DERIVED] able to deliver the dead from the devils that lived upon the "bodies,
+[DERIVED] souls, spirits, shadows and hearts of the dead," the Egyptians decided
+[DERIVED] to invoke the aid of Thoth on behalf of their dead and to place them
+[DERIVED] under the protection of his almighty spells. Inspired by Thoth the
+[DERIVED] theologians of ancient Egypt composed a large number of funerary
+[DERIVED] texts which were certainly in general use under the IVth dynasty
+[DERIVED] (about 3700 B.C.), and were probably well known under the Ist dynasty,
+[DERIVED] and throughout the whole period of dynastic history Thoth was regarded
+[DERIVED] as the author of the "Book of the Dead."
+
+## [DERIVED] CHAPTER III
+
+[DERIVED] The Book Per-t em hru, or [The Chapters of] Coming forth by (or,
+[DERIVED] into) the Day, commonly called the "Book of the Dead."
+
+[DERIVED] The spells and other texts which were written by Thoth for the
+[DERIVED] benefit of the dead, and are directly connected with him, were called,
+[DERIVED] according to documents written under the XIth and XVIIIth dynasties,
+[DERIVED] "Chapters of the Coming Forth by (or, into) the Day." One rubric in
+[DERIVED] the Papyrus of Nu (Brit. Mus. No. 10477) states that the text of the
+[DERIVED] work called "PER-T EM HRU," i.e., "Coming Forth (or, into) the Day,"
+[DERIVED] was discovered by a high official in the foundations of a shrine of
+[DERIVED] the god Hennu during the reign of Semti, or Hesepti, a king of the Ist
+[DERIVED] dynasty. Another rubric in the same papyrus says that the text was
+[DERIVED] cut upon the alabaster plinth of a statue of Menkaura (Mycerinus),
+[DERIVED] a king of the IVth dynasty, and that the letters were inlaid with
+[DERIVED] lapis lazuli. The plinth was found by Prince Herutataf, a son of
+[DERIVED] King Khufu (Cheops), who carried it off to his king and exhibited it
+[DERIVED] as a "most wonderful" thing. This composition was greatly reverenced,
+[DERIVED] for it "would make a man victorious upon earth and in the Other World;
+[DERIVED] it would ensure him a safe and free passage through the Tuat (Under
+[DERIVED] World); it would allow him to go in and to go out, and to take at
+[DERIVED] any time any form he pleased; it would make his soul to flourish, and
+[DERIVED] would prevent him from dying the [second] death." For the deceased to
+[DERIVED] receive the full benefit of this text it had to be recited by a man
+[DERIVED] "who was ceremonially pure, and who had not eaten fish or meat, and
+[DERIVED] had not consorted with women." On coffins of the XIth dynasty and on
+[DERIVED] papyri of the XVIIIth dynasty we find two versions of the PER-T EM HRU,
+[DERIVED] one long and one short. As the title of the shorter version states
+[DERIVED] that it is the "Chapters of the PER-T EM HRU in a single chapter,"
+[DERIVED] it is clear that this work, even under the IVth dynasty, contained
+[DERIVED] many "Chapters," and that a much abbreviated form of the work was also
+[DERIVED] current at the same period. The rubric that attributes the "finding" of
+[DERIVED] the Chapter to Herutataf associates it with Khemenu, i.e., Hermopolis,
+[DERIVED] and indicates that Thoth, the god of this city, was its author.
+
+[DERIVED] The work PER-T EM HRU received many additions in the course of
+[DERIVED] centuries, and at length, under the XVIIIth dynasty, it contained about
+[DERIVED] 190 distinct compositions, or "Chapters." The original forms of many
+[DERIVED] of these are to be found in the "Pyramid Texts" (i.e., the funerary
+[DERIVED] compositions cut on the walls of the chambers and corridors of the
+[DERIVED] pyramids of Kings Unas, Teta, Pepi I Meri-Ra, Merenra and Pepi II at
+[DERIVED] Sakkârah), which were written under the Vth and VIth dynasties. The
+[DERIVED] forms which many other chapters had under the XIth and XIIth dynasties
+[DERIVED] are well represented by the texts painted on the coffins of Amamu,
+[DERIVED] Sen, and Guatep in the British Museum (Nos. 6654, 30839, 30841),
+[DERIVED] but it is possible that both these and the so-called "Pyramid Texts"
+[DERIVED] all belonged to the work PER-T EM HRU, and are extracts from it. The
+[DERIVED] "Pyramid Texts" have no illustrations, but a few of the texts on the
+[DERIVED] coffins of the XIth and XIIth dynasties have coloured vignettes, e.g.,
+[DERIVED] those which refer to the region to be traversed by the deceased on his
+[DERIVED] way to the Other World, and the Islands of the Blessed or the Elysian
+[DERIVED] Fields. On the upper margins of the insides of such coffins there
+[DERIVED] are frequently given two or more rows of coloured drawings of the
+[DERIVED] offerings which under the Vth dynasty were presented to the deceased
+[DERIVED] or his statue during the celebration of the service of "Opening
+[DERIVED] the Mouth" and the performance of the ceremonies of "The Liturgy
+[DERIVED] of Funerary Offerings." Under the XVIIIth dynasty, when the use of
+[DERIVED] large rectangular coffins and sarcophagi fell somewhat into disuse,
+[DERIVED] the scribes began to write collections of Chapters from the PER-T EM
+[DERIVED] HRU on rolls of papyri instead of on coffins. At first the texts were
+[DERIVED] written in hieroglyphs, the greater number of them being in black ink,
+[DERIVED] and an attempt was made to illustrate each text by a vignette drawn
+[DERIVED] in black outline. The finest known example of such a codex is the
+[DERIVED] Papyrus of Nebseni (Brit. Mus. No. 9900), which is 77 feet 7 1/2
+[DERIVED] inches in length and I foot I1/2 inches in breadth. Early in the
+[DERIVED] XVIIIth dynasty scribes began to write the titles of the Chapters,
+[DERIVED] the rubrics, and the catchwords in red ink and the text in black,
+[DERIVED] and it became customary to decorate the vignettes with colours, and to
+[DERIVED] increase their size and number. The oldest codex of this class is the
+[DERIVED] Papyrus of Nu (Brit. Mus. No. 10477) which is 65 feet 3 1/2 inches in
+[DERIVED] length, and 1 foot 1 1/2 inches in breadth. This and many other rolls
+[DERIVED] were written by their owners for their own tombs, and in each roll both
+[DERIVED] text and vignettes were usually, the work of the same hand. Later,
+[DERIVED] however, the scribe wrote the text only, and a skilled artist was
+[DERIVED] employed to add the coloured vignettes, for which spaces were marked
+[DERIVED] out and left blank by the scribe. The finest example of this class of
+[DERIVED] roll is the Papyrus of Ani (Brit. Mus., No. 10470). which is 78 feet
+[DERIVED] in length and 1 foot 3 inches in breadth. In all papyri of this class
+[DERIVED] the text is written in hieroglyphs, but under the XIXth and following
+[DERIVED] dynasties many papyri are written throughout in the hieratic character;
+[DERIVED] these usually lack vignettes, but have coloured frontispieces.
+
+[DERIVED] Under the rule of the High Priests of Amen many changes were introduced
+[DERIVED] into the contents of the papyri, and the arrangement cf the texts and
+[DERIVED] vignettes of the PER-T EM HRU was altered. The great confraternity
+[DERIVED] of Amen-Ra, the "King of the Gods," felt it to be necessary to
+[DERIVED] emphasize the supremacy of their god, even in the Kingdom of Osiris,
+[DERIVED] and they added many prayers, litanies and hymns to the Sun-god to
+[DERIVED] every selection of the texts from the PER-T EM HRU that was copied
+[DERIVED] on a roll of papyrus for funerary purposes. The greater number of the
+[DERIVED] rolls of this period are short and contain only a few Chapters, e.g.,
+[DERIVED] the Papyrus of the Royal Mother Netchemet (Brit. Mus. No. 10541) and
+[DERIVED] the Papyrus of Queen Netchemet (Brit. Mus. No. 10478). In some the text
+[DERIVED] is very defective and carelessly written, but the coloured vignettes
+[DERIVED] are remarkable for their size and beauty; of this class of roll the
+[DERIVED] finest example is the Papyrus of Anhai (Brit. Mus. No. 10472). The
+[DERIVED] most interesting of all the rolls that were written during the rule
+[DERIVED] of the Priest-Kings over Upper Egypt is the Papyrus of Princess
+[DERIVED] Nesitanebtashru (Brit. Mus. No. 10554), now commonly known as the
+[DERIVED] "Greenfield Papyrus." It is the longest and widest funerary papyrus
+[DERIVED] [4] known, for it measures 123 feet by 1 foot 6 1/2 inches, and it
+[DERIVED] contains more Chapters, Hymns, Litanies, Adorations and Homages to
+[DERIVED] the gods than any other roll. The 87 Chapters from the PER-T EM HRU
+[DERIVED] which it contains prove the princess's devotion to the cult of Osiris,
+[DERIVED] and the Hymns to Amen-Ra show that she was able to regard this god
+[DERIVED] and Osiris not as rivals but as two aspects of the same god. She
+[DERIVED] believed that the "hidden" creative power which was materialized in
+[DERIVED] Amen was only another form of the power of procreation, renewed birth
+[DERIVED] and resurrection which was typified by Osiris. The oldest copies of the
+[DERIVED] PER-T EM HRU which we have on papyrus contain a few extracts from other
+[DERIVED] ancient funerary works, such as the "Book of Opening the Mouth," the
+[DERIVED] "Liturgy of Funerary Offerings," and the "Book of the Two Ways." But
+[DERIVED] under the rule of the Priest-Kings the scribes incorporated with the
+[DERIVED] Chapters of the PER-T EM HRU extracts from the "Book of Ami-Tuat"
+[DERIVED] and the "Book of Gates," and several of the vignettes and texts that
+[DERIVED] are found on the walls of the royal tombs of Thebes.
+
+[DERIVED] One of the most remarkable texts written at this period is found in
+[DERIVED] the Papyrus of Nesi-Khensu, which is now in the Egyptian Museum in
+[DERIVED] Cairo. This is really the copy of a contract which is declared to have
+[DERIVED] been made between Nesi-Khensu and Amen-Ra, "the holy god, the lord of
+[DERIVED] all the gods." As a reward for the great piety of the queen, and her
+[DERIVED] devotion to the interests of Amen-Ra upon earth, the god undertakes to
+[DERIVED] make her a goddess in his kingdom, to provide her with an estate there
+[DERIVED] in perpetuity and a never-failing supply of offerings, and happiness
+[DERIVED] of heart, soul and body, and the [daily] recital upon earth of the
+[DERIVED] "Seventy Songs of Ra" for the benefit of her soul in the Khert-Neter,
+[DERIVED] or Under World. The contract was drawn up in a series of paragraphs
+[DERIVED] in legal phraseology by the priests of Amen, who believed they had
+[DERIVED] the power of making their god do as they pleased when they pleased.
+
+[DERIVED] Little is known of the history of the PER-T EM HRU after the downfall
+[DERIVED] of the priests of Amen, and during the period of the rule of the
+[DERIVED] Nubians, but under the kings of the XXVIth dynasty the Book enjoyed a
+[DERIVED] great vogue. Many funerary rolls were written both in hieroglyphs and
+[DERIVED] hieratic, and were decorated with vignettes drawn in black outline;
+[DERIVED] and about this time the scribes began to write funerary texts in
+[DERIVED] the demotic character. But men no longer copied long selections
+[DERIVED] from the PER-T EM HRU as they had done under the XVIIIth, XIXth and
+[DERIVED] XXth dynasties, partly because the religious views of the Egyptians
+[DERIVED] had undergone a great change, and partly because a number of Books
+[DERIVED] of the Dead of a more popular character had appeared. The cult of
+[DERIVED] Osiris was triumphant everywhere, and men preferred the hymns and
+[DERIVED] litanies which dealt with his sufferings, death and resurrection to
+[DERIVED] the compositions in which the absolute supremacy of Ra and his solar
+[DERIVED] cycle of gods and goddesses was assumed or proclaimed. Thus, in the
+[DERIVED] "Lamentations of Isis" and the "Festival Songs of Isis and Nephthys,"
+[DERIVED] and the "Litanies of Seker," and the "Book of Honouring Osiris," etc.,
+[DERIVED] the central figure is Osiris, and he alone is regarded as the giver
+[DERIVED] of everlasting life. The dead were no longer buried with large rolls
+[DERIVED] of papyrus filled with Chapters of the PER-T EM HRU laid in their
+[DERIVED] coffins, but with small sheets or strips of papyrus, on which were
+[DERIVED] inscribed the above compositions, or the shorter texts of the "Book
+[DERIVED] of Breathings," or the "Book of Traversing Eternity," or the "Book of
+[DERIVED] May my name flourish," or a part of the "Chapter of the Last Judgment."
+
+[DERIVED] Ancient Egyptian tradition asserts that the Book PER-T EM HRU was
+[DERIVED] used early in the Ist dynasty, and the papyri and coffins of the
+[DERIVED] Roman Period afford evidence that the native Egyptians still accepted
+[DERIVED] all the essential beliefs and doctrines contained in it. During the
+[DERIVED] four thousand years of its existence many additions were made to it,
+[DERIVED] but nothing of importance seems to have been taken away from it. In
+[DERIVED] the space here available it is impossible to describe in detail the
+[DERIVED] various Recensions of this work, viz., (1) the Heliopolitan, (2) the
+[DERIVED] Theban and its various forms, and (3) the Saïte; but it is proposed
+[DERIVED] to sketch briefly the main facts of the Egyptian Religion which
+[DERIVED] may be deduced from them generally, and especially from the Theban
+[DERIVED] Recension, and to indicate the contents of the principal Chapters. No
+[DERIVED] one papyrus can be cited as a final authority, for no payprus contains
+[DERIVED] all the Chapters, 190 in number, of the Theban Recension, and in no
+[DERIVED] two papyri are the selection and sequence of the Chapters identical,
+[DERIVED] or is the treatment of the vignettes the same.
+
+## [DERIVED] CHAPTER IV
+
+[DERIVED] Thoth, the Author of the Book of the Dead.
+
+[DERIVED] Thoth, in Egyptian Tchehuti or Tehuti, who has already been
+[DERIVED] mentioned as the author of the texts that form the PER-T EM HRU, or
+[DERIVED] Book of the Dead, was believed by the Egyptians to have been the heart
+[DERIVED] and mind of the Creator, who was in very early times in Egypt called
+[DERIVED] by the natives "Pautti," and by foreigners "Ra." Thoth was also the
+[DERIVED] "tongue" of the Creator, and he at all times voiced the will of the
+[DERIVED] great god, and spoke the words which commanded every being and thing
+[DERIVED] in heaven and in earth to come into existence. His words were almighty
+[DERIVED] and once uttered never remained without effect. He framed the laws
+[DERIVED] by which heaven, earth and all the heavenly bodies are maintained; he
+[DERIVED] ordered the courses of the sun, moon, and stars; he invented drawing
+[DERIVED] and design and the arts, the letters of the alphabet and the art of
+[DERIVED] writing, and the science of mathematics. At a very early period he was
+[DERIVED] called the "scribe (or secretary) of the Great Company of the Gods,"
+[DERIVED] and as he kept the celestial register of the words and deeds of men,
+[DERIVED] he was regarded by many generations of Egyptians as the "Recording
+[DERIVED] Angel." He was the inventor of physical and moral Law and became
+[DERIVED] the personification of JUSTICE; and as the Companies of the Gods of
+[DERIVED] Heaven, and Earth, and the Other World appointed him to "weigh the
+[DERIVED] words and deeds" of men, and his verdicts were unalterable, he became
+[DERIVED] more powerful in the Other World than Osiris himself. Osiris owed his
+[DERIVED] triumph over Set in the Great Judgment Hall of the Gods entirely to the
+[DERIVED] skill of Thoth of the "wise mouth" as an Advocate, and to his influence
+[DERIVED] with the gods in heaven. And every follower of Osiris relied upon the
+[DERIVED] advocacy of Thoth to secure his acquittal on the Day of Judgment, and
+[DERIVED] to procure for him an everlasting habitation in the Kingdom of Osiris.
+
+## [DERIVED] CHAPTER V
+
+[DERIVED] Thoth and Osiris.
+
+[DERIVED] The Egyptians were not satisfied with the mere possession of the
+[DERIVED] texts of Thoth, when their souls were being weighed in the Great
+[DERIVED] Scales in the Judgment Hall of Osiris, but they also wished Thoth
+[DERIVED] to act as their Advocate on this dread occasion and to prove their
+[DERIVED] innocence as he had proved that of Osiris before the great gods in
+[DERIVED] prehistoric times. According to a very ancient Egyptian tradition,
+[DERIVED] the god Osiris, who was originally the god of the principle of the
+[DERIVED] fertility of the Nile, became incarnate on earth as the son of Geb,
+[DERIVED] the Earth-god, and Nut, the Sky-goddess. He had two sisters, Isis
+[DERIVED] and Nephthys, and one brother, Set; he married Isis and Set married
+[DERIVED] Nephthys. Geb set Osiris on the throne of Egypt, and his rule was
+[DERIVED] beneficent and the nation was happy and prosperous. Set marked this
+[DERIVED] and became very jealous of his brother, and wished to slay him so
+[DERIVED] that he might seize his throne and take possession of Isis, whose
+[DERIVED] reputation as a devoted and loving wife and able manager filled the
+[DERIVED] country. By some means or other Set did contrive to kill Osiris:
+[DERIVED] according to one story he killed him by the side of a canal at
+[DERIVED] Netat, near Abydos, and according to another he caused him to be
+[DERIVED] drowned. Isis, accompanied by her sister Nephthys, went to Netat and
+[DERIVED] rescued the body of her lord, and the two sisters, with the help of
+[DERIVED] Anpu, a son of Ra the Sun-god, embalmed it. They then laid the body
+[DERIVED] in a tomb, and a sycamore tree grew round it and flourished over the
+[DERIVED] grave. A tradition which is found in the Pyramid Texts states that
+[DERIVED] before Osiris was laid in his tomb, his wife Isis, by means of her
+[DERIVED] magical powers, succeeded in restoring him to life temporarily, and
+[DERIVED] made him beget of her an heir, who was called Horus. After the burial
+[DERIVED] of Osiris, Isis retreated to the marshes in the Delta, and there she
+[DERIVED] brought forth Horus. In order to avoid the persecution of Set, who on
+[DERIVED] one occasion succeeded in killing Horus by the sting of a scorpion,
+[DERIVED] she fled from place to place in the Delta, and lived a very unhappy
+[DERIVED] life for some years. But Thoth helped her in all her difficulties and
+[DERIVED] provided her with the words of power which restored Horus to life,
+[DERIVED] and enabled her to pass unharmed among the crocodiles and other evil
+[DERIVED] beasts that infested the waters of the Delta at that time.
+
+[DERIVED] When Horus arrived at years of maturity, he set out to find Set
+[DERIVED] and to wage war against his father's murderer. At length they met
+[DERIVED] and a fierce fight ensued, and though Set was defeated before he
+[DERIVED] was finally hurled to the ground, he succeeded in tearing out the
+[DERIVED] right eye of Horus and keeping it. Even after this fight Set was
+[DERIVED] able to persecute Isis, and Horus was powerless to prevent it until
+[DERIVED] Thoth made Set give him the right eye of Horus which he had carried
+[DERIVED] off. Thoth then brought the eye to Horus, and replaced it in his face,
+[DERIVED] and restored sight to it by spitting upon it. Horus then sought out the
+[DERIVED] body of Osiris in order to raise it up to life, and when he found it
+[DERIVED] he untied the bandages so that Osiris might move his limbs, and rise
+[DERIVED] up. Under the direction of Thoth Horus recited a series of formulas
+[DERIVED] as he presented offerings to Osiris, and he and his sons and Anubis
+[DERIVED] performed the ceremonies which opened the mouth, and nostrils, and the
+[DERIVED] eyes and the ears of Osiris. He embraced Osiris and so transferred to
+[DERIVED] him his ka, i.e., his own living personality and virility, and gave
+[DERIVED] him his eye which Thoth had rescued from Set and had replaced in his
+[DERIVED] face. As soon as Osiris had eaten the eye of Horus he became endowed
+[DERIVED] with a soul and vital power, and recovered thereby the complete use
+[DERIVED] of all his mental faculties, which death had suspended. Straightway
+[DERIVED] he rose up from his bier and became the Lord of the Dead and King of
+[DERIVED] the Under World. Osiris became the type and symbol of resurrection
+[DERIVED] among the Egyptians of all periods, because he was a god who had been
+[DERIVED] originally a mortal and had risen from the dead.
+
+[DERIVED] But before Osiris became King of the Under World he suffered further
+[DERIVED] persecution from Set. Piecing together a number of disconnected hints
+[DERIVED] and brief statements in the texts, it seems pretty clear either
+[DERIVED] that Osiris appealed to the "Great Gods" to take notice that Set
+[DERIVED] had murdered him, or that Set brought a series of charges against
+[DERIVED] Osiris. At all events the "Great Gods" determined to investigate the
+[DERIVED] matter. The Greater and the Lesser Companies of the Gods assembled in
+[DERIVED] the celestial Anu, or Heliopolis, and ordered Osiris to stand up and
+[DERIVED] defend himself against the charges brought against him by Set. Isis and
+[DERIVED] Nephthys brought him before the gods, and Horus, "the avenger of his
+[DERIVED] father," came to watch the case on behalf of his father, Osiris. Thoth
+[DERIVED] appeared in the Hall of Judgment in his official capacity as "scribe,"
+[DERIVED] i.e., secretary to the gods, and the hearing of the evidence began. Set
+[DERIVED] seems to have pleaded his own cause, and to have repeated the charges
+[DERIVED] which he had made against Osiris. The defence of Osiris was undertaken
+[DERIVED] by Thoth, who proved to the gods that the charges brought against
+[DERIVED] Osiris by Set were unfounded, that the statements of Set were lies,
+[DERIVED] and that therefore Set was a liar. The gods accepted Thoth's proof
+[DERIVED] of the innocence of Osiris and the guilt of Set, and ordered that
+[DERIVED] Osiris was to be considered a Great God and to have rule over the
+[DERIVED] Kingdom of the Under World, and that Set was to be punished. Thoth
+[DERIVED] convinced them that Osiris was "MAA KHERU," "true of word," i.e.,
+[DERIVED] that he had spoken the truth when he gave his evidence, and in texts
+[DERIVED] of all periods Thoth is frequently described as S-MAA KHERU ASAR,
+[DERIVED] i.e., he who proved Osiris to be "true of word." As for Set the Liar,
+[DERIVED] he was seized by the ministers of the Great Gods, who threw him down
+[DERIVED] on his hands and face and made Osiris mount upon his back as a mark of
+[DERIVED] his victory and superiority. After this Set was bound with cords like a
+[DERIVED] beast for sacrifice, and in the presence of Thoth was hacked in pieces.
+
+## [DERIVED] CHAPTER VI
+
+[DERIVED] Osiris as Judge of the Dead and King of the Under World.
+
+[DERIVED] When Set was destroyed Osiris departed from this world to the kingdom
+[DERIVED] which the gods had given him and began to reign over the dead. He was
+[DERIVED] absolute king of this realm, just as Ra the Sun-god was absolute king
+[DERIVED] of the sky. This region of the dead, or Dead-land, is called "Tat,"
+[DERIVED] or "Tuat," but where the Egyptians thought it was situated is not
+[DERIVED] quite clear. The original home of the cult of Osiris was in the Delta,
+[DERIVED] in a city which in historic times was called Tetu by the Egyptians and
+[DERIVED] Busiris by the Greeks, and it is reasonable to assume that the Tuat,
+[DERIVED] over which Osiris ruled, was situated near this place. Wherever it
+[DERIVED] was it was not underground, and it was not originally in the sky
+[DERIVED] or even on its confines; but it was located on the borders of the
+[DERIVED] visible world, in the Outer Darkness. The Tuat was not a place of
+[DERIVED] happiness, judging from the description of it in the PER-T EM HRU,
+[DERIVED] or Book of the Dead. When Ani the scribe arrived there he said,
+[DERIVED] "What is this to which I have come? There is neither water nor air
+[DERIVED] here, its depth is unfathomable, it is as dark as the darkest night,
+[DERIVED] and men wander about here helplessly. A man cannot live here and be
+[DERIVED] satisfied, and he cannot gratify the cravings of affection" (Chapter
+[DERIVED] CLXXV). In the Tuat there was neither tree nor plant, for it was the
+[DERIVED] "land where nothing grew"; and in primitive times it was a region
+[DERIVED] of destruction and death, a place where the dead rotted and decayed,
+[DERIVED] a place of abomination, and horror and terror, and annihilation. But
+[DERIVED] in very early times, certainly in the Neolithic Period, the Egyptians
+[DERIVED] believed in some kind of a future life, and they dimly conceived that
+[DERIVED] the attainment of that life might possibly depend upon the manner of
+[DERIVED] life which those who hoped to enjoy it led here. The Egyptians "hated
+[DERIVED] death and loved life," and when the belief gained ground among them
+[DERIVED] that Osiris, the God of the Dead, had himself risen from the dead,
+[DERIVED] and had been acquitted by the gods of heaven after a searching trial,
+[DERIVED] and had the power to "make men and women to be born again," and
+[DERIVED] "to renew life" because of his truth and righteousness, they came
+[DERIVED] to regard him as the Judge as well as the God of the Dead. As time
+[DERIVED] went on, and moral and religious ideas developed among the Egyptians,
+[DERIVED] it became certain to them that only those who had satisfied Osiris
+[DERIVED] as to their truth-speaking and honest dealing upon earth could hope
+[DERIVED] for admission into his kingdom.
+
+[DERIVED] When the power of Osiris became predominant in the Under World, and
+[DERIVED] his fame as a just and righteous judge became well established among
+[DERIVED] the natives of Lower and Upper Egypt, it was universally believed
+[DERIVED] that after death all men would appear before him in his dread Hall of
+[DERIVED] Judgment to receive their reward or their sentence of doom. The writers
+[DERIVED] of the Pyramid Texts, more than fifty-five centuries ago, dreamed of
+[DERIVED] a time when heaven and earth and men did not exist, when the gods had
+[DERIVED] not yet been born, when death had not been created, and when anger,
+[DERIVED] speech (?), cursing and rebellion were unknown. [5] But that time was
+[DERIVED] very remote, and long before the great fight took place between Horus
+[DERIVED] and Set, when the former lost his eye and the latter was wounded in
+[DERIVED] a vital part of his body. Meanwhile death had come into the world,
+[DERIVED] and since the religion of Osiris gave man a hope of escape from death,
+[DERIVED] and the promise of everlasting life of the peculiar kind that appealed
+[DERIVED] to the great mass of the Egyptian people, the spread of the cult of
+[DERIVED] Osiris and its ultimate triumph over all forms of religion in Egypt
+[DERIVED] were assured. Under the early dynasties the priesthood of Anu (the On
+[DERIVED] of the Bible) strove to make their Sun-god Ra pre-eminent in Egypt,
+[DERIVED] but the cult of this god never appealed to the people as a whole. It
+[DERIVED] was embraced by the Pharaohs, and their high officials, and some of
+[DERIVED] the nobles, and the official priesthood, but the reward which its
+[DERIVED] doctrine offered was not popular with the materialistic Egyptians. A
+[DERIVED] life passed in the Boat of Ra with the gods, being arrayed in light
+[DERIVED] and fed upon light, made no appeal to the ordinary folk since Osiris
+[DERIVED] offered them as a reward a life in the Field of Reeds, and the Field of
+[DERIVED] Offerings of Food, and the Field of the Grasshoppers, and everlasting
+[DERIVED] existence in a transmuted and beautified body among the resurrected
+[DERIVED] bodies of father and mother, wife and children, kinsfolk and friends.
+
+[DERIVED] But, as according to the cult of Ra, the wicked, the rebels, and the
+[DERIVED] blasphemers of the Sun-god suffered swift and final punishment, so
+[DERIVED] also all those who had sinned against the stern moral Law of Osiris,
+[DERIVED] and who had failed to satisfy its demands, paid the penalty without
+[DERIVED] delay. The Judgment of Ra was held at sunrise, and the wicked were
+[DERIVED] thrown into deep pits filled with fire, and their bodies, souls,
+[DERIVED] shadows and hearts were consumed forthwith. The Judgment of Osiris
+[DERIVED] took place near Abydos, probably at midnight, and a decree of swift
+[DERIVED] annihilation was passed by him on the damned. Their heads were cut
+[DERIVED] off by the headsman of Osiris, who was called Shesmu, and their
+[DERIVED] bodies dismembered and destroyed in pits of fire. There was no
+[DERIVED] eternal punishment for men, for the wicked were annihilated quickly
+[DERIVED] and completely; but inasmuch as Osiris sat in judgment and doomed the
+[DERIVED] wicked to destruction daily, the infliction of punishment never ceased.
+
+## [DERIVED] CHAPTER VII
+
+[DERIVED] The Judgment of Osiris.
+
+[DERIVED] The oldest religious texts suggest that the Egyptians always associated
+[DERIVED] the Last Judgment with the weighing of the heart in a pair of scales,
+[DERIVED] and in the illustrated papyri of the Book of the Dead great prominence
+[DERIVED] is always given to the vignettes in which this weighing is being
+[DERIVED] carried out. The heart, ab, was taken as the symbol of all the
+[DERIVED] emotions, desires, and passions, both good and evil, and out of it
+[DERIVED] proceeded the issues of life. It was intimately connected with the ka,
+[DERIVED] i.e., the double or personality of a man, and several short spells
+[DERIVED] in the Book PER-T EM HRU were composed to ensure its preservation
+[DERIVED] (Chapters XXVI-XXXB*). The great Chapter of the Judgment of Osiris,
+[DERIVED] the CXXVth, is divided into three parts, which are sometimes (as
+[DERIVED] in the Papyrus of Ani) prefaced by a Hymn to Osiris. The first part
+[DERIVED] contains the following, which was said by the deceased when he entered
+[DERIVED] the Hall of Maati, in which Osiris sat in judgment:
+
+[DERIVED] "Homage to thee, O Great God, Lord of Maati, [6] I have come to thee,
+[DERIVED] O my Lord, that I may behold thy beneficence. I know thee, and I know
+[DERIVED] thy name, and the names of the Forty-Two who live with thee in the
+[DERIVED] Hall of Maati, who keep ward over sinners, and feed upon their blood
+[DERIVED] on the day of estimating characters before Un-Nefer [7] ... Behold,
+[DERIVED] I have come to thee, and I have brought maat (i.e., truth, integrity)
+[DERIVED] to thee. I have destroyed sin for thee. I have not sinned against
+[DERIVED] men. I have not oppressed [my] kinsfolk. I have done no wrong in the
+[DERIVED] place of truth. I have not known worthless folk. I have not wrought
+[DERIVED] evil. I have not defrauded the oppressed one of his goods. I have
+[DERIVED] not done the things that the gods abominate. I have not vilified a
+[DERIVED] servant to his master. I have not caused pain. I have not let any man
+[DERIVED] hunger. I have made no one to weep. I have not committed murder. I have
+[DERIVED] not commanded any to commit murder for me. I have inflicted pain on
+[DERIVED] no man. I have not defrauded the temples of their oblations. I have
+[DERIVED] not purloined the cakes of the gods. I have not stolen the offerings
+[DERIVED] to the spirits (i.e., the dead). I have not committed fornication. I
+[DERIVED] have not polluted myself in the holy places of the god of my city. I
+[DERIVED] have not diminished from the bushel. I did not take from or add to the
+[DERIVED] acre-measure. I did not encroach on the fields [of others]. I have not
+[DERIVED] added to the weights of the scales. I have not misread the pointer of
+[DERIVED] the scales. I have not taken milk from the mouths of children. I have
+[DERIVED] not driven cattle from their pastures. I have not snared the birds
+[DERIVED] of the gods. I have not caught fish with fish of their kind. I have
+[DERIVED] not stopped water [when it should flow]. I have not cut the dam of
+[DERIVED] a canal. I have not extinguished a fire when it should burn. I have
+[DERIVED] not altered the times of the chosen meat offerings. I have not turned
+[DERIVED] away the cattle [intended for] offerings. I have not repulsed the
+[DERIVED] god at his appearances. I am pure. I am pure. I am pure. I am pure...."
+
+[DERIVED] In the second part of Chapter CXXV Osiris is seen seated at one
+[DERIVED] end of the Hall of Maati accompanied by the two goddesses of Law
+[DERIVED] and Truth, and the Forty-Two gods who are there to assist him. Each
+[DERIVED] of the Forty-Two gods represents one of the nomes of Egypt and has a
+[DERIVED] symbolic name. When the deceased had repeated the magical names of the
+[DERIVED] doors of the Hall, he entered it and saw these gods arranged in two
+[DERIVED] rows, twenty-one on each side of the Hall. At the end, near Osiris,
+[DERIVED] were the Great Scales, under the charge of Anpu (Anubis), and the
+[DERIVED] monster Amemit, the Eater of the Dead, i.e., of the hearts of the
+[DERIVED] wicked who were condemned in the Judgment of Osiris. The deceased
+[DERIVED] advanced along the Hall and, addressing each of the Forty-Two gods
+[DERIVED] by his name, declared that he had not committed a certain sin, thus:
+
+[DERIVED] "O Usekh-nemmit, comer forth from Anu, I have not committed sin.
+
+[DERIVED] "O Fenti, comer forth from Khemenu, I have not robbed.
+
+[DERIVED] "O Neha-hau, comer forth from Re-stau, I have not killed men.
+
+[DERIVED] "O Neba, comer forth in retreating, I have not plundered the property
+[DERIVED] of God.
+
+[DERIVED] "O Set-qesu, comer forth from Hensu, I have not lied.
+
+[DERIVED] "O Uammti, comer forth from Khebt, I have not defiled any man's wife.
+
+[DERIVED] "O Maa-anuf, comer forth from Per-Menu, I have not defiled myself.
+
+[DERIVED] "O Tem-Sep, comer forth from Tetu, I have not cursed the king.
+
+[DERIVED] "O Nefer-Tem, comer forth from Het-ka-Ptah, I have not acted
+[DERIVED] deceitfully; I have not committed wickedness.
+
+[DERIVED] "O Nekhen, comer forth from Heqat, I have not turned a deaf ear to
+[DERIVED] the words of the Law (or Truth)."
+
+[DERIVED] The names of most of the Forty-Two gods are not ancient, but
+[DERIVED] were invented by the priests probably about the same time as the
+[DERIVED] names in the Book of Him that is in the Tuat and the Book of Gates,
+[DERIVED] i.e., between the XIIth and the XVIIIth dynasties. Their artificial
+[DERIVED] character is shown by their meanings. Thus Usekh-nemmit means "He
+[DERIVED] of the long strides"; Fenti means "He of the Nose"; Neha-hau means
+[DERIVED] "Stinking-members"; Set-qesu means "Breaker of bones," etc. The
+[DERIVED] early Egyptologists called the second part of the CXXVth Chapter the
+[DERIVED] "Negative Confession," and it is generally known by this somewhat
+[DERIVED] inexact title to this day.
+
+[DERIVED] In the third part of the CXXVth Chapter comes the address which the
+[DERIVED] deceased made to the gods after he had declared his innocence of the
+[DERIVED] sins enumerated before the Forty-Two gods. He says: "Homage to you,
+[DERIVED] O ye gods who dwell in your Hall of Maati. I know you and I know your
+[DERIVED] names. Let me not fall under your slaughtering knives. Bring not my
+[DERIVED] wickedness to the notice of the god whose followers ye are. Let not
+[DERIVED] the affair [of my judgment] come under your jurisdiction. Speak ye the
+[DERIVED] Law (or truth) concerning me before Neb-er-tcher, [8] for I performed
+[DERIVED] the Law (or, truth) in Ta-mera (i.e., Egypt). I have not blasphemed
+[DERIVED] the God. No affair of mine came under the notice of the king in his
+[DERIVED] day. Homage to you, O ye who are in your Hall of Maati, who have no
+[DERIVED] lies in your bodies, who live on truth, who eat truth before Horus,
+[DERIVED] the dweller in his disk, deliver ye me from Babai [9] who liveth upon
+[DERIVED] the entrails of the mighty ones on the day of the Great Reckoning (APT
+[DERIVED] AAT). Behold me! I have come to you without sin, without deceit (?),
+[DERIVED] without evil, without false testimony (?) I have not done an [evil]
+[DERIVED] thing. I live upon truth and I feed upon truth. I have performed
+[DERIVED] the behests of men, and the things that satisfy the gods. [10] I
+[DERIVED] have propitiated the God [by doing] His will. I have given bread to
+[DERIVED] the hungry, water to the thirsty, raiment to the naked, and a boat
+[DERIVED] to him that needed one. I have made holy offerings to the gods, and
+[DERIVED] sepulchral offerings to the beautified dead. Be ye then my saviours,
+[DERIVED] be ye my protectors, and make no accusation against me before the
+[DERIVED] Great God. I am pure of mouth, and clean of hands; therefore it hath
+[DERIVED] been said by those who saw me, 'Come in peace, come in peace.'"
+
+[DERIVED] The deceased then addresses Osiris, and says, "Hail, thou who art
+[DERIVED] exalted upon thy standard, thou Lord of the Atefu Crown, whose name
+[DERIVED] is 'Lord of Winds,' save me from thy Messengers (or Assessors) with
+[DERIVED] uncovered faces, who bring charges of evil and make shortcomings plain,
+[DERIVED] because I have performed the Law (or Truth) for the Lord of the Law
+[DERIVED] (or Truth). I have purified myself with washings in water, my back
+[DERIVED] hath been cleansed with salt, and my inner parts are in the Pool of
+[DERIVED] Truth. There is not a member of mine that lacketh truth." From the
+[DERIVED] lines that follow the above in the Papyrus of Nu it seems as though
+[DERIVED] the judgment of the deceased by the Forty-Two gods was preliminary
+[DERIVED] to the final judgment of Osiris. At all events, after questioning
+[DERIVED] him about the performance of certain ceremonies, they invited him to
+[DERIVED] enter the Hall of Maati, but when he was about to do so the porter,
+[DERIVED] and the door-bolts, and the various parts of the door and its frame,
+[DERIVED] and the floor, refused to permit him to enter until he had repeated
+[DERIVED] their magical names. When he had pronounced these correctly the
+[DERIVED] porter took him in and presented him to Maau (?)-Taui, who was Thoth
+[DERIVED] himself. When asked by him why he had come the deceased answered,
+[DERIVED] "I have come that report may be made of me." Then Thoth said, "What
+[DERIVED] is thy condition?" And the deceased replied, "I am purified from evil
+[DERIVED] things, I am free from the wickedness of those who lived in my days; I
+[DERIVED] am not one of them." On this Thoth said, "Thou shalt be reported. [Tell
+[DERIVED] me:] Who is he whose roof is fire, whose walls are living serpents,
+[DERIVED] and whose floor is a stream of water? Who is he?" The deceased having
+[DERIVED] replied "Osiris," Thoth then led him forward to the god Osiris, who
+[DERIVED] received him, and promised that subsistence should be provided for
+[DERIVED] him from the Eye of Ra.
+
+[DERIVED] In great papyri of the Book of the Dead such as those of Nebseni,
+[DERIVED] Nu, Ani, Hunefer, etc., the Last Judgment, or the "Great Reckoning,"
+[DERIVED] is made the most prominent scene in the whole work, and the vignette
+[DERIVED] in which it is depicted is several feet long. The most complete form
+[DERIVED] of it is given in the Papyrus of Ani, and may be thus described:
+[DERIVED] At one end of the Hall of Maati Osiris is seated on a throne within
+[DERIVED] a shrine made in the form of a funerary coffer; behind him stand
+[DERIVED] Isis and Nephthys. Along one side of the Hall are seated the gods
+[DERIVED] Harmachis, Tem, Shu, Tefnut, Geb, Nut, Isis and Nephthys, Horus,
+[DERIVED] Hathor, Hu and Saa, who are to serve as the divine jury; these formed
+[DERIVED] the "Great Company of the Gods" of Anu (Heliopolis). By these stands
+[DERIVED] the Great Balance, and on its pillar sits the dog-headed ape Astes,
+[DERIVED] or Astenu, the associate of Thoth. The pointer of the Balance is in
+[DERIVED] the charge of Anpu. Behind Anpu are Thoth the scribe of the gods,
+[DERIVED] and the monster Amemit, with the head of a crocodile, the forepaws
+[DERIVED] and shoulders of a lion, and the hindquarters of a hippopotamus; the
+[DERIVED] duty of the last-named was to eat up the hearts that were light in
+[DERIVED] the balance. On the other side of the Balance Ani, accompanied by his
+[DERIVED] wife, is seen standing with head bent low in adoration, and between him
+[DERIVED] and the Balance stand the two goddesses who nurse and rear children,
+[DERIVED] Meskhenet and Rennet, Ani's soul, in the form of a man-headed hawk, a
+[DERIVED] portion of his body, and his luck Shai. Since the heart was considered
+[DERIVED] to be the seat of all will, emotion, feeling, reason and intelligence,
+[DERIVED] Ani's heart, is seen in one pan of the Balance, and in the other is
+[DERIVED] the feather, symbolic of truth and righteousness. Whilst his heart
+[DERIVED] was in the Balance Ani, repeating the words of Chapter XXXB* of the
+[DERIVED] Book of the Dead, addressed it, saying, "My heart of my mother! My
+[DERIVED] heart of my mother! My heart of my being! Make no stand against me
+[DERIVED] when testifying, thrust me not back before the Tchatchaut (i.e., the
+[DERIVED] overseers of Osiris), and make no failure in respect of me before
+[DERIVED] the Master of the Balance. Thou art my Ka, the dweller in my body,
+[DERIVED] uniting (?) and strengthening my members. Thou shalt come forth to
+[DERIVED] the happiness to which we advance. Make not my name to stink with
+[DERIVED] the officers [of Osiris] who made men, utter no lie against me before
+[DERIVED] the Great God, the Lord of Amentt."
+
+[DERIVED] Then Thoth, the Judge of Truth, of the Great Company of the Gods
+[DERIVED] who are in the presence of Osiris, saith to the gods, "Hearken ye to
+[DERIVED] this word: In very truth the heart of Osiris hath been weighed, and
+[DERIVED] his soul hath borne testimony concerning him; according to the Great
+[DERIVED] Balance his case is truth (i.e., just). No wickedness hath been found
+[DERIVED] in him. He did not filch offerings from the temples. He did not act
+[DERIVED] crookedly, and he did not vilify folk when he was on earth."
+
+[DERIVED] And the Great Company of the Gods say to Thoth, who dwelleth in
+[DERIVED] Khemenu (Hermopolis): "This that cometh forth from thy mouth of
+[DERIVED] truth is confirmed (?) The Osiris, the scribe Ani, true of voice,
+[DERIVED] hath testified. He hath not sinned and [his name] doth not stink
+[DERIVED] before us; Amemit (i.e., the Eater of the Dead) shall not have the
+[DERIVED] mastery over him. Let there be given unto him offerings of food and
+[DERIVED] an appearance before Osiris, and an abiding homestead in the Field
+[DERIVED] of Offerings as unto the Followers of Horus."
+
+[DERIVED] Thus the gods have declared that Ani is "true of voice," as was Osiris,
+[DERIVED] and they have called Ani "Osiris," because in his purity of word and
+[DERIVED] deed he resembled that god. In all the copies of the Book of the Dead
+[DERIVED] the deceased is always called "Osiris," and as it was always assumed
+[DERIVED] that those for whom they were written would be found innocent when
+[DERIVED] weighed in the Great Balance, the words "true of voice," which were
+[DERIVED] equivalent in meaning to "innocent and acquitted," were always written
+[DERIVED] after their names. It may be noted in passing that when Ani's heart
+[DERIVED] was weighed against Truth, the beam of the Great Balance remained
+[DERIVED] perfectly horizontal. This suggests that the gods did not expect the
+[DERIVED] heart of the deceased to "kick the beam," but were quite satisfied
+[DERIVED] if it exactly counterbalanced Truth. They demanded the fulfilment of
+[DERIVED] the Law and nothing more, and were content to bestow immortality upon
+[DERIVED] the man on whom Thoth's verdict was "he hath done no evil."
+
+[DERIVED] In accordance with the command of the gods Ani passes from the Great
+[DERIVED] Balance to the end of the Hall of Maati where Osiris is seated, and as
+[DERIVED] he approaches the god Horus, the son of Isis, takes him by the hand and
+[DERIVED] leads him forward, and standing before his father Osiris says, "I have
+[DERIVED] come to thee, Un-Nefer, [11] I have brought to thee the Osiris Ani. His
+[DERIVED] heart is righteous [and] hath come forth from the Balance. It hath no
+[DERIVED] sin before any god or any goddess. Thoth hath set down his judgment in
+[DERIVED] writing, and the Company of the Gods have declared on his behalf that
+[DERIVED] [his] evidence is very true. Let there be given unto him of the bread
+[DERIVED] and beer which appear before Osiris. Let him be like the Followers of
+[DERIVED] Horus for ever!" Next we see Ani kneeling in adoration before Osiris,
+[DERIVED] and he says, "Behold, I am in thy presence, O Lord of Amentt. There
+[DERIVED] is no sin in my body. I have not uttered a lie knowingly. [I have] no
+[DERIVED] duplicity (?) Grant that I may be like the favoured (or rewarded) ones
+[DERIVED] who are in thy train." Under favour of Osiris Ani then became a sahu,
+[DERIVED] or "spirit-body," and in this form passed into the Kingdom of Osiris.
+
+## [DERIVED] CHAPTER VIII
+
+[DERIVED] The Kingdom of Osiris.
+
+[DERIVED] According to the Book of Gates and the other "Guides" to the Egyptian
+[DERIVED] Under World, the Kingdom of Osiris formed the Sixth Division of the
+[DERIVED] Tuat; in very early times it was situated in the Western Delta,
+[DERIVED] but after the XIIth dynasty theologians placed it near Abydos in
+[DERIVED] Upper Egypt, and before the close of the Dynastic Period the Tuat of
+[DERIVED] Osiris had absorbed the Under World of every nome of Egypt. When the
+[DERIVED] soul in its beautified or spirit body arrived there, the ministers
+[DERIVED] of Osiris took it to the homestead or place of abode which had been
+[DERIVED] allotted to it by the command of Osiris, and there it began its new
+[DERIVED] existence. The large vignette to the CXth Chapter shows us exactly
+[DERIVED] what manner of place the abode of the blessed was. The country was
+[DERIVED] flat and the fields were intersected by canals of running water in
+[DERIVED] which there were "no fish and no worms" (i.e., water snakes). In one
+[DERIVED] part of it were several small islands, and on one of them Osiris was
+[DERIVED] supposed to dwell with his saints. It was called the "Island of Truth,"
+[DERIVED] and the ferry-man of Osiris would not convey to it any soul that
+[DERIVED] had not been declared "true of word" by Thoth, Osiris and the Great
+[DERIVED] Gods at the "Great Reckoning." The portion of the Kingdom of Osiris
+[DERIVED] depicted in the large Books of the Dead represents in many respects a
+[DERIVED] typical Egyptian farm, and we see the deceased engaged in ploughing
+[DERIVED] and reaping and driving the oxen that are treading out the corn. He
+[DERIVED] was introduced into the Sekhet Heteput (a section of the Sekhet Aaru,
+[DERIVED] i.e., "Field of Reeds," or the "Elysian Fields") by Thoth, and there
+[DERIVED] he found the souls of his ancestors, who were joined to the Company
+[DERIVED] of the Gods. One corner of this region was specially set apart for the
+[DERIVED] dwelling place of the aakhu, i.e., beautified souls, or spirit-souls,
+[DERIVED] who were said to be seven cubits in height, and to reap wheat or
+[DERIVED] barley which grew to a height of three cubits. Near this spot were
+[DERIVED] moored two boats that were always ready for the use of the denizens
+[DERIVED] of that region; they appear to have been "spirit boats," i.e., boats
+[DERIVED] which moved of themselves and carried the beautified wheresoever they
+[DERIVED] wanted to go without any trouble or fatigue on their part.
+
+[DERIVED] How the beautified passed their time in the Kingdom of Osiris
+[DERIVED] may be seen from the pictures cut on the alabaster sarcophagus of
+[DERIVED] Seti I, now preserved in Sir John Soane's Museum in Lincoln's Inn
+[DERIVED] Fields. Here we see them occupied in producing the celestial food on
+[DERIVED] which they and the god lived. Some are tending the wheat plants as
+[DERIVED] they grow, and others are reaping the ripe grain. In the texts that
+[DERIVED] accompany these scenes the ears of wheat are said to be the "members
+[DERIVED] of Osiris," and the wheat plant is called the maat plant. Osiris was
+[DERIVED] the Wheat-god and also the personification of Maat (i.e., Truth), and
+[DERIVED] the beautified lived upon the body of their god and ate him daily,
+[DERIVED] and the substance of him was the "Bread of Everlastingness," which
+[DERIVED] is mentioned in the Pyramid Texts. The beautified are described as
+[DERIVED] "Those who have offered up incense to the gods, and whose kau (i.e.,
+[DERIVED] doubles, or persons) have been washed clean. They have been reckoned
+[DERIVED] up and they are maat (i.e., Truth) in the presence of the Great God
+[DERIVED] who destroyeth sin." Osiris says to them, "Ye are truth of truth;
+[DERIVED] rest in peace." And of them he says, "They were doers of truth whilst
+[DERIVED] they were upon earth, they did battle for their god, and they shall
+[DERIVED] be called to the enjoyment of the Land of the House of Life with
+[DERIVED] Truth. Their truth shall be reckoned to them in the presence of the
+[DERIVED] Great God who destroyeth sin." Then addressing them again Osiris says,
+[DERIVED] "Ye are beings of Truth, O ye Truths. Take ye your rest because of
+[DERIVED] what ye have done, becoming even as those who are in my following,
+[DERIVED] and who direct the House of Him whose Soul is holy. Ye shall live
+[DERIVED] there even as they live, and ye shall have dominion over the cool
+[DERIVED] waters of your land. I command that ye have your being to the limit [of
+[DERIVED] that land] with Truth and without sin." In these passages we have the
+[DERIVED] two conceptions of Osiris well illustrated. As the Wheat-god he would
+[DERIVED] satisfy those who wished for a purely material, agricultural heaven,
+[DERIVED] where hunger would be unknown and where the blessed would be able to
+[DERIVED] satisfy every physical desire and want daily; and as the God of Truth,
+[DERIVED] of whom the spiritually minded hoped to become the counterpart, he
+[DERIVED] would be their hope, and consolation, and the image of the Eternal God.
+
+## [DERIVED] CHAPTER IX
+
+[DERIVED] A Short Description of the "Doors" or Chapters of the Book of the Dead.
+
+[DERIVED] All the great papyri of the Book of the Dead begin with a HYMN TO RA,
+[DERIVED] who from the period of the IVth dynasty was the "King of the Gods"
+[DERIVED] of Egypt. His cult was finally "established" under the Vth dynasty
+[DERIVED] when the king of Egypt began to call himself in official documents
+[DERIVED] and monuments "Son of the Sun," Sa Ra. This Hymn is supposed to be
+[DERIVED] sung by the deceased, who says:--
+
+[DERIVED] "Homage to thee, O Ra, at thy beauteous rising. Thou risest, thou
+[DERIVED] risest; thou shinest, thou shinest at the dawn. Thou art King of
+[DERIVED] the Gods, and the Maati goddesses embrace thee. The Company of the
+[DERIVED] Gods praise thee at sunrise and at sunset. Thou sailest over the
+[DERIVED] heights of heaven and thy heart is glad. Thy Morning Boat meeteth
+[DERIVED] thy Evening Boat with fair winds. Thy father is the Sky-god and
+[DERIVED] thy mother is the Sky-goddess, and thou art Horus of the Eastern
+[DERIVED] and Western skies. ... O thou Only One, O thou Perfect One, O thou
+[DERIVED] who art eternal, who art never weak, whom no mighty one can abase;
+[DERIVED] none hath dominion over the things which appertain to thee. Homage to
+[DERIVED] thee in thy characters of Horus, Tem, and Khepera, thou Great Hawk,
+[DERIVED] who makest man to rejoice by thy beautiful face. When thou risest men
+[DERIVED] and women live. Thou renewest thy youth, and dost set thyself in the
+[DERIVED] place where thou wast yesterday. O Divine Youth, who art self-created,
+[DERIVED] I cannot comprehend thee. Thou art the lord of heaven and earth,
+[DERIVED] and didst create beings celestial and beings terrestrial. Thou art
+[DERIVED] the God One, who camest into being in the beginning of time. Thou
+[DERIVED] didst create the earth, and man, thou didst make the sky and the
+[DERIVED] celestial river Hep; thou didst make the waters and didst give life
+[DERIVED] unto all that therein is. Thou hast knit together the mountains, thou
+[DERIVED] hast made mankind and the beasts of the field to come into being, and
+[DERIVED] hast made the heavens and the earth. The fiend Nak is overthrown, his
+[DERIVED] arms are cut off. O thou Divine Youth, thou heir of everlastingness,
+[DERIVED] self-begotten and self-born, One, Might, of myriad forms and aspects,
+[DERIVED] Prince of An (i.e., On), Lord of Eternity, Everlasting Ruler, the
+[DERIVED] Company of the Gods rejoice in thee. As thou risest thou growest
+[DERIVED] greater: thy rays are upon all faces. Thou art unknowable, and no
+[DERIVED] tongue can describe thy similitude; thou existest alone. Millions
+[DERIVED] of years have passed over the world, I cannot tell the number of
+[DERIVED] those through which thou hast passed. Thou journeyest through spaces
+[DERIVED] [requiring] millions of years [to pass over] in one little moment of
+[DERIVED] time, and then thou settest and dost make an end of the hours."
+
+[DERIVED] The subject matter of the above extract is treated at greater length
+[DERIVED] in Chapter XV, which contains a long Hymn to Ra at his rising, or
+[DERIVED] Amen-Ra, or Ra united to other solar gods, e.g., Horus and Khepera,
+[DERIVED] and a short Hymn to Ra at his setting. In the latter the welcome
+[DERIVED] which Ra receives from the dwellers in Amentt (i.e., the Hidden Place,
+[DERIVED] like the Greek "Hades") is emphasized thus:--
+
+[DERIVED] "All the beautified dead (Aakhu) in the Tuat receive him in the horizon
+[DERIVED] of Amentt. They shout praises of him in his form of Tem (i.e., the
+[DERIVED] setting sun). Thou didst rise and put on strength, and thou settest,
+[DERIVED] a living being, and thy glories are in Amentt. The gods of Amentt
+[DERIVED] rejoice in thy beauties (or beneficence). The hidden ones worship
+[DERIVED] thee, the aged ones bring thee offerings and protect thee. The Souls
+[DERIVED] of Amentt cry out, and when they meet thy Majesty (Life, Strength,
+[DERIVED] Health be to thee!) they shout 'Hail! Hail!' The lords of the mansions
+[DERIVED] of the Tuat stretch out their hands to thee from their abodes,
+[DERIVED] and they cry to thee, and they follow in thy bright train, and the
+[DERIVED] hearts of the lords of the Tuat rejoice when thou sendest thy light
+[DERIVED] into Amentt. Their eyes follow thee, they press forward to see thee,
+[DERIVED] and their hearts rejoice at the sight of thy face. Thou hearkenest to
+[DERIVED] the petitions of those who are in their tombs, thou dispellest their
+[DERIVED] helplessness and drivest away evil from them. Thou givest breath to
+[DERIVED] their nostrils. Thou art greatly feared, thy form is majestic, and
+[DERIVED] very greatly art thou beloved by those who dwell in the Other World."
+
+[DERIVED] The Introductory HYMN TO RA is followed by a HYMN TO OSIRIS, in which
+[DERIVED] the deceased says:--
+
+[DERIVED] "Glory be to thee, O Osiris Un-Nefer, thou great god in Abtu
+[DERIVED] (Abydos), King of Eternity, Lord of Everlastingness, God whose
+[DERIVED] existence is millions of years, eldest son of Nut, begotten by Geb,
+[DERIVED] the Ancestor-Chief, Lord of the Crowns of the South and the North,
+[DERIVED] Lord of the High White Crown. Thou art the Governor of gods and of
+[DERIVED] men and hast received the sceptre, the whip, and the rank of thy
+[DERIVED] Divine Fathers. Let thy heart in Amentt be content, for thy son
+[DERIVED] Horus is seated upon thy throne. Thou art Lord of Tetu (Busiris)
+[DERIVED] and Governor of Abtu (Abydos). Thou makest fertile the Two Lands
+[DERIVED] (i.e., all Egypt) by [thy] true word before the Lord to the Uttermost
+[DERIVED] Limit.... Thy power is widespread, and great is the terror of thy name
+[DERIVED] 'Osiris.' Thou endurest for all eternity in thy name of 'Un-Nefer'
+[DERIVED] (i.e., Beneficent Being). Homage to thee, King of kings, Lord of
+[DERIVED] lords, Governor of governors, who from the womb of the Sky-goddess
+[DERIVED] hast ruled the World and the Under World. Thy limbs are as silver-gold,
+[DERIVED] thy hand is blue like lapis-lazuli, and the space on either side
+[DERIVED] of thee is of the colour of turquoise (or emerald). Thou god An
+[DERIVED] of millions of years, thy body is all-pervading, O dweller in the
+[DERIVED] Land of Holiness, thy face is beautiful ... The gods come before
+[DERIVED] thee bowing low. They hold thee in fear. They withdraw and retreat
+[DERIVED] when they see the awfulness of Ra upon thee; the [thought] of the
+[DERIVED] conquests of thy Majesty is in their hearts. Life is with thee.
+
+[DERIVED] "Let me follow thy Majesty as when I was on earth, let my soul be
+[DERIVED] summoned, and let it be found near the Lords of Truth. I have come
+[DERIVED] to the City of God, the region that is eternally old, with my soul
+[DERIVED] (ba), double (ka) and spirit-soul (aakhu), to be a dweller in this
+[DERIVED] land. Its God is the Lord of Truth ... he giveth old age to him that
+[DERIVED] worketh Truth, and honour to his followers, and at the last abundant
+[DERIVED] equipment for the tomb, and burial in the Land of Holiness. I have
+[DERIVED] come unto thee, my hands hold Truth, and there is no falsehood in
+[DERIVED] my heart ... Thou hast set Truth before thee: I know on what thou
+[DERIVED] livest. I have committed no sin in this land, and I have defrauded
+[DERIVED] no man of his possessions." (Chapter CLXXXIII.)
+
+[DERIVED] Chapter I was recited by the priest who accompanied the mummy to
+[DERIVED] the tomb and performed the burial ceremonies there. In it the priest
+[DERIVED] (kher heb) assumed the character of Thoth and promised the deceased to
+[DERIVED] do for him all that he had done for Osiris in days of old. Chapter IB
+[DERIVED] gave the sahu, or "spirit-body," power to enter the Tuat immediately
+[DERIVED] after the burial of the material body, and delivered it from the
+[DERIVED] Nine Worms that lived on the dead. Chapters II-IV are short spells
+[DERIVED] written to give the deceased power to revisit the earth, to join the
+[DERIVED] gods, and to travel about the sky. Chapters V and VI provided for the
+[DERIVED] performance of agricultural labours in the Other World. The text of
+[DERIVED] Chapter VI was cut on figures made of stone, wood, etc. (ushabtiu),
+[DERIVED] which were placed in the tomb, and when the deceased recited it these
+[DERIVED] figures became alive and did everything he wished. The shabti figure,
+[DERIVED] took the place of the human funerary sacrifice which was common all
+[DERIVED] over Egypt before the general adoption of the cult of Osiris under
+[DERIVED] the XIIth dynasty. About 700 ushabtiu figures were found in the tomb
+[DERIVED] of Seti I, and many of them are in the British Museum. Chapter VII
+[DERIVED] is a spell to destroy the Great Serpent Aapep, the Arch-enemy of
+[DERIVED] Horus the Elder, Ra, Osiris, Horus son of Isis, and of every follower
+[DERIVED] of Osiris. Chapters VIII and IX secured a passage for the deceased
+[DERIVED] through the Tuat, and Chapters X and XI gave him power over the
+[DERIVED] enemies he met there. Chapters XII and XIII gave him great freedom of
+[DERIVED] movement in the Kingdom of Osiris. Chapter XIV is a prayer in which
+[DERIVED] Osiris is entreated to put away any feeling of dissatisfaction that
+[DERIVED] he may have for the deceased, who says, "Wash away my sins, Lord of
+[DERIVED] Truth; destroy my transgressions, wickedness and iniquity, O God of
+[DERIVED] Truth. May this god be at peace with me. Destroy the things that are
+[DERIVED] obstacles between us. Give me peace, and remove all dissatisfaction
+[DERIVED] from thy heart in respect of me."
+
+[DERIVED] Chapter XV has several forms, and each of them contains Hymns to Ra,
+[DERIVED] which were sung daily in the morning and evening; specimen paragraphs
+[DERIVED] are given above (pp. 33, 34). Chapter XVI is only a vignette that
+[DERIVED] illustrates Chapter XV, Chapter XVII is a very important chapter,
+[DERIVED] for it contains statements of divine doctrine as understood by the
+[DERIVED] priests of Heliopolis. The opening words are, "I am Tem in rising. I
+[DERIVED] am the Only One. I came into being in Nu (the Sky). I am Ra, who rose
+[DERIVED] in primeval time, ruler of what he had made." Following this comes the
+[DERIVED] question, "Who is this?" and the answer is, "It is Ra who rose in the
+[DERIVED] city of Hensu, in primeval time, crowned as king. He existed on the
+[DERIVED] height of the Dweller in Khemenu (i.e., Thoth of Hermopolis) before
+[DERIVED] the pillars that support the sky were made." Chapter XVIII contains
+[DERIVED] the Addresses to Thoth, who is entreated to make the deceased to be
+[DERIVED] declared innocent before the gods of Heliopolis, Busiris, Latopolis,
+[DERIVED] Mendes, Abydos, etc. These addresses formed a very powerful spell which
+[DERIVED] was used by Horus, and when he recited it four times all his enemies
+[DERIVED] were overthrown and cut to pieces. Chapters XIX and XX are variant
+[DERIVED] forms of Chapter XVIII. Chapters XXI-XXIII secured the help of Thoth
+[DERIVED] in "opening the mouth" of the deceased, whereby he obtained the power
+[DERIVED] to breathe and think and drink and eat. Thoth recited spells over the
+[DERIVED] gods whilst Ptah untied the bandages and Shu forced open their mouths
+[DERIVED] with an iron (?) knife. Chapter XXIV gave to the deceased a knowledge
+[DERIVED] of the "words of power" (hekau) which were used by the great god
+[DERIVED] Tem-Khepera, and Chapter XXV restored to him his memory. Five chapters,
+[DERIVED] XXVI-XXX, contain prayers and spells whereby the deceased obtained
+[DERIVED] power over his heart and gained absolute possession of it. The most
+[DERIVED] popular prayer is that of Chapter XXXB (see above, p. 4) which,
+[DERIVED] according to its rubric, was "found," i.e., edited, by Herutataf,
+[DERIVED] the son of the great Cheops, about 3600 B.C. This prayer was still
+[DERIVED] in use in the early years of the Christian Era. In the Papyrus of
+[DERIVED] Nu it is associated with Chapter LXIV, and the earliest form of it
+[DERIVED] was probably in existence under the Ist dynasty.
+
+[DERIVED] Chapters XXXI-XLII were written to deliver the deceased from the
+[DERIVED] Great Crocodile Sui, and the Serpents Rerek and Seksek, and the Lynx
+[DERIVED] with its deadly claws, and the Beetle Apshait, and the terrible Merti
+[DERIVED] snake-goddesses, and a group of three particularly venomous serpents,
+[DERIVED] and Aapep a personification of Set the god of evil, and the Eater
+[DERIVED] of the Ass, and a series of beings who lived by slaughtering the
+[DERIVED] souls of the dead. In Chapter XLII every member of the deceased is
+[DERIVED] put under the protection of, or identified with, a god or goddess,
+[DERIVED] e.g., the hair with Nu, the face with Aten (i.e., the solar disk),
+[DERIVED] the eyes with Hathor, and the deceased exclaims triumphantly, "There
+[DERIVED] is no member of my body which is not the member of a god." Chapter
+[DERIVED] XLIII. A spell to prevent the decapitation of the deceased, who
+[DERIVED] assumes in it the character of Osiris the Lord of Eternity. Chapter
+[DERIVED] XLIV. An ancient and mighty spell, the recital of which prevented the
+[DERIVED] deceased from dying a second time. Chapters XLV and XLVI preserved
+[DERIVED] the mummy of the deceased from decay, and Chapter XLVII prevented
+[DERIVED] the removal of his seat or throne. Chapter L enabled the deceased
+[DERIVED] to avoid the block of execution of the god Shesmu. Chapters LI-LIII
+[DERIVED] provided the deceased with pure food and clean water from the table
+[DERIVED] of the gods; he lived upon what they lived upon, and so became one
+[DERIVED] with them. Chapters LIV-LXII gave the deceased power to obtain cool
+[DERIVED] water from the Celestial Nile and the springs of waters of heaven, and
+[DERIVED] being identified with Shu, the god of light and air, he was enabled
+[DERIVED] to pass over all the earth at will. His life was that of the Egg of
+[DERIVED] the "Great Cackler," and the goddess Sesheta built a house for him
+[DERIVED] in the Celestial Anu, or Heliopolis.
+
+[DERIVED] The recital of Chapter LXIII enabled the deceased to avoid drinking
+[DERIVED] boiling water in the Tuat. The water in some of its pools was cool
+[DERIVED] and refreshing to those who were speakers of the truth, but it turned
+[DERIVED] into boiling water and scalded the wicked when they tried to drink
+[DERIVED] of it. Chapter LXIV is an epitome of the whole Book of the Dead,
+[DERIVED] and it formed a "great and divine protection" for the deceased. The
+[DERIVED] text is of a mystical character and suggests that the deceased could,
+[DERIVED] through its recital, either absorb the gods into his being, or become
+[DERIVED] himself absorbed by them. Its rubric orders abstention from meats,
+[DERIVED] fish and women on the part of those who were to recite it. Chapter LXV
+[DERIVED] gave the deceased victory over all his enemies, and Chapters LXVI and
+[DERIVED] LXVII gave him access to the Boat of Ra. Chapters LXVIII-LXX procured
+[DERIVED] him complete freedom of motion in heaven and on earth. Chapter LXXI
+[DERIVED] is a series of addresses to the Seven Spirits who punished the wicked
+[DERIVED] in the Kingdom of Osiris, and Chapter LXXII aided the deceased to
+[DERIVED] be reborn in the Mesqet Chamber. The Mesqet was originally a bull's
+[DERIVED] skin in which the deceased was wrapped. Chapter LXXIII is the same as
+[DERIVED] Chapter IX. Chapters LXXIV and LXXV secured a passage for the deceased
+[DERIVED] in the Henu Boat of Seker the Death-god, and Chapter LXXVI brought
+[DERIVED] to his help the praying mantis which guided him through the "bush"
+[DERIVED] to the House of Osiris. By the recital of Chapters LXXVII-LXXXVIII,
+[DERIVED] i.e., the "Chapters of Transformations," the deceased was enabled
+[DERIVED] to assume at will the forms of (1) the Golden Hawk, (2) the Divine
+[DERIVED] Hawk, (3) the Great Self-created God, (4) the Light-god or the Robe
+[DERIVED] of Nu, (5) the Pure Lily, (6) the Son of Ptah, (7) the Benu Bird,
+[DERIVED] (8) the Heron, (9) the Soul of Ra, (10) the Swallow, (11) the Sata
+[DERIVED] or Earth-serpent, (12) the Crocodile. Chapter LXXXIX brought the soul
+[DERIVED] (ba) of the deceased to his body in the Tuat, and Chapter XC preserved
+[DERIVED] him from mutilation and attacks of the god who "cut off heads and slit
+[DERIVED] foreheads." Chapters XCI and XCII prevented the soul of the deceased
+[DERIVED] from being shut in the tomb. Chapter XCIII is a spell very difficult
+[DERIVED] to understand. Chapters XCIV and XCV provided the deceased with the
+[DERIVED] books of Thoth and the power of this god, and enabled him to take his
+[DERIVED] place as the scribe of Osiris. Chapters XCVI and XCVII also placed him
+[DERIVED] under the protection of Thoth. The recital of Chapter XCVIII provided
+[DERIVED] the deceased with a boat in which to sail over the northern heavens,
+[DERIVED] and a ladder by which to ascend to heaven. Chapters XCIX-CIII gave him
+[DERIVED] the use of the magical boat, the mystic name of each part of which
+[DERIVED] he was obliged to know, and helped him to enter the Boat of Ra and
+[DERIVED] to be with Hathor. The Bebait, or mantis, led him to the great gods
+[DERIVED] (Chapter CIV), and the Uatch amulet from the neck of Ra provided
+[DERIVED] his double (ka) and his heart-soul (ba) with offerings (Chapters CV,
+[DERIVED] CVI). Chapters CVII-CIX made him favourably known to the spirits of
+[DERIVED] the East and West, and the gods of the Mountain of Sunrise. In this
+[DERIVED] region lived the terrible Serpent-god Ami-hem-f; he was 30 cubits
+[DERIVED] (50 feet) long. In the East the deceased saw the Morning Star, and
+[DERIVED] the Two Sycamores, from between which the Sun-god appeared daily,
+[DERIVED] and found the entrance to the Sekhet Aaru or Elysian Fields. Chapter
+[DERIVED] CX and its vignette of the Elysian Fields have already been described
+[DERIVED] (see p. 31). Chapters CXI and CXII describe how Horus lost the sight
+[DERIVED] of his eye temporarily through looking at Set under the form of a
+[DERIVED] black pig, and Chapter CXIII refers to the legend of the drowning of
+[DERIVED] Horus and the recovery of his body by Sebek the Crocodile-god. Chapter
+[DERIVED] CXIV enabled the deceased to absorb the wisdom of Thoth and his Eight
+[DERIVED] gods. Chapters CXV-CXXII made him lord of the Tuats of Memphis and
+[DERIVED] Heliopolis, and supplied him with food, and Chapter CXXIII enabled
+[DERIVED] him to identify himself with Thoth. Chapters CXXIV and CXXV, which
+[DERIVED] treat of the Judgment, have already been described. Chapter CXXVI
+[DERIVED] contains a prayer to the Four Holy Apes, Chapter CXXVII a hymn to
+[DERIVED] the gods of the "Circles" in the Tuat, and Chapter CXXVIII a hymn to
+[DERIVED] Osiris. Chapters CXXX and CXXXI secured for the deceased the use of
+[DERIVED] the Boats of Sunrise and Sunset, and Chapter CXXXII enabled him to
+[DERIVED] return to earth and visit the house he had lived in. Chapters CXXXIII
+[DERIVED] (or CXXXIX)-CXXXVI resemble in contents Chapter CXXXI. Chapter
+[DERIVED] CXXXVII describes a series of magical ceremonies that were to be
+[DERIVED] performed for the deceased daily in order to make him to become a
+[DERIVED] "living soul for ever." The formulae are said to have been composed
+[DERIVED] under the IVth dynasty. Chapter CXXXVIII refers to the ceremony of
+[DERIVED] reconstituting Osiris, and Chapters CXL-CXLII deal with the setting
+[DERIVED] up of twelve altars, and the making of offerings to all the gods and
+[DERIVED] to the various forms of Osiris. Chapter CXLIII consists of a series
+[DERIVED] of vignettes, in three of which solar boats are represented.
+
+[DERIVED] Chapters CXLIV and CXLVII deal with the Seven Great Halls (Arit) of
+[DERIVED] the Kingdom of Osiris. The gate of each Hall was guarded by a porter,
+[DERIVED] a watchman, and a messenger; the first kept the door, the second looked
+[DERIVED] out for the arrival of visitors, and the third took their names to
+[DERIVED] Osiris. No one could enter a Hall without repeating the name of it,
+[DERIVED] of the porter, of the watchman, and of the messenger. According to a
+[DERIVED] late tradition the Gates of the Kingdom of Osiris were twenty-one in
+[DERIVED] number (Chapters CXLV and CXLVI), and each had a magical name, and
+[DERIVED] each was guarded by one or two gods, whose names had to be repeated
+[DERIVED] by the deceased before he could pass. Chapter CXLVIII supplied the
+[DERIVED] deceased with the names of the Seven Cows and their Bull on which the
+[DERIVED] "gods" were supposed to feed. Chapters CXLIX and CL give the names
+[DERIVED] of the Fourteen Aats, or districts, of the Kingdom of Osiris. Chapter
+[DERIVED] *CLI-A and *CLI-B give a picture of the mummy chamber and the magical
+[DERIVED] texts that were necessary for the protection of both the chamber and
+[DERIVED] the mummy in it. Chapter CLII provided a house for the deceased in
+[DERIVED] the Celestial Anu, and Chapter *CLIII-A and *CLIII-B enabled his soul
+[DERIVED] to avoid capture in the net of the snarer of souls. Chapter CLIV is
+[DERIVED] an address to Osiris in which the deceased says, "I shall not decay,
+[DERIVED] nor rot, nor putrefy, nor become worms, nor see corruption. I shall
+[DERIVED] have my being, I shall live, I shall flourish, I shall rise up
+[DERIVED] in peace." Chapters CLV-CLXVII are spells which were engraved on
+[DERIVED] the amulets, giving the deceased the protection of Ra, Osiris, Isis,
+[DERIVED] Horus, and other gods. The remaining Chapters (CLXVIII-CXC) are of a
+[DERIVED] miscellaneous character, and few of them are found in more than one
+[DERIVED] or two papyri of the Book of the Dead. A few contain hymns that are
+[DERIVED] not older than the XVIIIth dynasty, and one is an extract from the
+[DERIVED] text on the Pyramid of Unas (lines 379-399). The most interesting is,
+[DERIVED] perhaps, Chapter CLXXV, which describes the Tuat as airless,
+[DERIVED] waterless, and lightless. In this chapter the deceased is assured
+[DERIVED] of immortality in the words, "Thou shalt live for millions of millions
+[DERIVED] of years, a life of millions of years."
+
+[DERIVED] E. A. Wallis Budge.
+
+[DERIVED] Department of Egyptian and Assyrian Antiquities, British Museum.
+
+[DERIVED] April 15, 1920.
+
+[DERIVED] Note.
+
+[DERIVED] The Trustees of the British Museum have published:--
+
+[DERIVED] 1. Coloured facsimile of the Papyrus of Hunefer, XIXth dynasty,
+[DERIVED] with hieroglyphic transcript and translation. 11 plates, large folio.
+
+[DERIVED] 2. Coloured facsimile of the Papyrus of Anhai, XXIst dynasty, with
+[DERIVED] hieroglyphic transcript and translation. 8 plates, large folio.
+
+[DERIVED] 3. Collotype reproduction of the Papyrus of Queen Netchemet, XXIst
+[DERIVED] dynasty, with hieroglyphic transcript and translation. 12 plates,
+[DERIVED] large folio.
+
+[DERIVED] 4. Coloured reproduction of the hieratic text of the Book of
+[DERIVED] Breathings, with hieroglyphic transcript and translation. With 2
+[DERIVED] collotypes of the vignettes, large folio.
+
+[DERIVED] 5. Hieroglyphic transcript of the Papyrus of Nu, with one collotype
+[DERIVED] plate.
+
+[DERIVED] Nos. 1-5 are bound in one volume, price £2 10s.
+
+[DERIVED] 6. Collotype reproduction of the Papyrus of Queen Nesi-ta-nebt-ashru,
+[DERIVED] with full descriptions of the vignettes, translations, and
+[DERIVED] introduction, containing several illustrations, and 116 plates of
+[DERIVED] hieratic text. Large 4to. Price £2 10s.
+
+[DERIVED] FOOTNOTES
+
+[DERIVED] [1] See Journal de Trévoux, June, 1704; Caylus, Antiq. Egypt., tom. I,
+[DERIVED] plate 21; Denon, Travels, plates 136 and 137; and Description de
+[DERIVED] l'Égypte, tom. II, plate 64 ff.
+
+[DERIVED] [2] Copie Figurée d'un Rouleau de Papyrus trouvé à Thèbes dans un
+[DERIVED] tombeau des Rois. Paris, XIII-1805. This papyrus is nearly 30 feet
+[DERIVED] in length and was brought to Strassburg by a paymaster in Napoleon's
+[DERIVED] Army in Egypt called Poussielgue, who sold it to M. Cadet.
+
+[DERIVED] [3] [Hieroglyphs].
+
+[DERIVED] [4] The longest papyrus in the world is Papyrus Harris No. 1
+[DERIVED] (Brit. Mus. No. 9999); it measures 133 feet by 1 foot 4 1/2 inches.
+
+[DERIVED] [5] Pyramid of Pepi I, ll. 664 and 662.
+
+[DERIVED] [6] I.e., Truth, or Law, in a double aspect.
+
+[DERIVED] [7] A name of Osiris.
+
+[DERIVED] [8] I.e., the "Lord to the uttermost limit of everything," or God.
+
+[DERIVED] [9] He was according to one legend the firstborn son of Osiris.
+
+[DERIVED] [10] I.e., I have kept the Moral and Divine Law.
+
+[DERIVED] [11] I.e., the "Beneficent Being," a title of Osiris.
+
+[DERIVED] End of Project Gutenberg's The Book of the Dead, by E. A. Wallis Budge

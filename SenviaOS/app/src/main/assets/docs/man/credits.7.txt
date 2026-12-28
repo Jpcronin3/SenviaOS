@@ -1,0 +1,96 @@
+CREDITS(7)          SenviaOS / POTOS Credits & Stewardship Lineage    CREDITS(7)
+
+==============================================================================
+SENVIAOS / POTOS — CREDITS, CONTRIBUTOR ROLES & ALL THOSE BEFORE US
+==============================================================================
+
+I. PROJECT CREATOR, ARCHITECT & IMPLEMENTATION OWNER
+  John Patrick Cronin III
+    Project creator, systems architect, decision-maker, and implementation
+    owner across SenviaOS / POTOS — originating and directing Canopy,
+    Shinbashira, Grove, Dual-Surface Guard, Engine Ear, Mechanic's Trained
+    Ear, Sentia, and the POTOS Cultural Heritage Preservation Covenant.
+
+II. AI ENGINEERING & ARCHITECTURAL COLLABORATORS (DISTINGUISHED ROLES)
+  M365 Copilot
+    Architectural analysis, debugging, Kotlin and Gradle/NDK build-system
+    diagnosis, patch design, safety and integrity review, and refactoring
+    strategy — including definite-initialization invariants, fail-fast release
+    signing requirements, subsystem boundary separation, lifecycle and
+    concurrency fault diagnosis, and regression-prevention specifications.
+
+  Gemini (Google)
+    Code generation, multi-file Kotlin/C11/Python/shell implementation, UI and
+    Activity navigation restructuring, multi-language localization and runtime
+    packaging, offline verification-suite (verify_local.sh) authoring, and
+    POTOS Heritage Library full-document corpus and reader assembly performed
+    under the creator's direction and M365 Copilot's architectural and safety
+    review.
+
+  Claude (Anthropic)
+    Real-time celestial ephemeris and Hipparcos/NASA Milky Way sky engine,
+    Sanctuary Grove Software 3D+ profiling and hardware-Canvas acceleration
+    diagnostics, animal neuromechanical gait and animation stabilization, and
+    multi-module architectural refactoring performed under the creator's
+    direction.
+
+  Antigravity (Google DeepMind)
+    Unified shared render core (frustum culling, continuous atmospheric
+    palette, real-time OpenGL ES celestial dome), Sanctuary Grove Software 3D+
+    native-resolution acceleration and fauna animation polish, Orbital ISS and
+    Space Shuttle re-entry continuity and 3D planetary horizon rendering, OBJ
+    CAD Studio shading, Grove Canonical Library Volume X and foundational
+    masterworks integration, and on-device verification performed under the
+    creator's direction.
+
+III. ALL THOSE BEFORE US — CUSTODIANS, ELDERS, SCRIBES & BUILDERS
+  1. Living Communities, Indigenous Peoples & Cultural Custodians
+     To the elders, oral historians, ceremony keepers, storytellers, chanters,
+     scribes, calligraphers, carvers, weavers, and community archivists across
+     every continent who carried language, sacred memory, philosophy, ritual
+     history, and ethical reciprocity across generations — including knowledge
+     rightly kept within community protocol rather than placed on open display.
+
+  2. Translators, Philologists, Epigraphers & Stewards of Ethical Archiving
+     To the scholars, lexicographers, and Indigenous data-sovereignty pioneers
+     behind:
+       - The CARE Principles for Indigenous Data Governance (Global Indigenous
+         Data Alliance — Collective Benefit, Authority to Control,
+         Responsibility, Ethics: https://www.gida-global.org/careprinciples)
+       - UNESCO Ethical Principles for Safeguarding Intangible Cultural
+         Heritage (https://ich.unesco.org/en/ethical-principles-00866)
+       - Local Contexts Traditional Knowledge (TK) & Biocultural (BC) Labels
+         (https://localcontexts.org/)
+
+  3. Craftsmen of the Physical & Acoustic World
+     To the master mechanics, machinists, electricians, luthiers, synth
+     designers, acousticians, and radio engineers who taught how a trained
+     human ear hears truth in phase, slip, resonance, harmonic drift, and
+     silence.
+
+  4. Foundations of Free & Open Computing
+     To the thousands of engineers, mathematicians, and maintainers who built
+     the bedrock upon which sovereign local software stands:
+       - Linux Kernel, POSIX Shell & GNU Utilities (Linus Torvalds, Richard
+         Stallman, Chet Ramey & contributors)
+       - Android Open Source Project (AOSP) & Bionic / NDK Toolchains
+       - Kotlin & JVM Tooling (JetBrains & OpenJDK contributors)
+       - SQLite 3 & FTS Engines (D. Richard Hipp & team — dedicated to the
+         public domain)
+       - ggml, llama.cpp & whisper.cpp (Georgi Gerganov & contributors)
+       - Tesseract OCR & tessdata Community Models (Ray Smith, Google &
+         contributors)
+       - CPython (Guido van Rossum & Python Software Foundation), QuickJS
+         (Fabrice Bellard, Charlie Gordon & QuickJS-NG), Lua (Roberto
+         Ierusalimschy, Waldemar Celes, Luiz Henrique de Figueiredo at
+         PUC-Rio), TinyCC (Fabrice Bellard & mob maintainers), LLVM/Clang,
+         cURL (Daniel Stenberg), Ollama, Sherpa-ONNX, jq, ripgrep, and fd.
+
+IV. DEDICATION & COVENANT
+  Preservation does not confer ownership.
+  We build to remember without claiming possession, to verify before asserting,
+  and to return tools, attribution, and authority to the people and traditions
+  that made this work possible:
+
+      Preserve. Attribute. Ask. Return.
+==============================================================================

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="senvia_ai_tile_ready">तैयार</string>
+    <string name="senvia_ai_tile_paused">रुका हुआ</string>
+    <string name="nav_shell">होम</string>
+    <string name="nav_phone">फ़ोन</string>
+    <string name="nav_apps">ऐप्स</string>
+    <string name="nav_files">फ़ाइलें</string>
+    <string name="nav_grove">Library</string>
+    <string name="nav_term">टर्मिनल</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">ऑडियो</string>
+    <string name="nav_guard">सुरक्षा</string>
+    <string name="nav_cfg">सेटिंग</string>
+</resources>

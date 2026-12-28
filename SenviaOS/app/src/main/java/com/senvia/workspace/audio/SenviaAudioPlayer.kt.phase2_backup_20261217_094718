@@ -1,0 +1,2110 @@
+package com.senvia.workspace.audio
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.app.Dialog
+import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.SurfaceTexture
+import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.media.PlaybackParams
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.Surface
+import android.view.TextureView
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import com.senvia.workspace.android.AndroidWorkspaceStorage
+import com.senvia.workspace.config.SenviaPreferences
+import com.senvia.workspace.files.SenviaFilesActivity
+import com.senvia.workspace.ui.SenviaSafeUi
+import com.senvia.workspace.ui.SenviaUiChrome
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Collections
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.math.tan
+
+// Multi-Codec Audio & Video Decoder (FLAC, WAV, MP3, OGG, OPUS, M4A/AAC, MP4, MKV, WEBM, MOV, AVI, H.264/HEVC/VP9/AV1) & Playlist Queue
+object SenviaAudioPlayer {
+
+    enum class RepeatMode(val label: String) {
+        ALL("Loop Queue"),
+        ONE("Loop Track"),
+        OFF("Play Once");
+
+        fun next(): RepeatMode = when (this) {
+            ALL -> ONE
+            ONE -> OFF
+            OFF -> ALL
+        }
+    }
+
+    data class PlayerState(
+        val playing: Boolean = false,
+        val paused: Boolean = false,
+        val trackTitle: String = "(No track loaded)",
+        val codecInfo: String = "FLAC • WAV • MP3 • OGG • OPUS • M4A • MP4 • MKV • WEBM • MOV • H.264/HEVC/VP9",
+        val positionSec: Int = 0,
+        val durationSec: Int = 0,
+        val currentIndex: Int = -1,
+        val queueSize: Int = 0,
+        val repeatMode: RepeatMode = RepeatMode.ALL,
+        val shuffled: Boolean = false,
+        val isVideo: Boolean = false,
+        val videoWidth: Int = 0,
+        val videoHeight: Int = 0,
+        val playbackSpeed: Float = 1.0f,
+    )
+
+    val VIDEO_EXTS = setOf(
+        "mp4", "mkv", "webm", "3gp", "avi", "mov", "m4v", "ts", "flv", "mpeg", "mpg", "ogv",
+    )
+
+    val SUPPORTED_EXTS = setOf(
+        "wav", "flac", "mp3", "ogg", "opus", "m4a", "aac", "mp4", "alac", "amr", "3gp", "webm", "mkv", "mid", "midi",
+        "avi", "mov", "m4v", "ts", "flv", "mpeg", "mpg", "ogv",
+    )
+
+    const val SENTINEL_MUSIC_AND_DOWNLOADS = "__SENVIA_MUSIC_AND_DOWNLOADS__"
+
+    private val queue = CopyOnWriteArrayList<File>()
+    private val contentUriByPath = ConcurrentHashMap<String, Uri>()
+    @Volatile private var appContextRef: Context? = null
+    @Volatile var currentIndex: Int = -1
+        private set
+    @Volatile var repeatMode: RepeatMode = RepeatMode.ALL
+    @Volatile var shuffled: Boolean = false
+        private set
+
+    // Phase 1: generation-based ownership and worker-local cancellation.
+    private val sessionGeneration = AtomicLong(0L)
+    private val workerSession = ThreadLocal<Long>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val lifecycleLock = Any()
+    private fun sessionAlive(): Boolean {
+        val token = workerSession.get() ?: return active.get()
+        return active.get() && sessionGeneration.get() == token &&
+            !Thread.currentThread().isInterrupted
+    }
+    private fun publishFrame(
+        token: Long,
+        callback: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
+        snapshot: PlayerState,
+        ear: EngineEarBridge.EarSnapshot?
+    ) {
+        if (callback == null || sessionGeneration.get() != token) return
+        mainHandler.post {
+            if (sessionGeneration.get() == token) callback(snapshot, ear)
+        }
+    }
+
+    private val active = AtomicBoolean(false)
+    private val paused = AtomicBoolean(false)
+    private val seekRequestedUs = AtomicLong(-1L)
+    @Volatile private var workerThread: Thread? = null
+    @Volatile private var activeVideoSurface: Surface? = null
+    @Volatile private var activeMediaPlayer: android.media.MediaPlayer? = null
+    @Volatile var playbackSpeed: Float = 1.0f
+        private set
+    @Volatile private var speedChangePending: Boolean = false
+    @Volatile var state: PlayerState = PlayerState()
+        private set
+
+    fun queueSnapshot(): List<File> = ArrayList(queue)
+
+    fun isVideoFile(file: File?): Boolean {
+        val ext = file?.extension?.lowercase(Locale.US) ?: return false
+        return ext in VIDEO_EXTS
+    }
+
+    fun isCurrentTrackVideo(): Boolean = state.isVideo || isVideoFile(queue.getOrNull(currentIndex))
+
+    fun attachVideoSurface(surface: Surface?) {
+        activeVideoSurface = surface
+        runCatching {
+            activeMediaPlayer?.setSurface(surface)
+        }
+    }
+
+    fun detachVideoSurface(surface: Surface?) {
+        if (activeVideoSurface === surface) {
+            activeVideoSurface = null
+            runCatching { activeMediaPlayer?.setSurface(null) }
+        }
+    }
+
+    fun seekBySeconds(deltaSec: Int) {
+        val durSec = state.durationSec
+        if (durSec <= 0) return
+        val nextSec = (state.positionSec + deltaSec).coerceIn(0, max(0, durSec - 1))
+        seekRequestedUs.set(nextSec.toLong() * 1_000_000L)
+    }
+
+    fun cyclePlaybackSpeed(): Float {
+        val options = floatArrayOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
+        val curIdx = options.indexOfFirst { abs(it - playbackSpeed) < 0.05f }
+        val nextSpd = options[(if (curIdx >= 0) curIdx + 1 else 1) % options.size]
+        playbackSpeed = nextSpd
+        speedChangePending = true
+        state = state.copy(playbackSpeed = nextSpd)
+        return nextSpd
+    }
+
+    fun hasSharedAudioReadAccess(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
+            return true
+        }
+        val hasLegacyRead = context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+        if (Build.VERSION.SDK_INT >= 33) {
+            val hasMediaAudio = context.checkSelfPermission("android.permission.READ_MEDIA_AUDIO") == PackageManager.PERMISSION_GRANTED
+            val hasMediaVideo = context.checkSelfPermission("android.permission.READ_MEDIA_VIDEO") == PackageManager.PERMISSION_GRANTED
+            return hasMediaAudio || hasMediaVideo || hasLegacyRead
+        }
+        return hasLegacyRead
+    }
+
+    fun isSharedPublicAudioFolder(folder: File): Boolean {
+        val p = folder.path
+        if (p.contains(SENTINEL_MUSIC_AND_DOWNLOADS)) return true
+        val extPath = Environment.getExternalStorageDirectory().absolutePath
+        val senviaPrefix = "$extPath/Senvia"
+        if (folder.absolutePath.startsWith(senviaPrefix)) return false
+        val low = folder.name.lowercase(Locale.US)
+        return low == "music" || low == "download" || low == "downloads" || low == "movies" || low == "dcim" || low == "video"
+    }
+
+    fun requestSharedAudioReadAccessIfNeeded(activity: Activity, requestCode: Int): Boolean {
+        if (hasSharedAudioReadAccess(activity)) return true
+        val perms = if (Build.VERSION.SDK_INT >= 33) {
+            arrayOf(
+                "android.permission.READ_MEDIA_AUDIO",
+                "android.permission.READ_MEDIA_VIDEO",
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+            )
+        } else {
+            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+        activity.requestPermissions(perms, requestCode)
+        return false
+    }
+
+    fun discoverAudioFolders(context: Context): List<Pair<String, File>> {
+        appContextRef = context.applicationContext ?: context
+        val wsBase = AndroidWorkspaceStorage(context).sharedRoot()
+        val ext = Environment.getExternalStorageDirectory()
+        val pubMusic = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC) ?: File(ext, "Music")
+        val pubDownload = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) ?: File(ext, "Download")
+        val pubMovies = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES) ?: File(ext, "Movies")
+        val pubDcim = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM) ?: File(ext, "DCIM")
+
+        val out = ArrayList<Pair<String, File>>()
+        out.add("Music" to pubMusic)
+        out.add("Movies / Video" to pubMovies)
+        out.add("Downloads" to pubDownload)
+        out.add("Music + Downloads" to File(ext, SENTINEL_MUSIC_AND_DOWNLOADS))
+        out.add("DCIM Video" to pubDcim)
+        out.add("Recordings" to File(wsBase, "Media/Audio/Recordings").apply { mkdirs() })
+        out.add("Senvia Audio" to File(wsBase, "Media/Audio").apply { mkdirs() })
+        out.add("Senvia Video" to File(wsBase, "Media/Video").apply { mkdirs() })
+        out.add("MIDI Patterns" to EngineEarMidiEngine.midiPatternDir(context))
+
+        val altDownloads = File(ext, "Downloads")
+        if (altDownloads.isDirectory && altDownloads.absolutePath != pubDownload.absolutePath) {
+            out.add("Downloads (Alt)" to altDownloads)
+        }
+
+        context.getExternalFilesDirs(null)?.filterNotNull()?.forEach { d ->
+            val sdRoot = d.parentFile?.parentFile?.parentFile?.parentFile
+            if (sdRoot != null && sdRoot.absolutePath != ext.absolutePath && sdRoot.canRead()) {
+                val sdMusic = File(sdRoot, "Music")
+                if (sdMusic.isDirectory) out.add("SD Music" to sdMusic)
+                val sdMovies = File(sdRoot, "Movies")
+                if (sdMovies.isDirectory) out.add("SD Movies" to sdMovies)
+                val sdDown = File(sdRoot, "Download")
+                if (sdDown.isDirectory) out.add("SD Downloads" to sdDown)
+                val sdSenvia = File(sdRoot, "Senvia/Media/Audio")
+                if (sdSenvia.isDirectory) out.add("SD Senvia" to sdSenvia)
+            }
+        }
+        return out
+    }
+
+    private fun expandTargetDirectories(folder: File): List<File> {
+        val ext = Environment.getExternalStorageDirectory()
+        val pubMusic = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC) ?: File(ext, "Music")
+        val pubDownload = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) ?: File(ext, "Download")
+        val pubMovies = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES) ?: File(ext, "Movies")
+        val altDownloads = File(ext, "Downloads")
+        if (folder.path.contains(SENTINEL_MUSIC_AND_DOWNLOADS)) {
+            return listOf(pubMusic, pubDownload, pubMovies, File(ext, "Music"), File(ext, "Download"), altDownloads, File(ext, "Movies")).distinctBy { it.absolutePath }
+        }
+        val low = folder.name.lowercase(Locale.US)
+        if (low == "download" || low == "downloads") {
+            return listOf(folder, pubDownload, File(ext, "Download"), altDownloads).distinctBy { it.absolutePath }
+        }
+        if (low == "music") {
+            return listOf(folder, pubMusic, File(ext, "Music")).distinctBy { it.absolutePath }
+        }
+        if (low == "movies") {
+            return listOf(folder, pubMovies, File(ext, "Movies")).distinctBy { it.absolutePath }
+        }
+        return listOf(folder)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun supplementFromMediaStore(context: Context, targetDirs: List<File>, outTracks: MutableList<File>) {
+        val prefixes = targetDirs.map { it.absolutePath.trimEnd('/') + "/" }
+        val matchMusic = targetDirs.any { it.name.equals("Music", ignoreCase = true) }
+        val matchDownloads = targetDirs.any { it.name.equals("Download", ignoreCase = true) || it.name.equals("Downloads", ignoreCase = true) }
+        val matchMovies = targetDirs.any { it.name.equals("Movies", ignoreCase = true) || it.name.equals("DCIM", ignoreCase = true) || it.name.equals("Video", ignoreCase = true) }
+        if (!matchMusic && !matchDownloads && !matchMovies) return
+
+        val storeSpecs = listOf(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to Triple(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME, MediaStore.Audio.Media.DATA),
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI to Triple(MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME, MediaStore.Video.Media.DATA),
+        )
+        for ((contentBaseUri, colTriple) in storeSpecs) {
+            runCatching {
+                val cols = arrayOf(colTriple.first, colTriple.second, colTriple.third)
+                context.contentResolver.query(
+                    contentBaseUri,
+                    cols,
+                    null,
+                    null,
+                    "${colTriple.second} ASC",
+                )?.use { cur ->
+                    val idIdx = cur.getColumnIndex(colTriple.first)
+                    val nameIdx = cur.getColumnIndex(colTriple.second)
+                    val dataIdx = cur.getColumnIndex(colTriple.third)
+                    while (cur.moveToNext()) {
+                        val id = if (idIdx >= 0) cur.getLong(idIdx) else -1L
+                        val dispName = if (nameIdx >= 0) cur.getString(nameIdx).orEmpty() else ""
+                        val rawPath = if (dataIdx >= 0) cur.getString(dataIdx).orEmpty() else ""
+                        val ext = dispName.substringAfterLast('.', rawPath.substringAfterLast('.', "")).lowercase(Locale.US)
+                        if (ext !in SUPPORTED_EXTS) continue
+
+                        val inTarget = prefixes.any { pref -> rawPath.startsWith(pref, ignoreCase = true) } ||
+                            (matchMusic && rawPath.contains("/Music/", ignoreCase = true)) ||
+                            (matchMovies && (rawPath.contains("/Movies/", ignoreCase = true) || rawPath.contains("/DCIM/", ignoreCase = true))) ||
+                            (matchDownloads && (rawPath.contains("/Download/", ignoreCase = true) || rawPath.contains("/Downloads/", ignoreCase = true)))
+                        if (!inTarget) continue
+
+                        val f = if (rawPath.isNotBlank()) File(rawPath) else File(targetDirs.first(), dispName.ifBlank { "media_$id.$ext" })
+                        if (id >= 0L) {
+                            contentUriByPath[f.absolutePath] = ContentUris.withAppendedId(contentBaseUri, id)
+                        }
+                        outTracks.add(f)
+                    }
+                }
+            }
+        }
+    }
+
+    @Synchronized
+    fun loadFolderQueue(folder: File, context: Context? = null): Int {
+        if (context != null) appContextRef = context.applicationContext ?: context
+        val effCtx = context ?: appContextRef
+        val targetDirs = expandTargetDirectories(folder)
+        val tracks = ArrayList<File>()
+        for (dir in targetDirs) {
+            runCatching {
+                if (dir.isDirectory) {
+                    dir.walkTopDown().maxDepth(4).forEach { f ->
+                        if (f.isFile) {
+                            val ext = f.extension.lowercase(Locale.US)
+                            if (ext in SUPPORTED_EXTS) {
+                                tracks.add(f)
+                            } else if (ext == "m3u" || ext == "m3u8") {
+                                parseM3uPlaylist(f, tracks)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (effCtx != null && hasSharedAudioReadAccess(effCtx)) {
+            supplementFromMediaStore(effCtx, targetDirs, tracks)
+        }
+        val dedup = tracks.distinctBy { it.absolutePath }.sortedBy { it.name.lowercase(Locale.US) }
+        stopPlaybackInternal()
+        queue.clear()
+        queue.addAll(dedup)
+        if (shuffled && queue.size > 1) {
+            val copy = ArrayList(queue)
+            Collections.shuffle(copy)
+            queue.clear()
+            queue.addAll(copy)
+        }
+        currentIndex = if (queue.isNotEmpty()) 0 else -1
+        updateStateIdle()
+        return queue.size
+    }
+
+    @Synchronized
+    fun enqueueSingleFile(file: File, playImmediately: Boolean, onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? = null) {
+        val existingIdx = queue.indexOfFirst { it.absolutePath == file.absolutePath }
+        if (existingIdx >= 0) {
+            currentIndex = existingIdx
+        } else {
+            queue.add(file)
+            currentIndex = queue.size - 1
+        }
+        if (playImmediately) {
+            playTrackAt(currentIndex, onFrame)
+        } else {
+            updateStateIdle()
+        }
+    }
+
+    private fun parseM3uPlaylist(m3uFile: File, out: MutableList<File>) {
+        val baseDir = m3uFile.parentFile ?: return
+        runCatching {
+            for (raw in m3uFile.readLines()) {
+                val ln = raw.trim()
+                if (ln.isEmpty() || ln.startsWith("#")) continue
+                val f = if (ln.startsWith("/")) File(ln) else File(baseDir, ln)
+                if (f.isFile && f.extension.lowercase() in SUPPORTED_EXTS) {
+                    out.add(f)
+                }
+            }
+        }
+    }
+
+    @Synchronized
+    fun toggleShuffle() {
+        shuffled = !shuffled
+        if (queue.size > 1) {
+            val curFile = queue.getOrNull(currentIndex)
+            val copy = ArrayList(queue)
+            if (shuffled) Collections.shuffle(copy) else copy.sortBy { it.name.lowercase() }
+            queue.clear()
+            queue.addAll(copy)
+            currentIndex = if (curFile != null) queue.indexOf(curFile).coerceAtLeast(0) else 0
+        }
+        state = state.copy(shuffled = shuffled, currentIndex = currentIndex, queueSize = queue.size)
+    }
+
+    @Synchronized
+    fun playTrackAt(
+        index: Int,
+        onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? = null,
+    ) {
+        if (queue.isEmpty()) return
+        var oldWorker: Thread? = null
+        var token = -1L
+        var snapshot: List<File> = emptyList()
+        var targetIdx = 0
+        synchronized(lifecycleLock) {
+            // Invalidate the previous worker before requesting shutdown.
+            token = sessionGeneration.incrementAndGet()
+            active.set(false)
+            paused.set(false)
+            oldWorker = workerThread
+            workerThread = null
+            snapshot = ArrayList(queue)
+            targetIdx = index.coerceIn(0, snapshot.lastIndex)
+            currentIndex = targetIdx
+            seekRequestedUs.set(-1L)
+            active.set(true)
+            val target = snapshot[targetIdx]
+            if (isVideoFile(target)) SenviaVideoPlayerUi.cognitiveCorePopupVisible = true
+            state = state.copy(
+                playing = false, paused = false, trackTitle = target.name,
+                currentIndex = targetIdx, queueSize = snapshot.size,
+                isVideo = isVideoFile(target), positionSec = 0, durationSec = 0
+            )
+        }
+        // The previous worker owns its MediaPlayer/AudioTrack and releases them in finally.
+        // Never join on the UI thread; new worker waits before acquiring the pipeline.
+        val worker = Thread({
+            workerSession.set(token)
+            try {
+                if (oldWorker != null && oldWorker !== Thread.currentThread()) {
+                    oldWorker.join(3000L)
+                    if (oldWorker.isAlive) {
+                        android.util.Log.e("SenviaAudioPlayer", "Session $token: previous worker did not exit")
+                        return@Thread
+                    }
+                }
+                if (!sessionAlive()) return@Thread
+                EngineEarActiveBus.setPlayerState(true, snapshot[targetIdx].name, keepPinnedWhenPaused = true)
+                var idx = targetIdx
+                val guardedFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? =
+                    if (onFrame == null) null else { s, ear -> publishFrame(token, onFrame, s, ear) }
+                while (sessionAlive() && idx in snapshot.indices) {
+                    val item = snapshot[idx]
+                    val liveIdx = queue.indexOfFirst { it.absolutePath == item.absolutePath }
+                    if (liveIdx < 0) break
+                    currentIndex = liveIdx
+                    val finished = decodeAndPlayFile(item, guardedFrame)
+                    if (!sessionAlive() || !finished) break
+                    idx = when (repeatMode) {
+                        RepeatMode.ONE -> idx
+                        RepeatMode.ALL -> (idx + 1) % snapshot.size
+                        RepeatMode.OFF -> idx + 1
+                    }
+                }
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+            } catch (e: Exception) {
+                android.util.Log.e("SenviaAudioPlayer", "Session $token failed", e)
+            } finally {
+                workerSession.remove()
+                synchronized(lifecycleLock) {
+                    if (sessionGeneration.get() == token) {
+                        active.set(false)
+                        paused.set(false)
+                        workerThread = null
+                        EngineEarActiveBus.setPlayerState(false, "STOPPED")
+                        updateStateIdle()
+                        publishFrame(token, onFrame, state, null)
+                    }
+                }
+            }
+        }, "senvia-codec-player-$token").apply { isDaemon = true }
+        synchronized(lifecycleLock) {
+            if (sessionGeneration.get() == token) workerThread = worker
+        }
+        worker.start()
+    }
+
+    fun togglePlayPause(onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? = null) {
+        if (!active.get()) {
+            if (queue.isNotEmpty()) {
+                playTrackAt(currentIndex.coerceAtLeast(0), onFrame)
+            }
+            return
+        }
+        val nextPause = !paused.get()
+        paused.set(nextPause)
+        state = state.copy(playing = !nextPause, paused = nextPause)
+        EngineEarActiveBus.setPlayerState(!nextPause, state.trackTitle, keepPinnedWhenPaused = true)
+        onFrame?.invoke(state, null)
+    }
+
+    fun nextTrack(onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? = null) {
+        if (queue.isEmpty()) return
+        val nextIdx = (currentIndex + 1) % queue.size
+        playTrackAt(nextIdx, onFrame)
+    }
+
+    fun prevTrack(onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)? = null) {
+        if (queue.isEmpty()) return
+        val prevIdx = if (currentIndex - 1 < 0) queue.size - 1 else currentIndex - 1
+        playTrackAt(prevIdx, onFrame)
+    }
+
+    fun seekToFraction(fraction: Float) {
+        val durSec = state.durationSec
+        if (durSec > 0) {
+            val targetUs = (fraction.coerceIn(0f, 0.99f) * durSec * 1_000_000f).toLong()
+            seekRequestedUs.set(targetUs)
+        }
+    }
+
+    fun stop() {
+        stopPlaybackInternal()
+        updateStateIdle()
+    }
+
+    private fun stopPlaybackInternal() {
+        synchronized(lifecycleLock) {
+            // Invalidate callbacks and let the owning worker release decoder resources.
+            sessionGeneration.incrementAndGet()
+            active.set(false)
+            paused.set(false)
+            seekRequestedUs.set(-1L)
+            EngineEarActiveBus.setPlayerState(false, "STOPPED")
+            // Do not null workerThread here: the next worker must await its exit.
+        }
+    }
+
+    private fun updateStateIdle() {
+        val cur = queue.getOrNull(currentIndex)
+        state = PlayerState(
+            playing = false,
+            paused = false,
+            trackTitle = cur?.name ?: "(Queue empty — tap Queue Folder)",
+            codecInfo = cur?.extension?.uppercase()?.let { "$it READY" } ?: "FLAC • WAV • MP3 • OGG • OPUS • M4A • MP4 • MKV • WEBM",
+            positionSec = 0,
+            durationSec = 0,
+            currentIndex = currentIndex,
+            queueSize = queue.size,
+            repeatMode = repeatMode,
+            shuffled = shuffled,
+            isVideo = isVideoFile(cur),
+            playbackSpeed = playbackSpeed,
+        )
+    }
+
+    private fun decodeAndPlayFile(
+        file: File,
+        onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
+    ): Boolean {
+        val mappedUri = contentUriByPath[file.absolutePath]
+        val canReadDirect = file.isFile && file.canRead()
+        if (!canReadDirect && mappedUri == null) return false
+        val lowExt = file.extension.lowercase(Locale.US)
+        if (lowExt in VIDEO_EXTS) {
+            val handledVideo = playVideoWithMediaPlayer(file, mappedUri, canReadDirect, lowExt, onFrame)
+            if (handledVideo != null) return handledVideo
+        }
+        if (lowExt == "mid" || lowExt == "midi") {
+            return playStandardMidiFilePath(file, mappedUri, canReadDirect, onFrame)
+        }
+        if (canReadDirect && lowExt == "wav") {
+            val wavDone = playUncompressedWavFastPath(file, onFrame)
+            if (wavDone != null) return wavDone
+        }
+
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        var track: AudioTrack? = null
+        try {
+            if (canReadDirect) {
+                extractor.setDataSource(file.absolutePath)
+            } else {
+                val ctx = appContextRef ?: return false
+                val u = mappedUri ?: return false
+                val afd = ctx.contentResolver.openAssetFileDescriptor(u, "r") ?: return false
+                afd.use { desc ->
+                    if (desc.declaredLength >= 0L) {
+                        extractor.setDataSource(desc.fileDescriptor, desc.startOffset, desc.declaredLength)
+                    } else {
+                        extractor.setDataSource(desc.fileDescriptor)
+                    }
+                }
+            }
+            var audioTrackIdx = -1
+            var format: MediaFormat? = null
+            var mime = ""
+            for (i in 0 until extractor.trackCount) {
+                val fmt = extractor.getTrackFormat(i)
+                val m = fmt.getString(MediaFormat.KEY_MIME).orEmpty()
+                if (m.startsWith("audio/")) {
+                    audioTrackIdx = i
+                    format = fmt
+                    mime = m
+                    break
+                }
+            }
+            if (audioTrackIdx < 0 || format == null) return true
+            extractor.selectTrack(audioTrackIdx)
+
+            val sampleRate = if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) format.getInteger(MediaFormat.KEY_SAMPLE_RATE) else 44100
+            val channels = if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) format.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceIn(1, 2) else 2
+            val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
+            val durSec = (durationUs / 1_000_000L).toInt().coerceAtLeast(0)
+            val codecLabel = "${mime.substringAfter('/')} • ${sampleRate / 1000.0}kHz • ${channels}ch"
+
+            codec = MediaCodec.createDecoderByType(mime)
+            codec.configure(format, null, null, 0)
+            codec.start()
+
+            val outMask = if (channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
+            val minBuf = AudioTrack.getMinBufferSize(sampleRate, outMask, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(8192)
+            track = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(outMask)
+                        .build()
+                )
+                .setBufferSizeInBytes(minBuf * 2)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+            track.play()
+
+            val info = MediaCodec.BufferInfo()
+            var sawInputEOS = false
+            var sawOutputEOS = false
+            val monoAnalysis = ShortArray(1024)
+            var lastUiPushMs = 0L
+
+            while (sessionAlive() && !sawOutputEOS) {
+                while (paused.get() && sessionAlive()) {
+                    Thread.sleep(60)
+                }
+                if (!sessionAlive()) return false
+
+                val seekUs = seekRequestedUs.getAndSet(-1L)
+                if (seekUs >= 0L) {
+                    extractor.seekTo(seekUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                    codec.flush()
+                    sawInputEOS = false
+                }
+
+                if (!sawInputEOS) {
+                    val inIdx = codec.dequeueInputBuffer(8_000)
+                    if (inIdx >= 0) {
+                        val inBuf = codec.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            val sampleSize = extractor.readSampleData(inBuf, 0)
+                            if (sampleSize < 0) {
+                                codec.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                sawInputEOS = true
+                            } else {
+                                val pts = extractor.sampleTime
+                                codec.queueInputBuffer(inIdx, 0, sampleSize, pts, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                }
+
+                val outIdx = codec.dequeueOutputBuffer(info, 8_000)
+                if (outIdx >= 0) {
+                    val outBuf = codec.getOutputBuffer(outIdx)
+                    if (outBuf != null && info.size > 0) {
+                        val pcmBytes = ByteArray(info.size)
+                        outBuf.position(info.offset)
+                        outBuf.get(pcmBytes, 0, info.size)
+                        track.write(pcmBytes, 0, pcmBytes.size)
+
+                        val nowMs = System.currentTimeMillis()
+                        if (nowMs - lastUiPushMs >= 55L) {
+                            lastUiPushMs = nowMs
+                            val nMono = extractMonoShorts(pcmBytes, channels, monoAnalysis)
+                            val earSnap = if (!EngineEarBridge.isCapturing && nMono > 64) {
+                                EngineEarBridge.analyzePlaybackPcm(monoAnalysis, nMono)
+                            } else null
+                            val posSec = (info.presentationTimeUs / 1_000_000L).toInt().coerceAtLeast(0)
+                            state = PlayerState(
+                                playing = true,
+                                paused = false,
+                                trackTitle = file.name,
+                                codecInfo = codecLabel,
+                                positionSec = posSec,
+                                durationSec = durSec,
+                                currentIndex = currentIndex,
+                                queueSize = queue.size,
+                                repeatMode = repeatMode,
+                                shuffled = shuffled,
+                            )
+                            onFrame?.invoke(state, earSnap)
+                        }
+                    }
+                    codec.releaseOutputBuffer(outIdx, false)
+                    if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        sawOutputEOS = true
+                    }
+                }
+            }
+            return sessionAlive()
+        } catch (_: Throwable) {
+            return sessionAlive()
+        } finally {
+            runCatching { track?.stop(); track?.release() }
+            runCatching { codec?.stop(); codec?.release() }
+            runCatching { extractor.release() }
+        }
+    }
+
+    private fun playStandardMidiFilePath(
+        file: File,
+        mappedUri: Uri?,
+        canReadDirect: Boolean,
+        onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
+    ): Boolean {
+        // 1) First try Android's built-in GM Wavetable MediaPlayer for full multi-track .MID files
+        var mp: android.media.MediaPlayer? = null
+        try {
+            val player = android.media.MediaPlayer()
+            mp = player
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            if (canReadDirect) {
+                player.setDataSource(file.absolutePath)
+            } else {
+                val ctx = appContextRef ?: return false
+                val u = mappedUri ?: return false
+                player.setDataSource(ctx, u)
+            }
+            player.prepare()
+            val durMs = player.duration.coerceAtLeast(1000)
+            val durSec = (durMs / 1000).coerceAtLeast(1)
+            player.start()
+            while (sessionAlive()) {
+                if (paused.get()) {
+                    if (player.isPlaying) runCatching { player.pause() }
+                    Thread.sleep(60)
+                    continue
+                } else if (!player.isPlaying) {
+                    if (player.currentPosition >= durMs - 120) break
+                    runCatching { player.start() }
+                }
+                val seekUs = seekRequestedUs.getAndSet(-1L)
+                if (seekUs >= 0L) {
+                    runCatching { player.seekTo((seekUs / 1000L).toInt().coerceIn(0, durMs)) }
+                }
+                val posSec = (player.currentPosition / 1000).coerceIn(0, durSec)
+                state = PlayerState(
+                    playing = true,
+                    paused = false,
+                    trackTitle = file.name,
+                    codecInfo = "SMF MIDI • GM WAVETABLE",
+                    positionSec = posSec,
+                    durationSec = durSec,
+                    currentIndex = currentIndex,
+                    queueSize = queue.size,
+                    repeatMode = repeatMode,
+                    shuffled = shuffled,
+                )
+                onFrame?.invoke(state, null)
+                if (!player.isPlaying && player.currentPosition >= durMs - 160) break
+                Thread.sleep(65)
+            }
+            return sessionAlive()
+        } catch (_: Throwable) {
+            // 2) Fallback: decode SMF bytes via SenviaMidiCodec and play directly on EngineEarMidiEngine DSP!
+            runCatching { mp?.release() }
+            mp = null
+            val rawBytes = runCatching {
+                if (canReadDirect) file.readBytes()
+                else {
+                    val ctx = appContextRef ?: return@runCatching null
+                    val u = mappedUri ?: return@runCatching null
+                    ctx.contentResolver.openInputStream(u)?.use { it.readBytes() }
+                }
+            }.getOrNull() ?: return false
+            val snap = SenviaMidiCodec.decode(rawBytes) ?: return false
+            appContextRef?.let { EngineEarMidiEngine.ensureStarted(it) }
+            EngineEarMidiEngine.loadAndPlayDecodedSnapshot(snap, file.name, appContextRef, autoStart = true)
+            val cycleSec = ((60.0 / snap.bpm.coerceAtLeast(60)) * 16.0).toInt().coerceAtLeast(4)
+            val startMs = System.currentTimeMillis()
+            while (sessionAlive()) {
+                while (paused.get() && sessionAlive()) {
+                    if (EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.stopSequencerAndPad()
+                    Thread.sleep(65)
+                }
+                if (!sessionAlive()) break
+                if (!EngineEarMidiEngine.seqPlaying) EngineEarMidiEngine.startPlayback()
+                val elapsedSec = ((System.currentTimeMillis() - startMs) / 1000L).toInt()
+                if (elapsedSec >= cycleSec) break
+                state = PlayerState(
+                    playing = true,
+                    paused = false,
+                    trackTitle = file.name,
+                    codecInfo = "SENVIA MIDI DSP • ${snap.bpm} BPM",
+                    positionSec = elapsedSec,
+                    durationSec = cycleSec,
+                    currentIndex = currentIndex,
+                    queueSize = queue.size,
+                    repeatMode = repeatMode,
+                    shuffled = shuffled,
+                )
+                onFrame?.invoke(state, null)
+                Thread.sleep(70)
+            }
+            EngineEarMidiEngine.stopSequencerAndPad()
+            return sessionAlive()
+        } finally {
+            runCatching { mp?.stop() }
+            runCatching { mp?.release() }
+        }
+    }
+
+    private fun playUncompressedWavFastPath(
+        file: File,
+        onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
+    ): Boolean? {
+        var track: AudioTrack? = null
+        return try {
+            RandomAccessFile(file, "r").use { raf ->
+                if (raf.length() < 44L) return null
+                val hdr = ByteArray(44)
+                raf.readFully(hdr)
+                val bb = ByteBuffer.wrap(hdr).order(ByteOrder.LITTLE_ENDIAN)
+                val riff = String(hdr, 0, 4, Charsets.US_ASCII)
+                val wave = String(hdr, 8, 4, Charsets.US_ASCII)
+                val audioFmt = bb.getShort(20).toInt() and 0xFFFF
+                val channels = (bb.getShort(22).toInt() and 0xFFFF).coerceIn(1, 2)
+                val sampleRate = bb.getInt(24).coerceIn(8000, 96000)
+                val bits = bb.getShort(34).toInt() and 0xFFFF
+                if (riff != "RIFF" || wave != "WAVE" || audioFmt != 1 || bits != 16) {
+                    return null
+                }
+
+                val dataBytes = (raf.length() - 44L).coerceAtLeast(0L)
+                val bytesPerSec = (sampleRate * channels * 2).coerceAtLeast(1)
+                val durSec = (dataBytes / bytesPerSec).toInt()
+                val outMask = if (channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
+                val minBuf = AudioTrack.getMinBufferSize(sampleRate, outMask, AudioFormat.ENCODING_PCM_16BIT).coerceAtLeast(8192)
+
+                track = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(sampleRate)
+                            .setChannelMask(outMask)
+                            .build()
+                    )
+                    .setBufferSizeInBytes(minBuf * 2)
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .build()
+                track?.play()
+
+                val buf = ByteArray(4096)
+                val mono = ShortArray(1024)
+                var playedBytes = 0L
+                var lastUiMs = 0L
+
+                while (sessionAlive()) {
+                    while (paused.get() && sessionAlive()) Thread.sleep(60)
+                    if (!sessionAlive()) return false
+
+                    val seekUs = seekRequestedUs.getAndSet(-1L)
+                    if (seekUs >= 0L) {
+                        val byteOffset = (((seekUs / 1_000_000.0) * bytesPerSec).toLong() and -4L).coerceIn(0L, dataBytes)
+                        raf.seek(44L + byteOffset)
+                        playedBytes = byteOffset
+                    }
+
+                    val n = raf.read(buf)
+                    if (n <= 0) break
+                    track?.write(buf, 0, n)
+                    playedBytes += n
+
+                    val now = System.currentTimeMillis()
+                    if (now - lastUiMs >= 55L) {
+                        lastUiMs = now
+                        val nMono = extractMonoShorts(buf.copyOf(n), channels, mono)
+                        val earSnap = if (!EngineEarBridge.isCapturing && nMono > 64) {
+                            EngineEarBridge.analyzePlaybackPcm(mono, nMono)
+                        } else null
+                        state = PlayerState(
+                            playing = true,
+                            paused = false,
+                            trackTitle = file.name,
+                            codecInfo = "WAV PCM16 • ${sampleRate / 1000.0}kHz • ${channels}ch",
+                            positionSec = (playedBytes / bytesPerSec).toInt(),
+                            durationSec = durSec,
+                            currentIndex = currentIndex,
+                            queueSize = queue.size,
+                            repeatMode = repeatMode,
+                            shuffled = shuffled,
+                        )
+                        onFrame?.invoke(state, earSnap)
+                    }
+                }
+                sessionAlive()
+            }
+        } catch (_: Throwable) {
+            null
+        } finally {
+            runCatching { track?.stop(); track?.release() }
+        }
+    }
+
+    private fun extractMonoShorts(pcmLe: ByteArray, channels: Int, outMono: ShortArray): Int {
+        val frameBytes = 2 * channels.coerceAtLeast(1)
+        val totalFrames = (pcmLe.size / frameBytes).coerceAtMost(outMono.size)
+        var offset = 0
+        for (i in 0 until totalFrames) {
+            val s0 = ((pcmLe[offset].toInt() and 0xFF) or (pcmLe[offset + 1].toInt() shl 8)).toShort()
+            if (channels >= 2 && offset + 3 < pcmLe.size) {
+                val s1 = ((pcmLe[offset + 2].toInt() and 0xFF) or (pcmLe[offset + 3].toInt() shl 8)).toShort()
+                outMono[i] = ((s0.toInt() + s1.toInt()) / 2).toShort()
+            } else {
+                outMono[i] = s0
+            }
+            offset += frameBytes
+        }
+        return totalFrames
+    }
+
+    /**
+     * Multi-Codec Video & Audio Container Player (MP4, MKV, WEBM, MOV, AVI, 3GP, TS, FLV, OGV —
+     * H.264/AVC, H.265/HEVC, VP8, VP9, AV1, MPEG-4 + AAC/Opus/Vorbis/MP3) with live Surface binding
+     * and playback speed control.
+     */
+    private fun playVideoWithMediaPlayer(
+        file: File,
+        mappedUri: Uri?,
+        canReadDirect: Boolean,
+        lowExt: String,
+        onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
+    ): Boolean? {
+        var mp: android.media.MediaPlayer? = null
+        var lastSurfaceBound: Surface? = null
+        try {
+            val player = android.media.MediaPlayer()
+            mp = player
+            activeMediaPlayer = player
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+                    .build()
+            )
+            if (canReadDirect) {
+                player.setDataSource(file.absolutePath)
+            } else {
+                val ctx = appContextRef ?: return null
+                val u = mappedUri ?: return null
+                player.setDataSource(ctx, u)
+            }
+            activeVideoSurface?.let { surf ->
+                if (surf.isValid) {
+                    player.setSurface(surf)
+                    lastSurfaceBound = surf
+                }
+            }
+            player.prepare()
+            val vw = player.videoWidth
+            val vh = player.videoHeight
+            if (vw <= 0 && lowExt == "mp4") {
+                // Audio-only M4A/MP4 still plays fine here, keeping visualizer overlay cleanly
+            }
+            val durMs = player.duration.coerceAtLeast(1000)
+            val durSec = (durMs / 1000).coerceAtLeast(1)
+            val codecBadge = if (vw > 0) {
+                "VIDEO ${lowExt.uppercase(Locale.US)} ${vw}x${vh} • H.264/HEVC/VP9"
+            } else {
+                "MEDIA ${lowExt.uppercase(Locale.US)} AUDIO"
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && abs(playbackSpeed - 1.0f) > 0.05f) {
+                runCatching {
+                    val pp = PlaybackParams()
+                    pp.speed = playbackSpeed
+                    player.playbackParams = pp
+                }
+            }
+            speedChangePending = false
+            player.start()
+
+            while (sessionAlive()) {
+                val curSurf = activeVideoSurface
+                if (curSurf !== lastSurfaceBound) {
+                    runCatching {
+                        player.setSurface(if (curSurf != null && curSurf.isValid) curSurf else null)
+                    }
+                    lastSurfaceBound = curSurf
+                }
+                if (speedChangePending) {
+                    speedChangePending = false
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        runCatching {
+                            val pp = PlaybackParams()
+                            pp.speed = playbackSpeed
+                            player.playbackParams = pp
+                        }
+                    }
+                }
+                if (paused.get()) {
+                    if (player.isPlaying) runCatching { player.pause() }
+                    state = state.copy(playing = false, paused = true, playbackSpeed = playbackSpeed)
+                    onFrame?.invoke(state, null)
+                    Thread.sleep(65)
+                    continue
+                } else if (!player.isPlaying) {
+                    if (player.currentPosition >= durMs - 180) break
+                    runCatching { player.start() }
+                }
+                val seekUs = seekRequestedUs.getAndSet(-1L)
+                if (seekUs >= 0L) {
+                    runCatching { player.seekTo((seekUs / 1000L).toInt().coerceIn(0, durMs)) }
+                }
+                val posSec = (player.currentPosition / 1000).coerceIn(0, durSec)
+                state = PlayerState(
+                    playing = true,
+                    paused = false,
+                    trackTitle = file.name,
+                    codecInfo = codecBadge,
+                    positionSec = posSec,
+                    durationSec = durSec,
+                    currentIndex = currentIndex,
+                    queueSize = queue.size,
+                    repeatMode = repeatMode,
+                    shuffled = shuffled,
+                    isVideo = vw > 0 || lowExt in VIDEO_EXTS,
+                    videoWidth = vw,
+                    videoHeight = vh,
+                    playbackSpeed = playbackSpeed,
+                )
+                onFrame?.invoke(state, null)
+                if (!player.isPlaying && player.currentPosition >= durMs - 200) break
+                Thread.sleep(75)
+            }
+            return sessionAlive()
+        } catch (_: Throwable) {
+            return null
+        } finally {
+            if (activeMediaPlayer === mp) activeMediaPlayer = null
+            runCatching { mp?.stop() }
+            runCatching { mp?.release() }
+        }
+    }
+}
+
+/**
+ * Reusable Embedded & Pop-Up Video Viewport (`SenviaEmbeddedVideoScreenView`):
+ * Hosts a hardware-accelerated `TextureView` bound to `SenviaAudioPlayer.attachVideoSurface(...)`
+ * plus a live animated waveform/video visualizer canvas for audio or pre-frame states,
+ * overlaid with seek bar and transport controls (`|<<`, `-10s`, `PLAY/PAUSE`, `+10s`, `>>|`, speed, `[⛶ Fullscreen]`).
+ */
+class SenviaEmbeddedVideoScreenView(
+    context: Context,
+    private val tf: Typeface,
+    private val compactMode: Boolean = false,
+    private val isFullscreenHost: Boolean = false,
+    private val onRequestFullscreen: (() -> Unit)? = null,
+    private val onDismissPopup: (() -> Unit)? = null,
+) : FrameLayout(context) {
+
+    private val d = context.resources.displayMetrics.density.coerceAtLeast(1f)
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val textureView = TextureView(context)
+    private var boundSurface: Surface? = null
+    private var fillAspectMode: Boolean = false
+    private var controlsVisible: Boolean = true
+    private var userScrubbing: Boolean = false
+
+    private val titleTv = TextView(context)
+    private val codecTv = TextView(context)
+    private val timeTv = TextView(context)
+    private lateinit var playBtn: Button
+    private lateinit var speedBtn: Button
+    private val seekBar = SeekBar(context)
+    private val controlsOverlay = LinearLayout(context)
+    private val topOverlay = LinearLayout(context)
+
+    private val visualizerBgView = object : View(context) {
+        private val pFill = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val pLine = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+        private val pText = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = tf }
+        private var animPhase = 0f
+
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat().coerceAtLeast(1f)
+            val h = height.toFloat().coerceAtLeast(1f)
+            val st = SenviaAudioPlayer.state
+            if (st.videoWidth > 0 && st.playing) {
+                canvas.drawColor(0xFF030B10.toInt())
+                return
+            }
+            if (st.playing) animPhase += 0.085f else animPhase += 0.015f
+            SenviaDspEquationEngine.drawDspVisualization(
+                canvas = canvas,
+                w = w,
+                h = h,
+                d = d,
+                phaseRad = animPhase,
+                playing = st.playing,
+                compact = compactMode,
+                fillPaint = pFill,
+                linePaint = pLine,
+                textPaint = pText,
+            )
+        }
+    }
+
+    private val syncRunnable = object : Runnable {
+        override fun run() {
+            if (!isAttachedToWindow) return
+            refreshHud()
+            if (SenviaAudioPlayer.state.videoWidth <= 0 || !SenviaAudioPlayer.state.playing) {
+                visualizerBgView.invalidate()
+            }
+            uiHandler.postDelayed(this, if (SenviaAudioPlayer.state.playing) 55L else 140L)
+        }
+    }
+
+    init {
+        setBackgroundColor(0xFF02090D.toInt())
+        addView(visualizerBgView, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+
+        val tv = textureView
+        tv.setOpaque(false)
+        tv.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(surfaceTex: SurfaceTexture, width: Int, height: Int) {
+                boundSurface?.release()
+                val surf = Surface(surfaceTex)
+                boundSurface = surf
+                SenviaAudioPlayer.attachVideoSurface(surf)
+            }
+            override fun onSurfaceTextureSizeChanged(surfaceTex: SurfaceTexture, width: Int, height: Int) = Unit
+            override fun onSurfaceTextureDestroyed(surfaceTex: SurfaceTexture): Boolean {
+                val s = boundSurface
+                boundSurface = null
+                SenviaAudioPlayer.detachVideoSurface(s)
+                runCatching { s?.release() }
+                return true
+            }
+            override fun onSurfaceTextureUpdated(surfaceTex: SurfaceTexture) = Unit
+        }
+        val tvLp = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+        addView(tv, tvLp)
+
+        tv.setOnClickListener {
+            if (isFullscreenHost) {
+                controlsVisible = !controlsVisible
+                val vis = if (controlsVisible) View.VISIBLE else View.GONE
+                controlsOverlay.visibility = vis
+                topOverlay.visibility = vis
+            } else {
+                onRequestFullscreen?.invoke()
+            }
+        }
+
+        // Top Title + Codec + Aspect/Close bar
+        topOverlay.orientation = LinearLayout.HORIZONTAL
+        topOverlay.gravity = Gravity.CENTER_VERTICAL
+        topOverlay.setBackgroundColor(0x99020A10.toInt())
+        topOverlay.setPadding((8 * d).roundToInt(), (5 * d).roundToInt(), (8 * d).roundToInt(), (5 * d).roundToInt())
+        val titleCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleTv.typeface = tf
+        titleTv.textSize = if (compactMode) 10.0f else 11.2f
+        titleTv.setTextColor(0xFF96F8FF.toInt())
+        titleTv.setSingleLine(true)
+        codecTv.typeface = tf
+        codecTv.textSize = if (compactMode) 8.4f else 9.4f
+        codecTv.setTextColor(SenviaUiChrome.ACCENT_GOLD)
+        codecTv.setSingleLine(true)
+        titleCol.addView(titleTv)
+        titleCol.addView(codecTv)
+        topOverlay.addView(titleCol)
+
+        if (isFullscreenHost) {
+            topOverlay.addView(ctrlBtn(if (fillAspectMode) "Fit" else "Fill", 0xFF38BDF8.toInt()) {
+                fillAspectMode = !fillAspectMode
+                applyVideoAspectLayout()
+            })
+        }
+        if (onRequestFullscreen != null) {
+            topOverlay.addView(ctrlBtn(if (isFullscreenHost) "🗗 Exit Full" else "⛶ Fullscreen", SenviaUiChrome.ACCENT_GOLD) {
+                onRequestFullscreen.invoke()
+            })
+        }
+        if (onDismissPopup != null) {
+            topOverlay.addView(ctrlBtn("✕ Hide", 0xFFEF4444.toInt()) {
+                onDismissPopup.invoke()
+            })
+        }
+        addView(topOverlay, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+
+        // Bottom Media Controls Overlay
+        controlsOverlay.orientation = LinearLayout.VERTICAL
+        controlsOverlay.setBackgroundColor(0xB8030E15.toInt())
+        controlsOverlay.setPadding((8 * d).roundToInt(), (4 * d).roundToInt(), (8 * d).roundToInt(), (6 * d).roundToInt())
+
+        val seekRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        seekBar.max = 1000
+        seekBar.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) = Unit
+            override fun onStartTrackingTouch(sb: SeekBar?) { userScrubbing = true }
+            override fun onStopTrackingTouch(sb: SeekBar?) {
+                userScrubbing = false
+                SenviaAudioPlayer.seekToFraction((sb?.progress ?: 0) / 1000f)
+            }
+        })
+        timeTv.typeface = Typeface.MONOSPACE
+        timeTv.textSize = if (compactMode) 9.0f else 10.0f
+        timeTv.setTextColor(Color.WHITE)
+        seekRow.addView(seekBar)
+        seekRow.addView(timeTv)
+        controlsOverlay.addView(seekRow)
+
+        val btnScroll = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false }
+        val btnRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        btnRow.addView(ctrlBtn("|<<", SenviaUiChrome.BORDER_TEAL) { SenviaAudioPlayer.prevTrack(); refreshHud() })
+        btnRow.addView(ctrlBtn("-10s", SenviaUiChrome.PRIMARY_CYAN) { SenviaAudioPlayer.seekBySeconds(-10); refreshHud() })
+        playBtn = ctrlBtn("▶", SenviaUiChrome.ACCENT_GOLD) { SenviaAudioPlayer.togglePlayPause(); refreshHud() }
+        btnRow.addView(playBtn)
+        btnRow.addView(ctrlBtn("⏹", 0xFFEF4444.toInt()) { SenviaAudioPlayer.stop(); refreshHud() })
+        btnRow.addView(ctrlBtn("+10s", SenviaUiChrome.PRIMARY_CYAN) { SenviaAudioPlayer.seekBySeconds(10); refreshHud() })
+        btnRow.addView(ctrlBtn(">>|", SenviaUiChrome.BORDER_TEAL) { SenviaAudioPlayer.nextTrack(); refreshHud() })
+        speedBtn = ctrlBtn("1.0x", SenviaUiChrome.PRIMARY_CYAN) {}
+        speedBtn.setOnClickListener {
+            val spd = SenviaAudioPlayer.cyclePlaybackSpeed()
+            speedBtn.text = "${spd}x"
+        }
+        btnRow.addView(speedBtn)
+        if (!compactMode) {
+            btnRow.addView(ctrlBtn("𝑓(x) Eq", 0xFF34D399.toInt()) {
+                SenviaDspEquationEngine.showDspEquationEditorDialog(context, tf) {
+                    visualizerBgView.invalidate()
+                }
+            })
+        }
+        btnScroll.addView(btnRow)
+        controlsOverlay.addView(btnScroll)
+        addView(controlsOverlay, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        refreshHud()
+    }
+
+    private fun ctrlBtn(lbl: String, stroke: Int, onClick: () -> Unit): Button {
+        val btn = Button(context)
+        btn.text = lbl
+        btn.typeface = tf
+        btn.textSize = if (compactMode) 9.4f else 10.4f
+        btn.isAllCaps = false
+        btn.minHeight = 0
+        btn.minimumHeight = 0
+        btn.minWidth = 0
+        btn.minimumWidth = 0
+        btn.setTextColor(Color.WHITE)
+        btn.background = SenviaUiChrome.roundedPanel(0xCC0A222B.toInt(), stroke, 9f * d, 1)
+        val hp = ((if (compactMode) 8 else 11) * d).roundToInt()
+        val vp = ((if (compactMode) 4 else 6) * d).roundToInt()
+        btn.setPadding(hp, vp, hp, vp)
+        btn.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            rightMargin = (4 * d).roundToInt()
+        }
+        btn.setOnClickListener { onClick() }
+        return btn
+    }
+
+    private fun applyVideoAspectLayout() {
+        val vw = SenviaAudioPlayer.state.videoWidth
+        val vh = SenviaAudioPlayer.state.videoHeight
+        val pw = width
+        val ph = height
+        if (vw <= 0 || vh <= 0 || pw <= 0 || ph <= 0 || fillAspectMode) {
+            textureView.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER)
+            return
+        }
+        val videoAspect = vw.toFloat() / vh.toFloat()
+        val boxAspect = pw.toFloat() / ph.toFloat()
+        val targetW = if (videoAspect > boxAspect) pw else (ph * videoAspect).roundToInt().coerceAtLeast(1)
+        val targetH = if (videoAspect > boxAspect) (pw / videoAspect).roundToInt().coerceAtLeast(1) else ph
+        textureView.layoutParams = LayoutParams(targetW, targetH, Gravity.CENTER)
+    }
+
+    fun refreshHud() {
+        val st = SenviaAudioPlayer.state
+        val prefix = if (st.isVideo || st.videoWidth > 0) "🎬" else "🎵"
+        titleTv.text = "$prefix ${st.trackTitle}"
+        codecTv.text = st.codecInfo
+        val posM = st.positionSec / 60; val posS = st.positionSec % 60
+        val durM = st.durationSec / 60; val durS = st.durationSec % 60
+        timeTv.text = String.format(Locale.US, " %02d:%02d/%02d:%02d", posM, posS, durM, durS)
+        playBtn.text = if (st.playing) "⏸" else "▶"
+        speedBtn.text = "${st.playbackSpeed}x"
+        if (!userScrubbing && st.durationSec > 0) {
+            seekBar.progress = ((st.positionSec * 1000) / st.durationSec).coerceIn(0, 1000)
+        }
+        if (st.videoWidth > 0) {
+            textureView.visibility = View.VISIBLE
+            applyVideoAspectLayout()
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        uiHandler.removeCallbacks(syncRunnable)
+        uiHandler.post(syncRunnable)
+    }
+
+    override fun onDetachedFromWindow() {
+        uiHandler.removeCallbacks(syncRunnable)
+        val s = boundSurface
+        boundSurface = null
+        SenviaAudioPlayer.detachVideoSurface(s)
+        runCatching { s?.release() }
+        super.onDetachedFromWindow()
+    }
+}
+
+object SenviaVideoPlayerUi {
+    @Volatile var cognitiveCorePopupVisible: Boolean = false
+    @Volatile var isFullscreenActive: Boolean = false
+
+    fun showCognitiveCoreVideoPopupDialog(activity: Activity) {
+        if (!SenviaSafeUi.isActivityAlive(activity)) return
+        cognitiveCorePopupVisible = true
+        val tf = SenviaPreferences.activeTypeface(activity)
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val dlg = Dialog(activity)
+        var dlgRef: Dialog? = null
+        dlgRef = dlg
+        val container = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF041016.toInt())
+            val p = (6 * d).roundToInt()
+            setPadding(p, p, p, p)
+        }
+        val videoView = SenviaEmbeddedVideoScreenView(
+            context = activity,
+            tf = tf,
+            compactMode = true,
+            isFullscreenHost = false,
+            onRequestFullscreen = {
+                runCatching { dlgRef?.dismiss() }
+                showFullscreenVideoDialog(activity)
+            },
+            onDismissPopup = {
+                cognitiveCorePopupVisible = false
+                runCatching { dlgRef?.dismiss() }
+            },
+        )
+        val screenH = (activity.resources.displayMetrics.heightPixels * 0.40f).roundToInt().coerceAtLeast((220 * d).roundToInt())
+        container.addView(videoView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, screenH))
+        dlg.setContentView(container)
+        val win = dlg.window
+        win?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        dlg.show()
+    }
+
+    @Suppress("DEPRECATION")
+    fun showFullscreenVideoDialog(activity: Activity) {
+        if (!SenviaSafeUi.isActivityAlive(activity)) return
+        val tf = SenviaPreferences.activeTypeface(activity)
+        val dlg = Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+        var dlgRef: Dialog? = null
+        dlgRef = dlg
+        isFullscreenActive = true
+        EngineEarActiveBus.notifyChanged()
+        dlg.setOnDismissListener {
+            isFullscreenActive = false
+            EngineEarActiveBus.notifyChanged()
+        }
+        val fullView = SenviaEmbeddedVideoScreenView(
+            context = activity,
+            tf = tf,
+            compactMode = false,
+            isFullscreenHost = true,
+            onRequestFullscreen = {
+                runCatching { dlgRef?.dismiss() }
+            },
+            onDismissPopup = null,
+        )
+        dlg.setContentView(fullView)
+        val win = dlg.window
+        if (win != null) {
+            win.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    val ctrl = win.insetsController
+                    ctrl?.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    ctrl?.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                } else {
+                    win.decorView.systemUiVisibility = (
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                            or View.SYSTEM_UI_FLAG_FULLSCREEN
+                            or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        )
+                }
+            }
+        }
+        dlg.show()
+    }
+}
+
+// =================================================================================================
+// REAL-TIME DSP EQUATION VISUALIZATION ENGINE, EXAMPLES, EQUATION EDITOR & TOP PAGE BANNER
+// =================================================================================================
+
+data class DspEquationPreset(
+    val name: String,
+    val expr: String,
+    val colorHex: Int,
+)
+
+object SenviaDspEquationEngine {
+    val PRESETS: List<DspEquationPreset> = listOf(
+        DspEquationPreset(
+            name = "Harmonic Lissajous",
+            expr = "sin(x * 3.5 + t * 0.9) * (0.38 + 0.55 * bass) + 0.24 * sin(x * 7.5 - t * 1.15) * mid",
+            colorHex = 0xFF00F0FF.toInt(),
+        ),
+        DspEquationPreset(
+            name = "Chladni Standing Wave",
+            expr = "cos(x * 4.5) * sin(t * 0.95 + bass * 1.6) * (0.40 + 0.65 * rms) + 0.18 * cos(x * 10.0 + t * 1.3) * high",
+            colorHex = 0xFFFACC15.toInt(),
+        ),
+        DspEquationPreset(
+            name = "Fourier Spirograph",
+            expr = "(sin(x * 2.8 + t * 0.75) + 0.42 * sin(x * 6.5 - t * 1.1) * mid + 0.22 * cos(x * 11.0 + t * 1.4) * high) * (0.42 + 0.58 * rms)",
+            colorHex = 0xFF34D399.toInt(),
+        ),
+        DspEquationPreset(
+            name = "Soliton Pulse",
+            expr = "exp(-abs(x) * (1.5 - 0.8 * bass)) * sin(x * 8.0 - t * 1.45) * (0.55 + 0.60 * rms)",
+            colorHex = 0xFFF43F5E.toInt(),
+        ),
+        DspEquationPreset(
+            name = "Plasma Interference",
+            expr = "sin(x * 4.8 + t * 0.85) * cos(x * 3.4 - t * 0.72) * (0.45 + 0.65 * mid) + 0.20 * sin(x * 12.0 + t * 1.55) * high",
+            colorHex = 0xFFA855F7.toInt(),
+        ),
+    )
+
+    private sealed class AstNode {
+        abstract fun eval(x: Float, t: Float, bass: Float, mid: Float, high: Float, rms: Float): Float
+        data class Const(val v: Float) : AstNode() {
+            override fun eval(x: Float, t: Float, bass: Float, mid: Float, high: Float, rms: Float) = v
+        }
+        data class Var(val kind: Int) : AstNode() {
+            override fun eval(x: Float, t: Float, bass: Float, mid: Float, high: Float, rms: Float) = when (kind) {
+                0 -> x
+                1 -> t
+                2 -> bass
+                3 -> mid
+                4 -> high
+                else -> rms
+            }
+        }
+        data class Neg(val a: AstNode) : AstNode() {
+            override fun eval(x: Float, t: Float, bass: Float, mid: Float, high: Float, rms: Float) = -a.eval(x, t, bass, mid, high, rms)
+        }
+        data class Func(val fn: Int, val a: AstNode) : AstNode() {
+            override fun eval(x: Float, t: Float, bass: Float, mid: Float, high: Float, rms: Float): Float {
+                val v = a.eval(x, t, bass, mid, high, rms)
+                return when (fn) {
+                    0 -> sin(v)
+                    1 -> cos(v)
+                    2 -> tan(v).coerceIn(-4f, 4f)
+                    3 -> abs(v)
+                    4 -> sqrt(abs(v))
+                    else -> exp(v.coerceIn(-8f, 4f))
+                }
+            }
+        }
+        data class Bin(val op: Char, val l: AstNode, val r: AstNode) : AstNode() {
+            override fun eval(x: Float, t: Float, bass: Float, mid: Float, high: Float, rms: Float): Float {
+                val a = l.eval(x, t, bass, mid, high, rms)
+                val b = r.eval(x, t, bass, mid, high, rms)
+                return when (op) {
+                    '+' -> a + b
+                    '-' -> a - b
+                    '*' -> a * b
+                    '/' -> if (abs(b) < 1e-4f) a * 100f else a / b
+                    '^' -> a.toDouble().pow(b.coerceIn(-6f, 6f).toDouble()).toFloat()
+                    else -> 0f
+                }
+            }
+        }
+    }
+
+    @Volatile var activePresetName: String = PRESETS[0].name
+    @Volatile var activeExpression: String = PRESETS[0].expr
+    @Volatile var activeAccentArgb: Int = PRESETS[0].colorHex
+    @Volatile private var compiledRoot: AstNode = compileOrFallback(PRESETS[0].expr).first
+    @Volatile private var lastParseError: String = ""
+    private val pathMain = Path()
+    private val pathHarm = Path()
+    private val pathArea = Path()
+    private val addXfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+    private val smoothBands = FloatArray(16) { 0.08f }
+    private val blurredBands = FloatArray(16) { 0.08f }
+    private val peakCaps = FloatArray(16) { 0.10f }
+    private val peakHoldSec = FloatArray(16)
+    private val peakFallVel = FloatArray(16)
+    private val splineXs = FloatArray(96)
+    private val splineYs = FloatArray(96)
+    private val splineHys = FloatArray(96)
+    private var smoothBass = 0.12f
+    private var smoothMid = 0.12f
+    private var smoothHigh = 0.10f
+    private var smoothRms = 0.12f
+    private var internalFlowPhase = 0f
+    private var lastVizFrameNs: Long = 0L
+
+    fun setEquation(expr: String, presetName: String = "Custom y(x,t)", accentArgb: Int = activeAccentArgb): String {
+        val (node, err) = compileOrFallback(expr)
+        lastParseError = err
+        if (err.isEmpty()) {
+            activeExpression = expr.trim()
+            activePresetName = presetName
+            activeAccentArgb = accentArgb
+            compiledRoot = node
+        }
+        return err
+    }
+
+    private fun compileOrFallback(src: String): Pair<AstNode, String> {
+        var pos = 0
+        val s = src.trim()
+        if (s.isEmpty()) return AstNode.Var(0) to "Equation cannot be empty"
+        fun skipWs() { while (pos < s.length && s[pos].isWhitespace()) pos++ }
+        lateinit var parseExpr: () -> AstNode
+
+        fun parsePrimary(): AstNode {
+            skipWs()
+            if (pos >= s.length) throw IllegalArgumentException("Unexpected end of expression")
+            val ch = s[pos]
+            if (ch == '(') {
+                pos++
+                val inner = parseExpr()
+                skipWs()
+                if (pos >= s.length || s[pos] != ')') throw IllegalArgumentException("Missing ')'")
+                pos++
+                return inner
+            }
+            if (ch == '+' || ch == '-') {
+                pos++
+                val sub = parsePrimary()
+                return if (ch == '-') AstNode.Neg(sub) else sub
+            }
+            if (ch.isDigit() || ch == '.') {
+                val start = pos
+                while (pos < s.length && (s[pos].isDigit() || s[pos] == '.')) pos++
+                val num = s.substring(start, pos).toFloatOrNull()
+                    ?: throw IllegalArgumentException("Invalid number near index $start")
+                return AstNode.Const(num)
+            }
+            if (ch.isLetter()) {
+                val start = pos
+                while (pos < s.length && (s[pos].isLetterOrDigit() || s[pos] == '_')) pos++
+                val id = s.substring(start, pos).lowercase(Locale.US)
+                skipWs()
+                if (pos < s.length && s[pos] == '(') {
+                    pos++
+                    val arg = parseExpr()
+                    skipWs()
+                    if (pos >= s.length || s[pos] != ')') throw IllegalArgumentException("Missing ')' after $id(")
+                    pos++
+                    val fnCode = when (id) {
+                        "sin" -> 0; "cos" -> 1; "tan" -> 2; "abs" -> 3; "sqrt" -> 4; "exp" -> 5
+                        else -> throw IllegalArgumentException("Unknown function '$id'")
+                    }
+                    return AstNode.Func(fnCode, arg)
+                }
+                return when (id) {
+                    "x" -> AstNode.Var(0)
+                    "t" -> AstNode.Var(1)
+                    "bass" -> AstNode.Var(2)
+                    "mid" -> AstNode.Var(3)
+                    "high" -> AstNode.Var(4)
+                    "rms" -> AstNode.Var(5)
+                    "pi" -> AstNode.Const(PI.toFloat())
+                    else -> throw IllegalArgumentException("Unknown variable '$id'")
+                }
+            }
+            throw IllegalArgumentException("Unexpected symbol '$ch'")
+        }
+
+        fun parsePow(): AstNode {
+            var left = parsePrimary()
+            skipWs()
+            if (pos < s.length && s[pos] == '^') {
+                pos++
+                val right = parsePow()
+                left = AstNode.Bin('^', left, right)
+            }
+            return left
+        }
+
+        fun parseMulDiv(): AstNode {
+            var left = parsePow()
+            while (true) {
+                skipWs()
+                if (pos < s.length && (s[pos] == '*' || s[pos] == '/')) {
+                    val op = s[pos++]
+                    left = AstNode.Bin(op, left, parsePow())
+                } else break
+            }
+            return left
+        }
+
+        parseExpr = {
+            var left = parseMulDiv()
+            while (true) {
+                skipWs()
+                if (pos < s.length && (s[pos] == '+' || s[pos] == '-')) {
+                    val op = s[pos++]
+                    left = AstNode.Bin(op, left, parseMulDiv())
+                } else break
+            }
+            left
+        }
+
+        return try {
+            val root = parseExpr()
+            skipWs()
+            if (pos < s.length) throw IllegalArgumentException("Unexpected trailing text '${s.substring(pos)}'")
+            root to ""
+        } catch (t: Throwable) {
+            AstNode.Func(0, AstNode.Bin('+', AstNode.Bin('*', AstNode.Var(0), AstNode.Const(4f)), AstNode.Var(1))) to (t.message ?: "Syntax error")
+        }
+    }
+
+    fun drawDspVisualization(
+        canvas: Canvas,
+        w: Float,
+        h: Float,
+        d: Float,
+        phaseRad: Float,
+        playing: Boolean,
+        compact: Boolean,
+        fillPaint: Paint,
+        linePaint: Paint,
+        textPaint: Paint,
+    ) {
+        canvas.drawColor(0xFF030B10.toInt())
+        val nowNs = System.nanoTime()
+        val dt = if (lastVizFrameNs == 0L) 0.033f else ((nowNs - lastVizFrameNs) * 1.0e-9f).coerceIn(0.004f, 0.06f)
+        lastVizFrameNs = nowNs
+
+        // Asymmetric EQ envelope attack/decay smoothing + spatial blur + peak-hold gravity
+        val alphaAttack = 1f - exp(-dt / 0.032f)
+        val alphaDecay = 1f - exp(-dt / 0.255f)
+        val snap = EngineEarBridge.latest
+        for (i in 0 until 16) {
+            val live = snap.bands16.getOrElse(i) { 0 } / 1000f
+            val synth = if (playing) {
+                (0.20f + 0.42f * (0.5f + 0.5f * sin(internalFlowPhase * 0.85f + i * 0.36f)) *
+                    (0.55f + 0.45f * cos(internalFlowPhase * 0.42f - i * 0.18f)))
+            } else {
+                0.06f
+            }
+            val tgt = max(live, synth).coerceIn(0.04f, 1f)
+            val a = if (tgt > smoothBands[i]) alphaAttack else alphaDecay
+            smoothBands[i] = (smoothBands[i] + (tgt - smoothBands[i]) * a).coerceIn(0.03f, 1f)
+        }
+        var rawBass = 0f; var rawMid = 0f; var rawHigh = 0f
+        for (i in 0 until 16) {
+            val prev = smoothBands[(i - 1).coerceAtLeast(0)]
+            val cur = smoothBands[i]
+            val next = smoothBands[(i + 1).coerceAtMost(15)]
+            val bVal = (0.22f * prev + 0.56f * cur + 0.22f * next).coerceIn(0.03f, 1f)
+            blurredBands[i] = bVal
+            if (bVal >= peakCaps[i]) {
+                peakCaps[i] = bVal
+                peakHoldSec[i] = 0.36f
+                peakFallVel[i] = 0f
+            } else if (peakHoldSec[i] > 0f) {
+                peakHoldSec[i] = (peakHoldSec[i] - dt).coerceAtLeast(0f)
+            } else {
+                peakFallVel[i] = (peakFallVel[i] + 0.62f * dt).coerceAtMost(1.4f)
+                peakCaps[i] = (peakCaps[i] - peakFallVel[i] * dt).coerceAtLeast(bVal)
+            }
+            when {
+                i < 4 -> rawBass += bVal * 0.25f
+                i < 11 -> rawMid += bVal / 7f
+                else -> rawHigh += bVal * 0.2f
+            }
+        }
+        val rawRms = max(snap.rmsPermille / 1000f, if (playing) (0.24f + 0.16f * abs(sin(internalFlowPhase * 0.6f))) else 0.06f).coerceIn(0.04f, 1f)
+        val drvAlpha = 1f - exp(-dt / 0.12f)
+        smoothBass += (rawBass - smoothBass) * drvAlpha
+        smoothMid += (rawMid - smoothMid) * drvAlpha
+        smoothHigh += (rawHigh - smoothHigh) * drvAlpha
+        smoothRms += (rawRms - smoothRms) * drvAlpha
+        val flowStep = dt * (if (playing) (0.58f + 0.62f * smoothRms) else 0.14f)
+        internalFlowPhase = (internalFlowPhase + flowStep) % (200f * PI.toFloat())
+        val flowPhase = (phaseRad * 0.12f) + internalFlowPhase
+        val accentRgb = activeAccentArgb and 0x00FFFFFF
+
+        // 0. Gentle Atmospheric Radial Glow
+        fillPaint.style = Paint.Style.FILL
+        val glowR = max(w, h) * (0.62f + 0.22f * smoothBass)
+        val glowAlpha = ((if (playing) 40f else 18f) + 48f * smoothRms).toInt().coerceIn(16, 102)
+        fillPaint.shader = RadialGradient(
+            w * (0.5f + 0.14f * cos(flowPhase * 0.32f)),
+            h * 0.52f,
+            glowR.coerceAtLeast(8f),
+            intArrayOf((glowAlpha shl 24) or accentRgb, ((glowAlpha / 3) shl 24) or 0x0038BDF8, 0x00030B10),
+            floatArrayOf(0f, 0.58f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(0f, 0f, w, h, fillPaint)
+        fillPaint.shader = null
+
+        // 1. Smoothed 16-Band EQ Spectrum Bars + Soft Floating Peak Caps
+        val bw = w / 16f
+        fillPaint.xfermode = addXfermode
+        for (b in 0 until 16) {
+            val bh = (h * 0.64f * blurredBands[b]).coerceAtLeast(2f * d)
+            val peakY = (h - h * 0.64f * peakCaps[b]).coerceIn(2f * d, h - 2f * d)
+            val xL = b * bw + bw * 0.18f
+            val xR = (b + 1) * bw - bw * 0.18f
+            val barCol = if ((b and 1) == 0) accentRgb else 0x0038BDF8
+            fillPaint.shader = LinearGradient(
+                xL, h - bh, xL, h,
+                intArrayOf((0x56 shl 24) or barCol, (0x24 shl 24) or barCol, 0x06030B10),
+                floatArrayOf(0f, 0.58f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            canvas.drawRoundRect(xL, h - bh, xR, h, 2.5f * d, 2.5f * d, fillPaint)
+            fillPaint.shader = null
+            fillPaint.color = (0x74 shl 24) or 0x00D8F3FF
+            canvas.drawRoundRect(xL, peakY, xR, (peakY + 2.2f * d).coerceAtMost(h), 1.5f * d, 1.5f * d, fillPaint)
+        }
+        fillPaint.xfermode = null
+
+        // 2. Oscilloscope Grid + Axis
+        linePaint.style = Paint.Style.STROKE
+        linePaint.color = 0x2038BDF8.toInt()
+        linePaint.strokeWidth = 1f * d
+        canvas.drawLine(0f, h * 0.5f, w, h * 0.5f, linePaint)
+        if (!compact) {
+            canvas.drawLine(w * 0.5f, 0f, w * 0.5f, h, linePaint)
+        }
+
+        // 3. Smooth Quadratic Bezier Spline Curves over Smoothed Audio Drivers
+        val nPts = if (compact) 48 else 84
+        val node = compiledRoot
+        val ampPx = h * 0.30f
+        val cy = h * 0.5f
+        for (i in 0 until nPts) {
+            val u = i.toFloat() / (nPts - 1).toFloat()
+            val xRad = (u * 2f - 1f) * PI.toFloat()
+            val rawY = node.eval(xRad, flowPhase, smoothBass, smoothMid, smoothHigh, smoothRms)
+            val clampedY = if (rawY.isNaN() || rawY.isInfinite()) 0f else rawY.coerceIn(-1.15f, 1.15f)
+            splineXs[i] = u * w
+            splineYs[i] = cy - clampedY * ampPx
+            splineHys[i] = cy + clampedY * ampPx * 0.44f
+        }
+        pathMain.reset()
+        pathHarm.reset()
+        pathArea.reset()
+        pathMain.moveTo(splineXs[0], splineYs[0])
+        pathHarm.moveTo(splineXs[0], splineHys[0])
+        pathArea.moveTo(splineXs[0], cy)
+        pathArea.lineTo(splineXs[0], splineYs[0])
+        for (i in 1 until nPts - 1) {
+            val midX = 0.5f * (splineXs[i] + splineXs[i + 1])
+            val midY = 0.5f * (splineYs[i] + splineYs[i + 1])
+            val midHy = 0.5f * (splineHys[i] + splineHys[i + 1])
+            pathMain.quadTo(splineXs[i], splineYs[i], midX, midY)
+            pathHarm.quadTo(splineXs[i], splineHys[i], midX, midHy)
+            pathArea.quadTo(splineXs[i], splineYs[i], midX, midY)
+        }
+        pathMain.lineTo(splineXs[nPts - 1], splineYs[nPts - 1])
+        pathHarm.lineTo(splineXs[nPts - 1], splineHys[nPts - 1])
+        pathArea.lineTo(splineXs[nPts - 1], splineYs[nPts - 1])
+        pathArea.lineTo(w, cy)
+        pathArea.close()
+
+        // 4. Translucent Area Ribbon Blend + Multi-Pass Additive Halo
+        fillPaint.xfermode = addXfermode
+        fillPaint.shader = LinearGradient(
+            0f, cy - ampPx, 0f, cy + ampPx,
+            intArrayOf((0x3A shl 24) or accentRgb, (0x14 shl 24) or accentRgb, (0x2A shl 24) or 0x0038BDF8),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawPath(pathArea, fillPaint)
+        fillPaint.shader = null
+        fillPaint.xfermode = null
+
+        linePaint.xfermode = addXfermode
+        linePaint.color = (0x38 shl 24) or 0x0038BDF8
+        linePaint.strokeWidth = if (compact) 3.2f * d else 5.0f * d
+        canvas.drawPath(pathHarm, linePaint)
+
+        linePaint.color = (0x74 shl 24) or accentRgb
+        linePaint.strokeWidth = if (compact) 1.4f * d else 2.0f * d
+        canvas.drawPath(pathHarm, linePaint)
+
+        linePaint.color = (0x34 shl 24) or accentRgb
+        linePaint.strokeWidth = if (compact) 6.0f * d else 9.0f * d
+        canvas.drawPath(pathMain, linePaint)
+
+        linePaint.color = (0x86 shl 24) or accentRgb
+        linePaint.strokeWidth = if (compact) 3.0f * d else 4.4f * d
+        canvas.drawPath(pathMain, linePaint)
+
+        linePaint.color = 0xE6FFFFFF.toInt()
+        linePaint.strokeWidth = if (compact) 1.3f * d else 1.7f * d
+        canvas.drawPath(pathMain, linePaint)
+        linePaint.xfermode = null
+
+        if (!compact) {
+            textPaint.color = 0xCC96F8FF.toInt()
+            textPaint.textSize = 9.8f * d
+            canvas.drawText("DSP: $activePresetName  •  y = $activeExpression", 10f * d, h - 10f * d, textPaint)
+        }
+    }
+
+    fun showDspEquationEditorDialog(context: Context, tf: Typeface, onUpdated: () -> Unit = {}) {
+        val d = context.resources.displayMetrics.density.coerceAtLeast(1f)
+        val sv = ScrollView(context).apply { setBackgroundColor(0xFF041016.toInt()) }
+        val col = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = (14 * d).roundToInt()
+            setPadding(p, p, p, p)
+        }
+        val title = TextView(context).apply {
+            typeface = tf; textSize = 14.2f; setTextColor(0xFF00F0FF.toInt())
+            text = "DSP EQUATION VISUALIZER & EDITOR"
+        }
+        val sub = TextView(context).apply {
+            typeface = tf; textSize = 10.2f; setTextColor(0xFF94A3B8.toInt())
+            text = "Vars: x (-pi..pi), t (time), bass, mid, high, rms\nFuncs: sin(), cos(), tan(), abs(), sqrt(), exp()  •  Ops: + - * / ^"
+            setPadding(0, (4 * d).roundToInt(), 0, (8 * d).roundToInt())
+        }
+        val edit = EditText(context).apply {
+            typeface = Typeface.MONOSPACE; textSize = 11.4f; setTextColor(Color.WHITE)
+            setText(activeExpression)
+            background = SenviaUiChrome.roundedPanel(0xFF071A24.toInt(), 0xFF38BDF8.toInt(), 10f * d, 1)
+            val ep = (10 * d).roundToInt()
+            setPadding(ep, ep, ep, ep)
+        }
+        val statusTv = TextView(context).apply {
+            typeface = tf; textSize = 10.2f; setTextColor(0xFF34D399.toInt())
+            text = "Active Preset: $activePresetName"
+            setPadding(0, (6 * d).roundToInt(), 0, (8 * d).roundToInt())
+        }
+        val exHeader = TextView(context).apply {
+            typeface = tf; textSize = 11.2f; setTextColor(SenviaUiChrome.ACCENT_GOLD)
+            text = "DSP Visualization Examples (Tap to Load):"
+            setPadding(0, (4 * d).roundToInt(), 0, (6 * d).roundToInt())
+        }
+        col.addView(title); col.addView(sub); col.addView(edit); col.addView(statusTv); col.addView(exHeader)
+
+        for (preset in PRESETS) {
+            val btn = Button(context).apply {
+                typeface = tf; textSize = 10.4f; isAllCaps = false; setTextColor(Color.WHITE)
+                text = "★ ${preset.name}:  ${preset.expr.take(42)}..."
+                background = SenviaUiChrome.roundedPanel(0xFF0A212B.toInt(), preset.colorHex, 10f * d, 1)
+                val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                lp.bottomMargin = (6 * d).roundToInt()
+                layoutParams = lp
+                setOnClickListener {
+                    edit.setText(preset.expr)
+                    setEquation(preset.expr, preset.name, preset.colorHex)
+                    statusTv.setTextColor(0xFF34D399.toInt())
+                    statusTv.text = "Loaded Example: ${preset.name}"
+                    onUpdated()
+                }
+            }
+            col.addView(btn)
+        }
+
+        val actionRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, (8 * d).roundToInt(), 0, 0)
+        }
+        var dlgRef: AlertDialog? = null
+        val applyBtn = Button(context).apply {
+            typeface = tf; textSize = 11.0f; isAllCaps = false; setTextColor(Color.WHITE)
+            text = "✔ Apply Equation"
+            background = SenviaUiChrome.roundedPanel(0xFF14532D.toInt(), 0xFF22C55E.toInt(), 10f * d, 1)
+            setOnClickListener {
+                val err = setEquation(edit.text?.toString().orEmpty(), "Custom y(x,t)", activeAccentArgb)
+                if (err.isEmpty()) {
+                    statusTv.setTextColor(0xFF34D399.toInt())
+                    statusTv.text = "Compiled OK!"
+                    onUpdated()
+                    dlgRef?.dismiss()
+                } else {
+                    statusTv.setTextColor(0xFFEF4444.toInt())
+                    statusTv.text = "Syntax error: $err"
+                }
+            }
+        }
+        val closeBtn = Button(context).apply {
+            typeface = tf; textSize = 11.0f; isAllCaps = false; setTextColor(Color.WHITE)
+            text = "Close"
+            background = SenviaUiChrome.roundedPanel(0xFF1E293B.toInt(), 0xFF64748B.toInt(), 10f * d, 1)
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            lp.leftMargin = (8 * d).roundToInt()
+            layoutParams = lp
+            setOnClickListener { dlgRef?.dismiss() }
+        }
+        actionRow.addView(applyBtn); actionRow.addView(closeBtn)
+        col.addView(actionRow)
+        sv.addView(col)
+
+        val dlg = AlertDialog.Builder(context).setView(sv).create()
+        dlgRef = dlg
+        dlg.show()
+    }
+}
+
+class SenviaTopPageDspMediaBannerView(context: Context) : LinearLayout(context) {
+    private val d = context.resources.displayMetrics.density.coerceAtLeast(1f)
+    private val tf = SenviaPreferences.activeTypeface(context)
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val busListener: () -> Unit = { syncState() }
+
+    private val trackTv = TextView(context).apply {
+        typeface = tf
+        textSize = 11.4f
+        setTextColor(0xFF96F8FF.toInt())
+        setSingleLine(true)
+        ellipsize = TextUtils.TruncateAt.END
+        setPadding((4 * d).roundToInt(), (6 * d).roundToInt(), (4 * d).roundToInt(), (6 * d).roundToInt())
+    }
+
+    private val playPauseBtn: Button = miniBtn("▶", SenviaUiChrome.ACCENT_GOLD) {
+        SenviaAudioPlayer.togglePlayPause()
+        syncState()
+    }
+
+    private val popupVideoBtn: Button = miniBtn("⧉", SenviaUiChrome.PRIMARY_CYAN) {
+        val act = context as? Activity
+        if (act != null) SenviaVideoPlayerUi.showCognitiveCoreVideoPopupDialog(act)
+    }
+
+    private val fullscreenBtn: Button = miniBtn("⛶", SenviaUiChrome.ACCENT_GOLD) {
+        val act = context as? Activity
+        if (act != null) SenviaVideoPlayerUi.showFullscreenVideoDialog(act)
+    }
+
+    private val tickRunnable = object : Runnable {
+        override fun run() {
+            if (!isAttachedToWindow) return
+            syncState()
+            val delayMs = if (visibility == View.VISIBLE) 180L else 420L
+            uiHandler.postDelayed(this, delayMs)
+        }
+    }
+
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = SenviaUiChrome.roundedPanel(0xEB04121A.toInt(), 0x8800F0FF.toInt(), 12f * d, 1)
+        val hp = (8 * d).roundToInt()
+        val vp = (5 * d).roundToInt()
+        setPadding(hp, vp, hp, vp)
+        visibility = View.GONE
+
+        val openFilesPlayer = {
+            context.startActivity(
+                Intent(context, SenviaFilesActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    .putExtra(SenviaFilesActivity.EXTRA_OPEN_MEDIA_PLAYER, true)
+            )
+        }
+
+        trackTv.layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            rightMargin = (6 * d).roundToInt()
+        }
+        trackTv.setOnClickListener { openFilesPlayer() }
+        addView(trackTv)
+        addView(miniBtn("⏮", SenviaUiChrome.PRIMARY_CYAN) { SenviaAudioPlayer.prevTrack(); syncState() })
+        addView(playPauseBtn)
+        addView(miniBtn("⏭", SenviaUiChrome.PRIMARY_CYAN) { SenviaAudioPlayer.nextTrack(); syncState() })
+        addView(popupVideoBtn)
+        addView(fullscreenBtn)
+        addView(miniBtn("✕", 0xFFEF4444.toInt()) {
+            SenviaAudioPlayer.stop()
+            EngineEarActiveBus.dismissPinnedPlayer()
+            visibility = View.GONE
+        })
+    }
+
+    private fun miniBtn(lbl: String, stroke: Int, onClick: () -> Unit): Button {
+        val btn = Button(context)
+        btn.text = lbl
+        btn.typeface = tf
+        btn.textSize = 12.0f
+        btn.isAllCaps = false
+        btn.minHeight = (36 * d).roundToInt()
+        btn.minimumHeight = (36 * d).roundToInt()
+        btn.minWidth = (36 * d).roundToInt()
+        btn.minimumWidth = (36 * d).roundToInt()
+        btn.setTextColor(Color.WHITE)
+        btn.background = SenviaUiChrome.roundedPanel(0xCC0A222B.toInt(), stroke, 10f * d, 1)
+        val pH = (10 * d).roundToInt()
+        val pV = (6 * d).roundToInt()
+        btn.setPadding(pH, pV, pH, pV)
+        btn.layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            leftMargin = (5 * d).roundToInt()
+        }
+        btn.setOnClickListener { onClick() }
+        return btn
+    }
+
+    private fun syncState() {
+        val st = SenviaAudioPlayer.state
+        val shouldShow = (st.playing || st.paused || EngineEarActiveBus.playerInUse || EngineEarActiveBus.playerPinnedPaused) &&
+            !SenviaVideoPlayerUi.isFullscreenActive
+        visibility = if (shouldShow) View.VISIBLE else View.GONE
+        if (!shouldShow) return
+        val icon = if (st.isVideo || SenviaAudioPlayer.isCurrentTrackVideo()) "🎬" else "♫"
+        val isVidNow = st.isVideo || SenviaAudioPlayer.isCurrentTrackVideo()
+        trackTv.text = "$icon ${st.trackTitle}"
+        playPauseBtn.text = if (st.playing) "⏸" else "▶"
+        popupVideoBtn.visibility = if (isVidNow) View.VISIBLE else View.GONE
+        fullscreenBtn.visibility = if (isVidNow) View.VISIBLE else View.GONE
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        EngineEarActiveBus.addListener(busListener)
+        syncState()
+        uiHandler.removeCallbacks(tickRunnable)
+        uiHandler.post(tickRunnable)
+    }
+
+    override fun onDetachedFromWindow() {
+        EngineEarActiveBus.removeListener(busListener)
+        uiHandler.removeCallbacks(tickRunnable)
+        super.onDetachedFromWindow()
+    }
+}

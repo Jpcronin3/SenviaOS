@@ -1,0 +1,22 @@
+#!/system/bin/sh
+# SenviaOS Unified JavaScript (ES2023 QuickJS / Node.js) Runner (`senvia-js`)
+set -eu
+
+RT_BIN="${SENVIA_APP_RUNTIME:-/nonexistent}/bin"
+export LD_LIBRARY_PATH="/data/local/senvia/lib:${SENVIA_APP_RUNTIME:-/nonexistent}/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+for cand in     "/data/local/senvia/bin/qjs.bin"     "$RT_BIN/qjs.bin"     "/data/local/senvia/bin/qjs"     "$RT_BIN/qjs"     "/data/data/com.termux/files/usr/bin/qjs"     "/system_ext/bin/qjs"     "$(command -v qjs 2>/dev/null || true)"; do
+    if [ -n "$cand" ] && [ -f "$cand" ] && [ -x "$cand" ]; then
+        exec "$cand" --std "$@"
+    fi
+done
+
+for ncand in     "/data/local/senvia/bin/node.bin"     "/data/local/senvia/bin/node"     "$RT_BIN/node.bin"     "$RT_BIN/node"     "/data/data/com.termux/files/usr/bin/node"     "/system_ext/bin/node"     "$(command -v node 2>/dev/null || true)"     "$(command -v nodejs 2>/dev/null || true)"; do
+    if [ -n "$ncand" ] && [ -f "$ncand" ] && [ -x "$ncand" ]; then
+        exec "$ncand" "$@"
+    fi
+done
+
+echo "ERROR: No JavaScript runtime (QuickJS qjs / Node.js) staged yet." >&2
+echo "Install via Senvia Cfg -> Section 5B -> 'Install Programming Language Runtimes' or 'senvia-ctl install-langs'." >&2
+exit 127

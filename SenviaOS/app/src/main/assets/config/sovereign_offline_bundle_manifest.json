@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "senvia.phase5.sovereign_offline_bundle.v1",
+  "releaseTag": "v1.7.8",
+  "offlineCapable": true,
+  "integrityPolicy": {
+    "sealAlgorithm": "SHA-256",
+    "guardRfc1918Only": true,
+    "cab01DimensionalBasis": "7D_SI_[M,L,T,I,Theta,N,J]"
+  },
+  "ggufCodingEngineeringModels": [
+    {
+      "id": "qwen25-coder-7b",
+      "fileName": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+      "targetNode": "rpi5_or_workstation_lan_edge",
+      "quantization": "Q4_K_M",
+      "minRamGb": 8,
+      "contextTokens": 8192,
+      "toolCallingContract": "senvia.phase3.tools.v1"
+    },
+    {
+      "id": "qwen25-coder-3b",
+      "fileName": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+      "targetNode": "android_phone_8gb",
+      "quantization": "Q4_K_M",
+      "minRamGb": 6,
+      "contextTokens": 4096,
+      "toolCallingContract": "senvia.phase3.tools.v1"
+    },
+    {
+      "id": "qwen25-coder-1.5b",
+      "fileName": "Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf",
+      "targetNode": "android_phone_compact",
+      "quantization": "Q4_K_M",
+      "minRamGb": 4,
+      "contextTokens": 4096,
+      "toolCallingContract": "senvia.phase3.tools.v1"
+    },
+    {
+      "id": "deepseek-r1-7b",
+      "fileName": "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+      "targetNode": "rpi5_or_workstation_lan_edge",
+      "quantization": "Q4_K_M",
+      "minRamGb": 8,
+      "contextTokens": 8192,
+      "toolCallingContract": "senvia.phase3.tools.v1"
+    }
+  ],
+  "noaaClimatologyBaselines": [
+    { "station": "KBLI", "biome": "PACIFIC_NORTHWEST", "meanTempC": 10.6, "pressureHpa": 1016.2, "snowCapable": true },
+    { "station": "KPHX", "biome": "MOJAVE_DESERT", "meanTempC": 28.4, "pressureHpa": 1011.8, "snowCapable": false },
+    { "station": "KMIA", "biome": "MESOAMERICAN_JUNGLE", "meanTempC": 25.8, "pressureHpa": 1015.0, "snowCapable": false },
+    { "station": "PAJN", "biome": "ALPINE_SNOW", "meanTempC": -1.8, "pressureHpa": 1009.4, "snowCapable": true },
+    { "station": "KDEN", "biome": "HIGH_PLAINS_STEPPE", "meanTempC": 11.2, "pressureHpa": 1014.5, "snowCapable": true },
+    { "station": "RJOO", "biome": "KYOTO_BAMBOO", "meanTempC": 16.4, "pressureHpa": 1015.6, "snowCapable": true }
+  ],
+  "knowledgeAndPhysics": {
+    "groveAxiomTargetCount": 18000,
+    "engineeringMaterialsSource": "GroveEngineeringAndMaterialsTables.PHYSICAL_MATERIALS",
+    "physicsCompiler": "SenviaCadPhysicsCompiler"
+  },
+  "cadPrimitiveLibrary": {
+    "builtinPresets": [
+      "TIRE_MOLD_32_SEG",
+      "MANTA_RAY_HYDROFOIL",
+      "REVOLVED_TEACUP",
+      "ISS_STATION_CAD",
+      "STEALTH_F117_CAD",
+      "TORUS_TREFOIL"
+    ],
+    "parametricArchetypes": [
+      "wing_drone",
+      "delta_jet",
+      "track_chassis",
+      "mech_frame",
+      "rov_hull",
+      "lander_capsule",
+      "beam_truss",
+      "vessel_spire"
+    ]
+  }
+}

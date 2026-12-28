@@ -1,0 +1,78 @@
+{
+  "schema": "senvia.ark64_example_catalog.v1",
+  "release": "v1.7.4",
+  "total_examples": 5,
+  "total_png_bytes": 217406,
+  "examples": [
+    {
+      "title": "Popular Webcams Tile Pack",
+      "category": "WEBCAM_TILE",
+      "source_filename": "webcams_tile_pack.json",
+      "ark64_png": "SenviaShellApp/app/src/main/assets/ark64_examples/webcams_tile_pack_256px_f1of1.ark64.png",
+      "payload_bytes": 2031,
+      "png_bytes": 21872,
+      "dim_px": 256,
+      "cell_px": 4,
+      "mode": "rgba",
+      "redundancy_copies": 7,
+      "self_healing_verified": "7x (healed via replica #2/7)",
+      "payload_crc32": "0x0D91DF2E"
+    },
+    {
+      "title": "Canopy Prelude MIDI Sequence",
+      "category": "MIDI",
+      "source_filename": "canopy_prelude.mid",
+      "ark64_png": "SenviaShellApp/app/src/main/assets/ark64_examples/canopy_prelude_256px_f1of1.ark64.png",
+      "payload_bytes": 967,
+      "png_bytes": 21860,
+      "dim_px": 256,
+      "cell_px": 4,
+      "mode": "rgba",
+      "redundancy_copies": 16,
+      "self_healing_verified": "16x (healed via direct)",
+      "payload_crc32": "0x4F517F50"
+    },
+    {
+      "title": "Canopy Harmonic Chime MP3",
+      "category": "MP3_AUDIO",
+      "source_filename": "canopy_chime.mp3",
+      "ark64_png": "SenviaShellApp/app/src/main/assets/ark64_examples/canopy_chime_256px_f1of1.ark64.png",
+      "payload_bytes": 6495,
+      "png_bytes": 75930,
+      "dim_px": 256,
+      "cell_px": 2,
+      "mode": "rgba",
+      "redundancy_copies": 9,
+      "self_healing_verified": "9x (healed via direct)",
+      "payload_crc32": "0xE5ACD527"
+    },
+    {
+      "title": "Senvia Field Handbook Mini-Book",
+      "category": "BOOK_MD",
+      "source_filename": "senvia_field_handbook.md",
+      "ark64_png": "SenviaShellApp/app/src/main/assets/ark64_examples/senvia_field_handbook_256px_f1of1.ark64.png",
+      "payload_bytes": 1493,
+      "png_bytes": 21864,
+      "dim_px": 256,
+      "cell_px": 4,
+      "mode": "rgba",
+      "redundancy_copies": 10,
+      "self_healing_verified": "10x (healed via replica #2/10)",
+      "payload_crc32": "0xF6683D5B"
+    },
+    {
+      "title": "Canopy Pulse Video Clip MP4",
+      "category": "VIDEO_MP4",
+      "source_filename": "canopy_pulse.mp4",
+      "ark64_png": "SenviaShellApp/app/src/main/assets/ark64_examples/canopy_pulse_256px_f1of1.ark64.png",
+      "payload_bytes": 8942,
+      "png_bytes": 75880,
+      "dim_px": 256,
+      "cell_px": 2,
+      "mode": "rgba",
+      "redundancy_copies": 7,
+      "self_healing_verified": "7x (healed via direct)",
+      "payload_crc32": "0xD8A8EF98"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="senvia_ai_tile_ready">Готово</string>
+    <string name="senvia_ai_tile_paused">Пауза</string>
+    <string name="nav_shell">Дом</string>
+    <string name="nav_phone">Тел</string>
+    <string name="nav_apps">Прил</string>
+    <string name="nav_files">Файлы</string>
+    <string name="nav_grove">Library</string>
+    <string name="nav_term">Терм</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">Звук</string>
+    <string name="nav_guard">Защита</string>
+    <string name="nav_cfg">Настр</string>
+</resources>

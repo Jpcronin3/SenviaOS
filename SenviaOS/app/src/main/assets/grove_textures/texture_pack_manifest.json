@@ -1,0 +1,34 @@
+{
+  "packVersion": "1.7.8",
+  "resolution": "128x128_mip5_and_256x64_rgba_sprites",
+  "textures": [
+    "bark_cedar_fibrous.png",
+    "bark_maple_lichen.png",
+    "bark_pine_puzzle.png",
+    "basalt_ridge_stone.png",
+    "foliage_alder_serrate.png",
+    "foliage_conifer_bough.png",
+    "foliage_maple_amber.png",
+    "foliage_pine_fascicles.png",
+    "foliage_vine_maple_palmate.png",
+    "forest_moss_loam.png",
+    "meadow_sun_grass.png",
+    "moss_cushion_bryophyte.png",
+    "pelage_cottontail_agouti.png",
+    "pelage_deer_russet.png",
+    "plumage_avian_iridescent.png",
+    "pond_caustic_water.png",
+    "scales_riparian_dorsal.png",
+    "soil_humus_crumb.png",
+    "understory_rose_petal_dew.png"
+  ],
+  "activeSpriteSheets": [
+    "sprites_candle_flame.png",
+    "sprites_falling_maple_leaves.png",
+    "sprites_forest_bugs.png",
+    "sprites_keystone_auras.png",
+    "sprites_pollen_fireflies.png",
+    "sprites_raindrops_dew.png",
+    "sprites_water_ripples.png"
+  ]
+}

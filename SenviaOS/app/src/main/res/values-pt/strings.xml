@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="senvia_ai_tile_ready">Pronto</string>
+    <string name="senvia_ai_tile_paused">Pausado</string>
+    <string name="nav_shell">Início</string>
+    <string name="nav_phone">Tel</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_files">Arquivos</string>
+    <string name="nav_grove">Library</string>
+    <string name="nav_term">Term</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">Áudio</string>
+    <string name="nav_guard">Guarda</string>
+    <string name="nav_cfg">Config</string>
+</resources>

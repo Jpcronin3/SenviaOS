@@ -1,0 +1,56 @@
+#!/system/bin/sh
+# SenviaOS v1.0.8 Universal `wget` Wrapper:
+# 1. Runs verified native ELF `wget.bin` or Termux `wget` when staged & executable.
+# 2. Otherwise seamlessly executes built-in `SenviaCliNet` (`app_process` + Android BoringSSL TLS 1.3) — ZERO staging errors!
+set -eu
+SENVIA_RT="${SENVIA_APP_RUNTIME:-/data/local/senvia}"
+export LD_LIBRARY_PATH="$SENVIA_RT/lib:/data/local/senvia/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+for wrc in "$SENVIA_RT/config/wgetrc" "/data/local/senvia/config/wgetrc"; do
+    if [ -f "$wrc" ]; then
+        export WGETRC="$wrc"
+        break
+    fi
+done
+
+for cand in \
+    "/data/local/senvia/bin/wget.bin" \
+    "$SENVIA_RT/bin/wget.bin" \
+    "/data/data/com.termux/files/usr/bin/wget"; do
+    if [ -x "$cand" ] && "$cand" --version >/dev/null 2>&1; then
+        exec "$cand" "$@"
+    fi
+done
+
+APK_PATH="${SENVIA_APK_PATH:-}"
+if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+    APK_PATH="$(pm path com.senvia.workspace 2>/dev/null | head -n 1 | sed 's/^package://')"
+fi
+if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
+    APP_PROC="/system/bin/app_process64"
+    [ -x "$APP_PROC" ] || APP_PROC="/system/bin/app_process"
+    export CLASSPATH="$APK_PATH"
+    exec "$APP_PROC" /system/bin com.senvia.workspace.net.SenviaCliNet wget "$@"
+fi
+
+for cbin in "/data/local/senvia/bin/curl.bin" "$SENVIA_RT/bin/curl.bin"; do
+    if [ -x "$cbin" ]; then
+        out_file=""; quiet_stdout=0; url=""; prev=""
+        for arg in "$@"; do
+            if [ "$prev" = "-O" ]; then out_file="$arg"; prev=""; continue; fi
+            case "$arg" in
+                -O) prev="-O" ;;
+                -qO-|-O-) quiet_stdout=1 ;;
+                http://*|https://*|ftp://*) url="$arg" ;;
+            esac
+        done
+        if [ -n "$url" ]; then
+            [ "$quiet_stdout" -eq 1 ] && exec "$cbin" -fsSL "$url"
+            [ -n "$out_file" ] && exec "$cbin" -fL "$url" -o "$out_file"
+            exec "$cbin" -fLO "$url"
+        fi
+    fi
+done
+
+echo "[senvia-wget] Neither native wget.bin nor Senvia APK path resolved." >&2
+exit 127

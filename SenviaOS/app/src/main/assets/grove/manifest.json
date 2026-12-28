@@ -1,0 +1,131 @@
+{
+  "contract": "senvia.grove.vendor/1",
+  "databaseFamily": "senvia-cortex",
+  "groveVersion": "4.6.6",
+  "schemaRevision": 46,
+  "compatibility": {
+    "minUpgradeableSchemaRevision": 45,
+    "minWorkspaceReaderRevision": 46,
+    "onNewerLiveDatabase": "READ_ONLY_SAFE_MODE"
+  },
+  "sqlPolicy": {
+    "foreignKeysRequired": true,
+    "strictTablesRequired": false,
+    "allowDestructiveMigration": false
+  },
+  "upgradePolicy": {
+    "backupPreviousRevision": true,
+    "maxRollbackSnapshots": 2,
+    "downgradeMode": "READ_ONLY_SAFE_MODE"
+  },
+  "bootstrapPolicy": {
+    "mode": "TRANSACTIONAL_PROMOTE",
+    "seedProvenanceTag": "vendor_seed:4.6.6",
+    "copySeedArtifactsToUserGrove": true,
+    "overwriteExistingUserArtifacts": false
+  },
+  "schema": {
+    "path": "schema/schema_v4_6.sql",
+    "sha256": "9ea684ebc370678d5af9e8eab03978b9111c13da236cc6f23e72c8976b9e2880",
+    "sizeBytes": 3600
+  },
+  "seed": {
+    "path": "seed/core_seed_v4_6.sql",
+    "sha256": "1d95a51bdee9b25748c469d9a78bd72a05bfdaf099eec511cef91356c56dbe40",
+    "sizeBytes": 12879,
+    "expectedCounts": {
+      "agents": 12,
+      "objects": 21,
+      "relations": 14
+    }
+  },
+  "artifacts": [
+    {
+      "groveId": "scroll:altar-init",
+      "sourcePath": "seed/artifacts/Scrolls/SCROLL_ALTAR_INIT.md",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_ALTAR_INIT.md",
+      "mimeType": "text/markdown",
+      "sha256": "b6d162538dbba89682eec35f1e0ec47279f258bf741b4c92101c42042b239ccf",
+      "sizeBytes": 480
+    },
+    {
+      "groveId": "scroll:001",
+      "sourcePath": "seed/artifacts/Scrolls/SCROLL_001.md",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_001.md",
+      "mimeType": "text/markdown",
+      "sha256": "a375f29b2787de74ab3f961dc57bb03ec18566152e2725aaec72e85d2a4c0fb5",
+      "sizeBytes": 313
+    },
+    {
+      "groveId": "scroll:alpheu-cultivation",
+      "sourcePath": "seed/artifacts/Scrolls/SCROLL_ALPHEU_CULTIVATION.md",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_ALPHEU_CULTIVATION.md",
+      "mimeType": "text/markdown",
+      "sha256": "882e5b241b715451453ba89d86e5fda1a9dbbb4480b08f149cf5aa90922df199",
+      "sizeBytes": 3383
+    },
+    {
+      "groveId": "scroll:persona-transmission",
+      "sourcePath": "seed/artifacts/Scrolls/SCROLL_PERSONA_TRANSMISSION.md",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_PERSONA_TRANSMISSION.md",
+      "mimeType": "text/markdown",
+      "sha256": "c52359713de39796c126ee003a6109d419b125789fabfd90419cbeb5e665c262",
+      "sizeBytes": 1931
+    },
+    {
+      "groveId": "scroll:mechanics-trained-ear",
+      "sourcePath": "seed/artifacts/Scrolls/SCROLL_MECHANICS_TRAINED_EAR.md",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_MECHANICS_TRAINED_EAR.md",
+      "mimeType": "text/markdown",
+      "sha256": "24f93b005f3ef2ab712574a0d402074d5a17b204cf5fc93b870ff8621df665bd",
+      "sizeBytes": 2985
+    },
+    {
+      "groveId": "scroll:console-baritone-vocalizer",
+      "objectType": "SCROLL",
+      "title": "Male Console Baritone Formant Vocalizer & 3-Column Voice Modulator",
+      "domain": "comp.speech_dsp",
+      "sourcePath": "scrolls/SCROLL_CONSOLE_BARITONE_VOCALIZER.md",
+      "sha256": "c9d884ceabcf44301809d0c09554bd62cc999790aa3f6edff190b4b0a7ec0418",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_CONSOLE_BARITONE_VOCALIZER.md",
+      "mimeType": "text/markdown",
+      "sizeBytes": 1515
+    },
+    {
+      "groveId": "scroll:potos-heritage-covenant",
+      "sourcePath": "seed/artifacts/Scrolls/SCROLL_POTOS_HERITAGE_COVENANT.md",
+      "targetLocation": "GROVE",
+      "targetRelativePath": "Scrolls/SCROLL_POTOS_HERITAGE_COVENANT.md",
+      "mimeType": "text/markdown",
+      "sha256": "44854add074dbb9874bf8fc5cd66ee1f2b0d75aa2884b74b70257944ae9d0b43",
+      "sizeBytes": 6299
+    }
+  ],
+  "migrations": [
+    {
+      "fromRevision": 45,
+      "toRevision": 46,
+      "path": "migrations/0045_to_0046.sql",
+      "sha256": "426e065e3b5e446fca4ebe21b1be9e5ea090507175430673804da3b1b7c445a9",
+      "sizeBytes": 234,
+      "preservesUserProvenance": true
+    }
+  ],
+  "userGroveDirectories": [
+    "Library",
+    "Archive",
+    "Archive/Proposals",
+    "Scrolls",
+    "Glyphs",
+    "Curriculum",
+    "Artifacts",
+    "Exports",
+    "Heritage"
+  ]
+}

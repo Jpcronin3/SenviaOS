@@ -1,0 +1,31 @@
+ENGINE_EAR(1)               SenviaOS Audio & MIDI Manual          ENGINE_EAR(1)
+
+NAME
+  engine_ear - Collapsible Auto-Promoting EQ, Recorder, Player & MIDI Studio
+
+DESCRIPTION
+  Every module on the Ear page is collapsible, and whichever module enters active
+  use automatically promotes to index 0 (Top) while surfacing live transport
+  controls inside Cognitive Core on the Home screen:
+    - MIDI Workstation: 2D (X,Y) Formant Pad ([I],[E],[A],[O],[U]), Pade Drive,
+      LFO Flanger, Damped Delay, 2x4 Velocity Drum Pads, 16-Step Sequencer & .MID.
+    - 16-Band EQ Spectrum Analyzer & 16/48 kHz WAV Recorder.
+    - Multi-Codec Folder Queue Music Player & System/Formant TTS.
+    - v1.2.9 COMP_092 Spoof Arbitration: Aural-primary C11 detection with
+      deterministic 64-bit Q15.16 Lucas-Kanade optical flow confirmation.
+    - v1.2.9 4-Page / 18-Key MIDI Upgrade: 18-key black-and-white piano keyboard
+      (11 white + 7 black, C..F) with OCT - / OCT + buttons, 4 pattern pages
+      (64 steps, melody + 8 drums), pure .MID pattern save, and .MID file playback.
+    - v1.2.9 Instrument Pack: 10 playable synth/physical-modeled voices
+      (Vox Choir, Grand Piano, Tine E-Piano, Acid 303, Warm Pad, Koto Harp,
+      Drawbar Organ, Brass Lead, Crystal Bell, Chiptune) + 4 Drum Kits
+      (808 Sub, 909 Punch, Studio, Chip CR-78) + 4 demo .MID grooves.
+    - v1.2.9 Acoustic Learning & Importance Valuation (v2.0): Quantitative
+      importance score I = clamp(0.35*U + 0.25*S + 0.20*N + 0.20*P - H(t), 0, 1)
+      with exponential HVAC/fan habituation H(t) = 0.65*(1 - exp(-t/6s)), Canopy
+      reticule glyph mapping, and Bayesian CAcousticEngram consolidation (N >= 3)
+      plus periodic 0.85x dreaming retention decay (pruning E < 0.35).
+    - v1.2.9 Circle-of-Fifths Arpeggiator & Per-Step Filter Cutoff Matrix:
+      12-root Circle-of-Fifths progression ([0,7,2,9,4,11,6,1,8,3,10,5]) with m7,
+      Maj9, Sus4, and Octave voicings, Bake 5ths->4P generator, and 64-step
+      touch-draggable 200..4200 Hz resonant SVF cutoff lane saved as MIDI CC74.

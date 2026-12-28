@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="senvia_ai_tile_ready">就緒</string>
+    <string name="senvia_ai_tile_paused">已暫停</string>
+    <string name="nav_shell">首頁</string>
+    <string name="nav_phone">電話</string>
+    <string name="nav_apps">應用</string>
+    <string name="nav_files">檔案</string>
+    <string name="nav_grove">知識庫</string>
+    <string name="nav_term">終端</string>
+    <string name="nav_sentia">Sentia</string>
+    <string name="nav_ear">聲學</string>
+    <string name="nav_guard">守衛</string>
+    <string name="nav_cfg">設定</string>
+</resources>

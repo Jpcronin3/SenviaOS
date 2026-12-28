@@ -1,0 +1,45 @@
+LANGUAGES(7)           SenviaOS Languages & Runtime Reference     LANGUAGES(7)
+
+1. HUMAN LANGUAGES & REGIONAL LOCALES (13 LANGUAGES + RTL)
+  Managed via `SenviaLocaleManager` (`Cfg -> Section 0A`), with `System Auto`
+  or explicit selection driving App UI labels, RTL layout direction, Google
+  Speech Services (`com.google.android.tts`) Male/Female voices, Tesseract OCR
+  (`tessdata_fast`), Sentia AI replies, and POSIX `LANG`/`LC_ALL` UTF-8 env:
+
+  - English (`en` / `en-US` / POSIX `en_US.UTF-8` / OCR `eng`)
+  - Español (`es` / `es-ES` / POSIX `es_ES.UTF-8` / OCR `spa`)
+  - Français (`fr` / `fr-FR` / POSIX `fr_FR.UTF-8` / OCR `fra`)
+  - Deutsch (`de` / `de-DE` / POSIX `de_DE.UTF-8` / OCR `deu`)
+  - Português (`pt` / `pt-BR` / POSIX `pt_BR.UTF-8` / OCR `por`)
+  - Italiano (`it` / `it-IT` / POSIX `it_IT.UTF-8` / OCR `ita`)
+  - 日本語 (`ja` / `ja-JP` / POSIX `ja_JP.UTF-8` / OCR `jpn`)
+  - 한국어 (`ko` / `ko-KR` / POSIX `ko_KR.UTF-8` / OCR `kor`)
+  - 简体中文 (`zh-CN` / `zh-CN` / POSIX `zh_CN.UTF-8` / OCR `chi_sim`)
+  - 繁體中文 (`zh-TW` / `zh-TW` / POSIX `zh_TW.UTF-8` / OCR `chi_tra`)
+  - العربية (`ar` / `ar-SA` / POSIX `ar_SA.UTF-8` / OCR `ara` / RTL Layout)
+  - हिन्दी (`hi` / `hi-IN` / POSIX `hi_IN.UTF-8` / OCR `hin`)
+  - Русский (`ru` / `ru-RU` / POSIX `ru_RU.UTF-8` / OCR `rus`)
+
+  OCR Bilingual Mode: When `Bilingual + English` is enabled and `eng.traineddata`
+  is staged alongside the active language pack, `SenviaOcrEngine` invokes
+  Tesseract with `-l <lang>+eng` for mixed-script documents and schematics.
+
+2. ON-DEVICE PROGRAMMING LANGUAGE RUNTIMES (`Cfg -> Section 5B` / `senvia-ctl`)
+  - Python 3.11+ (`python3` / `python`): `PYTHONIOENCODING=utf-8`, `PYTHONPATH`
+    bound to `Senvia/Projects`. Run `.py` files via `Run in Term` or `Run py`.
+  - JavaScript ES2023 (`senvia-js` -> QuickJS `qjs --std` or Node `node`):
+    Run `.js` / `.mjs` scripts directly from Files (`Run in Term`) or Terminal.
+  - Lua 5.4 (`senvia-lua` -> `lua` / `lua5.4`): Lightweight scripting with
+    `LUA_PATH` bound to `Senvia/Projects/?.lua;;`.
+  - ISO C11 & Shell (`senvia-cc` -> `tcc -run` or `clang -O2 -std=c11 -lm` +
+    POSIX `/system/bin/sh` & static GNU Bash 5.2): One-tap compile-and-run for
+    `.c` files plus `-o` / `-c` passthrough compilation.
+  - CLI Provisioning & Status:
+      senvia-ctl langs-status
+      senvia-ctl install-langs
+
+3. CORE ENGINE & SUBSYSTEM LANGUAGES
+  - Kotlin 1.9.24 (JVM 17 / Android SDK 28-34)
+  - ISO C11 (`-Wall -Wextra -Werror -O2` / ARMv8.0-A NDK native DSP & PTY)
+  - SQLite 3 + FTS4/B-Tree WAL (`cortex.db` & `proposals.db` Revision 46)
+  - HTTP/TLS 1.3 (`SenviaCliNet` BoringSSL + static `curl`/`wget`) & MIDI 1.0

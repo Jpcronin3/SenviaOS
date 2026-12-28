@@ -1,0 +1,27 @@
+SENVIA(1)                   SenviaOS System Manual                   SENVIA(1)
+
+NAME
+  senvia - SenviaOS v1.7.4 Canopy, Sanctuary Grove 4D, Guard, Cognitive Core & Engine Ear Suite
+
+SYNOPSIS
+  com.senvia.workspace [Shell | Phone | Apps | Files | Grove | Term | Web | Ear | Guard | Cfg]
+
+DESCRIPTION
+  SenviaOS v1.7.4 unifies the widescreen Canopy shell with 0xFF opaque hardware
+  meters (CPU, RAM, DISK), cfg-removable Home branding, static-dimension custom
+  page tiles, Dual-Surface Guard [app : port] auto-rules, System TTS, predictive
+  T9 stem/bigram autocomplete, and the collapsible Engine Ear MIDI/Formant studio.
+
+  v1.4.1 adds SenviaWebUiSessionStore so Sentia WebUI dialogues, unsent
+  composer drafts, and background LLM generations persist across tab navigation
+  and device restarts, alongside the 10-voice Engine Ear Instrument Pack.
+
+  v1.4.1 adds live in-tile WEBCAM_TILE feeds, editable Sentia AI introduction
+  script (sentia_intro_script.md), toggleable 'Thinking...' process-of-thought
+  cards, and multi-source Grove knowledgebase ingestion & ranked recall.
+
+PREFERRED APPS, DIALER CONCIERGE, ARK-64 CAMERA & HARDWARE CATALOG
+  Tap [?] inside the Homepage Slide-Up Phone Dialer (or 'Intro & Roles' in
+  Phone/Cfg) to walk through 123/ABC/T9 dialing, CALC fx, Preferred Home
+  Screen (ROLE_HOME), Preferred Phone App (ROLE_DIALER), and permissions.
+  CLI helpers: `senvia-ctl roles-status` and `senvia-ctl update-check`.

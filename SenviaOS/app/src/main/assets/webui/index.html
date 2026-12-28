@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sentia Cognitive Console</title>
+<style>
+  :root {
+    --bg: #030B0E;
+    --panel: #0B1D21;
+    --panel-deep: #061215;
+    --border: #23646C;
+    --primary: #63D5D8;
+    --accent: #D9C598;
+    --muted: #56767B;
+    --text: #E4F9FA;
+    --st-ready: #22C55E;
+    --st-busy: #38BDF8;
+    --st-warn: #F59E0B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 10px; background: var(--bg); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    display: flex; flex-direction: column; height: 100vh;
+  }
+  header {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px; border-radius: 14px;
+    background: linear-gradient(180deg, var(--panel), var(--panel-deep));
+    border: 1px solid var(--border);
+  }
+  .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .state-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.74em; font-weight: bold; border: 1px solid var(--primary);
+    color: var(--primary); background: var(--panel-deep);
+  }
+  .headline { font-size: 0.88em; color: var(--text); font-weight: 600; }
+  .detail { font-size: 0.78em; color: var(--muted); }
+  .pipe { font-size: 0.74em; color: var(--accent); }
+  .progress-wrap {
+    width: 100%; height: 6px; border-radius: 999px; background: #0d2429;
+    overflow: hidden; display: none;
+  }
+  .progress-fill { height: 100%; width: 25%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s ease; }
+  .controls, .runtime-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  select, button, textarea, input[type="text"] {
+    background: var(--panel-deep); color: var(--text); border: 1px solid var(--border);
+    border-radius: 12px; padding: 7px 11px; font-family: inherit; font-size: 0.86em;
+  }
+  select { flex: 1; min-width: 155px; }
+  button { cursor: pointer; color: var(--primary); font-weight: bold; background: var(--panel); }
+  button.cta { border-color: var(--accent); color: var(--accent); }
+  .stage-btn {
+    margin-top: 6px; padding: 4px 10px; font-size: 0.76em; color: var(--accent);
+    border-color: var(--border); display: inline-block;
+  }
+  .drawer {
+    display: none; margin-top: 4px; padding: 10px; border-radius: 12px;
+    background: var(--panel-deep); border: 1px solid var(--border); font-size: 0.82em;
+  }
+  .cat-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #1a2e33; gap: 8px; }
+  #log {
+    flex: 1; overflow-y: auto; margin: 10px 0; padding: 14px; border-radius: 14px;
+    background: var(--panel-deep);
+    border: 1px solid var(--border); white-space: pre-wrap; line-height: 1.48; font-size: 0.94em;
+  }
+  .msg-u { color: var(--accent); margin-top: 12px; font-weight: bold; }
+  .msg-a { color: var(--text); margin-top: 5px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+  .msg-meta { color: var(--primary); font-size: 0.78em; margin-bottom: 4px; }
+  .grove-badge {
+    display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 8px;
+    border: 1px solid var(--accent); color: var(--accent); font-size: 0.75em;
+  }
+  details.think-box {
+    margin: 4px 0 8px 0; padding: 6px 10px; border-radius: 10px;
+    background: #051013; border: 1px solid var(--st-busy); color: var(--muted); font-size: 0.86em;
+  }
+  details.think-box summary { cursor: pointer; color: var(--primary); font-weight: bold; }
+  .composer { display: flex; gap: 8px; align-items: stretch; }
+  textarea { flex: 1; resize: none; height: 58px; }
+  label.rag { font-size: 0.78em; color: var(--text); display: flex; align-items: center; gap: 5px; }
+</style>
+</head>
+<body>
+<header id="runtimeHeader">
+  <div class="title-row">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="state-pill" id="statePill">PROBING</span>
+      <strong id="consoleTitleBrand" style="letter-spacing:0.04em;">SENTIA CONSOLE</strong>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+      <label class="rag"><input type="checkbox" id="thinkCheck" onchange="toggleThinking(this.checked)" /> Thinking...</label>
+      <label class="rag"><input type="checkbox" id="ragCheck" checked /> Grove Recall</label>
+      <button class="cta" onclick="toggleDrawer('introBox', loadIntroDrawer)">Intro Script</button>
+      <button class="cta" onclick="toggleDrawer('ingestBox')">+ Ingest Grove</button>
+      <button class="cta" onclick="toggleDrawer('catalogBox', renderCatalog)">Discover Models</button>
+      <button class="cta" onclick="toggleDrawer('offloadBox', loadOffloadDrawer)">🌐 LAN / Web Offload</button>
+      <button onclick="newSession()">+ New Chat</button>
+      <button onclick="clearSession()">Clear</button>
+      <button onclick="refreshStatus()">Rescan</button>
+    </div>
+  </div>
+  <div class="headline" id="headline">Inspecting local NDK &amp; GGUF runtime...</div>
+  <div class="progress-wrap" id="progWrap"><div class="progress-fill" id="progFill"></div></div>
+  <div class="detail" id="detail">Verifying nativeLibraryDir, /data/local/senvia &amp; Ollama :11434</div>
+  <div class="pipe" id="pipeInfo">Engine: probing...</div>
+  <div class="runtime-actions" id="runtimeActions"></div>
+  <div class="controls">
+    <select id="modelSelect"><option value="">(scanning Senvia/Models &amp; Ollama...)</option></select>
+    <button onclick="startSelectedModel(false)">Start Server</button>
+  </div>
+  <div id="catalogBox" class="drawer"></div>
+  <div id="introBox" class="drawer">
+    <div style="margin-bottom:6px;color:var(--accent);font-weight:bold;">Sentia Introduction &amp; System Script (sentia_intro_script.md)</div>
+    <label class="rag" style="margin-bottom:6px;"><input type="checkbox" id="introEnableCheck" checked /> Inject Intro Script into System Prompt ({{DEVICE}}, {{MODEL}}, {{GROVE_COUNT}})</label>
+    <textarea id="introText" style="width:100%;height:110px;margin-bottom:6px;"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+      <button onclick="loadIntroPreset('default')">Preset: Default</button>
+      <button onclick="loadIntroPreset('persona_transmission')">Preset: Persona Scroll</button>
+      <button onclick="loadIntroPreset('strict_precision')">Preset: Strict Precision</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="cta" onclick="saveIntro(false)">Save Script</button>
+      <button onclick="saveIntro(true)">Save &amp; Run Intro Handshake</button>
+    </div>
+  </div>
+  <div id="ingestBox" class="drawer">
+    <div style="margin-bottom:6px;color:var(--accent);font-weight:bold;">Ingest Knowledge into Grove ACCEPTED_K (Auto-Chunked RAG)</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <input type="text" id="ingTitle" placeholder="Document / Note Title" style="flex:1;" />
+      <input type="text" id="ingDomain" value="kb.webui" placeholder="Domain" style="width:120px;" />
+    </div>
+    <textarea id="ingBody" placeholder="Paste Markdown, specs, field notes, or reference facts..." style="width:100%;height:96px;margin-bottom:6px;"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="cta" onclick="submitGroveIngest(false)">Ingest Text -&gt; Grove</button>
+      <button onclick="submitGroveIngest(true)">Sync /sdcard/Senvia/Grove/{Ingest,Library}</button>
+    </div>
+  </div>
+  <div id="offloadBox" class="drawer">
+    <div style="margin-bottom:6px;color:var(--accent);font-weight:bold;">🌐 LAN &amp; Web Cloud LLM Offloading (Phase 0 Policy)</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;">
+      <select id="offloadModeSel">
+        <option value="auto_offload">Auto: LAN/Web Offload → Local GGUF</option>
+        <option value="local_first">Local GGUF First → Offload Fallback</option>
+        <option value="lan_preferred">Prefer Private LAN Server</option>
+        <option value="web_preferred">Prefer Web Cloud API</option>
+        <option value="local_only">Local On-Device Only (Air-Gapped)</option>
+      </select>
+      <label class="rag"><input type="checkbox" id="offloadLanChk" /> Allow LAN</label>
+      <label class="rag"><input type="checkbox" id="offloadWebChk" /> Allow Web</label>
+      <label class="rag"><input type="checkbox" id="offloadConsentChk" /> Web Consent</label>
+      <label class="rag"><input type="checkbox" id="offloadRememberChk" /> Remember Key</label>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+      <input type="text" id="offloadLanUrl" placeholder="http://192.168.1.100:11434" style="flex:1;min-width:180px;" />
+      <input type="text" id="offloadLanModel" placeholder="LAN model (auto)" style="width:140px;" />
+      <button onclick="saveOffloadConfig(true)">Scan LAN</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+      <input type="text" id="offloadWebProv" placeholder="gemini | openai | anthropic | openrouter" style="width:170px;" />
+      <input type="text" id="offloadWebModel" placeholder="gemini-2.5-flash" style="width:170px;" />
+      <input type="password" id="offloadApiKey" placeholder="API Key (leave blank to keep)" style="flex:1;min-width:160px;" />
+      <button class="cta" onclick="saveOffloadConfig(false)">Save Offload</button>
+    </div>
+    <div id="offloadStatus" style="font-size:0.78em;color:var(--muted);"></div>
+  </div>
+</header>
+<div id="log">SenviaOS Persistent Cognitive Console (Intro Script + Thinking... + Grove Recall)</div>
+<div class="composer">
+  <textarea id="prompt" placeholder="Ask Sentia (prefix @grove to query knowledgebase, or toggle Thinking... above)..."></textarea>
+  <button id="sendBtn" onclick="sendChat()">SEND</button>
+</div>
+<script>
+const history = [];
+let pollTimer = null;
+let lastCatalog = [];
+let latestState = {};
+
+function applyTheme(t) {
+  if (!t) return;
+  const r = document.documentElement.style;
+  if (t.bg) r.setProperty("--bg", t.bg);
+  if (t.deep) { r.setProperty("--panel-deep", t.deep); r.setProperty("--panel", t.deep); }
+  if (t.secondary) r.setProperty("--border", t.secondary);
+  if (t.primary) r.setProperty("--primary", t.primary);
+  if (t.accent) r.setProperty("--accent", t.accent);
+  if (t.muted) r.setProperty("--muted", t.muted);
+  if (t.text) r.setProperty("--text", t.text);
+}
+
+function toggleDrawer(id, onOpen) {
+  for (const d of ["catalogBox", "introBox", "ingestBox", "offloadBox"]) {
+    const el = document.getElementById(d);
+    if (d === id) {
+      const next = (el.style.display === "block") ? "none" : "block";
+      el.style.display = next;
+      if (next === "block" && onOpen) onOpen();
+    } else {
+      el.style.display = "none";
+    }
+  }
+}
+
+async function loadOffloadDrawer() {
+  const r = await fetch("/api/phase0");
+  if (!r.ok) return;
+  const j = await r.json();
+  document.getElementById("offloadModeSel").value = j.routingMode || "auto_offload";
+  document.getElementById("offloadLanChk").checked = !!j.allowLan;
+  document.getElementById("offloadLanUrl").value = j.lanBaseUrl || "";
+  document.getElementById("offloadLanModel").value = j.lanModel || "auto";
+  document.getElementById("offloadWebChk").checked = !!j.allowRemote;
+  document.getElementById("offloadConsentChk").checked = !!j.remoteConsentGranted;
+  document.getElementById("offloadRememberChk").checked = !!j.rememberApiKey;
+  document.getElementById("offloadWebProv").value = j.remoteProvider || "gemini";
+  document.getElementById("offloadWebModel").value = j.remoteModel || "gemini-2.5-flash";
+  document.getElementById("offloadStatus").textContent = (j.offloadBadge || "") + " • Key: " + (j.sessionKeyStatus || "NONE");
+}
+
+async function saveOffloadConfig(scanLan) {
+  const body = {
+    routingMode: document.getElementById("offloadModeSel").value,
+    allowLan: document.getElementById("offloadLanChk").checked,
+    lanBaseUrl: document.getElementById("offloadLanUrl").value.trim(),
+    lanModel: document.getElementById("offloadLanModel").value.trim() || "auto",
+    allowRemote: document.getElementById("offloadWebChk").checked,
+    remoteConsentGranted: document.getElementById("offloadConsentChk").checked,
+    rememberApiKey: document.getElementById("offloadRememberChk").checked,
+    remoteProvider: document.getElementById("offloadWebProv").value.trim() || "gemini",
+    remoteModel: document.getElementById("offloadWebModel").value.trim() || "gemini-2.5-flash",
+    scanLan: !!scanLan
+  };
+  const key = document.getElementById("offloadApiKey").value.trim();
+  if (key) body.sessionApiKey = key;
+  const r = await fetch("/api/phase0", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json();
+  document.getElementById("offloadApiKey").value = "";
+  const eps = (j.endpoints || []).map(e => (e.live ? "● " : "○ ") + e.baseUrl).join(" | ");
+  document.getElementById("offloadStatus").textContent = (j.offloadBadge || "") + " • Key: " + (j.sessionKeyStatus || "NONE") + (eps ? " • " + eps : "");
+  refreshStatus();
+}
+
+async function toggleThinking(enabled) {
+  await fetch("/api/thinking", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ enabled: !!enabled })
+  });
+}
+
+async function loadIntroDrawer() {
+  const r = await fetch("/api/intro-script");
+  if (!r.ok) return;
+  const j = await r.json();
+  document.getElementById("introEnableCheck").checked = !!j.enabled;
+  document.getElementById("introText").value = j.content || "";
+}
+
+async function loadIntroPreset(presetId) {
+  const r = await fetch("/api/intro-script?preset=" + encodeURIComponent(presetId));
+  if (!r.ok) return;
+  const j = await r.json();
+  document.getElementById("introText").value = j.content || "";
+}
+
+async function saveIntro(runHandshake) {
+  await fetch("/api/intro-script", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      enabled: document.getElementById("introEnableCheck").checked,
+      content: document.getElementById("introText").value
+    })
+  });
+  document.getElementById("introBox").style.display = "none";
+  if (runHandshake) {
+    document.getElementById("prompt").value = "Run our Sentia Introduction Handshake: introduce yourself, confirm active model and Grove ACCEPTED_K count, and summarize ready capabilities.";
+    sendChat();
+  }
+}
+
+async function submitGroveIngest(syncFolders) {
+  const r = await fetch("/api/grove-ingest", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(syncFolders ? { syncFolders: true } : {
+      title: document.getElementById("ingTitle").value || "Operator Note",
+      domain: document.getElementById("ingDomain").value || "kb.webui",
+      bodyText: document.getElementById("ingBody").value || ""
+    })
+  });
+  const j = await r.json();
+  if (j.ok) {
+    document.getElementById("ingBody").value = "";
+    document.getElementById("ingestBox").style.display = "none";
+    document.getElementById("detail").textContent = "Ingested " + (j.chunks || 0) + " chunk(s) into Grove ACCEPTED_K!";
+    refreshStatus();
+  }
+}
+
+function renderRuntimeActions(j) {
+  const row = document.getElementById("runtimeActions");
+  row.innerHTML = "";
+  const addBtn = (lbl, fn, cta) => {
+    const b = document.createElement("button");
+    b.textContent = lbl;
+    if (cta) b.className = "cta";
+    b.onclick = fn;
+    row.appendChild(b);
+  };
+  if (j.stage === "UNPROVISIONED") {
+    addBtn("Provision ARM64 Engine", () => startSelectedModel(true), true);
+  } else if (j.stage === "AWAITING_MODEL") {
+    addBtn("Get Starter Qwen2.5-0.5B (398MB)", () => downloadCatalogModel("qwen2.5-0.5b-q4"), true);
+    addBtn("Get SmolLM2-360M (386MB)", () => downloadCatalogModel("smollm2-360m-q8"), false);
+  } else if (j.stage === "READY_INFER") {
+    if (j.llamaServerLive) {
+      addBtn("Restart Server", () => startSelectedModel(false), true);
+      addBtn("Stop Server", () => stopServer(), false);
+    } else {
+      addBtn("Start Server (:8081)", () => startSelectedModel(false), true);
+    }
+  } else if (j.stage === "RECOVERY_NEEDED") {
+    addBtn("Start Server (:8081)", () => startSelectedModel(false), true);
+    addBtn("Retry Safe 512-Ctx Mode", () => retrySafe512(), false);
+    addBtn("Get Starter 0.5B GGUF", () => downloadCatalogModel("qwen2.5-0.5b-q4"), false);
+    addBtn("Re-Provision Engine", () => startSelectedModel(true), false);
+    addBtn("Dismiss", () => clearDiagnostic(), false);
+  }
+}
+
+function renderCatalog() {
+  const box = document.getElementById("catalogBox");
+  if (!lastCatalog.length) {
+    box.textContent = "Loading curated GGUF catalog...";
+    return;
+  }
+  box.innerHTML = "";
+  for (const item of lastCatalog) {
+    const row = document.createElement("div");
+    row.className = "cat-row";
+    const info = document.createElement("span");
+    info.textContent = item.title + " (" + item.sizeMb + " MB • " + item.ramHint + ")";
+    const btn = document.createElement("button");
+    btn.textContent = item.installed ? "Ready ✓" : "Stage";
+    btn.onclick = () => downloadCatalogModel(item.id);
+    row.appendChild(info);
+    row.appendChild(btn);
+    box.appendChild(row);
+  }
+}
+
+async function downloadCatalogModel(modelId) {
+  await fetch("/api/download-model", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: modelId })
+  });
+  setTimeout(refreshStatus, 600);
+}
+
+async function retrySafe512() {
+  const sel = document.getElementById("modelSelect");
+  await fetch("/api/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ modelPath: sel.value || "", safe512: true })
+  });
+  setTimeout(refreshStatus, 700);
+}
+
+async function stopServer() {
+  await fetch("/api/stop", { method: "POST" });
+  refreshStatus();
+}
+
+async function clearDiagnostic() {
+  await fetch("/api/clear-diagnostic", { method: "POST" });
+  refreshStatus();
+}
+
+async function refreshStatus() {
+  const pill = document.getElementById("statePill");
+  const head = document.getElementById("headline");
+  const det = document.getElementById("detail");
+  const pipe = document.getElementById("pipeInfo");
+  const sel = document.getElementById("modelSelect");
+  const pWrap = document.getElementById("progWrap");
+  const pFill = document.getElementById("progFill");
+  try {
+    const r = await fetch("/api/status");
+    if (!r.ok) return;
+    const j = await r.json();
+    latestState = j;
+    if (j.appVersion) {
+      document.title = "Sentia Cognitive Console " + j.appVersion;
+      const tb = document.getElementById("consoleTitleBrand");
+      if (tb) tb.textContent = "SENTIA CONSOLE " + j.appVersion.toUpperCase();
+    }
+    applyTheme(j.theme);
+    if (typeof j.thinkingEnabled === "boolean") {
+      document.getElementById("thinkCheck").checked = j.thinkingEnabled;
+    }
+
+    pill.textContent = j.stageLabel || j.stage;
+    const col = (j.stage === "READY_INFER") ? "var(--st-ready)"
+      : (j.stage === "RECOVERY_NEEDED") ? "var(--st-warn)"
+      : (j.initializing || j.downloadingModel || j.inferring) ? "var(--st-busy)"
+      : "var(--accent)";
+    pill.style.borderColor = col;
+    pill.style.color = col;
+
+    head.textContent = j.headline || j.summary || j.stage;
+    det.textContent = j.detail || "";
+    pipe.textContent = "Engine: " + (j.engineSource || "local") + " • Free RAM: " + (j.freeRamMb || 0) + "MB • Grove K=" + (j.groveObjectCount || 0) + " • " + (j.portPipe || "");
+
+    const busy = !!(j.initializing || j.downloadingModel || j.inferring);
+    pWrap.style.display = busy ? "block" : "none";
+    if (busy) pFill.style.width = Math.max(8, Math.min(98, j.progressPct || 35)) + "%";
+
+    renderRuntimeActions(j);
+    lastCatalog = j.catalog || [];
+    if (document.getElementById("catalogBox").style.display === "block") renderCatalog();
+
+    const prevVal = sel.value;
+    sel.innerHTML = "";
+    const models = j.models || [];
+    const ollamaTags = j.ollamaModels || [];
+    if (!models.length && !ollamaTags.length) {
+      sel.innerHTML = '<option value="">(Awaiting model — click Discover Models)</option>';
+    } else {
+      for (const m of models) {
+        const opt = document.createElement("option");
+        opt.value = m.path;
+        opt.textContent = "[GGUF] " + m.name + " (" + m.sizeMb + " MB)";
+        if (m.path === j.activeModelPath || m.path === prevVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      for (const om of ollamaTags) {
+        const opt = document.createElement("option");
+        opt.value = "ollama:" + om;
+        opt.textContent = "[Ollama] " + om;
+        if (opt.value === prevVal) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    if (busy) {
+      clearTimeout(pollTimer);
+      pollTimer = setTimeout(refreshStatus, 800);
+    }
+  } catch (_) {}
+}
+
+async function startSelectedModel(setupBins) {
+  const sel = document.getElementById("modelSelect");
+  await fetch("/api/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ modelPath: sel.value || "", setupBinaries: !!setupBins })
+  });
+  setTimeout(refreshStatus, 700);
+}
+
+async function stageProposal(promptTitle, replyBody) {
+  const sel = document.getElementById("modelSelect");
+  const r = await fetch("/api/propose", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: promptTitle.slice(0, 72),
+      domain: "eng.sentia_webui",
+      bodyText: replyBody,
+      model: sel.value || "local-gguf"
+    })
+  });
+  const j = await r.json();
+  if (j.ok) document.getElementById("detail").textContent = "Staged in Grove Proposals: " + j.proposalId;
+}
+
+function appendAssistantTurnDom(container, promptTitle, replyText, backend, thinkingText, groveRefs) {
+  const meta = document.createElement("div");
+  meta.className = "msg-meta";
+  meta.textContent = backend || "local";
+  container.appendChild(meta);
+
+  if (groveRefs) {
+    const g = document.createElement("div");
+    g.className = "grove-badge";
+    g.textContent = "Grove Recall: " + groveRefs;
+    container.appendChild(g);
+  }
+  if (thinkingText) {
+    const words = thinkingText.trim().split(/\s+/).filter(Boolean).length;
+    const det = document.createElement("details");
+    det.className = "think-box";
+    if (document.getElementById("thinkCheck").checked) det.open = true;
+    const sum = document.createElement("summary");
+    sum.textContent = "Thinking... (" + words + " words)";
+    const pre = document.createElement("div");
+    pre.style.marginTop = "6px";
+    pre.textContent = thinkingText;
+    det.appendChild(sum);
+    det.appendChild(pre);
+    container.appendChild(det);
+  }
+  const body = document.createElement("div");
+  body.textContent = replyText;
+  container.appendChild(body);
+
+  const sBtn = document.createElement("button");
+  sBtn.className = "stage-btn";
+  sBtn.textContent = "+ Stage Reply to Grove Proposals";
+  sBtn.onclick = () => stageProposal(promptTitle, replyText);
+  container.appendChild(sBtn);
+}
+
+let streamingActive = false;
+
+function isDegenerateNullText(s) {
+  if (typeof s !== "string") return true;
+  const t = s.trim();
+  if (!t) return true;
+  return /^(?:null|undefined|nan)(?:[\s,;:|/\[\]\{\}"']*(?:null|undefined|nan))*[\s,;:|/\[\]\{\}"']*$/i.test(t);
+}
+
+async function stopActiveChat() {
+  await fetch("/api/cancel-chat", { method: "POST" });
+}
+
+async function sendChat() {
+  const sendBtn = document.getElementById("sendBtn");
+  if (streamingActive) {
+    await stopActiveChat();
+    return;
+  }
+  const box = document.getElementById("prompt");
+  const sel = document.getElementById("modelSelect");
+  const useRag = document.getElementById("ragCheck").checked;
+  const useThink = document.getElementById("thinkCheck").checked;
+  const text = box.value.trim();
+
+  if (!latestState.readyForPrompt && !latestState.offloadReady && latestState.stage === "UNPROVISIONED" && !text.startsWith("/")) {
+    startSelectedModel(true);
+    return;
+  }
+  if (!latestState.readyForPrompt && !latestState.offloadReady && latestState.stage === "AWAITING_MODEL" && !text.startsWith("/")) {
+    toggleDrawer("catalogBox", renderCatalog);
+    return;
+  }
+  if (!text) return;
+  box.value = "";
+  localStorage.removeItem("sentia_draft_v118");
+
+  const log = document.getElementById("log");
+  const uDiv = document.createElement("div");
+  uDiv.className = "msg-u";
+  uDiv.textContent = ">>> " + text;
+  log.appendChild(uDiv);
+
+  const aDiv = document.createElement("div");
+  aDiv.className = "msg-a";
+  const liveThinkBox = document.createElement("details");
+  liveThinkBox.className = "think-box";
+  liveThinkBox.open = useThink;
+  liveThinkBox.style.display = "none";
+  const liveThinkSum = document.createElement("summary");
+  liveThinkSum.textContent = "Thinking... (streaming)";
+  const liveThinkBody = document.createElement("div");
+  liveThinkBody.style.marginTop = "6px";
+  liveThinkBox.appendChild(liveThinkSum);
+  liveThinkBox.appendChild(liveThinkBody);
+  const liveAnsDiv = document.createElement("div");
+  liveAnsDiv.textContent = useThink ? "Thinking... streaming reasoning tokens..." : "Streaming tokens via SSE...";
+  aDiv.appendChild(liveThinkBox);
+  aDiv.appendChild(liveAnsDiv);
+  log.appendChild(aDiv);
+  log.scrollTop = log.scrollHeight;
+
+  const nextMessages = history.concat([{ role: "user", content: text }]);
+  streamingActive = true;
+  sendBtn.textContent = "■ STOP";
+  setTimeout(refreshStatus, 350);
+
+  try {
+    const resp = await fetch("/api/chat-stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: sel.value || "local-gguf",
+        useGroveAxioms: useRag,
+        enableThinking: useThink,
+        streamTokens: true,
+        messages: nextMessages
+      })
+    });
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buf = "";
+    let finalJson = null;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let sepIdx;
+      while ((sepIdx = buf.indexOf("\n\n")) >= 0) {
+        const block = buf.slice(0, sepIdx);
+        buf = buf.slice(sepIdx + 2);
+        let evType = "message";
+        let dataStr = "";
+        for (const ln of block.split("\n")) {
+          if (ln.startsWith("event:")) evType = ln.slice(6).trim();
+          else if (ln.startsWith("data:")) dataStr += ln.slice(5).trim();
+        }
+        if (!dataStr) continue;
+        const parsed = JSON.parse(dataStr);
+        if (evType === "delta") {
+          if (parsed.thinking && !isDegenerateNullText(parsed.thinking)) {
+            liveThinkBox.style.display = "block";
+            liveThinkBody.textContent = parsed.thinking;
+          }
+          if (parsed.reply && !isDegenerateNullText(parsed.reply)) {
+            liveAnsDiv.textContent = parsed.reply;
+          }
+          log.scrollTop = log.scrollHeight;
+        } else if (evType === "done") {
+          finalJson = parsed;
+        }
+      }
+    }
+
+    if (finalJson && finalJson.ok && finalJson.reply && !isDegenerateNullText(finalJson.reply)) {
+      history.push({ role: "user", content: text });
+      history.push({ role: "assistant", content: finalJson.reply });
+      aDiv.innerHTML = "";
+      appendAssistantTurnDom(
+        aDiv,
+        text,
+        finalJson.reply,
+        finalJson.backend,
+        isDegenerateNullText(finalJson.thinking) ? "" : finalJson.thinking,
+        finalJson.groveRefs || ""
+      );
+    } else {
+      log.removeChild(aDiv);
+      log.removeChild(uDiv);
+      box.value = text;
+    }
+  } catch (_) {
+    log.removeChild(aDiv);
+    log.removeChild(uDiv);
+    box.value = text;
+  } finally {
+    streamingActive = false;
+    sendBtn.textContent = "SEND";
+  }
+  log.scrollTop = log.scrollHeight;
+  refreshStatus();
+}
+
+function renderSessionTurns(turns, inferring) {
+  const log = document.getElementById("log");
+  history.length = 0;
+  if (!turns || !turns.length) {
+    log.textContent = "SenviaOS " + (latestState.appVersion ? (latestState.appVersion + " ") : "") + "Persistent Cognitive Console\n• Toggle 'Thinking...' to inspect Sentia's reasoning, edit 'Intro Script', or click '+ Ingest Grove' to expand ACCEPTED_K.";
+    return;
+  }
+  log.innerHTML = "";
+  let lastPrompt = "Sentia Note";
+  for (const t of turns) {
+    if (isDegenerateNullText(t.content)) continue;
+    history.push({ role: t.role, content: t.content });
+    if (t.role === "user") {
+      lastPrompt = t.content;
+      const uDiv = document.createElement("div");
+      uDiv.className = "msg-u";
+      uDiv.textContent = ">>> " + t.content;
+      log.appendChild(uDiv);
+    } else if (t.role === "assistant") {
+      const aDiv = document.createElement("div");
+      aDiv.className = "msg-a";
+      appendAssistantTurnDom(
+        aDiv,
+        lastPrompt,
+        t.content,
+        t.backend,
+        isDegenerateNullText(t.thinking) ? "" : t.thinking,
+        t.groveRefs || ""
+      );
+      log.appendChild(aDiv);
+    }
+  }
+  if (inferring) {
+    const wDiv = document.createElement("div");
+    wDiv.className = "msg-a";
+    wDiv.textContent = document.getElementById("thinkCheck").checked
+      ? "Thinking... Sentia is reasoning step-by-step in background..."
+      : "Sentia is generating reply in background...";
+    log.appendChild(wDiv);
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+async function loadPersistentSession() {
+  try {
+    const r = await fetch("/api/session");
+    if (!r.ok) return;
+    const s = await r.json();
+    if (typeof s.thinkingEnabled === "boolean") {
+      document.getElementById("thinkCheck").checked = s.thinkingEnabled;
+    }
+    renderSessionTurns(s.turns || [], !!s.inferring);
+    const box = document.getElementById("prompt");
+    const savedLocal = localStorage.getItem("sentia_draft_v118") || "";
+    if (!box.value) box.value = s.draftPrompt || savedLocal;
+    if (typeof s.useGroveAxioms === "boolean") {
+      document.getElementById("ragCheck").checked = s.useGroveAxioms;
+    }
+  } catch (_) {}
+}
+
+async function newSession() {
+  localStorage.removeItem("sentia_draft_v118");
+  document.getElementById("prompt").value = "";
+  const r = await fetch("/api/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "new" })
+  });
+  if (r.ok) {
+    const s = await r.json();
+    renderSessionTurns(s.turns || [], false);
+  }
+}
+
+async function clearSession() {
+  const r = await fetch("/api/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "clear" })
+  });
+  if (r.ok) {
+    const s = await r.json();
+    renderSessionTurns(s.turns || [], false);
+  }
+}
+
+document.getElementById("prompt").addEventListener("input", (ev) => {
+  const v = ev.target.value || "";
+  localStorage.setItem("sentia_draft_v118", v);
+});
+
+window.refreshStatus = refreshStatus;
+loadPersistentSession();
+refreshStatus();
+setTimeout(refreshStatus, 1200);
+</script>
+</body>
+</html>

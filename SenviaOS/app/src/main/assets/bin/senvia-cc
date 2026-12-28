@@ -1,0 +1,79 @@
+#!/system/bin/sh
+# SenviaOS Unified C11 Compile-and-Run Helper (`senvia-cc`)
+set -eu
+
+if [ "$#" -lt 1 ]; then
+    echo "Usage: senvia-cc <source.c> [program-args...]  OR  senvia-cc <compiler-flags...>" >&2
+    exit 1
+fi
+
+RT_BIN="${SENVIA_APP_RUNTIME:-/nonexistent}/bin"
+export LD_LIBRARY_PATH="/data/local/senvia/lib:${SENVIA_APP_RUNTIME:-/nonexistent}/lib:/data/data/com.termux/files/usr/lib:${LD_LIBRARY_PATH:-}"
+
+CC_BIN=""
+CC_KIND=""
+for cand in     "/data/local/senvia/bin/tcc.bin"     "/data/local/senvia/bin/tcc"     "$RT_BIN/tcc.bin"     "$RT_BIN/tcc"     "/data/data/com.termux/files/usr/bin/tcc"     "/data/local/senvia/bin/clang"     "$RT_BIN/clang"     "/data/data/com.termux/files/usr/bin/clang"     "/system_ext/bin/tcc"     "/system_ext/bin/clang"     "$(command -v tcc 2>/dev/null || true)"     "$(command -v clang 2>/dev/null || true)"     "$(command -v gcc 2>/dev/null || true)"; do
+    if [ -n "$cand" ] && [ -f "$cand" ] && [ -x "$cand" ]; then
+        CC_BIN="$cand"
+        case "$(basename "$cand")" in
+            tcc*) CC_KIND="tcc" ;;
+            *)    CC_KIND="cc" ;;
+        esac
+        break
+    fi
+done
+
+if [ -z "$CC_BIN" ]; then
+    echo "ERROR: No on-device C compiler (tcc / clang / gcc) staged yet." >&2
+    echo "Install via Senvia Cfg -> Section 5B -> 'Install Programming Language Runtimes' or 'senvia-ctl install-langs' (or Termux: pkg install -y tinycc clang)." >&2
+    exit 127
+fi
+
+# Direct compiler passthrough if `-o` or `-c` is supplied
+for arg in "$@"; do
+    if [ "$arg" = "-o" ] || [ "$arg" = "-c" ] || [ "$arg" = "--version" ] || [ "$arg" = "-v" ]; then
+        exec "$CC_BIN" "$@"
+    fi
+done
+
+SRC="$1"
+shift || true
+if [ ! -f "$SRC" ]; then
+    echo "ERROR: C source file not found: $SRC" >&2
+    exit 1
+fi
+
+if [ "$CC_KIND" = "tcc" ]; then
+    exec "$CC_BIN" -run "$SRC" "$@"
+fi
+
+can_exec_in_dir() {
+    _d="$1"
+    [ -n "$_d" ] && [ -d "$_d" ] && [ -w "$_d" ] || return 1
+    _p="$_d/.senvia_cc_probe_$$"
+    (printf '#!/system/bin/sh
+exit 0
+' > "$_p" && chmod 0755 "$_p" && "$_p") >/dev/null 2>&1 ||     (printf '#!/bin/sh
+exit 0
+' > "$_p" && chmod 0755 "$_p" && "$_p") >/dev/null 2>&1
+    _rc=$?
+    rm -f "$_p" 2>/dev/null || true
+    return $_rc
+}
+
+WORK_TMP=""
+SRC_DIR="$(cd "$(dirname "$SRC")" 2>/dev/null && pwd -P || echo ".")"
+for d in "${TMPDIR:-}" "/data/local/senvia/tmp" "${SENVIA_APP_RUNTIME:-/nonexistent}/tmp" "/data/local/tmp" "$SRC_DIR" "/tmp"; do
+    [ -n "$d" ] || continue
+    mkdir -p "$d" 2>/dev/null || true
+    if can_exec_in_dir "$d"; then
+        WORK_TMP="$d"
+        break
+    fi
+done
+[ -n "$WORK_TMP" ] || WORK_TMP="$SRC_DIR"
+OUT_BIN="${WORK_TMP:-.}/senvia_c_exec_$$"
+trap 'rm -f "$OUT_BIN"' EXIT INT TERM
+"$CC_BIN" -O2 -std=c11 "$SRC" -lm -o "$OUT_BIN"
+chmod 0755 "$OUT_BIN" 2>/dev/null || true
+"$OUT_BIN" "$@"

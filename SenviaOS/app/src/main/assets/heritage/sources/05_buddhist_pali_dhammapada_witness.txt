@@ -1,0 +1,3807 @@
+================================================================================
+POTOS HERITAGE LIBRARY — UNABRIDGED FULL DOCUMENT // heritage:foundational-buddhist-pali
+Title:                   Dhammapada — Complete 26 Vaggas (All 423 Verses in Chaṭṭha Saṅgāyana Pāli + F. Max Müller Translation)
+Constitutional Principle: Preserve. Attribute. Ask. Return.
+Epistemic Layer:         SOURCE_AND_DERIVED_SEPARATED
+Edition / Witness ID:    CST-Bilara-Dhp-1-423-Complete
+Language & Script:       Pāli (Mahāsaṅgīti / Chaṭṭha Saṅgāyana Romanized Orthography) + F. Max Müller 1881 Public-Domain English
+Consent Governance:      OPEN
+Canonical Repository:    https://tipitaka.org/
+================================================================================
+
+## Archival Provenance & Cultural Stewardship Protocol
+=== LAYER 3: ARCHIVAL PROVENANCE, EDITION & CULTURAL PROTOCOL ===
+Provenance & Critical Edition: Complete 423-verse Pāli text across all 26 Vaggas from the Mahāsaṅgīti / Chaṭṭha Saṅgāyana Tipiṭaka (SuttaCentral Bilara CC0 root corpus) paired with F. Max Müller's complete unabridged 1881 English translation (Sacred Books of the East Vol. 10, Project Gutenberg #2017).
+Cultural Authority & Protocol: Theravāda, Mahāyāna, and Vajrayāna Buddhist monastic Saṅgha and Tipiṭaka/Tripiṭaka textual stewards.
+Epistemic Separation Notice: === LAYER 1: SOURCE WITNESS === sections marked [SOURCE] present the primary-language textual witness; === LAYER 2: DERIVED SCHOLARLY APPARATUS === sections marked [DERIVED] present public-domain translations and apparatus that never overwrite the original-language witness.
+
+=== LAYER 1: SOURCE WITNESS (COMPLETE 26 VAGGAS IN PALI) ===
+
+## [SOURCE] Pāli Vagga 1. Yamakavagga (Twin Verses) (Verses 1-20)
+[SOURCE] [dhp1:1] Manopubbaṅgamā dhammā,
+[SOURCE] [dhp1:2] manoseṭṭhā manomayā;
+[SOURCE] [dhp1:3] Manasā ce paduṭṭhena,
+[SOURCE] [dhp1:4] bhāsati vā karoti vā;
+[SOURCE] [dhp1:5] Tato naṁ dukkhamanveti,
+[SOURCE] [dhp1:6] cakkaṁva vahato padaṁ.
+[SOURCE] [dhp2:0] Maṭṭhakuṇḍalīvatthu
+[SOURCE] [dhp2:1] Manopubbaṅgamā dhammā,
+[SOURCE] [dhp2:2] manoseṭṭhā manomayā;
+[SOURCE] [dhp2:3] Manasā ce pasannena,
+[SOURCE] [dhp2:4] bhāsati vā karoti vā;
+[SOURCE] [dhp2:5] Tato naṁ sukhamanveti,
+[SOURCE] [dhp2:6] chāyāva anapāyinī.
+[SOURCE] [dhp3:0] Tissattheravatthu
+[SOURCE] [dhp3:1] Akkocchi maṁ avadhi maṁ,
+[SOURCE] [dhp3:2] ajini maṁ ahāsi me;
+[SOURCE] [dhp3:3] Ye ca taṁ upanayhanti,
+[SOURCE] [dhp3:4] veraṁ tesaṁ na sammati.
+[SOURCE] [dhp4:1] Akkocchi maṁ avadhi maṁ,
+[SOURCE] [dhp4:2] ajini maṁ ahāsi me;
+[SOURCE] [dhp4:3] Ye ca taṁ nupanayhanti,
+[SOURCE] [dhp4:4] veraṁ tesūpasammati.
+[SOURCE] [dhp5:0] Kāḷayakkhinīvatthu
+[SOURCE] [dhp5:1] Na hi verena verāni,
+[SOURCE] [dhp5:2] sammantīdha kudācanaṁ;
+[SOURCE] [dhp5:3] Averena ca sammanti,
+[SOURCE] [dhp5:4] esa dhammo sanantano.
+[SOURCE] [dhp6:0] Kosambakavatthu
+[SOURCE] [dhp6:1] Pare ca na vijānanti,
+[SOURCE] [dhp6:2] mayamettha yamāmase;
+[SOURCE] [dhp6:3] Ye ca tattha vijānanti,
+[SOURCE] [dhp6:4] tato sammanti medhagā.
+[SOURCE] [dhp7:0] Mahākāḷattheravatthu
+[SOURCE] [dhp7:1] Subhānupassiṁ viharantaṁ,
+[SOURCE] [dhp7:2] indriyesu asaṁvutaṁ;
+[SOURCE] [dhp7:3] Bhojanamhi cāmattaññuṁ,
+[SOURCE] [dhp7:4] kusītaṁ hīnavīriyaṁ;
+[SOURCE] [dhp7:5] Taṁ ve pasahati māro,
+[SOURCE] [dhp7:6] vāto rukkhaṁva dubbalaṁ.
+[SOURCE] [dhp8:1] Asubhānupassiṁ viharantaṁ,
+[SOURCE] [dhp8:2] Indriyesu susaṁvutaṁ;
+[SOURCE] [dhp8:3] Bhojanamhi ca mattaññuṁ,
+[SOURCE] [dhp8:4] Saddhaṁ āraddhavīriyaṁ;
+[SOURCE] [dhp8:5] Taṁ ve nappasahati māro,
+[SOURCE] [dhp8:6] Vāto selaṁva pabbataṁ.
+[SOURCE] [dhp9:0] Devadattavatthu
+[SOURCE] [dhp9:1] Anikkasāvo kāsāvaṁ,
+[SOURCE] [dhp9:2] yo vatthaṁ paridahissati;
+[SOURCE] [dhp9:3] Apeto damasaccena,
+[SOURCE] [dhp9:4] na so kāsāvamarahati.
+[SOURCE] [dhp10:1] Yo ca vantakasāvassa,
+[SOURCE] [dhp10:2] sīlesu susamāhito;
+[SOURCE] [dhp10:3] Upeto damasaccena,
+[SOURCE] [dhp10:4] sa ve kāsāvamarahati.
+[SOURCE] [dhp11:0] Sāriputtattheravatthu
+[SOURCE] [dhp11:1] Asāre sāramatino,
+[SOURCE] [dhp11:2] sāre cāsāradassino;
+[SOURCE] [dhp11:3] Te sāraṁ nādhigacchanti,
+[SOURCE] [dhp11:4] micchāsaṅkappagocarā.
+[SOURCE] [dhp12:1] Sārañca sārato ñatvā,
+[SOURCE] [dhp12:2] asārañca asārato;
+[SOURCE] [dhp12:3] Te sāraṁ adhigacchanti,
+[SOURCE] [dhp12:4] sammāsaṅkappagocarā.
+[SOURCE] [dhp13:0] Nandattheravatthu
+[SOURCE] [dhp13:1] Yathā agāraṁ ducchannaṁ,
+[SOURCE] [dhp13:2] vuṭṭhī samativijjhati;
+[SOURCE] [dhp13:3] Evaṁ abhāvitaṁ cittaṁ,
+[SOURCE] [dhp13:4] rāgo samativijjhati.
+[SOURCE] [dhp14:1] Yathā agāraṁ suchannaṁ,
+[SOURCE] [dhp14:2] vuṭṭhī na samativijjhati;
+[SOURCE] [dhp14:3] Evaṁ subhāvitaṁ cittaṁ,
+[SOURCE] [dhp14:4] rāgo na samativijjhati.
+[SOURCE] [dhp15:0] Cundasūkarikavatthu
+[SOURCE] [dhp15:1] Idha socati pecca socati,
+[SOURCE] [dhp15:2] Pāpakārī ubhayattha socati;
+[SOURCE] [dhp15:3] So socati so vihaññati,
+[SOURCE] [dhp15:4] Disvā kammakiliṭṭhamattano.
+[SOURCE] [dhp16:0] Dhammikaupāsakavatthu
+[SOURCE] [dhp16:1] Idha modati pecca modati,
+[SOURCE] [dhp16:2] Katapuñño ubhayattha modati;
+[SOURCE] [dhp16:3] So modati so pamodati,
+[SOURCE] [dhp16:4] Disvā kammavisuddhimattano.
+[SOURCE] [dhp17:0] Devadattavatthu
+[SOURCE] [dhp17:1] Idha tappati pecca tappati,
+[SOURCE] [dhp17:2] Pāpakārī ubhayattha tappati;
+[SOURCE] [dhp17:3] “Pāpaṁ me katan”ti tappati,
+[SOURCE] [dhp17:4] Bhiyyo tappati duggatiṁ gato.
+[SOURCE] [dhp18:0] Sumanadevīvatthu
+[SOURCE] [dhp18:1] Idha nandati pecca nandati,
+[SOURCE] [dhp18:2] Katapuñño ubhayattha nandati;
+[SOURCE] [dhp18:3] “Puññaṁ me katan”ti nandati,
+[SOURCE] [dhp18:4] Bhiyyo nandati suggatiṁ gato.
+[SOURCE] [dhp19:0] Dvesahāyakabhikkhuvatthu
+[SOURCE] [dhp19:1] Bahumpi ce saṁhita bhāsamāno,
+[SOURCE] [dhp19:2] Na takkaro hoti naro pamatto;
+[SOURCE] [dhp19:3] Gopova gāvo gaṇayaṁ paresaṁ,
+[SOURCE] [dhp19:4] Na bhāgavā sāmaññassa hoti.
+[SOURCE] [dhp20:1] Appampi ce saṁhita bhāsamāno,
+[SOURCE] [dhp20:2] Dhammassa hoti anudhammacārī;
+[SOURCE] [dhp20:3] Rāgañca dosañca pahāya mohaṁ,
+[SOURCE] [dhp20:4] Sammappajāno suvimuttacitto;
+[SOURCE] [dhp20:5] Anupādiyāno idha vā huraṁ vā,
+[SOURCE] [dhp20:6] Sa bhāgavā sāmaññassa hoti.
+[SOURCE] [dhp20:7] Yamakavaggo paṭhamo.
+
+## [SOURCE] Pāli Vagga 2. Appamādavagga (Earnestness / Heedfulness) (Verses 21-32)
+[SOURCE] [dhp21:1] Appamādo amatapadaṁ,
+[SOURCE] [dhp21:2] pamādo maccuno padaṁ;
+[SOURCE] [dhp21:3] Appamattā na mīyanti,
+[SOURCE] [dhp21:4] ye pamattā yathā matā.
+[SOURCE] [dhp22:1] Evaṁ visesato ñatvā,
+[SOURCE] [dhp22:2] appamādamhi paṇḍitā;
+[SOURCE] [dhp22:3] Appamāde pamodanti,
+[SOURCE] [dhp22:4] ariyānaṁ gocare ratā.
+[SOURCE] [dhp23:1] Te jhāyino sātatikā,
+[SOURCE] [dhp23:2] niccaṁ daḷhaparakkamā;
+[SOURCE] [dhp23:3] Phusanti dhīrā nibbānaṁ,
+[SOURCE] [dhp23:4] yogakkhemaṁ anuttaraṁ.
+[SOURCE] [dhp24:0] Kumbaghosakaseṭṭhivatthu
+[SOURCE] [dhp24:1] Uṭṭhānavato satīmato,
+[SOURCE] [dhp24:2] Sucikammassa nisammakārino;
+[SOURCE] [dhp24:3] Saññatassa dhammajīvino,
+[SOURCE] [dhp24:4] Appamattassa yasobhivaḍḍhati.
+[SOURCE] [dhp25:0] Cūḷapanthakavatthu
+[SOURCE] [dhp25:1] Uṭṭhānenappamādena,
+[SOURCE] [dhp25:2] saṁyamena damena ca;
+[SOURCE] [dhp25:3] Dīpaṁ kayirātha medhāvī,
+[SOURCE] [dhp25:4] yaṁ ogho nābhikīrati.
+[SOURCE] [dhp26:0] Bālanakkhattasaṅghuṭṭhavatthu
+[SOURCE] [dhp26:1] Pamādamanuyuñjanti,
+[SOURCE] [dhp26:2] bālā dummedhino janā;
+[SOURCE] [dhp26:3] Appamādañca medhāvī,
+[SOURCE] [dhp26:4] dhanaṁ seṭṭhaṁva rakkhati.
+[SOURCE] [dhp27:1] Mā pamādamanuyuñjetha,
+[SOURCE] [dhp27:2] mā kāmaratisanthavaṁ;
+[SOURCE] [dhp27:3] Appamatto hi jhāyanto,
+[SOURCE] [dhp27:4] pappoti vipulaṁ sukhaṁ.
+[SOURCE] [dhp28:0] Mahākassapattheravatthu
+[SOURCE] [dhp28:1] Pamādaṁ appamādena,
+[SOURCE] [dhp28:2] yadā nudati paṇḍito;
+[SOURCE] [dhp28:3] Paññāpāsādamāruyha,
+[SOURCE] [dhp28:4] asoko sokiniṁ pajaṁ;
+[SOURCE] [dhp28:5] Pabbataṭṭhova bhūmaṭṭhe,
+[SOURCE] [dhp28:6] dhīro bāle avekkhati.
+[SOURCE] [dhp29:0] Pamattāpamattadvesahāyakabhikkhuvatthu
+[SOURCE] [dhp29:1] Appamatto pamattesu,
+[SOURCE] [dhp29:2] suttesu bahujāgaro;
+[SOURCE] [dhp29:3] Abalassaṁva sīghasso,
+[SOURCE] [dhp29:4] hitvā yāti sumedhaso.
+[SOURCE] [dhp30:0] Maghavatthu
+[SOURCE] [dhp30:1] Appamādena maghavā,
+[SOURCE] [dhp30:2] devānaṁ seṭṭhataṁ gato;
+[SOURCE] [dhp30:3] Appamādaṁ pasaṁsanti,
+[SOURCE] [dhp30:4] pamādo garahito sadā.
+[SOURCE] [dhp31:0] Aññatarabhikkhuvatthu
+[SOURCE] [dhp31:1] Appamādarato bhikkhu,
+[SOURCE] [dhp31:2] pamāde bhayadassi vā;
+[SOURCE] [dhp31:3] Saṁyojanaṁ aṇuṁ thūlaṁ,
+[SOURCE] [dhp31:4] ḍahaṁ aggīva gacchati.
+[SOURCE] [dhp32:0] Nigamavāsitissattheravatthu
+[SOURCE] [dhp32:1] Appamādarato bhikkhu,
+[SOURCE] [dhp32:2] pamāde bhayadassi vā;
+[SOURCE] [dhp32:3] Abhabbo parihānāya,
+[SOURCE] [dhp32:4] nibbānasseva santike.
+[SOURCE] [dhp32:5] Appamādavaggo dutiyo.
+
+## [SOURCE] Pāli Vagga 3. Cittavagga (The Mind) (Verses 33-43)
+[SOURCE] [dhp33:1] Phandanaṁ capalaṁ cittaṁ,
+[SOURCE] [dhp33:2] dūrakkhaṁ dunnivārayaṁ;
+[SOURCE] [dhp33:3] Ujuṁ karoti medhāvī,
+[SOURCE] [dhp33:4] usukārova tejanaṁ.
+[SOURCE] [dhp34:1] Vārijova thale khitto,
+[SOURCE] [dhp34:2] okamokataubbhato;
+[SOURCE] [dhp34:3] Pariphandatidaṁ cittaṁ,
+[SOURCE] [dhp34:4] māradheyyaṁ pahātave.
+[SOURCE] [dhp35:0] Aññatarabhikkhuvatthu
+[SOURCE] [dhp35:1] Dunniggahassa lahuno,
+[SOURCE] [dhp35:2] yatthakāmanipātino;
+[SOURCE] [dhp35:3] Cittassa damatho sādhu,
+[SOURCE] [dhp35:4] cittaṁ dantaṁ sukhāvahaṁ.
+[SOURCE] [dhp36:0] Aññataraukkaṇṭhitabhikkhuvatthu
+[SOURCE] [dhp36:1] Sududdasaṁ sunipuṇaṁ,
+[SOURCE] [dhp36:2] yatthakāmanipātinaṁ;
+[SOURCE] [dhp36:3] Cittaṁ rakkhetha medhāvī,
+[SOURCE] [dhp36:4] cittaṁ guttaṁ sukhāvahaṁ.
+[SOURCE] [dhp37:0] Saṅgharakkhitabhāgineyyattheravatthu
+[SOURCE] [dhp37:1] Dūraṅgamaṁ ekacaraṁ,
+[SOURCE] [dhp37:2] asarīraṁ guhāsayaṁ;
+[SOURCE] [dhp37:3] Ye cittaṁ saṁyamissanti,
+[SOURCE] [dhp37:4] mokkhanti mārabandhanā.
+[SOURCE] [dhp38:0] Cittahatthattheravatthu
+[SOURCE] [dhp38:1] Anavaṭṭhitacittassa,
+[SOURCE] [dhp38:2] saddhammaṁ avijānato;
+[SOURCE] [dhp38:3] Pariplavapasādassa,
+[SOURCE] [dhp38:4] paññā na paripūrati.
+[SOURCE] [dhp39:1] Anavassutacittassa,
+[SOURCE] [dhp39:2] ananvāhatacetaso;
+[SOURCE] [dhp39:3] Puññapāpapahīnassa,
+[SOURCE] [dhp39:4] natthi jāgarato bhayaṁ.
+[SOURCE] [dhp40:0] Pañcasatabhikkhuvatthu
+[SOURCE] [dhp40:1] Kumbhūpamaṁ kāyamimaṁ viditvā,
+[SOURCE] [dhp40:2] Nagarūpamaṁ cittamidaṁ ṭhapetvā;
+[SOURCE] [dhp40:3] Yodhetha māraṁ paññāvudhena,
+[SOURCE] [dhp40:4] Jitañca rakkhe anivesano siyā.
+[SOURCE] [dhp41:0] Pūtigattatissattheravatthu
+[SOURCE] [dhp41:1] Aciraṁ vatayaṁ kāyo,
+[SOURCE] [dhp41:2] pathaviṁ adhisessati;
+[SOURCE] [dhp41:3] Chuddho apetaviññāṇo,
+[SOURCE] [dhp41:4] niratthaṁva kaliṅgaraṁ.
+[SOURCE] [dhp42:0] Nandagopālakavatthu
+[SOURCE] [dhp42:1] Diso disaṁ yaṁ taṁ kayirā,
+[SOURCE] [dhp42:2] verī vā pana verinaṁ;
+[SOURCE] [dhp42:3] Micchāpaṇihitaṁ cittaṁ,
+[SOURCE] [dhp42:4] pāpiyo naṁ tato kare.
+[SOURCE] [dhp43:0] Soreyyavatthu
+[SOURCE] [dhp43:1] Na taṁ mātā pitā kayirā,
+[SOURCE] [dhp43:2] aññe vāpi ca ñātakā;
+[SOURCE] [dhp43:3] Sammāpaṇihitaṁ cittaṁ,
+[SOURCE] [dhp43:4] seyyaso naṁ tato kare.
+[SOURCE] [dhp43:5] Cittavaggo tatiyo.
+
+## [SOURCE] Pāli Vagga 4. Pupphavagga (Blossoms) (Verses 44-59)
+[SOURCE] [dhp44:1] Ko imaṁ pathaviṁ vicessati,
+[SOURCE] [dhp44:2] Yamalokañca imaṁ sadevakaṁ;
+[SOURCE] [dhp44:3] Ko dhammapadaṁ sudesitaṁ,
+[SOURCE] [dhp44:4] Kusalo pupphamiva pacessati.
+[SOURCE] [dhp45:1] Sekho pathaviṁ vicessati,
+[SOURCE] [dhp45:2] Yamalokañca imaṁ sadevakaṁ;
+[SOURCE] [dhp45:3] Sekho dhammapadaṁ sudesitaṁ,
+[SOURCE] [dhp45:4] Kusalo pupphamiva pacessati.
+[SOURCE] [dhp46:0] Marīcikammaṭṭhānikabhikkhuvatthu
+[SOURCE] [dhp46:1] Pheṇūpamaṁ kāyamimaṁ viditvā,
+[SOURCE] [dhp46:2] Marīcidhammaṁ abhisambudhāno;
+[SOURCE] [dhp46:3] Chetvāna mārassa papupphakāni,
+[SOURCE] [dhp46:4] Adassanaṁ maccurājassa gacche.
+[SOURCE] [dhp47:0] Viṭaṭūbhavatthu
+[SOURCE] [dhp47:1] Pupphāni heva pacinantaṁ,
+[SOURCE] [dhp47:2] byāsattamanasaṁ naraṁ;
+[SOURCE] [dhp47:3] Suttaṁ gāmaṁ mahoghova,
+[SOURCE] [dhp47:4] maccu ādāya gacchati.
+[SOURCE] [dhp48:0] Patipūjikakumārivatthu
+[SOURCE] [dhp48:1] Pupphāni heva pacinantaṁ,
+[SOURCE] [dhp48:2] byāsattamanasaṁ naraṁ;
+[SOURCE] [dhp48:3] Atittaññeva kāmesu,
+[SOURCE] [dhp48:4] antako kurute vasaṁ.
+[SOURCE] [dhp49:0] Macchariyakosiyaseṭṭhivatthu
+[SOURCE] [dhp49:1] Yathāpi bhamaro pupphaṁ,
+[SOURCE] [dhp49:2] vaṇṇagandhamaheṭhayaṁ;
+[SOURCE] [dhp49:3] Paleti rasamādāya,
+[SOURCE] [dhp49:4] evaṁ gāme munī care.
+[SOURCE] [dhp50:0] Pāveyyaājīvakavatthu
+[SOURCE] [dhp50:1] Na paresaṁ vilomāni,
+[SOURCE] [dhp50:2] na paresaṁ katākataṁ;
+[SOURCE] [dhp50:3] Attanova avekkheyya,
+[SOURCE] [dhp50:4] katāni akatāni ca.
+[SOURCE] [dhp51:0] Chattapāṇiupāsakavatthu
+[SOURCE] [dhp51:1] Yathāpi ruciraṁ pupphaṁ,
+[SOURCE] [dhp51:2] vaṇṇavantaṁ agandhakaṁ;
+[SOURCE] [dhp51:3] Evaṁ subhāsitā vācā,
+[SOURCE] [dhp51:4] aphalā hoti akubbato.
+[SOURCE] [dhp52:1] Yathāpi ruciraṁ pupphaṁ,
+[SOURCE] [dhp52:2] Vaṇṇavantaṁ sagandhakaṁ;
+[SOURCE] [dhp52:3] Evaṁ subhāsitā vācā,
+[SOURCE] [dhp52:4] Saphalā hoti kubbato.
+[SOURCE] [dhp53:0] Visākhāvatthu
+[SOURCE] [dhp53:1] Yathāpi puppharāsimhā,
+[SOURCE] [dhp53:2] kayirā mālāguṇe bahū;
+[SOURCE] [dhp53:3] Evaṁ jātena maccena,
+[SOURCE] [dhp53:4] kattabbaṁ kusalaṁ bahuṁ.
+[SOURCE] [dhp54:0] Ānandattherapañhavatthu
+[SOURCE] [dhp54:1] Na pupphagandho paṭivātameti,
+[SOURCE] [dhp54:2] Na candanaṁ tagaramallikā vā;
+[SOURCE] [dhp54:3] Satañca gandho paṭivātameti,
+[SOURCE] [dhp54:4] Sabbā disā sappuriso pavāyati.
+[SOURCE] [dhp55:1] Candanaṁ tagaraṁ vāpi,
+[SOURCE] [dhp55:2] uppalaṁ atha vassikī;
+[SOURCE] [dhp55:3] Etesaṁ gandhajātānaṁ,
+[SOURCE] [dhp55:4] sīlagandho anuttaro.
+[SOURCE] [dhp56:0] Mahākassapattherapiṇḍapātadinnavatthu
+[SOURCE] [dhp56:1] Appamatto ayaṁ gandho,
+[SOURCE] [dhp56:2] yāyaṁ tagaracandanī;
+[SOURCE] [dhp56:3] Yo ca sīlavataṁ gandho,
+[SOURCE] [dhp56:4] vāti devesu uttamo.
+[SOURCE] [dhp57:0] Godhikattheraparinibbānavatthu
+[SOURCE] [dhp57:1] Tesaṁ sampannasīlānaṁ,
+[SOURCE] [dhp57:2] appamādavihārinaṁ;
+[SOURCE] [dhp57:3] Sammadaññāvimuttānaṁ,
+[SOURCE] [dhp57:4] māro maggaṁ na vindati.
+[SOURCE] [dhp58:0] Garahadinnavatthu
+[SOURCE] [dhp58:1] Yathā saṅkāradhānasmiṁ,
+[SOURCE] [dhp58:2] ujjhitasmiṁ mahāpathe;
+[SOURCE] [dhp58:3] Padumaṁ tattha jāyetha,
+[SOURCE] [dhp58:4] sucigandhaṁ manoramaṁ.
+[SOURCE] [dhp59:1] Evaṁ saṅkārabhūtesu,
+[SOURCE] [dhp59:2] andhabhūte puthujjane;
+[SOURCE] [dhp59:3] Atirocati paññāya,
+[SOURCE] [dhp59:4] sammāsambuddhasāvako.
+[SOURCE] [dhp59:5] Pupphavaggo catuttho.
+
+## [SOURCE] Pāli Vagga 5. Bālavagga (The Fool) (Verses 60-75)
+[SOURCE] [dhp60:1] Dīghā jāgarato ratti,
+[SOURCE] [dhp60:2] dīghaṁ santassa yojanaṁ;
+[SOURCE] [dhp60:3] Dīgho bālāna saṁsāro,
+[SOURCE] [dhp60:4] saddhammaṁ avijānataṁ.
+[SOURCE] [dhp61:0] Mahākassapasaddhivihārikavatthu
+[SOURCE] [dhp61:1] Carañce nādhigaccheyya,
+[SOURCE] [dhp61:2] Seyyaṁ sadisamattano;
+[SOURCE] [dhp61:3] Ekacariyaṁ daḷhaṁ kayirā,
+[SOURCE] [dhp61:4] Natthi bāle sahāyatā.
+[SOURCE] [dhp62:0] Ānandaseṭṭhivatthu
+[SOURCE] [dhp62:1] Puttā matthi dhanaṁ matthi,
+[SOURCE] [dhp62:2] iti bālo vihaññati;
+[SOURCE] [dhp62:3] Attā hi attano natthi,
+[SOURCE] [dhp62:4] kuto puttā kuto dhanaṁ.
+[SOURCE] [dhp63:0] Gaṇṭhibhedakacoravatthu
+[SOURCE] [dhp63:1] Yo bālo maññati bālyaṁ,
+[SOURCE] [dhp63:2] paṇḍito vāpi tena so;
+[SOURCE] [dhp63:3] Bālo ca paṇḍitamānī,
+[SOURCE] [dhp63:4] sa ve “bālo”ti vuccati.
+[SOURCE] [dhp64:0] Udāyittheravatthu
+[SOURCE] [dhp64:1] Yāvajīvampi ce bālo,
+[SOURCE] [dhp64:2] paṇḍitaṁ payirupāsati;
+[SOURCE] [dhp64:3] Na so dhammaṁ vijānāti,
+[SOURCE] [dhp64:4] dabbī sūparasaṁ yathā.
+[SOURCE] [dhp65:0] Tiṁsapāveyyakabhikkhuvatthu
+[SOURCE] [dhp65:1] Muhuttamapi ce viññū,
+[SOURCE] [dhp65:2] paṇḍitaṁ payirupāsati;
+[SOURCE] [dhp65:3] Khippaṁ dhammaṁ vijānāti,
+[SOURCE] [dhp65:4] jivhā sūparasaṁ yathā.
+[SOURCE] [dhp66:0] Suppabuddhakuṭṭhivatthu
+[SOURCE] [dhp66:1] Caranti bālā dummedhā,
+[SOURCE] [dhp66:2] amitteneva attanā;
+[SOURCE] [dhp66:3] Karontā pāpakaṁ kammaṁ,
+[SOURCE] [dhp66:4] yaṁ hoti kaṭukapphalaṁ.
+[SOURCE] [dhp67:0] Kassakavatthu
+[SOURCE] [dhp67:1] Na taṁ kammaṁ kataṁ sādhu,
+[SOURCE] [dhp67:2] yaṁ katvā anutappati;
+[SOURCE] [dhp67:3] Yassa assumukho rodaṁ,
+[SOURCE] [dhp67:4] vipākaṁ paṭisevati.
+[SOURCE] [dhp68:0] Sumanamālākāravatthu
+[SOURCE] [dhp68:1] Tañca kammaṁ kataṁ sādhu,
+[SOURCE] [dhp68:2] yaṁ katvā nānutappati;
+[SOURCE] [dhp68:3] Yassa patīto sumano,
+[SOURCE] [dhp68:4] vipākaṁ paṭisevati.
+[SOURCE] [dhp69:0] Uppalavaṇṇattherīvatthu
+[SOURCE] [dhp69:1] Madhuṁvā maññati bālo,
+[SOURCE] [dhp69:2] yāva pāpaṁ na paccati;
+[SOURCE] [dhp69:3] Yadā ca paccati pāpaṁ,
+[SOURCE] [dhp69:4] atha dukkhaṁ nigacchati.
+[SOURCE] [dhp70:0] Jambukattheravatthu
+[SOURCE] [dhp70:1] Māse māse kusaggena,
+[SOURCE] [dhp70:2] bālo bhuñjeyya bhojanaṁ;
+[SOURCE] [dhp70:3] Na so saṅkhātadhammānaṁ,
+[SOURCE] [dhp70:4] kalaṁ agghati soḷasiṁ.
+[SOURCE] [dhp71:0] Ahipetavatthu
+[SOURCE] [dhp71:1] Na hi pāpaṁ kataṁ kammaṁ,
+[SOURCE] [dhp71:2] Sajjukhīraṁva muccati;
+[SOURCE] [dhp71:3] Ḍahantaṁ bālamanveti,
+[SOURCE] [dhp71:4] Bhasmacchannova pāvako.
+[SOURCE] [dhp72:0] Saṭṭhikūṭapetavatthu
+[SOURCE] [dhp72:1] Yāvadeva anatthāya,
+[SOURCE] [dhp72:2] ñattaṁ bālassa jāyati;
+[SOURCE] [dhp72:3] Hanti bālassa sukkaṁsaṁ,
+[SOURCE] [dhp72:4] muddhamassa vipātayaṁ.
+[SOURCE] [dhp73:0] Cittagahapativatthu
+[SOURCE] [dhp73:1] Asantaṁ bhāvanamiccheyya,
+[SOURCE] [dhp73:2] Purekkhārañca bhikkhusu;
+[SOURCE] [dhp73:3] Āvāsesu ca issariyaṁ,
+[SOURCE] [dhp73:4] Pūjaṁ parakulesu ca.
+[SOURCE] [dhp74:1] Mameva kata maññantu,
+[SOURCE] [dhp74:2] gihī pabbajitā ubho;
+[SOURCE] [dhp74:3] Mamevātivasā assu,
+[SOURCE] [dhp74:4] kiccākiccesu kismici;
+[SOURCE] [dhp74:5] Iti bālassa saṅkappo,
+[SOURCE] [dhp74:6] icchā māno ca vaḍḍhati.
+[SOURCE] [dhp75:0] Vanavāsitissasāmaṇeravatthu
+[SOURCE] [dhp75:1] Aññā hi lābhūpanisā,
+[SOURCE] [dhp75:2] aññā nibbānagāminī;
+[SOURCE] [dhp75:3] Evametaṁ abhiññāya,
+[SOURCE] [dhp75:4] bhikkhu buddhassa sāvako;
+[SOURCE] [dhp75:5] Sakkāraṁ nābhinandeyya,
+[SOURCE] [dhp75:6] vivekamanubrūhaye.
+[SOURCE] [dhp75:7] Bālavaggo pañcamo.
+
+## [SOURCE] Pāli Vagga 6. Paṇḍitavagga (The Wise) (Verses 76-89)
+[SOURCE] [dhp76:1] Nidhīnaṁva pavattāraṁ,
+[SOURCE] [dhp76:2] yaṁ passe vajjadassinaṁ;
+[SOURCE] [dhp76:3] Niggayhavādiṁ medhāviṁ,
+[SOURCE] [dhp76:4] tādisaṁ paṇḍitaṁ bhaje;
+[SOURCE] [dhp76:5] Tādisaṁ bhajamānassa,
+[SOURCE] [dhp76:6] seyyo hoti na pāpiyo.
+[SOURCE] [dhp77:0] Assajipunabbasukavatthu
+[SOURCE] [dhp77:1] Ovadeyyānusāseyya,
+[SOURCE] [dhp77:2] asabbhā ca nivāraye;
+[SOURCE] [dhp77:3] Satañhi so piyo hoti,
+[SOURCE] [dhp77:4] asataṁ hoti appiyo.
+[SOURCE] [dhp78:0] Channattheravatthu
+[SOURCE] [dhp78:1] Na bhaje pāpake mitte,
+[SOURCE] [dhp78:2] na bhaje purisādhame;
+[SOURCE] [dhp78:3] Bhajetha mitte kalyāṇe,
+[SOURCE] [dhp78:4] bhajetha purisuttame.
+[SOURCE] [dhp79:0] Mahākappinattheravatthu
+[SOURCE] [dhp79:1] Dhammapīti sukhaṁ seti,
+[SOURCE] [dhp79:2] vippasannena cetasā;
+[SOURCE] [dhp79:3] Ariyappavedite dhamme,
+[SOURCE] [dhp79:4] sadā ramati paṇḍito.
+[SOURCE] [dhp80:0] Paṇḍitasāmaṇeravatthu
+[SOURCE] [dhp80:1] Udakañhi nayanti nettikā,
+[SOURCE] [dhp80:2] Usukārā namayanti tejanaṁ;
+[SOURCE] [dhp80:3] Dāruṁ namayanti tacchakā,
+[SOURCE] [dhp80:4] Attānaṁ damayanti paṇḍitā.
+[SOURCE] [dhp81:0] Lakuṇḍakabhaddiyattheravatthu
+[SOURCE] [dhp81:1] Selo yathā ekaghano,
+[SOURCE] [dhp81:2] vātena na samīrati;
+[SOURCE] [dhp81:3] Evaṁ nindāpasaṁsāsu,
+[SOURCE] [dhp81:4] na samiñjanti paṇḍitā.
+[SOURCE] [dhp82:0] Kāṇamātāvatthu
+[SOURCE] [dhp82:1] Yathāpi rahado gambhīro,
+[SOURCE] [dhp82:2] vippasanno anāvilo;
+[SOURCE] [dhp82:3] Evaṁ dhammāni sutvāna,
+[SOURCE] [dhp82:4] vippasīdanti paṇḍitā.
+[SOURCE] [dhp83:0] Pañcasatabhikkhuvatthu
+[SOURCE] [dhp83:1] Sabbattha ve sappurisā cajanti,
+[SOURCE] [dhp83:2] Na kāmakāmā lapayanti santo;
+[SOURCE] [dhp83:3] Sukhena phuṭṭhā atha vā dukhena,
+[SOURCE] [dhp83:4] Na uccāvacaṁ paṇḍitā dassayanti.
+[SOURCE] [dhp84:0] Dhammikattheravatthu
+[SOURCE] [dhp84:1] Na attahetu na parassa hetu,
+[SOURCE] [dhp84:2] Na puttamicche na dhanaṁ na raṭṭhaṁ;
+[SOURCE] [dhp84:3] Na iccheyya adhammena samiddhimattano,
+[SOURCE] [dhp84:4] Sa sīlavā paññavā dhammiko siyā.
+[SOURCE] [dhp85:0] Dhammassavanattheravatthu
+[SOURCE] [dhp85:1] Appakā te manussesu,
+[SOURCE] [dhp85:2] ye janā pāragāmino;
+[SOURCE] [dhp85:3] Athāyaṁ itarā pajā,
+[SOURCE] [dhp85:4] tīramevānudhāvati.
+[SOURCE] [dhp86:1] Ye ca kho sammadakkhāte,
+[SOURCE] [dhp86:2] dhamme dhammānuvattino;
+[SOURCE] [dhp86:3] Te janā pāramessanti,
+[SOURCE] [dhp86:4] maccudheyyaṁ suduttaraṁ.
+[SOURCE] [dhp87:0] Pañcasataāgantukabhikkhuvatthu
+[SOURCE] [dhp87:1] Kaṇhaṁ dhammaṁ vippahāya,
+[SOURCE] [dhp87:2] Sukkaṁ bhāvetha paṇḍito;
+[SOURCE] [dhp87:3] Okā anokamāgamma,
+[SOURCE] [dhp87:4] Viveke yattha dūramaṁ.
+[SOURCE] [dhp88:1] Tatrābhiratimiccheyya,
+[SOURCE] [dhp88:2] hitvā kāme akiñcano;
+[SOURCE] [dhp88:3] Pariyodapeyya attānaṁ,
+[SOURCE] [dhp88:4] cittaklesehi paṇḍito.
+[SOURCE] [dhp89:1] Yesaṁ sambodhiyaṅgesu,
+[SOURCE] [dhp89:2] sammā cittaṁ subhāvitaṁ;
+[SOURCE] [dhp89:3] Ādānapaṭinissagge,
+[SOURCE] [dhp89:4] anupādāya ye ratā;
+[SOURCE] [dhp89:5] Khīṇāsavā jutimanto,
+[SOURCE] [dhp89:6] te loke parinibbutā.
+[SOURCE] [dhp89:7] Paṇḍitavaggo chaṭṭho.
+
+## [SOURCE] Pāli Vagga 7. Arahantavagga (The Perfected) (Verses 90-99)
+[SOURCE] [dhp90:1] Gataddhino visokassa,
+[SOURCE] [dhp90:2] vippamuttassa sabbadhi;
+[SOURCE] [dhp90:3] Sabbaganthappahīnassa,
+[SOURCE] [dhp90:4] pariḷāho na vijjati.
+[SOURCE] [dhp91:0] Mahākassapattheravatthu
+[SOURCE] [dhp91:1] Uyyuñjanti satīmanto,
+[SOURCE] [dhp91:2] na nikete ramanti te;
+[SOURCE] [dhp91:3] Haṁsāva pallalaṁ hitvā,
+[SOURCE] [dhp91:4] okamokaṁ jahanti te.
+[SOURCE] [dhp92:0] Belaṭṭhasīsattheravatthu
+[SOURCE] [dhp92:1] Yesaṁ sannicayo natthi,
+[SOURCE] [dhp92:2] ye pariññātabhojanā;
+[SOURCE] [dhp92:3] Suññato animitto ca,
+[SOURCE] [dhp92:4] vimokkho yesaṁ gocaro;
+[SOURCE] [dhp92:5] Ākāseva sakuntānaṁ,
+[SOURCE] [dhp92:6] gati tesaṁ durannayā.
+[SOURCE] [dhp93:0] Anuruddhattheravatthu
+[SOURCE] [dhp93:1] Yassāsavā parikkhīṇā,
+[SOURCE] [dhp93:2] āhāre ca anissito;
+[SOURCE] [dhp93:3] Suññato animitto ca,
+[SOURCE] [dhp93:4] vimokkho yassa gocaro;
+[SOURCE] [dhp93:5] Ākāseva sakuntānaṁ,
+[SOURCE] [dhp93:6] padaṁ tassa durannayaṁ.
+[SOURCE] [dhp94:0] Mahākaccāyanattheravatthu
+[SOURCE] [dhp94:1] Yassindriyāni samathaṅgatāni,
+[SOURCE] [dhp94:2] Assā yathā sārathinā sudantā;
+[SOURCE] [dhp94:3] Pahīnamānassa anāsavassa,
+[SOURCE] [dhp94:4] Devāpi tassa pihayanti tādino.
+[SOURCE] [dhp95:0] Sāriputtattheravatthu
+[SOURCE] [dhp95:1] Pathavisamo no virujjhati,
+[SOURCE] [dhp95:2] Indakhilupamo tādi subbato;
+[SOURCE] [dhp95:3] Rahadova apetakaddamo,
+[SOURCE] [dhp95:4] Saṁsārā na bhavanti tādino.
+[SOURCE] [dhp96:0] Kosambivāsitissattherasāmaṇeravatthu
+[SOURCE] [dhp96:1] Santaṁ tassa manaṁ hoti,
+[SOURCE] [dhp96:2] santā vācā ca kamma ca;
+[SOURCE] [dhp96:3] Sammadaññāvimuttassa,
+[SOURCE] [dhp96:4] upasantassa tādino.
+[SOURCE] [dhp97:0] Sāriputtattheravatthu
+[SOURCE] [dhp97:1] Assaddho akataññū ca,
+[SOURCE] [dhp97:2] sandhicchedo ca yo naro;
+[SOURCE] [dhp97:3] Hatāvakāso vantāso,
+[SOURCE] [dhp97:4] sa ve uttamaporiso.
+[SOURCE] [dhp98:0] Khadiravaniyarevatattheravatthu
+[SOURCE] [dhp98:1] Gāme vā yadi vāraññe,
+[SOURCE] [dhp98:2] Ninne vā yadi vā thale;
+[SOURCE] [dhp98:3] Yattha arahanto viharanti,
+[SOURCE] [dhp98:4] Taṁ bhūmirāmaṇeyyakaṁ.
+[SOURCE] [dhp99:0] Aññataraitthivatthu
+[SOURCE] [dhp99:1] Ramaṇīyāni araññāni,
+[SOURCE] [dhp99:2] yattha na ramatī jano;
+[SOURCE] [dhp99:3] Vītarāgā ramissanti,
+[SOURCE] [dhp99:4] na te kāmagavesino.
+[SOURCE] [dhp99:5] Arahantavaggo sattamo.
+
+## [SOURCE] Pāli Vagga 8. Sahassavagga (The Thousands) (Verses 100-115)
+[SOURCE] [dhp100:1] Sahassamapi ce vācā,
+[SOURCE] [dhp100:2] anatthapadasaṁhitā;
+[SOURCE] [dhp100:3] Ekaṁ atthapadaṁ seyyo,
+[SOURCE] [dhp100:4] yaṁ sutvā upasammati.
+[SOURCE] [dhp101:0] Bāhiyadārucīriyattheravatthu
+[SOURCE] [dhp101:1] Sahassamapi ce gāthā,
+[SOURCE] [dhp101:2] anatthapadasaṁhitā;
+[SOURCE] [dhp101:3] Ekaṁ gāthāpadaṁ seyyo,
+[SOURCE] [dhp101:4] yaṁ sutvā upasammati.
+[SOURCE] [dhp102:0] Kuṇḍalakesitherīvatthu
+[SOURCE] [dhp102:1] Yo ca gāthā sataṁ bhāse,
+[SOURCE] [dhp102:2] anatthapadasaṁhitā;
+[SOURCE] [dhp102:3] Ekaṁ dhammapadaṁ seyyo,
+[SOURCE] [dhp102:4] yaṁ sutvā upasammati.
+[SOURCE] [dhp103:1] Yo sahassaṁ sahassena,
+[SOURCE] [dhp103:2] saṅgāme mānuse jine;
+[SOURCE] [dhp103:3] Ekañca jeyyamattānaṁ,
+[SOURCE] [dhp103:4] sa ve saṅgāmajuttamo.
+[SOURCE] [dhp104:0] Anatthapucchakabrāhmaṇavatthu
+[SOURCE] [dhp104:1] Attā have jitaṁ seyyo,
+[SOURCE] [dhp104:2] yā cāyaṁ itarā pajā;
+[SOURCE] [dhp104:3] Attadantassa posassa,
+[SOURCE] [dhp104:4] niccaṁ saññatacārino.
+[SOURCE] [dhp105:1] Neva devo na gandhabbo,
+[SOURCE] [dhp105:2] na māro saha brahmunā;
+[SOURCE] [dhp105:3] Jitaṁ apajitaṁ kayirā,
+[SOURCE] [dhp105:4] tathārūpassa jantuno.
+[SOURCE] [dhp106:0] Sāriputtattherassa mātulabrāhmaṇavatthu
+[SOURCE] [dhp106:1] Māse māse sahassena,
+[SOURCE] [dhp106:2] yo yajetha sataṁ samaṁ;
+[SOURCE] [dhp106:3] Ekañca bhāvitattānaṁ,
+[SOURCE] [dhp106:4] muhuttamapi pūjaye;
+[SOURCE] [dhp106:5] Sāyeva pūjanā seyyo,
+[SOURCE] [dhp106:6] yañce vassasataṁ hutaṁ.
+[SOURCE] [dhp107:0] Sāriputtattherassa bhāgineyyavatthu
+[SOURCE] [dhp107:1] Yo ca vassasataṁ jantu,
+[SOURCE] [dhp107:2] aggiṁ paricare vane;
+[SOURCE] [dhp107:3] Ekañca bhāvitattānaṁ,
+[SOURCE] [dhp107:4] muhuttamapi pūjaye;
+[SOURCE] [dhp107:5] Sāyeva pūjanā seyyo,
+[SOURCE] [dhp107:6] yañce vassasataṁ hutaṁ.
+[SOURCE] [dhp108:0] Sāriputtatherassa sahāyakabrāhmaṇavatthu
+[SOURCE] [dhp108:1] Yaṁ kiñci yiṭṭhaṁ va hutaṁ va loke,
+[SOURCE] [dhp108:2] Saṁvaccharaṁ yajetha puññapekkho;
+[SOURCE] [dhp108:3] Sabbampi taṁ na catubhāgameti,
+[SOURCE] [dhp108:4] Abhivādanā ujjugatesu seyyo.
+[SOURCE] [dhp109:0] Āyuvaḍḍhanakumāravatthu
+[SOURCE] [dhp109:1] Abhivādanasīlissa,
+[SOURCE] [dhp109:2] niccaṁ vuḍḍhāpacāyino;
+[SOURCE] [dhp109:3] Cattāro dhammā vaḍḍhanti,
+[SOURCE] [dhp109:4] āyu vaṇṇo sukhaṁ balaṁ.
+[SOURCE] [dhp110:0] Saṅkiccasāmaṇeravatthu
+[SOURCE] [dhp110:1] Yo ca vassasataṁ jīve,
+[SOURCE] [dhp110:2] dussīlo asamāhito;
+[SOURCE] [dhp110:3] Ekāhaṁ jīvitaṁ seyyo,
+[SOURCE] [dhp110:4] sīlavantassa jhāyino.
+[SOURCE] [dhp111:0] Khāṇukoṇḍaññattheravatthu
+[SOURCE] [dhp111:1] Yo ca vassasataṁ jīve,
+[SOURCE] [dhp111:2] duppañño asamāhito;
+[SOURCE] [dhp111:3] Ekāhaṁ jīvitaṁ seyyo,
+[SOURCE] [dhp111:4] paññavantassa jhāyino.
+[SOURCE] [dhp112:0] Sabbadāsattheravatthu
+[SOURCE] [dhp112:1] Yo ca vassasataṁ jīve,
+[SOURCE] [dhp112:2] kusīto hīnavīriyo;
+[SOURCE] [dhp112:3] Ekāhaṁ jīvitaṁ seyyo,
+[SOURCE] [dhp112:4] vīriyamārabhato daḷhaṁ.
+[SOURCE] [dhp113:0] Paṭācārātherīvatthu
+[SOURCE] [dhp113:1] Yo ca vassasataṁ jīve,
+[SOURCE] [dhp113:2] apassaṁ udayabbayaṁ;
+[SOURCE] [dhp113:3] Ekāhaṁ jīvitaṁ seyyo,
+[SOURCE] [dhp113:4] passato udayabbayaṁ.
+[SOURCE] [dhp114:0] Kisāgotamīvatthu
+[SOURCE] [dhp114:1] Yo ca vassasataṁ jīve,
+[SOURCE] [dhp114:2] apassaṁ amataṁ padaṁ;
+[SOURCE] [dhp114:3] Ekāhaṁ jīvitaṁ seyyo,
+[SOURCE] [dhp114:4] passato amataṁ padaṁ.
+[SOURCE] [dhp115:0] Bahuputtikattherīvatthu
+[SOURCE] [dhp115:1] Yo ca vassasataṁ jīve,
+[SOURCE] [dhp115:2] apassaṁ dhammamuttamaṁ;
+[SOURCE] [dhp115:3] Ekāhaṁ jīvitaṁ seyyo,
+[SOURCE] [dhp115:4] passato dhammamuttamaṁ.
+[SOURCE] [dhp115:5] Sahassavaggo aṭṭhamo.
+
+## [SOURCE] Pāli Vagga 9. Pāpavagga (Evil) (Verses 116-128)
+[SOURCE] [dhp116:1] Abhittharetha kalyāṇe,
+[SOURCE] [dhp116:2] pāpā cittaṁ nivāraye;
+[SOURCE] [dhp116:3] Dandhañhi karoto puññaṁ,
+[SOURCE] [dhp116:4] pāpasmiṁ ramatī mano.
+[SOURCE] [dhp117:0] Seyyasakattheravatthu
+[SOURCE] [dhp117:1] Pāpañce puriso kayirā,
+[SOURCE] [dhp117:2] Na naṁ kayirā punappunaṁ;
+[SOURCE] [dhp117:3] Na tamhi chandaṁ kayirātha,
+[SOURCE] [dhp117:4] Dukkho pāpassa uccayo.
+[SOURCE] [dhp118:0] Lājadevadhītāvatthu
+[SOURCE] [dhp118:1] Puññañce puriso kayirā,
+[SOURCE] [dhp118:2] kayirā naṁ punappunaṁ;
+[SOURCE] [dhp118:3] Tamhi chandaṁ kayirātha,
+[SOURCE] [dhp118:4] sukho puññassa uccayo.
+[SOURCE] [dhp119:0] Anāthapiṇḍikaseṭṭhivatthu
+[SOURCE] [dhp119:1] Pāpopi passati bhadraṁ,
+[SOURCE] [dhp119:2] Yāva pāpaṁ na paccati;
+[SOURCE] [dhp119:3] Yadā ca paccati pāpaṁ,
+[SOURCE] [dhp119:4] Atha pāpo pāpāni passati.
+[SOURCE] [dhp120:1] Bhadropi passati pāpaṁ,
+[SOURCE] [dhp120:2] Yāva bhadraṁ na paccati;
+[SOURCE] [dhp120:3] Yadā ca paccati bhadraṁ,
+[SOURCE] [dhp120:4] Atha bhadro bhadrāni passati.
+[SOURCE] [dhp121:0] Asaññataparikkhāravatthu
+[SOURCE] [dhp121:1] Māvamaññetha pāpassa,
+[SOURCE] [dhp121:2] na mantaṁ āgamissati;
+[SOURCE] [dhp121:3] Udabindunipātena,
+[SOURCE] [dhp121:4] udakumbhopi pūrati;
+[SOURCE] [dhp121:5] Bālo pūrati pāpassa,
+[SOURCE] [dhp121:6] thokaṁ thokampi ācinaṁ.
+[SOURCE] [dhp122:0] Biḷālapādakaseṭṭhivatthu
+[SOURCE] [dhp122:1] Māvamaññetha puññassa,
+[SOURCE] [dhp122:2] na mandaṁ āgamissati;
+[SOURCE] [dhp122:3] Udabindunipātena,
+[SOURCE] [dhp122:4] udakumbhopi pūrati;
+[SOURCE] [dhp122:5] Dhīro pūrati puññassa,
+[SOURCE] [dhp122:6] thokaṁ thokampi ācinaṁ.
+[SOURCE] [dhp123:0] Mahādhanavāṇijavatthu
+[SOURCE] [dhp123:1] Vāṇijova bhayaṁ maggaṁ,
+[SOURCE] [dhp123:2] appasattho mahaddhano;
+[SOURCE] [dhp123:3] Visaṁ jīvitukāmova,
+[SOURCE] [dhp123:4] pāpāni parivajjaye.
+[SOURCE] [dhp124:0] Kukkuṭamittanesādavatthu
+[SOURCE] [dhp124:1] Pāṇimhi ce vaṇo nāssa,
+[SOURCE] [dhp124:2] hareyya pāṇinā visaṁ;
+[SOURCE] [dhp124:3] Nābbaṇaṁ visamanveti,
+[SOURCE] [dhp124:4] natthi pāpaṁ akubbato.
+[SOURCE] [dhp125:0] Kokasunakhaluddakavatthu
+[SOURCE] [dhp125:1] Yo appaduṭṭhassa narassa dussati,
+[SOURCE] [dhp125:2] Suddhassa posassa anaṅgaṇassa;
+[SOURCE] [dhp125:3] Tameva bālaṁ pacceti pāpaṁ,
+[SOURCE] [dhp125:4] Sukhumo rajo paṭivātaṁva khitto.
+[SOURCE] [dhp126:0] Maṇikārakulūpakatissattheravatthu
+[SOURCE] [dhp126:1] Gabbhameke uppajjanti,
+[SOURCE] [dhp126:2] nirayaṁ pāpakammino;
+[SOURCE] [dhp126:3] Saggaṁ sugatino yanti,
+[SOURCE] [dhp126:4] parinibbanti anāsavā.
+[SOURCE] [dhp127:0] Tayojanavatthu
+[SOURCE] [dhp127:1] Na antalikkhe na samuddamajjhe,
+[SOURCE] [dhp127:2] Na pabbatānaṁ vivaraṁ pavissa;
+[SOURCE] [dhp127:3] Na vijjatī so jagatippadeso,
+[SOURCE] [dhp127:4] Yatthaṭṭhito mucceyya pāpakammā.
+[SOURCE] [dhp128:0] Suppabuddhasakyavatthu
+[SOURCE] [dhp128:1] Na antalikkhe na samuddamajjhe,
+[SOURCE] [dhp128:2] Na pabbatānaṁ vivaraṁ pavissa;
+[SOURCE] [dhp128:3] Na vijjatī so jagatippadeso,
+[SOURCE] [dhp128:4] Yatthaṭṭhitaṁ nappasaheyya maccu.
+[SOURCE] [dhp128:5] Pāpavaggo navamo.
+
+## [SOURCE] Pāli Vagga 10. Daṇḍavagga (The Rod / Non-Violence) (Verses 129-145)
+[SOURCE] [dhp129:1] Sabbe tasanti daṇḍassa,
+[SOURCE] [dhp129:2] sabbe bhāyanti maccuno;
+[SOURCE] [dhp129:3] Attānaṁ upamaṁ katvā,
+[SOURCE] [dhp129:4] na haneyya na ghātaye.
+[SOURCE] [dhp130:0] Chabbaggiyavatthu
+[SOURCE] [dhp130:1] Sabbe tasanti daṇḍassa,
+[SOURCE] [dhp130:2] sabbesaṁ jīvitaṁ piyaṁ;
+[SOURCE] [dhp130:3] Attānaṁ upamaṁ katvā,
+[SOURCE] [dhp130:4] na haneyya na ghātaye.
+[SOURCE] [dhp131:0] Sambahulakumārakavatthu
+[SOURCE] [dhp131:1] Sukhakāmāni bhūtāni,
+[SOURCE] [dhp131:2] yo daṇḍena vihiṁsati;
+[SOURCE] [dhp131:3] Attano sukhamesāno,
+[SOURCE] [dhp131:4] pecca so na labhate sukhaṁ.
+[SOURCE] [dhp132:1] Sukhakāmāni bhūtāni,
+[SOURCE] [dhp132:2] yo daṇḍena na hiṁsati;
+[SOURCE] [dhp132:3] Attano sukhamesāno,
+[SOURCE] [dhp132:4] pecca so labhate sukhaṁ.
+[SOURCE] [dhp133:0] Koṇḍadhānattheravatthu
+[SOURCE] [dhp133:1] Māvoca pharusaṁ kañci,
+[SOURCE] [dhp133:2] vuttā paṭivadeyyu taṁ;
+[SOURCE] [dhp133:3] Dukkhā hi sārambhakathā,
+[SOURCE] [dhp133:4] paṭidaṇḍā phuseyyu taṁ.
+[SOURCE] [dhp134:1] Sace neresi attānaṁ,
+[SOURCE] [dhp134:2] kaṁso upahato yathā;
+[SOURCE] [dhp134:3] Esa pattosi nibbānaṁ,
+[SOURCE] [dhp134:4] sārambho te na vijjati.
+[SOURCE] [dhp135:0] Uposathikaitthīnaṁvatthu
+[SOURCE] [dhp135:1] Yathā daṇḍena gopālo,
+[SOURCE] [dhp135:2] gāvo pājeti gocaraṁ;
+[SOURCE] [dhp135:3] Evaṁ jarā ca maccu ca,
+[SOURCE] [dhp135:4] āyuṁ pājenti pāṇinaṁ.
+[SOURCE] [dhp136:0] Ajagarapetavatthu
+[SOURCE] [dhp136:1] Atha pāpāni kammāni,
+[SOURCE] [dhp136:2] karaṁ bālo na bujjhati;
+[SOURCE] [dhp136:3] Sehi kammehi dummedho,
+[SOURCE] [dhp136:4] aggidaḍḍhova tappati.
+[SOURCE] [dhp137:0] Mahāmoggallānattheravatthu
+[SOURCE] [dhp137:1] Yo daṇḍena adaṇḍesu,
+[SOURCE] [dhp137:2] appaduṭṭhesu dussati;
+[SOURCE] [dhp137:3] Dasannamaññataraṁ ṭhānaṁ,
+[SOURCE] [dhp137:4] khippameva nigacchati.
+[SOURCE] [dhp138:1] Vedanaṁ pharusaṁ jāniṁ,
+[SOURCE] [dhp138:2] sarīrassa va bhedanaṁ;
+[SOURCE] [dhp138:3] Garukaṁ vāpi ābādhaṁ,
+[SOURCE] [dhp138:4] cittakkhepaṁ va pāpuṇe.
+[SOURCE] [dhp139:1] Rājato vā upasaggaṁ,
+[SOURCE] [dhp139:2] Abbhakkhānaṁ va dāruṇaṁ;
+[SOURCE] [dhp139:3] Parikkhayaṁ va ñātīnaṁ,
+[SOURCE] [dhp139:4] Bhogānaṁ va pabhaṅguraṁ.
+[SOURCE] [dhp140:1] Atha vāssa agārāni,
+[SOURCE] [dhp140:2] aggi ḍahati pāvako;
+[SOURCE] [dhp140:3] Kāyassa bhedā duppañño,
+[SOURCE] [dhp140:4] nirayaṁ sopapajjati.
+[SOURCE] [dhp141:0] Bahubhaṇḍikabhikkhuvatthu
+[SOURCE] [dhp141:1] Na naggacariyā na jaṭā na paṅkā,
+[SOURCE] [dhp141:2] Nānāsakā thaṇḍilasāyikā vā;
+[SOURCE] [dhp141:3] Rajojallaṁ ukkuṭikappadhānaṁ,
+[SOURCE] [dhp141:4] Sodhenti maccaṁ avitiṇṇakaṅkhaṁ.
+[SOURCE] [dhp142:0] Santatimahāmattavatthu
+[SOURCE] [dhp142:1] Alaṅkato cepi samaṁ careyya,
+[SOURCE] [dhp142:2] Santo danto niyato brahmacārī;
+[SOURCE] [dhp142:3] Sabbesu bhūtesu nidhāya daṇḍaṁ,
+[SOURCE] [dhp142:4] So brāhmaṇo so samaṇo sa bhikkhu.
+[SOURCE] [dhp143:0] Pilotikatissattheravatthu
+[SOURCE] [dhp143:1] Hirīnisedho puriso,
+[SOURCE] [dhp143:2] koci lokasmi vijjati;
+[SOURCE] [dhp143:3] Yo niddaṁ apabodheti,
+[SOURCE] [dhp143:4] asso bhadro kasāmiva.
+[SOURCE] [dhp144:1] Asso yathā bhadro kasāniviṭṭho,
+[SOURCE] [dhp144:2] Ātāpino saṁvegino bhavātha;
+[SOURCE] [dhp144:3] Saddhāya sīlena ca vīriyena ca,
+[SOURCE] [dhp144:4] Samādhinā dhammavinicchayena ca;
+[SOURCE] [dhp144:5] Sampannavijjācaraṇā patissatā,
+[SOURCE] [dhp144:6] Jahissatha dukkhamidaṁ anappakaṁ.
+[SOURCE] [dhp145:0] Sukhasāmaṇeravatthu
+[SOURCE] [dhp145:1] Udakañhi nayanti nettikā,
+[SOURCE] [dhp145:2] Usukārā namayanti tejanaṁ;
+[SOURCE] [dhp145:3] Dāruṁ namayanti tacchakā,
+[SOURCE] [dhp145:4] Attānaṁ damayanti subbatā.
+[SOURCE] [dhp145:5] Daṇḍavaggo dasamo.
+
+## [SOURCE] Pāli Vagga 11. Jarāvagga (Old Age) (Verses 146-156)
+[SOURCE] [dhp146:1] Ko nu hāso kimānando,
+[SOURCE] [dhp146:2] niccaṁ pajjalite sati;
+[SOURCE] [dhp146:3] Andhakārena onaddhā,
+[SOURCE] [dhp146:4] padīpaṁ na gavesatha.
+[SOURCE] [dhp147:0] Sirimāvatthu
+[SOURCE] [dhp147:1] Passa cittakataṁ bimbaṁ,
+[SOURCE] [dhp147:2] arukāyaṁ samussitaṁ;
+[SOURCE] [dhp147:3] Āturaṁ bahusaṅkappaṁ,
+[SOURCE] [dhp147:4] yassa natthi dhuvaṁ ṭhiti.
+[SOURCE] [dhp148:0] Uttarātherīvatthu
+[SOURCE] [dhp148:1] Parijiṇṇamidaṁ rūpaṁ,
+[SOURCE] [dhp148:2] roganīḷaṁ pabhaṅguraṁ;
+[SOURCE] [dhp148:3] Bhijjati pūtisandeho,
+[SOURCE] [dhp148:4] maraṇantañhi jīvitaṁ.
+[SOURCE] [dhp149:0] Sambahulaadhimānikabhikkhuvatthu
+[SOURCE] [dhp149:1] Yānimāni apatthāni,
+[SOURCE] [dhp149:2] alābūneva sārade;
+[SOURCE] [dhp149:3] Kāpotakāni aṭṭhīni,
+[SOURCE] [dhp149:4] tāni disvāna kā rati.
+[SOURCE] [dhp150:0] Janapadakalyāṇīrūpanandātherīvatthu
+[SOURCE] [dhp150:1] Aṭṭhīnaṁ nagaraṁ kataṁ,
+[SOURCE] [dhp150:2] maṁsalohitalepanaṁ;
+[SOURCE] [dhp150:3] Yattha jarā ca maccu ca,
+[SOURCE] [dhp150:4] māno makkho ca ohito.
+[SOURCE] [dhp151:0] Mallikādevīvatthu
+[SOURCE] [dhp151:1] Jīranti ve rājarathā sucittā,
+[SOURCE] [dhp151:2] Atho sarīrampi jaraṁ upeti;
+[SOURCE] [dhp151:3] Satañca dhammo na jaraṁ upeti,
+[SOURCE] [dhp151:4] Santo have sabbhi pavedayanti.
+[SOURCE] [dhp152:0] Lāḷudāyītheravatthu
+[SOURCE] [dhp152:1] Appassutāyaṁ puriso,
+[SOURCE] [dhp152:2] balībaddhova jīrati;
+[SOURCE] [dhp152:3] Maṁsāni tassa vaḍḍhanti,
+[SOURCE] [dhp152:4] paññā tassa na vaḍḍhati.
+[SOURCE] [dhp153:0] Udānavatthu
+[SOURCE] [dhp153:1] Anekajātisaṁsāraṁ,
+[SOURCE] [dhp153:2] sandhāvissaṁ anibbisaṁ;
+[SOURCE] [dhp153:3] Gahakāraṁ gavesanto,
+[SOURCE] [dhp153:4] dukkhā jāti punappunaṁ.
+[SOURCE] [dhp154:1] Gahakāraka diṭṭhosi,
+[SOURCE] [dhp154:2] puna gehaṁ na kāhasi;
+[SOURCE] [dhp154:3] Sabbā te phāsukā bhaggā,
+[SOURCE] [dhp154:4] gahakūṭaṁ visaṅkhataṁ;
+[SOURCE] [dhp154:5] Visaṅkhāragataṁ cittaṁ,
+[SOURCE] [dhp154:6] taṇhānaṁ khayamajjhagā.
+[SOURCE] [dhp155:0] Mahādhanaseṭṭhiputtavatthu
+[SOURCE] [dhp155:1] Acaritvā brahmacariyaṁ,
+[SOURCE] [dhp155:2] aladdhā yobbane dhanaṁ;
+[SOURCE] [dhp155:3] Jiṇṇakoñcāva jhāyanti,
+[SOURCE] [dhp155:4] khīṇamaccheva pallale.
+[SOURCE] [dhp156:1] Acaritvā brahmacariyaṁ,
+[SOURCE] [dhp156:2] aladdhā yobbane dhanaṁ;
+[SOURCE] [dhp156:3] Senti cāpātikhīṇāva,
+[SOURCE] [dhp156:4] purāṇāni anutthunaṁ.
+[SOURCE] [dhp156:5] Jarāvaggo ekādasamo.
+
+## [SOURCE] Pāli Vagga 12. Attavagga (Self) (Verses 157-166)
+[SOURCE] [dhp157:1] Attānañce piyaṁ jaññā,
+[SOURCE] [dhp157:2] rakkheyya naṁ surakkhitaṁ;
+[SOURCE] [dhp157:3] Tiṇṇaṁ aññataraṁ yāmaṁ,
+[SOURCE] [dhp157:4] paṭijaggeyya paṇḍito.
+[SOURCE] [dhp158:0] Upanandasakyaputtattheravatthu
+[SOURCE] [dhp158:1] Attānameva paṭhamaṁ,
+[SOURCE] [dhp158:2] patirūpe nivesaye;
+[SOURCE] [dhp158:3] Athaññamanusāseyya,
+[SOURCE] [dhp158:4] na kilisseyya paṇḍito.
+[SOURCE] [dhp159:0] Padhānikatissattheravatthu
+[SOURCE] [dhp159:1] Attānañce tathā kayirā,
+[SOURCE] [dhp159:2] yathāññamanusāsati;
+[SOURCE] [dhp159:3] Sudanto vata dametha,
+[SOURCE] [dhp159:4] attā hi kira duddamo.
+[SOURCE] [dhp160:0] Kumārakassapamātuttherivatthu
+[SOURCE] [dhp160:1] Attā hi attano nātho,
+[SOURCE] [dhp160:2] ko hi nātho paro siyā;
+[SOURCE] [dhp160:3] Attanā hi sudantena,
+[SOURCE] [dhp160:4] nāthaṁ labhati dullabhaṁ.
+[SOURCE] [dhp161:0] Mahākālaupāsakavatthu
+[SOURCE] [dhp161:1] Attanā hi kataṁ pāpaṁ,
+[SOURCE] [dhp161:2] Attajaṁ attasambhavaṁ;
+[SOURCE] [dhp161:3] Abhimatthati dummedhaṁ,
+[SOURCE] [dhp161:4] Vajiraṁvasmamayaṁ maṇiṁ.
+[SOURCE] [dhp162:0] Devadattavatthu
+[SOURCE] [dhp162:1] Yassa accantadussilyaṁ,
+[SOURCE] [dhp162:2] māluvā sālamivotthataṁ;
+[SOURCE] [dhp162:3] Karoti so tathattānaṁ,
+[SOURCE] [dhp162:4] yathā naṁ icchatī diso.
+[SOURCE] [dhp163:0] Saṅghabhedaparisakkanavatthu
+[SOURCE] [dhp163:1] Sukarāni asādhūni,
+[SOURCE] [dhp163:2] attano ahitāni ca;
+[SOURCE] [dhp163:3] Yaṁ ve hitañca sādhuñca,
+[SOURCE] [dhp163:4] taṁ ve paramadukkaraṁ.
+[SOURCE] [dhp164:0] Kālattheravatthu
+[SOURCE] [dhp164:1] Yo sāsanaṁ arahataṁ,
+[SOURCE] [dhp164:2] ariyānaṁ dhammajīvinaṁ;
+[SOURCE] [dhp164:3] Paṭikkosati dummedho,
+[SOURCE] [dhp164:4] diṭṭhiṁ nissāya pāpikaṁ;
+[SOURCE] [dhp164:5] Phalāni kaṭṭhakasseva,
+[SOURCE] [dhp164:6] attaghātāya phallati.
+[SOURCE] [dhp165:0] Cūḷakālaupāsakavatthu
+[SOURCE] [dhp165:1] Attanā hi kataṁ pāpaṁ,
+[SOURCE] [dhp165:2] attanā saṅkilissati;
+[SOURCE] [dhp165:3] Attanā akataṁ pāpaṁ,
+[SOURCE] [dhp165:4] attanāva visujjhati;
+[SOURCE] [dhp165:5] Suddhī asuddhi paccattaṁ,
+[SOURCE] [dhp165:6] nāñño aññaṁ visodhaye.
+[SOURCE] [dhp166:0] Attadatthattheravatthu
+[SOURCE] [dhp166:1] Attadatthaṁ paratthena,
+[SOURCE] [dhp166:2] bahunāpi na hāpaye;
+[SOURCE] [dhp166:3] Attadatthamabhiññāya,
+[SOURCE] [dhp166:4] sadatthapasuto siyā.
+[SOURCE] [dhp166:5] Attavaggo dvādasamo.
+
+## [SOURCE] Pāli Vagga 13. Lokavagga (The World) (Verses 167-178)
+[SOURCE] [dhp167:1] Hīnaṁ dhammaṁ na seveyya,
+[SOURCE] [dhp167:2] pamādena na saṁvase;
+[SOURCE] [dhp167:3] Micchādiṭṭhiṁ na seveyya,
+[SOURCE] [dhp167:4] na siyā lokavaḍḍhano.
+[SOURCE] [dhp168:0] Suddhodanavatthu
+[SOURCE] [dhp168:1] Uttiṭṭhe nappamajjeyya,
+[SOURCE] [dhp168:2] dhammaṁ sucaritaṁ care;
+[SOURCE] [dhp168:3] Dhammacārī sukhaṁ seti,
+[SOURCE] [dhp168:4] asmiṁ loke paramhi ca.
+[SOURCE] [dhp169:1] Dhammaṁ care sucaritaṁ,
+[SOURCE] [dhp169:2] na naṁ duccaritaṁ care;
+[SOURCE] [dhp169:3] Dhammacārī sukhaṁ seti,
+[SOURCE] [dhp169:4] asmiṁ loke paramhi ca.
+[SOURCE] [dhp170:0] Pañcasatavipassakabhikkhuvatthu
+[SOURCE] [dhp170:1] Yathā pubbuḷakaṁ passe,
+[SOURCE] [dhp170:2] yathā passe marīcikaṁ;
+[SOURCE] [dhp170:3] Evaṁ lokaṁ avekkhantaṁ,
+[SOURCE] [dhp170:4] maccurājā na passati.
+[SOURCE] [dhp171:0] Abhayarājakumāravatthu
+[SOURCE] [dhp171:1] Etha passathimaṁ lokaṁ,
+[SOURCE] [dhp171:2] cittaṁ rājarathūpamaṁ;
+[SOURCE] [dhp171:3] Yattha bālā visīdanti,
+[SOURCE] [dhp171:4] natthi saṅgo vijānataṁ.
+[SOURCE] [dhp172:0] Sammajjanattheravatthu
+[SOURCE] [dhp172:1] Yo ca pubbe pamajjitvā,
+[SOURCE] [dhp172:2] pacchā so nappamajjati;
+[SOURCE] [dhp172:3] Somaṁ lokaṁ pabhāseti,
+[SOURCE] [dhp172:4] abbhā muttova candimā.
+[SOURCE] [dhp173:0] Aṅgulimālattheravatthu
+[SOURCE] [dhp173:1] Yassa pāpaṁ kataṁ kammaṁ,
+[SOURCE] [dhp173:2] kusalena pidhīyati;
+[SOURCE] [dhp173:3] Somaṁ lokaṁ pabhāseti,
+[SOURCE] [dhp173:4] abbhā muttova candimā.
+[SOURCE] [dhp174:0] Pesakāradhītāvatthu
+[SOURCE] [dhp174:1] Andhabhūto ayaṁ loko,
+[SOURCE] [dhp174:2] tanukettha vipassati;
+[SOURCE] [dhp174:3] Sakuṇo jālamuttova,
+[SOURCE] [dhp174:4] appo saggāya gacchati.
+[SOURCE] [dhp175:0] Tiṁsabhikkhuvatthu
+[SOURCE] [dhp175:1] Haṁsādiccapathe yanti,
+[SOURCE] [dhp175:2] ākāse yanti iddhiyā;
+[SOURCE] [dhp175:3] Nīyanti dhīrā lokamhā,
+[SOURCE] [dhp175:4] jetvā māraṁ savāhiniṁ.
+[SOURCE] [dhp176:0] Ciñcamāṇavikāvatthu
+[SOURCE] [dhp176:1] Ekaṁ dhammaṁ atītassa,
+[SOURCE] [dhp176:2] musāvādissa jantuno;
+[SOURCE] [dhp176:3] Vitiṇṇaparalokassa,
+[SOURCE] [dhp176:4] natthi pāpaṁ akāriyaṁ.
+[SOURCE] [dhp177:0] Asadisadānavatthu
+[SOURCE] [dhp177:1] Na ve kadariyā devalokaṁ vajanti,
+[SOURCE] [dhp177:2] Bālā have nappasaṁsanti dānaṁ;
+[SOURCE] [dhp177:3] Dhīro ca dānaṁ anumodamāno,
+[SOURCE] [dhp177:4] Teneva so hoti sukhī parattha.
+[SOURCE] [dhp178:0] Anāthapiṇḍikaputtakālavatthu
+[SOURCE] [dhp178:1] Pathabyā ekarajjena,
+[SOURCE] [dhp178:2] saggassa gamanena vā;
+[SOURCE] [dhp178:3] Sabbalokādhipaccena,
+[SOURCE] [dhp178:4] sotāpattiphalaṁ varaṁ.
+[SOURCE] [dhp178:5] Lokavaggo terasamo.
+
+## [SOURCE] Pāli Vagga 14. Buddhavagga (The Awakened) (Verses 179-196)
+[SOURCE] [dhp179:1] Yassa jitaṁ nāvajīyati,
+[SOURCE] [dhp179:2] Jitaṁ yassa noyāti koci loke;
+[SOURCE] [dhp179:3] Taṁ buddhamanantagocaraṁ,
+[SOURCE] [dhp179:4] Apadaṁ kena padena nessatha.
+[SOURCE] [dhp180:1] Yassa jālinī visattikā,
+[SOURCE] [dhp180:2] Taṇhā natthi kuhiñci netave;
+[SOURCE] [dhp180:3] Taṁ buddhamanantagocaraṁ,
+[SOURCE] [dhp180:4] Apadaṁ kena padena nessatha.
+[SOURCE] [dhp181:0] Devorohaṇavatthu
+[SOURCE] [dhp181:1] Ye jhānapasutā dhīrā,
+[SOURCE] [dhp181:2] nekkhammūpasame ratā;
+[SOURCE] [dhp181:3] Devāpi tesaṁ pihayanti,
+[SOURCE] [dhp181:4] sambuddhānaṁ satīmataṁ.
+[SOURCE] [dhp182:0] Erakapattanāgarājavatthu
+[SOURCE] [dhp182:1] Kiccho manussapaṭilābho,
+[SOURCE] [dhp182:2] kicchaṁ maccāna jīvitaṁ;
+[SOURCE] [dhp182:3] Kicchaṁ saddhammassavanaṁ,
+[SOURCE] [dhp182:4] kiccho buddhānamuppādo.
+[SOURCE] [dhp183:0] Ānandattherapañhavatthu
+[SOURCE] [dhp183:1] Sabbapāpassa akaraṇaṁ,
+[SOURCE] [dhp183:2] kusalassa upasampadā;
+[SOURCE] [dhp183:3] Sacittapariyodapanaṁ,
+[SOURCE] [dhp183:4] etaṁ buddhāna sāsanaṁ.
+[SOURCE] [dhp184:1] Khantī paramaṁ tapo titikkhā,
+[SOURCE] [dhp184:2] Nibbānaṁ paramaṁ vadanti buddhā;
+[SOURCE] [dhp184:3] Na hi pabbajito parūpaghātī,
+[SOURCE] [dhp184:4] Na samaṇo hoti paraṁ viheṭhayanto.
+[SOURCE] [dhp185:1] Anūpavādo anūpaghāto,
+[SOURCE] [dhp185:2] Pātimokkhe ca saṁvaro;
+[SOURCE] [dhp185:3] Mattaññutā ca bhattasmiṁ,
+[SOURCE] [dhp185:4] Pantañca sayanāsanaṁ;
+[SOURCE] [dhp185:5] Adhicitte ca āyogo,
+[SOURCE] [dhp185:6] Etaṁ buddhāna sāsanaṁ.
+[SOURCE] [dhp186:0] Anabhiratabhikkhuvatthu
+[SOURCE] [dhp186:1] Na kahāpaṇavassena,
+[SOURCE] [dhp186:2] titti kāmesu vijjati;
+[SOURCE] [dhp186:3] Appassādā dukhā kāmā,
+[SOURCE] [dhp186:4] iti viññāya paṇḍito.
+[SOURCE] [dhp187:1] Api dibbesu kāmesu,
+[SOURCE] [dhp187:2] ratiṁ so nādhigacchati;
+[SOURCE] [dhp187:3] Taṇhakkhayarato hoti,
+[SOURCE] [dhp187:4] sammāsambuddhasāvako.
+[SOURCE] [dhp188:0] Aggidattabrāhmaṇavatthu
+[SOURCE] [dhp188:1] Bahuṁ ve saraṇaṁ yanti,
+[SOURCE] [dhp188:2] pabbatāni vanāni ca;
+[SOURCE] [dhp188:3] Ārāmarukkhacetyāni,
+[SOURCE] [dhp188:4] manussā bhayatajjitā.
+[SOURCE] [dhp189:1] Netaṁ kho saraṇaṁ khemaṁ,
+[SOURCE] [dhp189:2] netaṁ saraṇamuttamaṁ;
+[SOURCE] [dhp189:3] Netaṁ saraṇamāgamma,
+[SOURCE] [dhp189:4] sabbadukkhā pamuccati.
+[SOURCE] [dhp190:1] Yo ca buddhañca dhammañca,
+[SOURCE] [dhp190:2] saṅghañca saraṇaṁ gato;
+[SOURCE] [dhp190:3] Cattāri ariyasaccāni,
+[SOURCE] [dhp190:4] sammappaññāya passati.
+[SOURCE] [dhp191:1] Dukkhaṁ dukkhasamuppādaṁ,
+[SOURCE] [dhp191:2] dukkhassa ca atikkamaṁ;
+[SOURCE] [dhp191:3] Ariyaṁ caṭṭhaṅgikaṁ maggaṁ,
+[SOURCE] [dhp191:4] dukkhūpasamagāminaṁ.
+[SOURCE] [dhp192:1] Etaṁ kho saraṇaṁ khemaṁ,
+[SOURCE] [dhp192:2] etaṁ saraṇamuttamaṁ;
+[SOURCE] [dhp192:3] Etaṁ saraṇamāgamma,
+[SOURCE] [dhp192:4] sabbadukkhā pamuccati.
+[SOURCE] [dhp193:0] Ānandattherapañhavatthu
+[SOURCE] [dhp193:1] Dullabho purisājañño,
+[SOURCE] [dhp193:2] na so sabbattha jāyati;
+[SOURCE] [dhp193:3] Yattha so jāyati dhīro,
+[SOURCE] [dhp193:4] taṁ kulaṁ sukhamedhati.
+[SOURCE] [dhp194:0] Sambahulabhikkhuvatthu
+[SOURCE] [dhp194:1] Sukho buddhānamuppādo,
+[SOURCE] [dhp194:2] sukhā saddhammadesanā;
+[SOURCE] [dhp194:3] Sukhā saṅghassa sāmaggī,
+[SOURCE] [dhp194:4] samaggānaṁ tapo sukho.
+[SOURCE] [dhp195:0] Kassapadasabalassasuvaṇṇacetiyavatthu
+[SOURCE] [dhp195:1] Pūjārahe pūjayato,
+[SOURCE] [dhp195:2] buddhe yadi va sāvake;
+[SOURCE] [dhp195:3] Papañcasamatikkante,
+[SOURCE] [dhp195:4] tiṇṇasokapariddave.
+[SOURCE] [dhp196:1] Te tādise pūjayato,
+[SOURCE] [dhp196:2] nibbute akutobhaye;
+[SOURCE] [dhp196:3] Na sakkā puññaṁ saṅkhātuṁ,
+[SOURCE] [dhp196:4] imettamapi kenaci.
+[SOURCE] [dhp196:5] Buddhavaggo cuddasamo.
+[SOURCE] [dhp196:6] Paṭhamabhāṇavāraṁ.
+
+## [SOURCE] Pāli Vagga 15. Sukhavagga (Happiness) (Verses 197-208)
+[SOURCE] [dhp197:1] Susukhaṁ vata jīvāma,
+[SOURCE] [dhp197:2] verinesu averino;
+[SOURCE] [dhp197:3] Verinesu manussesu,
+[SOURCE] [dhp197:4] viharāma averino.
+[SOURCE] [dhp198:1] Susukhaṁ vata jīvāma,
+[SOURCE] [dhp198:2] āturesu anāturā;
+[SOURCE] [dhp198:3] Āturesu manussesu,
+[SOURCE] [dhp198:4] viharāma anāturā.
+[SOURCE] [dhp199:1] Susukhaṁ vata jīvāma,
+[SOURCE] [dhp199:2] ussukesu anussukā;
+[SOURCE] [dhp199:3] Ussukesu manussesu,
+[SOURCE] [dhp199:4] viharāma anussukā.
+[SOURCE] [dhp200:0] Māravatthu
+[SOURCE] [dhp200:1] Susukhaṁ vata jīvāma,
+[SOURCE] [dhp200:2] yesaṁ no natthi kiñcanaṁ;
+[SOURCE] [dhp200:3] Pītibhakkhā bhavissāma,
+[SOURCE] [dhp200:4] devā ābhassarā yathā.
+[SOURCE] [dhp201:0] Kosalaraññoparājayavatthu
+[SOURCE] [dhp201:1] Jayaṁ veraṁ pasavati,
+[SOURCE] [dhp201:2] dukkhaṁ seti parājito;
+[SOURCE] [dhp201:3] Upasanto sukhaṁ seti,
+[SOURCE] [dhp201:4] hitvā jayaparājayaṁ.
+[SOURCE] [dhp202:0] Aññatarakuladārikāvatthu
+[SOURCE] [dhp202:1] Natthi rāgasamo aggi,
+[SOURCE] [dhp202:2] Natthi dosasamo kali;
+[SOURCE] [dhp202:3] Natthi khandhasamā dukkhā,
+[SOURCE] [dhp202:4] Natthi santiparaṁ sukhaṁ.
+[SOURCE] [dhp203:0] Ekaupāsakavatthu
+[SOURCE] [dhp203:1] Jighacchāparamā rogā,
+[SOURCE] [dhp203:2] saṅkhāraparamā dukhā;
+[SOURCE] [dhp203:3] Etaṁ ñatvā yathābhūtaṁ,
+[SOURCE] [dhp203:4] nibbānaṁ paramaṁ sukhaṁ.
+[SOURCE] [dhp204:0] Pasenadikosalavatthu
+[SOURCE] [dhp204:1] Ārogyaparamā lābhā,
+[SOURCE] [dhp204:2] Santuṭṭhiparamaṁ dhanaṁ;
+[SOURCE] [dhp204:3] Vissāsaparamā ñāti,
+[SOURCE] [dhp204:4] Nibbānaṁ paramaṁ sukhaṁ.
+[SOURCE] [dhp205:0] Tissattheravatthu
+[SOURCE] [dhp205:1] Pavivekarasaṁ pitvā,
+[SOURCE] [dhp205:2] rasaṁ upasamassa ca;
+[SOURCE] [dhp205:3] Niddaro hoti nippāpo,
+[SOURCE] [dhp205:4] dhammapītirasaṁ pivaṁ.
+[SOURCE] [dhp206:0] Sakkavatthu
+[SOURCE] [dhp206:1] Sāhu dassanamariyānaṁ,
+[SOURCE] [dhp206:2] sannivāso sadā sukho;
+[SOURCE] [dhp206:3] Adassanena bālānaṁ,
+[SOURCE] [dhp206:4] niccameva sukhī siyā.
+[SOURCE] [dhp207:1] Bālasaṅgatacārī hi,
+[SOURCE] [dhp207:2] dīghamaddhāna socati;
+[SOURCE] [dhp207:3] Dukkho bālehi saṁvāso,
+[SOURCE] [dhp207:4] amitteneva sabbadā;
+[SOURCE] [dhp207:5] Dhīro ca sukhasaṁvāso,
+[SOURCE] [dhp207:6] ñātīnaṁva samāgamo.
+[SOURCE] [dhp208:1] Tasmā hi—
+[SOURCE] [dhp208:2] Dhīrañca paññañca bahussutañca,
+[SOURCE] [dhp208:3] Dhorayhasīlaṁ vatavantamariyaṁ;
+[SOURCE] [dhp208:4] Taṁ tādisaṁ sappurisaṁ sumedhaṁ,
+[SOURCE] [dhp208:5] Bhajetha nakkhattapathaṁva candimā.
+[SOURCE] [dhp208:6] Sukhavaggo pannarasamo.
+
+## [SOURCE] Pāli Vagga 16. Piyavagga (Affection) (Verses 209-220)
+[SOURCE] [dhp209:1] Ayoge yuñjamattānaṁ,
+[SOURCE] [dhp209:2] yogasmiñca ayojayaṁ;
+[SOURCE] [dhp209:3] Atthaṁ hitvā piyaggāhī,
+[SOURCE] [dhp209:4] pihetattānuyoginaṁ.
+[SOURCE] [dhp210:1] Mā piyehi samāgañchi,
+[SOURCE] [dhp210:2] appiyehi kudācanaṁ;
+[SOURCE] [dhp210:3] Piyānaṁ adassanaṁ dukkhaṁ,
+[SOURCE] [dhp210:4] appiyānañca dassanaṁ.
+[SOURCE] [dhp211:1] Tasmā piyaṁ na kayirātha,
+[SOURCE] [dhp211:2] piyāpāyo hi pāpako;
+[SOURCE] [dhp211:3] Ganthā tesaṁ na vijjanti,
+[SOURCE] [dhp211:4] yesaṁ natthi piyāppiyaṁ.
+[SOURCE] [dhp212:0] Aññatarakuṭumbikavatthu
+[SOURCE] [dhp212:1] Piyato jāyatī soko,
+[SOURCE] [dhp212:2] piyato jāyatī bhayaṁ;
+[SOURCE] [dhp212:3] Piyato vippamuttassa,
+[SOURCE] [dhp212:4] natthi soko kuto bhayaṁ.
+[SOURCE] [dhp213:0] Visākhāvatthu
+[SOURCE] [dhp213:1] Pemato jāyatī soko,
+[SOURCE] [dhp213:2] pemato jāyatī bhayaṁ;
+[SOURCE] [dhp213:3] Pemato vippamuttassa,
+[SOURCE] [dhp213:4] natthi soko kuto bhayaṁ.
+[SOURCE] [dhp214:0] Licchavīvatthu
+[SOURCE] [dhp214:1] Ratiyā jāyatī soko,
+[SOURCE] [dhp214:2] ratiyā jāyatī bhayaṁ;
+[SOURCE] [dhp214:3] Ratiyā vippamuttassa,
+[SOURCE] [dhp214:4] natthi soko kuto bhayaṁ.
+[SOURCE] [dhp215:0] Anitthigandhakumāravatthu
+[SOURCE] [dhp215:1] Kāmato jāyatī soko,
+[SOURCE] [dhp215:2] kāmato jāyatī bhayaṁ;
+[SOURCE] [dhp215:3] Kāmato vippamuttassa,
+[SOURCE] [dhp215:4] natthi soko kuto bhayaṁ.
+[SOURCE] [dhp216:0] Aññatarabrāhmaṇavatthu
+[SOURCE] [dhp216:1] Taṇhāya jāyatī soko,
+[SOURCE] [dhp216:2] taṇhāya jāyatī bhayaṁ;
+[SOURCE] [dhp216:3] Taṇhāya vippamuttassa,
+[SOURCE] [dhp216:4] natthi soko kuto bhayaṁ.
+[SOURCE] [dhp217:0] Pañcasatadārakavatthu
+[SOURCE] [dhp217:1] Sīladassanasampannaṁ,
+[SOURCE] [dhp217:2] dhammaṭṭhaṁ saccavedinaṁ;
+[SOURCE] [dhp217:3] Attano kamma kubbānaṁ,
+[SOURCE] [dhp217:4] taṁ jano kurute piyaṁ.
+[SOURCE] [dhp218:0] Ekaanāgāmittheravatthu
+[SOURCE] [dhp218:1] Chandajāto anakkhāte,
+[SOURCE] [dhp218:2] Manasā ca phuṭo siyā;
+[SOURCE] [dhp218:3] Kāmesu ca appaṭibaddhacitto,
+[SOURCE] [dhp218:4] Uddhaṁsototi vuccati.
+[SOURCE] [dhp219:0] Nandiyavatthu
+[SOURCE] [dhp219:1] Cirappavāsiṁ purisaṁ,
+[SOURCE] [dhp219:2] dūrato sotthimāgataṁ;
+[SOURCE] [dhp219:3] Ñātimittā suhajjā ca,
+[SOURCE] [dhp219:4] abhinandanti āgataṁ.
+[SOURCE] [dhp220:1] Tatheva katapuññampi,
+[SOURCE] [dhp220:2] asmā lokā paraṁ gataṁ;
+[SOURCE] [dhp220:3] Puññāni paṭigaṇhanti,
+[SOURCE] [dhp220:4] piyaṁ ñātīva āgataṁ.
+[SOURCE] [dhp220:5] Piyavaggo soḷasamo.
+
+## [SOURCE] Pāli Vagga 17. Kodhavagga (Anger) (Verses 221-234)
+[SOURCE] [dhp221:1] Kodhaṁ jahe vippajaheyya mānaṁ,
+[SOURCE] [dhp221:2] Saṁyojanaṁ sabbamatikkameyya;
+[SOURCE] [dhp221:3] Taṁ nāmarūpasmimasajjamānaṁ,
+[SOURCE] [dhp221:4] Akiñcanaṁ nānupatanti dukkhā.
+[SOURCE] [dhp222:0] Aññatarabhikkhuvatthu
+[SOURCE] [dhp222:1] Yo ve uppatitaṁ kodhaṁ,
+[SOURCE] [dhp222:2] rathaṁ bhantaṁva vāraye;
+[SOURCE] [dhp222:3] Tamahaṁ sārathiṁ brūmi,
+[SOURCE] [dhp222:4] rasmiggāho itaro jano.
+[SOURCE] [dhp223:0] Uttarāupāsikavatthu
+[SOURCE] [dhp223:1] Akkodhena jine kodhaṁ,
+[SOURCE] [dhp223:2] asādhuṁ sādhunā jine;
+[SOURCE] [dhp223:3] Jine kadariyaṁ dānena,
+[SOURCE] [dhp223:4] saccenālikavādinaṁ.
+[SOURCE] [dhp224:0] Mahāmoggallānapañhavatthu
+[SOURCE] [dhp224:1] Saccaṁ bhaṇe na kujjheyya,
+[SOURCE] [dhp224:2] dajjā appampi yācito;
+[SOURCE] [dhp224:3] Etehi tīhi ṭhānehi,
+[SOURCE] [dhp224:4] gacche devāna santike.
+[SOURCE] [dhp225:0] Buddhapitubrāhmaṇavatthu
+[SOURCE] [dhp225:1] Ahiṁsakā ye munayo,
+[SOURCE] [dhp225:2] niccaṁ kāyena saṁvutā;
+[SOURCE] [dhp225:3] Te yanti accutaṁ ṭhānaṁ,
+[SOURCE] [dhp225:4] yattha gantvā na socare.
+[SOURCE] [dhp226:0] Puṇṇadāsīvatthu
+[SOURCE] [dhp226:1] Sadā jāgaramānānaṁ,
+[SOURCE] [dhp226:2] ahorattānusikkhinaṁ;
+[SOURCE] [dhp226:3] Nibbānaṁ adhimuttānaṁ,
+[SOURCE] [dhp226:4] atthaṁ gacchanti āsavā.
+[SOURCE] [dhp227:0] Atulaupāsakavatthu
+[SOURCE] [dhp227:1] Porāṇametaṁ atula,
+[SOURCE] [dhp227:2] netaṁ ajjatanāmiva;
+[SOURCE] [dhp227:3] Nindanti tuṇhimāsīnaṁ,
+[SOURCE] [dhp227:4] nindanti bahubhāṇinaṁ;
+[SOURCE] [dhp227:5] Mitabhāṇimpi nindanti,
+[SOURCE] [dhp227:6] natthi loke anindito.
+[SOURCE] [dhp228:1] Na cāhu na ca bhavissati,
+[SOURCE] [dhp228:2] na cetarahi vijjati;
+[SOURCE] [dhp228:3] Ekantaṁ nindito poso,
+[SOURCE] [dhp228:4] ekantaṁ vā pasaṁsito.
+[SOURCE] [dhp229:1] Yañce viññū pasaṁsanti,
+[SOURCE] [dhp229:2] anuvicca suve suve;
+[SOURCE] [dhp229:3] Acchiddavuttiṁ medhāviṁ,
+[SOURCE] [dhp229:4] paññāsīlasamāhitaṁ.
+[SOURCE] [dhp230:1] Nikkhaṁ jambonadasseva,
+[SOURCE] [dhp230:2] ko taṁ ninditumarahati;
+[SOURCE] [dhp230:3] Devāpi naṁ pasaṁsanti,
+[SOURCE] [dhp230:4] brahmunāpi pasaṁsito.
+[SOURCE] [dhp231:0] Chabbaggiyavatthu
+[SOURCE] [dhp231:1] Kāyappakopaṁ rakkheyya,
+[SOURCE] [dhp231:2] kāyena saṁvuto siyā;
+[SOURCE] [dhp231:3] Kāyaduccaritaṁ hitvā,
+[SOURCE] [dhp231:4] kāyena sucaritaṁ care.
+[SOURCE] [dhp232:1] Vacīpakopaṁ rakkheyya,
+[SOURCE] [dhp232:2] vācāya saṁvuto siyā;
+[SOURCE] [dhp232:3] Vacīduccaritaṁ hitvā,
+[SOURCE] [dhp232:4] vācāya sucaritaṁ care.
+[SOURCE] [dhp233:1] Manopakopaṁ rakkheyya,
+[SOURCE] [dhp233:2] manasā saṁvuto siyā;
+[SOURCE] [dhp233:3] Manoduccaritaṁ hitvā,
+[SOURCE] [dhp233:4] manasā sucaritaṁ care.
+[SOURCE] [dhp234:1] Kāyena saṁvutā dhīrā,
+[SOURCE] [dhp234:2] atho vācāya saṁvutā;
+[SOURCE] [dhp234:3] Manasā saṁvutā dhīrā,
+[SOURCE] [dhp234:4] te ve suparisaṁvutā.
+[SOURCE] [dhp234:5] Kodhavaggo sattarasamo.
+
+## [SOURCE] Pāli Vagga 18. Malavagga (Impurities) (Verses 235-255)
+[SOURCE] [dhp235:1] Paṇḍupalāsova dānisi,
+[SOURCE] [dhp235:2] Yamapurisāpi ca te upaṭṭhitā;
+[SOURCE] [dhp235:3] Uyyogamukhe ca tiṭṭhasi,
+[SOURCE] [dhp235:4] Pātheyyampi ca te na vijjati.
+[SOURCE] [dhp236:1] So karohi dīpamattano,
+[SOURCE] [dhp236:2] Khippaṁ vāyama paṇḍito bhava;
+[SOURCE] [dhp236:3] Niddhantamalo anaṅgaṇo,
+[SOURCE] [dhp236:4] Dibbaṁ ariyabhūmiṁ upehisi.
+[SOURCE] [dhp237:1] Upanītavayo ca dānisi,
+[SOURCE] [dhp237:2] Sampayātosi yamassa santikaṁ;
+[SOURCE] [dhp237:3] Vāso te natthi antarā,
+[SOURCE] [dhp237:4] Pātheyyampi ca te na vijjati.
+[SOURCE] [dhp238:1] So karohi dīpamattano,
+[SOURCE] [dhp238:2] Khippaṁ vāyama paṇḍito bhava;
+[SOURCE] [dhp238:3] Niddhantamalo anaṅgaṇo,
+[SOURCE] [dhp238:4] Na punaṁ jātijaraṁ upehisi.
+[SOURCE] [dhp239:0] Aññatarabrāhmaṇavatthu
+[SOURCE] [dhp239:1] Anupubbena medhāvī,
+[SOURCE] [dhp239:2] thokaṁ thokaṁ khaṇe khaṇe;
+[SOURCE] [dhp239:3] Kammāro rajatasseva,
+[SOURCE] [dhp239:4] niddhame malamattano.
+[SOURCE] [dhp240:0] Tissattheravatthu
+[SOURCE] [dhp240:1] Ayasāva malaṁ samuṭṭhitaṁ,
+[SOURCE] [dhp240:2] Tatuṭṭhāya tameva khādati;
+[SOURCE] [dhp240:3] Evaṁ atidhonacārinaṁ,
+[SOURCE] [dhp240:4] Sāni kammāni nayanti duggatiṁ.
+[SOURCE] [dhp241:0] Lāḷudāyīvatthu
+[SOURCE] [dhp241:1] Asajjhāyamalā mantā,
+[SOURCE] [dhp241:2] anuṭṭhānamalā gharā;
+[SOURCE] [dhp241:3] Malaṁ vaṇṇassa kosajjaṁ,
+[SOURCE] [dhp241:4] pamādo rakkhato malaṁ.
+[SOURCE] [dhp242:0] Aññatarakulaputtavatthu
+[SOURCE] [dhp242:1] Malitthiyā duccaritaṁ,
+[SOURCE] [dhp242:2] maccheraṁ dadato malaṁ;
+[SOURCE] [dhp242:3] Malā ve pāpakā dhammā,
+[SOURCE] [dhp242:4] asmiṁ loke paramhi ca.
+[SOURCE] [dhp243:1] Tato malā malataraṁ,
+[SOURCE] [dhp243:2] avijjā paramaṁ malaṁ;
+[SOURCE] [dhp243:3] Etaṁ malaṁ pahantvāna,
+[SOURCE] [dhp243:4] nimmalā hotha bhikkhavo.
+[SOURCE] [dhp244:0] Cūḷasāribhikkhuvatthu
+[SOURCE] [dhp244:1] Sujīvaṁ ahirikena,
+[SOURCE] [dhp244:2] kākasūrena dhaṁsinā;
+[SOURCE] [dhp244:3] Pakkhandinā pagabbhena,
+[SOURCE] [dhp244:4] saṅkiliṭṭhena jīvitaṁ.
+[SOURCE] [dhp245:1] Hirīmatā ca dujjīvaṁ,
+[SOURCE] [dhp245:2] niccaṁ sucigavesinā;
+[SOURCE] [dhp245:3] Alīnenāppagabbhena,
+[SOURCE] [dhp245:4] suddhājīvena passatā.
+[SOURCE] [dhp246:0] Pañcaupāsakavatthu
+[SOURCE] [dhp246:1] Yo pāṇamatipāteti,
+[SOURCE] [dhp246:2] musāvādañca bhāsati;
+[SOURCE] [dhp246:3] Loke adinnamādiyati,
+[SOURCE] [dhp246:4] paradārañca gacchati.
+[SOURCE] [dhp247:1] Surāmerayapānañca,
+[SOURCE] [dhp247:2] yo naro anuyuñjati;
+[SOURCE] [dhp247:3] Idheva meso lokasmiṁ,
+[SOURCE] [dhp247:4] mūlaṁ khaṇati attano.
+[SOURCE] [dhp248:1] Evaṁ bho purisa jānāhi,
+[SOURCE] [dhp248:2] pāpadhammā asaññatā;
+[SOURCE] [dhp248:3] Mā taṁ lobho adhammo ca,
+[SOURCE] [dhp248:4] ciraṁ dukkhāya randhayuṁ.
+[SOURCE] [dhp249:0] Tissadaharavatthu
+[SOURCE] [dhp249:1] Dadāti ve yathāsaddhaṁ,
+[SOURCE] [dhp249:2] yathāpasādanaṁ jano;
+[SOURCE] [dhp249:3] Tattha yo ca maṅku bhavati,
+[SOURCE] [dhp249:4] paresaṁ pānabhojane;
+[SOURCE] [dhp249:5] Na so divā vā rattiṁ vā,
+[SOURCE] [dhp249:6] samādhimadhigacchati.
+[SOURCE] [dhp250:1] Yassa cetaṁ samucchinnaṁ,
+[SOURCE] [dhp250:2] mūlaghaccaṁ samūhataṁ;
+[SOURCE] [dhp250:3] Sa ve divā vā rattiṁ vā,
+[SOURCE] [dhp250:4] samādhimadhigacchati.
+[SOURCE] [dhp251:0] Pañcaupāsakavatthu
+[SOURCE] [dhp251:1] Natthi rāgasamo aggi,
+[SOURCE] [dhp251:2] natthi dosasamo gaho;
+[SOURCE] [dhp251:3] Natthi mohasamaṁ jālaṁ,
+[SOURCE] [dhp251:4] natthi taṇhāsamā nadī.
+[SOURCE] [dhp252:0] Meṇḍakaseṭṭhivatthu
+[SOURCE] [dhp252:1] Sudassaṁ vajjamaññesaṁ,
+[SOURCE] [dhp252:2] attano pana duddasaṁ;
+[SOURCE] [dhp252:3] Paresaṁ hi so vajjāni,
+[SOURCE] [dhp252:4] opunāti yathā bhusaṁ;
+[SOURCE] [dhp252:5] Attano pana chādeti,
+[SOURCE] [dhp252:6] kaliṁva kitavā saṭho.
+[SOURCE] [dhp253:0] Ujjhānasaññittheravatthu
+[SOURCE] [dhp253:1] Paravajjānupassissa,
+[SOURCE] [dhp253:2] niccaṁ ujjhānasaññino;
+[SOURCE] [dhp253:3] Āsavā tassa vaḍḍhanti,
+[SOURCE] [dhp253:4] ārā so āsavakkhayā.
+[SOURCE] [dhp254:0] Subhaddaparibbājakavatthu
+[SOURCE] [dhp254:1] Ākāseva padaṁ natthi,
+[SOURCE] [dhp254:2] samaṇo natthi bāhire;
+[SOURCE] [dhp254:3] Papañcābhiratā pajā,
+[SOURCE] [dhp254:4] nippapañcā tathāgatā.
+[SOURCE] [dhp255:1] Ākāseva padaṁ natthi,
+[SOURCE] [dhp255:2] samaṇo natthi bāhire;
+[SOURCE] [dhp255:3] Saṅkhārā sassatā natthi,
+[SOURCE] [dhp255:4] natthi buddhānamiñjitaṁ.
+[SOURCE] [dhp255:5] Malavaggo aṭṭhārasamo.
+
+## [SOURCE] Pāli Vagga 19. Dhammaṭṭhavagga (The Just) (Verses 256-272)
+[SOURCE] [dhp256:1] Na tena hoti dhammaṭṭho,
+[SOURCE] [dhp256:2] yenatthaṁ sāhasā naye;
+[SOURCE] [dhp256:3] Yo ca atthaṁ anatthañca,
+[SOURCE] [dhp256:4] ubho niccheyya paṇḍito.
+[SOURCE] [dhp257:1] Asāhasena dhammena,
+[SOURCE] [dhp257:2] samena nayatī pare;
+[SOURCE] [dhp257:3] Dhammassa gutto medhāvī,
+[SOURCE] [dhp257:4] “dhammaṭṭho”ti pavuccati.
+[SOURCE] [dhp258:0] Chabbaggiyavatthu
+[SOURCE] [dhp258:1] Na tena paṇḍito hoti,
+[SOURCE] [dhp258:2] yāvatā bahu bhāsati;
+[SOURCE] [dhp258:3] Khemī averī abhayo,
+[SOURCE] [dhp258:4] “paṇḍito”ti pavuccati.
+[SOURCE] [dhp259:0] Ekudānakhīṇāsavavatthu
+[SOURCE] [dhp259:1] Na tāvatā dhammadharo,
+[SOURCE] [dhp259:2] yāvatā bahu bhāsati;
+[SOURCE] [dhp259:3] Yo ca appampi sutvāna,
+[SOURCE] [dhp259:4] dhammaṁ kāyena passati;
+[SOURCE] [dhp259:5] Sa ve dhammadharo hoti,
+[SOURCE] [dhp259:6] yo dhammaṁ nappamajjati.
+[SOURCE] [dhp260:0] Lakuṇḍakabhaddiyattheravatthu
+[SOURCE] [dhp260:1] Na tena thero so hoti,
+[SOURCE] [dhp260:2] yenassa palitaṁ siro;
+[SOURCE] [dhp260:3] Paripakko vayo tassa,
+[SOURCE] [dhp260:4] “moghajiṇṇo”ti vuccati.
+[SOURCE] [dhp261:1] Yamhi saccañca dhammo ca,
+[SOURCE] [dhp261:2] ahiṁsā saṁyamo damo;
+[SOURCE] [dhp261:3] Sa ve vantamalo dhīro,
+[SOURCE] [dhp261:4] “thero” iti pavuccati.
+[SOURCE] [dhp262:0] Sambahulabhikkhuvatthu
+[SOURCE] [dhp262:1] Na vākkaraṇamattena,
+[SOURCE] [dhp262:2] vaṇṇapokkharatāya vā;
+[SOURCE] [dhp262:3] Sādhurūpo naro hoti,
+[SOURCE] [dhp262:4] issukī maccharī saṭho.
+[SOURCE] [dhp263:1] Yassa cetaṁ samucchinnaṁ,
+[SOURCE] [dhp263:2] mūlaghaccaṁ samūhataṁ;
+[SOURCE] [dhp263:3] Sa vantadoso medhāvī,
+[SOURCE] [dhp263:4] “sādhurūpo”ti vuccati.
+[SOURCE] [dhp264:0] Hatthakavatthu
+[SOURCE] [dhp264:1] Na muṇḍakena samaṇo,
+[SOURCE] [dhp264:2] abbato alikaṁ bhaṇaṁ;
+[SOURCE] [dhp264:3] Icchālobhasamāpanno,
+[SOURCE] [dhp264:4] samaṇo kiṁ bhavissati.
+[SOURCE] [dhp265:1] Yo ca sameti pāpāni,
+[SOURCE] [dhp265:2] aṇuṁthūlāni sabbaso;
+[SOURCE] [dhp265:3] Samitattā hi pāpānaṁ,
+[SOURCE] [dhp265:4] “samaṇo”ti pavuccati.
+[SOURCE] [dhp266:0] Aññatarabrāhmaṇavatthu
+[SOURCE] [dhp266:1] Na tena bhikkhu so hoti,
+[SOURCE] [dhp266:2] yāvatā bhikkhate pare;
+[SOURCE] [dhp266:3] Vissaṁ dhammaṁ samādāya,
+[SOURCE] [dhp266:4] bhikkhu hoti na tāvatā.
+[SOURCE] [dhp267:1] Yodha puññañca pāpañca,
+[SOURCE] [dhp267:2] bāhetvā brahmacariyavā;
+[SOURCE] [dhp267:3] Saṅkhāya loke carati,
+[SOURCE] [dhp267:4] sa ve “bhikkhū”ti vuccati.
+[SOURCE] [dhp268:0] Titthiyavatthu
+[SOURCE] [dhp268:1] Na monena munī hoti,
+[SOURCE] [dhp268:2] mūḷharūpo aviddasu;
+[SOURCE] [dhp268:3] Yo ca tulaṁva paggayha,
+[SOURCE] [dhp268:4] varamādāya paṇḍito.
+[SOURCE] [dhp269:1] Pāpāni parivajjeti,
+[SOURCE] [dhp269:2] sa munī tena so muni;
+[SOURCE] [dhp269:3] Yo munāti ubho loke,
+[SOURCE] [dhp269:4] “muni” tena pavuccati.
+[SOURCE] [dhp270:0] Bālisikavatthu
+[SOURCE] [dhp270:1] Na tena ariyo hoti,
+[SOURCE] [dhp270:2] yena pāṇāni hiṁsati;
+[SOURCE] [dhp270:3] Ahiṁsā sabbapāṇānaṁ,
+[SOURCE] [dhp270:4] “ariyo”ti pavuccati.
+[SOURCE] [dhp271:0] Sambahulasīlādisampannabhikkhuvatthu
+[SOURCE] [dhp271:1] Na sīlabbatamattena,
+[SOURCE] [dhp271:2] bāhusaccena vā pana;
+[SOURCE] [dhp271:3] Atha vā samādhilābhena,
+[SOURCE] [dhp271:4] vivittasayanena vā.
+[SOURCE] [dhp272:1] Phusāmi nekkhammasukhaṁ,
+[SOURCE] [dhp272:2] aputhujjanasevitaṁ;
+[SOURCE] [dhp272:3] Bhikkhu vissāsamāpādi,
+[SOURCE] [dhp272:4] appatto āsavakkhayaṁ.
+[SOURCE] [dhp272:5] Dhammaṭṭhavaggo ekūnavīsatimo.
+
+## [SOURCE] Pāli Vagga 20. Maggavagga (The Eightfold Path) (Verses 273-289)
+[SOURCE] [dhp273:1] Maggānaṭṭhaṅgiko seṭṭho,
+[SOURCE] [dhp273:2] saccānaṁ caturo padā;
+[SOURCE] [dhp273:3] Virāgo seṭṭho dhammānaṁ,
+[SOURCE] [dhp273:4] dvipadānañca cakkhumā.
+[SOURCE] [dhp274:1] Eseva maggo natthañño,
+[SOURCE] [dhp274:2] Dassanassa visuddhiyā;
+[SOURCE] [dhp274:3] Etañhi tumhe paṭipajjatha,
+[SOURCE] [dhp274:4] Mārassetaṁ pamohanaṁ.
+[SOURCE] [dhp275:1] Etañhi tumhe paṭipannā,
+[SOURCE] [dhp275:2] dukkhassantaṁ karissatha;
+[SOURCE] [dhp275:3] Akkhāto vo mayā maggo,
+[SOURCE] [dhp275:4] aññāya sallakantanaṁ.
+[SOURCE] [dhp276:1] Tumhehi kiccamātappaṁ,
+[SOURCE] [dhp276:2] akkhātāro tathāgatā;
+[SOURCE] [dhp276:3] Paṭipannā pamokkhanti,
+[SOURCE] [dhp276:4] jhāyino mārabandhanā.
+[SOURCE] [dhp277:0] Aniccalakkhaṇavatthu
+[SOURCE] [dhp277:1] “Sabbe saṅkhārā aniccā”ti,
+[SOURCE] [dhp277:2] yadā paññāya passati;
+[SOURCE] [dhp277:3] Atha nibbindati dukkhe,
+[SOURCE] [dhp277:4] esa maggo visuddhiyā.
+[SOURCE] [dhp278:0] Dukkhalakkhaṇavatthu
+[SOURCE] [dhp278:1] “Sabbe saṅkhārā dukkhā”ti,
+[SOURCE] [dhp278:2] yadā paññāya passati;
+[SOURCE] [dhp278:3] Atha nibbindati dukkhe,
+[SOURCE] [dhp278:4] esa maggo visuddhiyā.
+[SOURCE] [dhp279:0] Anattalakkhaṇavatthu
+[SOURCE] [dhp279:1] “Sabbe dhammā anattā”ti,
+[SOURCE] [dhp279:2] yadā paññāya passati;
+[SOURCE] [dhp279:3] Atha nibbindati dukkhe,
+[SOURCE] [dhp279:4] esa maggo visuddhiyā.
+[SOURCE] [dhp280:0] Padhānakammikatissattheravatthu
+[SOURCE] [dhp280:1] Uṭṭhānakālamhi anuṭṭhahāno,
+[SOURCE] [dhp280:2] Yuvā balī ālasiyaṁ upeto;
+[SOURCE] [dhp280:3] Saṁsannasaṅkappamano kusīto,
+[SOURCE] [dhp280:4] Paññāya maggaṁ alaso na vindati.
+[SOURCE] [dhp281:0] Sūkarapetavatthu
+[SOURCE] [dhp281:1] Vācānurakkhī manasā susaṁvuto,
+[SOURCE] [dhp281:2] Kāyena ca nākusalaṁ kayirā;
+[SOURCE] [dhp281:3] Ete tayo kammapathe visodhaye,
+[SOURCE] [dhp281:4] Ārādhaye maggamisippaveditaṁ.
+[SOURCE] [dhp282:0] Poṭṭhilattheravatthu
+[SOURCE] [dhp282:1] Yogā ve jāyatī bhūri,
+[SOURCE] [dhp282:2] ayogā bhūrisaṅkhayo;
+[SOURCE] [dhp282:3] Etaṁ dvedhāpathaṁ ñatvā,
+[SOURCE] [dhp282:4] bhavāya vibhavāya ca;
+[SOURCE] [dhp282:5] Tathāttānaṁ niveseyya,
+[SOURCE] [dhp282:6] yathā bhūri pavaḍḍhati.
+[SOURCE] [dhp283:0] Pañcamahallakabhikkhuvatthu
+[SOURCE] [dhp283:1] Vanaṁ chindatha mā rukkhaṁ,
+[SOURCE] [dhp283:2] vanato jāyate bhayaṁ;
+[SOURCE] [dhp283:3] Chetvā vanañca vanathañca,
+[SOURCE] [dhp283:4] nibbanā hotha bhikkhavo.
+[SOURCE] [dhp284:1] Yāva hi vanatho na chijjati,
+[SOURCE] [dhp284:2] Aṇumattopi narassa nārisu;
+[SOURCE] [dhp284:3] Paṭibaddhamanova tāva so,
+[SOURCE] [dhp284:4] Vaccho khīrapakova mātari.
+[SOURCE] [dhp285:0] Suvaṇṇakārattheravatthu
+[SOURCE] [dhp285:1] Ucchinda sinehamattano,
+[SOURCE] [dhp285:2] Kumudaṁ sāradikaṁva pāṇinā;
+[SOURCE] [dhp285:3] Santimaggameva brūhaya,
+[SOURCE] [dhp285:4] Nibbānaṁ sugatena desitaṁ.
+[SOURCE] [dhp286:0] Mahādhanavāṇijavatthu
+[SOURCE] [dhp286:1] Idha vassaṁ vasissāmi,
+[SOURCE] [dhp286:2] idha hemantagimhisu;
+[SOURCE] [dhp286:3] Iti bālo vicinteti,
+[SOURCE] [dhp286:4] antarāyaṁ na bujjhati.
+[SOURCE] [dhp287:0] Kisāgotamīvatthu
+[SOURCE] [dhp287:1] Taṁ puttapasusammattaṁ,
+[SOURCE] [dhp287:2] byāsattamanasaṁ naraṁ;
+[SOURCE] [dhp287:3] Suttaṁ gāmaṁ mahoghova,
+[SOURCE] [dhp287:4] maccu ādāya gacchati.
+[SOURCE] [dhp288:0] Paṭācārāvatthu
+[SOURCE] [dhp288:1] Na santi puttā tāṇāya,
+[SOURCE] [dhp288:2] na pitā nāpi bandhavā;
+[SOURCE] [dhp288:3] Antakenādhipannassa,
+[SOURCE] [dhp288:4] natthi ñātīsu tāṇatā.
+[SOURCE] [dhp289:1] Etamatthavasaṁ ñatvā,
+[SOURCE] [dhp289:2] paṇḍito sīlasaṁvuto;
+[SOURCE] [dhp289:3] Nibbānagamanaṁ maggaṁ,
+[SOURCE] [dhp289:4] khippameva visodhaye.
+[SOURCE] [dhp289:5] Maggavaggo vīsatimo.
+
+## [SOURCE] Pāli Vagga 21. Pakiṇṇakavagga (Miscellaneous) (Verses 290-305)
+[SOURCE] [dhp290:1] Mattāsukhapariccāgā,
+[SOURCE] [dhp290:2] passe ce vipulaṁ sukhaṁ;
+[SOURCE] [dhp290:3] Caje mattāsukhaṁ dhīro,
+[SOURCE] [dhp290:4] sampassaṁ vipulaṁ sukhaṁ.
+[SOURCE] [dhp291:0] Kukkuṭaṇḍakhādikāvatthu
+[SOURCE] [dhp291:1] Paradukkhūpadhānena,
+[SOURCE] [dhp291:2] attano sukhamicchati;
+[SOURCE] [dhp291:3] Verasaṁsaggasaṁsaṭṭho,
+[SOURCE] [dhp291:4] verā so na parimuccati.
+[SOURCE] [dhp292:0] Bhaddiyānaṁbhikkhūnaṁvatthu
+[SOURCE] [dhp292:1] Yañhi kiccaṁ apaviddhaṁ,
+[SOURCE] [dhp292:2] akiccaṁ pana karīyati;
+[SOURCE] [dhp292:3] Unnaḷānaṁ pamattānaṁ,
+[SOURCE] [dhp292:4] tesaṁ vaḍḍhanti āsavā.
+[SOURCE] [dhp293:1] Yesañca susamāraddhā,
+[SOURCE] [dhp293:2] niccaṁ kāyagatā sati;
+[SOURCE] [dhp293:3] Akiccaṁ te na sevanti,
+[SOURCE] [dhp293:4] kicce sātaccakārino;
+[SOURCE] [dhp293:5] Satānaṁ sampajānānaṁ,
+[SOURCE] [dhp293:6] atthaṁ gacchanti āsavā.
+[SOURCE] [dhp294:0] Lakuṇḍakabhaddiyavatthu
+[SOURCE] [dhp294:1] Mātaraṁ pitaraṁ hantvā,
+[SOURCE] [dhp294:2] rājāno dve ca khattiye;
+[SOURCE] [dhp294:3] Raṭṭhaṁ sānucaraṁ hantvā,
+[SOURCE] [dhp294:4] anīgho yāti brāhmaṇo.
+[SOURCE] [dhp295:1] Mātaraṁ pitaraṁ hantvā,
+[SOURCE] [dhp295:2] rājāno dve ca sotthiye;
+[SOURCE] [dhp295:3] Veyagghapañcamaṁ hantvā,
+[SOURCE] [dhp295:4] anīgho yāti brāhmaṇo.
+[SOURCE] [dhp296:0] Dārusākaṭikaputtavatthu
+[SOURCE] [dhp296:1] Suppabuddhaṁ pabujjhanti,
+[SOURCE] [dhp296:2] sadā gotamasāvakā;
+[SOURCE] [dhp296:3] Yesaṁ divā ca ratto ca,
+[SOURCE] [dhp296:4] niccaṁ buddhagatā sati.
+[SOURCE] [dhp297:1] Suppabuddhaṁ pabujjhanti,
+[SOURCE] [dhp297:2] sadā gotamasāvakā;
+[SOURCE] [dhp297:3] Yesaṁ divā ca ratto ca,
+[SOURCE] [dhp297:4] niccaṁ dhammagatā sati.
+[SOURCE] [dhp298:1] Suppabuddhaṁ pabujjhanti,
+[SOURCE] [dhp298:2] sadā gotamasāvakā;
+[SOURCE] [dhp298:3] Yesaṁ divā ca ratto ca,
+[SOURCE] [dhp298:4] niccaṁ saṅghagatā sati.
+[SOURCE] [dhp299:1] Suppabuddhaṁ pabujjhanti,
+[SOURCE] [dhp299:2] sadā gotamasāvakā;
+[SOURCE] [dhp299:3] Yesaṁ divā ca ratto ca,
+[SOURCE] [dhp299:4] niccaṁ kāyagatā sati.
+[SOURCE] [dhp300:1] Suppabuddhaṁ pabujjhanti,
+[SOURCE] [dhp300:2] sadā gotamasāvakā;
+[SOURCE] [dhp300:3] Yesaṁ divā ca ratto ca,
+[SOURCE] [dhp300:4] ahiṁsāya rato mano.
+[SOURCE] [dhp301:1] Suppabuddhaṁ pabujjhanti,
+[SOURCE] [dhp301:2] sadā gotamasāvakā;
+[SOURCE] [dhp301:3] Yesaṁ divā ca ratto ca,
+[SOURCE] [dhp301:4] bhāvanāya rato mano.
+[SOURCE] [dhp302:0] Vajjiputtakabhikkhuvatthu
+[SOURCE] [dhp302:1] Duppabbajjaṁ durabhiramaṁ,
+[SOURCE] [dhp302:2] Durāvāsā gharā dukhā;
+[SOURCE] [dhp302:3] Dukkhosamānasaṁvāso,
+[SOURCE] [dhp302:4] Dukkhānupatitaddhagū;
+[SOURCE] [dhp302:5] Tasmā na caddhagū siyā,
+[SOURCE] [dhp302:6] Na ca dukkhānupatito siyā.
+[SOURCE] [dhp303:0] Cittagahapativatthu
+[SOURCE] [dhp303:1] Saddho sīlena sampanno,
+[SOURCE] [dhp303:2] yasobhogasamappito;
+[SOURCE] [dhp303:3] Yaṁ yaṁ padesaṁ bhajati,
+[SOURCE] [dhp303:4] tattha tattheva pūjito.
+[SOURCE] [dhp304:0] Cūḷasubhaddāvatthu
+[SOURCE] [dhp304:1] Dūre santo pakāsenti,
+[SOURCE] [dhp304:2] himavantova pabbato;
+[SOURCE] [dhp304:3] Asantettha na dissanti,
+[SOURCE] [dhp304:4] rattiṁ khittā yathā sarā.
+[SOURCE] [dhp305:0] Ekavihārittheravatthu
+[SOURCE] [dhp305:1] Ekāsanaṁ ekaseyyaṁ,
+[SOURCE] [dhp305:2] eko caramatandito;
+[SOURCE] [dhp305:3] Eko damayamattānaṁ,
+[SOURCE] [dhp305:4] vanante ramito siyā.
+[SOURCE] [dhp305:5] Pakiṇṇakavaggo ekavīsatimo.
+
+## [SOURCE] Pāli Vagga 22. Nirayavagga (Downward Course) (Verses 306-319)
+[SOURCE] [dhp306:1] Abhūtavādī nirayaṁ upeti,
+[SOURCE] [dhp306:2] Yo vāpi katvā na karomi cāha;
+[SOURCE] [dhp306:3] Ubhopi te pecca samā bhavanti,
+[SOURCE] [dhp306:4] Nihīnakammā manujā parattha.
+[SOURCE] [dhp307:0] Duccaritaphalapīḷitavatthu
+[SOURCE] [dhp307:1] Kāsāvakaṇṭhā bahavo,
+[SOURCE] [dhp307:2] pāpadhammā asaññatā;
+[SOURCE] [dhp307:3] Pāpā pāpehi kammehi,
+[SOURCE] [dhp307:4] nirayaṁ te upapajjare.
+[SOURCE] [dhp308:0] Vaggumudātīriyabhikkhuvatthu
+[SOURCE] [dhp308:1] Seyyo ayoguḷo bhutto,
+[SOURCE] [dhp308:2] tatto aggisikhūpamo;
+[SOURCE] [dhp308:3] Yañce bhuñjeyya dussīlo,
+[SOURCE] [dhp308:4] raṭṭhapiṇḍamasaññato.
+[SOURCE] [dhp309:0] Khemakaseṭṭhiputtavatthu
+[SOURCE] [dhp309:1] Cattāri ṭhānāni naro pamatto,
+[SOURCE] [dhp309:2] Āpajjati paradārūpasevī;
+[SOURCE] [dhp309:3] Apuññalābhaṁ na nikāmaseyyaṁ,
+[SOURCE] [dhp309:4] Nindaṁ tatīyaṁ nirayaṁ catutthaṁ.
+[SOURCE] [dhp310:1] Apuññalābho ca gatī ca pāpikā,
+[SOURCE] [dhp310:2] Bhītassa bhītāya ratī ca thokikā;
+[SOURCE] [dhp310:3] Rājā ca daṇḍaṁ garukaṁ paṇeti,
+[SOURCE] [dhp310:4] Tasmā naro paradāraṁ na seve.
+[SOURCE] [dhp311:0] Dubbacabhikkhuvatthu
+[SOURCE] [dhp311:1] Kuso yathā duggahito,
+[SOURCE] [dhp311:2] hatthamevānukantati;
+[SOURCE] [dhp311:3] Sāmaññaṁ dupparāmaṭṭhaṁ,
+[SOURCE] [dhp311:4] nirayāyupakaḍḍhati.
+[SOURCE] [dhp312:1] Yaṁ kiñci sithilaṁ kammaṁ,
+[SOURCE] [dhp312:2] saṅkiliṭṭhañca yaṁ vataṁ;
+[SOURCE] [dhp312:3] Saṅkassaraṁ brahmacariyaṁ,
+[SOURCE] [dhp312:4] na taṁ hoti mahapphalaṁ.
+[SOURCE] [dhp313:1] Kayirā ce kayirāthenaṁ,
+[SOURCE] [dhp313:2] daḷhamenaṁ parakkame;
+[SOURCE] [dhp313:3] Sithilo hi paribbājo,
+[SOURCE] [dhp313:4] bhiyyo ākirate rajaṁ.
+[SOURCE] [dhp314:0] Issāpakataitthivatthu
+[SOURCE] [dhp314:1] Akataṁ dukkaṭaṁ seyyo,
+[SOURCE] [dhp314:2] pacchā tappati dukkaṭaṁ;
+[SOURCE] [dhp314:3] Katañca sukataṁ seyyo,
+[SOURCE] [dhp314:4] yaṁ katvā nānutappati.
+[SOURCE] [dhp315:0] Sambahulabhikkhuvatthu
+[SOURCE] [dhp315:1] Nagaraṁ yathā paccantaṁ,
+[SOURCE] [dhp315:2] guttaṁ santarabāhiraṁ;
+[SOURCE] [dhp315:3] Evaṁ gopetha attānaṁ,
+[SOURCE] [dhp315:4] khaṇo vo mā upaccagā;
+[SOURCE] [dhp315:5] Khaṇātītā hi socanti,
+[SOURCE] [dhp315:6] nirayamhi samappitā.
+[SOURCE] [dhp316:0] Nigaṇṭhavatthu
+[SOURCE] [dhp316:1] Alajjitāye lajjanti,
+[SOURCE] [dhp316:2] lajjitāye na lajjare;
+[SOURCE] [dhp316:3] Micchādiṭṭhisamādānā,
+[SOURCE] [dhp316:4] sattā gacchanti duggatiṁ.
+[SOURCE] [dhp317:1] Abhaye bhayadassino,
+[SOURCE] [dhp317:2] bhaye cābhayadassino;
+[SOURCE] [dhp317:3] Micchādiṭṭhisamādānā,
+[SOURCE] [dhp317:4] sattā gacchanti duggatiṁ.
+[SOURCE] [dhp318:0] Titthiyasāvakavatthu
+[SOURCE] [dhp318:1] Avajje vajjamatino,
+[SOURCE] [dhp318:2] vajje cāvajjadassino;
+[SOURCE] [dhp318:3] Micchādiṭṭhisamādānā,
+[SOURCE] [dhp318:4] sattā gacchanti duggatiṁ.
+[SOURCE] [dhp319:1] Vajjañca vajjato ñatvā,
+[SOURCE] [dhp319:2] avajjañca avajjato;
+[SOURCE] [dhp319:3] Sammādiṭṭhisamādānā,
+[SOURCE] [dhp319:4] sattā gacchanti suggatiṁ.
+[SOURCE] [dhp319:5] Nirayavaggo dvāvīsatimo.
+
+## [SOURCE] Pāli Vagga 23. Nāgavagga (The Elephant) (Verses 320-333)
+[SOURCE] [dhp320:1] Ahaṁ nāgova saṅgāme,
+[SOURCE] [dhp320:2] cāpato patitaṁ saraṁ;
+[SOURCE] [dhp320:3] Ativākyaṁ titikkhissaṁ,
+[SOURCE] [dhp320:4] dussīlo hi bahujjano.
+[SOURCE] [dhp321:1] Dantaṁ nayanti samitiṁ,
+[SOURCE] [dhp321:2] dantaṁ rājābhirūhati;
+[SOURCE] [dhp321:3] Danto seṭṭho manussesu,
+[SOURCE] [dhp321:4] yotivākyaṁ titikkhati.
+[SOURCE] [dhp322:1] Varamassatarā dantā,
+[SOURCE] [dhp322:2] ājānīyā ca sindhavā;
+[SOURCE] [dhp322:3] Kuñjarā ca mahānāgā,
+[SOURCE] [dhp322:4] attadanto tato varaṁ.
+[SOURCE] [dhp323:0] Hatthācariyapubbakabhikkhuvatthu
+[SOURCE] [dhp323:1] Na hi etehi yānehi,
+[SOURCE] [dhp323:2] gaccheyya agataṁ disaṁ;
+[SOURCE] [dhp323:3] Yathāttanā sudantena,
+[SOURCE] [dhp323:4] danto dantena gacchati.
+[SOURCE] [dhp324:0] Parijiṇṇabrāhmaṇaputtavatthu
+[SOURCE] [dhp324:1] Dhanapālo nāma kuñjaro,
+[SOURCE] [dhp324:2] Kaṭukabhedano dunnivārayo;
+[SOURCE] [dhp324:3] Baddho kabaḷaṁ na bhuñjati,
+[SOURCE] [dhp324:4] Sumarati nāgavanassa kuñjaro.
+[SOURCE] [dhp325:0] Pasenadikosalavatthu
+[SOURCE] [dhp325:1] Middhī yadā hoti mahagghaso ca,
+[SOURCE] [dhp325:2] Niddāyitā samparivattasāyī;
+[SOURCE] [dhp325:3] Mahāvarāhova nivāpapuṭṭho,
+[SOURCE] [dhp325:4] Punappunaṁ gabbhamupeti mando.
+[SOURCE] [dhp326:0] Sānusāmaṇeravatthu
+[SOURCE] [dhp326:1] Idaṁ pure cittamacāri cārikaṁ,
+[SOURCE] [dhp326:2] Yenicchakaṁ yatthakāmaṁ yathāsukhaṁ;
+[SOURCE] [dhp326:3] Tadajjahaṁ niggahessāmi yoniso,
+[SOURCE] [dhp326:4] Hatthippabhinnaṁ viya aṅkusaggaho.
+[SOURCE] [dhp327:0] Pāveyyakahatthivatthu
+[SOURCE] [dhp327:1] Appamādaratā hotha,
+[SOURCE] [dhp327:2] sacittamanurakkhatha;
+[SOURCE] [dhp327:3] Duggā uddharathattānaṁ,
+[SOURCE] [dhp327:4] paṅke sannova kuñjaro.
+[SOURCE] [dhp328:0] Sambahulabhikkhuvatthu
+[SOURCE] [dhp328:1] Sace labhetha nipakaṁ sahāyaṁ,
+[SOURCE] [dhp328:2] Saddhiṁ caraṁ sādhuvihāridhīraṁ;
+[SOURCE] [dhp328:3] Abhibhuyya sabbāni parissayāni,
+[SOURCE] [dhp328:4] Careyya tenattamano satīmā.
+[SOURCE] [dhp329:1] No ce labhetha nipakaṁ sahāyaṁ,
+[SOURCE] [dhp329:2] Saddhiṁ caraṁ sādhuvihāridhīraṁ;
+[SOURCE] [dhp329:3] Rājāva raṭṭhaṁ vijitaṁ pahāya,
+[SOURCE] [dhp329:4] Eko care mātaṅgaraññeva nāgo.
+[SOURCE] [dhp330:1] Ekassa caritaṁ seyyo,
+[SOURCE] [dhp330:2] Natthi bāle sahāyatā;
+[SOURCE] [dhp330:3] Eko care na ca pāpāni kayirā,
+[SOURCE] [dhp330:4] Appossukko mātaṅgaraññeva nāgo.
+[SOURCE] [dhp331:0] Māravatthu
+[SOURCE] [dhp331:1] Atthamhi jātamhi sukhā sahāyā,
+[SOURCE] [dhp331:2] Tuṭṭhī sukhā yā itarītarena;
+[SOURCE] [dhp331:3] Puññaṁ sukhaṁ jīvitasaṅkhayamhi,
+[SOURCE] [dhp331:4] Sabbassa dukkhassa sukhaṁ pahānaṁ.
+[SOURCE] [dhp332:1] Sukhā matteyyatā loke,
+[SOURCE] [dhp332:2] atho petteyyatā sukhā;
+[SOURCE] [dhp332:3] Sukhā sāmaññatā loke,
+[SOURCE] [dhp332:4] atho brahmaññatā sukhā.
+[SOURCE] [dhp333:1] Sukhaṁ yāva jarā sīlaṁ,
+[SOURCE] [dhp333:2] sukhā saddhā patiṭṭhitā;
+[SOURCE] [dhp333:3] Sukho paññāya paṭilābho,
+[SOURCE] [dhp333:4] pāpānaṁ akaraṇaṁ sukhaṁ.
+[SOURCE] [dhp333:5] Nāgavaggo tevīsatimo.
+
+## [SOURCE] Pāli Vagga 24. Taṇhāvagga (Craving) (Verses 334-359)
+[SOURCE] [dhp334:1] Manujassa pamattacārino,
+[SOURCE] [dhp334:2] Taṇhā vaḍḍhati māluvā viya;
+[SOURCE] [dhp334:3] So plavatī hurā huraṁ,
+[SOURCE] [dhp334:4] Phalamicchaṁva vanasmi vānaro.
+[SOURCE] [dhp335:1] Yaṁ esā sahate jammī,
+[SOURCE] [dhp335:2] taṇhā loke visattikā;
+[SOURCE] [dhp335:3] Sokā tassa pavaḍḍhanti,
+[SOURCE] [dhp335:4] abhivaṭṭhaṁva bīraṇaṁ.
+[SOURCE] [dhp336:1] Yo cetaṁ sahate jammiṁ,
+[SOURCE] [dhp336:2] taṇhaṁ loke duraccayaṁ;
+[SOURCE] [dhp336:3] Sokā tamhā papatanti,
+[SOURCE] [dhp336:4] udabinduva pokkharā.
+[SOURCE] [dhp337:1] Taṁ vo vadāmi bhaddaṁ vo,
+[SOURCE] [dhp337:2] yāvantettha samāgatā;
+[SOURCE] [dhp337:3] Taṇhāya mūlaṁ khaṇatha,
+[SOURCE] [dhp337:4] usīratthova bīraṇaṁ;
+[SOURCE] [dhp337:5] Mā vo naḷaṁva sotova,
+[SOURCE] [dhp337:6] māro bhañji punappunaṁ.
+[SOURCE] [dhp338:0] Sūkarapotikāvatthu
+[SOURCE] [dhp338:1] Yathāpi mūle anupaddave daḷhe,
+[SOURCE] [dhp338:2] Chinnopi rukkho punareva rūhati;
+[SOURCE] [dhp338:3] Evampi taṇhānusaye anūhate,
+[SOURCE] [dhp338:4] Nibbattatī dukkhamidaṁ punappunaṁ.
+[SOURCE] [dhp339:1] Yassa chattiṁsati sotā,
+[SOURCE] [dhp339:2] manāpasavanā bhusā;
+[SOURCE] [dhp339:3] Mahāvahanti duddiṭṭhiṁ,
+[SOURCE] [dhp339:4] saṅkappā rāganissitā.
+[SOURCE] [dhp340:1] Savanti sabbadhi sotā,
+[SOURCE] [dhp340:2] latā uppajja tiṭṭhati;
+[SOURCE] [dhp340:3] Tañca disvā lataṁ jātaṁ,
+[SOURCE] [dhp340:4] mūlaṁ paññāya chindatha.
+[SOURCE] [dhp341:1] Saritāni sinehitāni ca,
+[SOURCE] [dhp341:2] Somanassāni bhavanti jantuno;
+[SOURCE] [dhp341:3] Te sātasitā sukhesino,
+[SOURCE] [dhp341:4] Te ve jātijarūpagā narā.
+[SOURCE] [dhp342:1] Tasiṇāya purakkhatā pajā,
+[SOURCE] [dhp342:2] Parisappanti sasova bandhito;
+[SOURCE] [dhp342:3] Saṁyojanasaṅgasattakā,
+[SOURCE] [dhp342:4] Dukkhamupenti punappunaṁ cirāya.
+[SOURCE] [dhp343:1] Tasiṇāya purakkhatā pajā,
+[SOURCE] [dhp343:2] Parisappanti sasova bandhito;
+[SOURCE] [dhp343:3] Tasmā tasiṇaṁ vinodaye,
+[SOURCE] [dhp343:4] Ākaṅkhanta virāgamattano.
+[SOURCE] [dhp344:0] Vibbhantabhikkhuvatthu
+[SOURCE] [dhp344:1] Yo nibbanatho vanādhimutto,
+[SOURCE] [dhp344:2] Vanamutto vanameva dhāvati;
+[SOURCE] [dhp344:3] Taṁ puggalametha passatha,
+[SOURCE] [dhp344:4] Mutto bandhanameva dhāvati.
+[SOURCE] [dhp345:0] Bandhanāgāravatthu
+[SOURCE] [dhp345:1] Na taṁ daḷhaṁ bandhanamāhu dhīrā,
+[SOURCE] [dhp345:2] Yadāyasaṁ dārujapabbajañca;
+[SOURCE] [dhp345:3] Sārattarattā maṇikuṇḍalesu,
+[SOURCE] [dhp345:4] Puttesu dāresu ca yā apekkhā.
+[SOURCE] [dhp346:1] Etaṁ daḷhaṁ bandhanamāhu dhīrā,
+[SOURCE] [dhp346:2] Ohārinaṁ sithilaṁ duppamuñcaṁ;
+[SOURCE] [dhp346:3] Etampi chetvāna paribbajanti,
+[SOURCE] [dhp346:4] Anapekkhino kāmasukhaṁ pahāya.
+[SOURCE] [dhp347:0] Khemātherīvatthu
+[SOURCE] [dhp347:1] Ye rāgarattānupatanti sotaṁ,
+[SOURCE] [dhp347:2] Sayaṅkataṁ makkaṭakova jālaṁ;
+[SOURCE] [dhp347:3] Etampi chetvāna vajanti dhīrā,
+[SOURCE] [dhp347:4] Anapekkhino sabbadukkhaṁ pahāya.
+[SOURCE] [dhp348:0] Uggasenavatthu
+[SOURCE] [dhp348:1] Muñca pure muñca pacchato,
+[SOURCE] [dhp348:2] Majjhe muñca bhavassa pāragū;
+[SOURCE] [dhp348:3] Sabbattha vimuttamānaso,
+[SOURCE] [dhp348:4] Na punaṁ jātijaraṁ upehisi.
+[SOURCE] [dhp349:0] Cūḷadhanuggahapaṇḍitavatthu
+[SOURCE] [dhp349:1] Vitakkamathitassa jantuno,
+[SOURCE] [dhp349:2] Tibbarāgassa subhānupassino;
+[SOURCE] [dhp349:3] Bhiyyo taṇhā pavaḍḍhati,
+[SOURCE] [dhp349:4] Esa kho daḷhaṁ karoti bandhanaṁ.
+[SOURCE] [dhp350:1] Vitakkūpasame ca yo rato,
+[SOURCE] [dhp350:2] Asubhaṁ bhāvayate sadā sato;
+[SOURCE] [dhp350:3] Esa kho byanti kāhiti,
+[SOURCE] [dhp350:4] Esa checchati mārabandhanaṁ.
+[SOURCE] [dhp351:0] Māravatthu
+[SOURCE] [dhp351:1] Niṭṭhaṅgato asantāsī,
+[SOURCE] [dhp351:2] vītataṇho anaṅgaṇo;
+[SOURCE] [dhp351:3] Acchindi bhavasallāni,
+[SOURCE] [dhp351:4] antimoyaṁ samussayo.
+[SOURCE] [dhp352:1] Vītataṇho anādāno,
+[SOURCE] [dhp352:2] Niruttipadakovido;
+[SOURCE] [dhp352:3] Akkharānaṁ sannipātaṁ,
+[SOURCE] [dhp352:4] Jaññā pubbāparāni ca;
+[SOURCE] [dhp352:5] Sa ve “antimasārīro,
+[SOURCE] [dhp352:6] Mahāpañño mahāpuriso”ti vuccati.
+[SOURCE] [dhp353:0] Upakājīvakavatthu
+[SOURCE] [dhp353:1] Sabbābhibhū sabbavidūhamasmi,
+[SOURCE] [dhp353:2] Sabbesu dhammesu anūpalitto;
+[SOURCE] [dhp353:3] Sabbañjaho taṇhakkhaye vimutto,
+[SOURCE] [dhp353:4] Sayaṁ abhiññāya kamuddiseyyaṁ.
+[SOURCE] [dhp354:0] Sakkapañhavatthu
+[SOURCE] [dhp354:1] Sabbadānaṁ dhammadānaṁ jināti,
+[SOURCE] [dhp354:2] Sabbarasaṁ dhammaraso jināti;
+[SOURCE] [dhp354:3] Sabbaratiṁ dhammarati jināti,
+[SOURCE] [dhp354:4] Taṇhakkhayo sabbadukkhaṁ jināti.
+[SOURCE] [dhp355:0] Aputtakaseṭṭhivatthu
+[SOURCE] [dhp355:1] Hananti bhogā dummedhaṁ,
+[SOURCE] [dhp355:2] no ca pāragavesino;
+[SOURCE] [dhp355:3] Bhogataṇhāya dummedho,
+[SOURCE] [dhp355:4] hanti aññeva attanaṁ.
+[SOURCE] [dhp356:0] Aṅkuravatthu
+[SOURCE] [dhp356:1] Tiṇadosāni khettāni,
+[SOURCE] [dhp356:2] rāgadosā ayaṁ pajā;
+[SOURCE] [dhp356:3] Tasmā hi vītarāgesu,
+[SOURCE] [dhp356:4] dinnaṁ hoti mahapphalaṁ.
+[SOURCE] [dhp357:1] Tiṇadosāni khettāni,
+[SOURCE] [dhp357:2] dosadosā ayaṁ pajā;
+[SOURCE] [dhp357:3] Tasmā hi vītadosesu,
+[SOURCE] [dhp357:4] dinnaṁ hoti mahapphalaṁ.
+[SOURCE] [dhp358:1] Tiṇadosāni khettāni,
+[SOURCE] [dhp358:2] mohadosā ayaṁ pajā;
+[SOURCE] [dhp358:3] Tasmā hi vītamohesu,
+[SOURCE] [dhp358:4] dinnaṁ hoti mahapphalaṁ.
+[SOURCE] [dhp359:1] Tiṇadosāni khettāni,
+[SOURCE] [dhp359:2] icchādosā ayaṁ pajā;
+[SOURCE] [dhp359:3] Tasmā hi vigaticchesu,
+[SOURCE] [dhp359:4] dinnaṁ hoti mahapphalaṁ.
+[SOURCE] [dhp359:5] Taṇhāvaggo catuvīsatimo.
+
+## [SOURCE] Pāli Vagga 25. Bhikkhuvagga (The Mendicant) (Verses 360-382)
+[SOURCE] [dhp360:1] Cakkhunā saṁvaro sādhu,
+[SOURCE] [dhp360:2] sādhu sotena saṁvaro;
+[SOURCE] [dhp360:3] Ghānena saṁvaro sādhu,
+[SOURCE] [dhp360:4] sādhu jivhāya saṁvaro.
+[SOURCE] [dhp361:1] Kāyena saṁvaro sādhu,
+[SOURCE] [dhp361:2] sādhu vācāya saṁvaro;
+[SOURCE] [dhp361:3] Manasā saṁvaro sādhu,
+[SOURCE] [dhp361:4] sādhu sabbattha saṁvaro;
+[SOURCE] [dhp361:5] Sabbattha saṁvuto bhikkhu,
+[SOURCE] [dhp361:6] sabbadukkhā pamuccati.
+[SOURCE] [dhp362:0] Haṁsaghātakabhikkhuvatthu
+[SOURCE] [dhp362:1] Hatthasaṁyato pādasaṁyato,
+[SOURCE] [dhp362:2] Vācāsaṁyato saṁyatuttamo;
+[SOURCE] [dhp362:3] Ajjhattarato samāhito,
+[SOURCE] [dhp362:4] Eko santusito tamāhu bhikkhuṁ.
+[SOURCE] [dhp363:0] Kokālikavatthu
+[SOURCE] [dhp363:1] Yo mukhasaṁyato bhikkhu,
+[SOURCE] [dhp363:2] mantabhāṇī anuddhato;
+[SOURCE] [dhp363:3] Atthaṁ dhammañca dīpeti,
+[SOURCE] [dhp363:4] madhuraṁ tassa bhāsitaṁ.
+[SOURCE] [dhp364:0] Dhammārāmattheravatthu
+[SOURCE] [dhp364:1] Dhammārāmo dhammarato,
+[SOURCE] [dhp364:2] dhammaṁ anuvicintayaṁ;
+[SOURCE] [dhp364:3] Dhammaṁ anussaraṁ bhikkhu,
+[SOURCE] [dhp364:4] saddhammā na parihāyati.
+[SOURCE] [dhp365:0] Vipakkhasevakabhikkhuvatthu
+[SOURCE] [dhp365:1] Salābhaṁ nātimaññeyya,
+[SOURCE] [dhp365:2] nāññesaṁ pihayaṁ care;
+[SOURCE] [dhp365:3] Aññesaṁ pihayaṁ bhikkhu,
+[SOURCE] [dhp365:4] samādhiṁ nādhigacchati.
+[SOURCE] [dhp366:1] Appalābhopi ce bhikkhu,
+[SOURCE] [dhp366:2] salābhaṁ nātimaññati;
+[SOURCE] [dhp366:3] Taṁ ve devā pasaṁsanti,
+[SOURCE] [dhp366:4] suddhājīviṁ atanditaṁ.
+[SOURCE] [dhp367:0] Pañcaggadāyakabrāhmaṇavatthu
+[SOURCE] [dhp367:1] Sabbaso nāmarūpasmiṁ,
+[SOURCE] [dhp367:2] yassa natthi mamāyitaṁ;
+[SOURCE] [dhp367:3] Asatā ca na socati,
+[SOURCE] [dhp367:4] sa ve “bhikkhū”ti vuccati.
+[SOURCE] [dhp368:0] Sambahulabhikkhuvatthu
+[SOURCE] [dhp368:1] Mettāvihārī yo bhikkhu,
+[SOURCE] [dhp368:2] pasanno buddhasāsane;
+[SOURCE] [dhp368:3] Adhigacche padaṁ santaṁ,
+[SOURCE] [dhp368:4] saṅkhārūpasamaṁ sukhaṁ.
+[SOURCE] [dhp369:1] Siñca bhikkhu imaṁ nāvaṁ,
+[SOURCE] [dhp369:2] sittā te lahumessati;
+[SOURCE] [dhp369:3] Chetvā rāgañca dosañca,
+[SOURCE] [dhp369:4] tato nibbānamehisi.
+[SOURCE] [dhp370:1] Pañca chinde pañca jahe,
+[SOURCE] [dhp370:2] pañca cuttari bhāvaye;
+[SOURCE] [dhp370:3] Pañca saṅgātigo bhikkhu,
+[SOURCE] [dhp370:4] “oghatiṇṇo”ti vuccati.
+[SOURCE] [dhp371:1] Jhāya bhikkhu mā pamādo,
+[SOURCE] [dhp371:2] Mā te kāmaguṇe ramessu cittaṁ;
+[SOURCE] [dhp371:3] Mā lohaguḷaṁ gilī pamatto,
+[SOURCE] [dhp371:4] Mā kandi “dukkhamidan”ti dayhamāno.
+[SOURCE] [dhp372:1] Natthi jhānaṁ apaññassa,
+[SOURCE] [dhp372:2] paññā natthi ajhāyato;
+[SOURCE] [dhp372:3] Yamhi jhānañca paññā ca,
+[SOURCE] [dhp372:4] sa ve nibbānasantike.
+[SOURCE] [dhp373:1] Suññāgāraṁ paviṭṭhassa,
+[SOURCE] [dhp373:2] santacittassa bhikkhuno;
+[SOURCE] [dhp373:3] Amānusī rati hoti,
+[SOURCE] [dhp373:4] sammā dhammaṁ vipassato.
+[SOURCE] [dhp374:1] Yato yato sammasati,
+[SOURCE] [dhp374:2] khandhānaṁ udayabbayaṁ;
+[SOURCE] [dhp374:3] Labhatī pītipāmojjaṁ,
+[SOURCE] [dhp374:4] amataṁ taṁ vijānataṁ.
+[SOURCE] [dhp375:1] Tatrāyamādi bhavati,
+[SOURCE] [dhp375:2] idha paññassa bhikkhuno;
+[SOURCE] [dhp375:3] Indriyagutti santuṭṭhi,
+[SOURCE] [dhp375:4] pātimokkhe ca saṁvaro.
+[SOURCE] [dhp376:1] Mitte bhajassu kalyāṇe,
+[SOURCE] [dhp376:2] suddhājīve atandite;
+[SOURCE] [dhp376:3] Paṭisanthāravutyassa,
+[SOURCE] [dhp376:4] ācārakusalo siyā;
+[SOURCE] [dhp376:5] Tato pāmojjabahulo,
+[SOURCE] [dhp376:6] dukkhassantaṁ karissati.
+[SOURCE] [dhp377:0] Pañcasatabhikkhuvatthu
+[SOURCE] [dhp377:1] Vassikā viya pupphāni,
+[SOURCE] [dhp377:2] maddavāni pamuñcati;
+[SOURCE] [dhp377:3] Evaṁ rāgañca dosañca,
+[SOURCE] [dhp377:4] vippamuñcetha bhikkhavo.
+[SOURCE] [dhp378:0] Santakāyattheravatthu
+[SOURCE] [dhp378:1] Santakāyo santavāco,
+[SOURCE] [dhp378:2] santavā susamāhito;
+[SOURCE] [dhp378:3] Vantalokāmiso bhikkhu,
+[SOURCE] [dhp378:4] “upasanto”ti vuccati.
+[SOURCE] [dhp379:0] Naṅgalakulattheravatthu
+[SOURCE] [dhp379:1] Attanā codayattānaṁ,
+[SOURCE] [dhp379:2] paṭimaṁsetha attanā;
+[SOURCE] [dhp379:3] So attagutto satimā,
+[SOURCE] [dhp379:4] sukhaṁ bhikkhu vihāhisi.
+[SOURCE] [dhp380:1] Attā hi attano nātho,
+[SOURCE] [dhp380:2] ko hi nātho paro siyā;
+[SOURCE] [dhp380:3] Attā hi attano gati,
+[SOURCE] [dhp380:4] tasmā saṁyamamattānaṁ;
+[SOURCE] [dhp380:5] Assaṁ bhadraṁva vāṇijo.
+[SOURCE] [dhp381:0] Vakkalittheravatthu
+[SOURCE] [dhp381:1] Pāmojjabahulo bhikkhu,
+[SOURCE] [dhp381:2] pasanno buddhasāsane;
+[SOURCE] [dhp381:3] Adhigacche padaṁ santaṁ,
+[SOURCE] [dhp381:4] saṅkhārūpasamaṁ sukhaṁ.
+[SOURCE] [dhp382:0] Sumanasāmaṇeravatthu
+[SOURCE] [dhp382:1] Yo have daharo bhikkhu,
+[SOURCE] [dhp382:2] yuñjati buddhasāsane;
+[SOURCE] [dhp382:3] Somaṁ lokaṁ pabhāseti,
+[SOURCE] [dhp382:4] abbhā muttova candimā.
+[SOURCE] [dhp382:5] Bhikkhuvaggo pañcavīsatimo.
+
+## [SOURCE] Pāli Vagga 26. Brāhmaṇavagga (The True Brahmin) (Verses 383-423)
+[SOURCE] [dhp383:1] Chinda sotaṁ parakkamma,
+[SOURCE] [dhp383:2] kāme panuda brāhmaṇa;
+[SOURCE] [dhp383:3] Saṅkhārānaṁ khayaṁ ñatvā,
+[SOURCE] [dhp383:4] akataññūsi brāhmaṇa.
+[SOURCE] [dhp384:0] Sambahulabhikkhuvatthu
+[SOURCE] [dhp384:1] Yadā dvayesu dhammesu,
+[SOURCE] [dhp384:2] pāragū hoti brāhmaṇo;
+[SOURCE] [dhp384:3] Athassa sabbe saṁyogā,
+[SOURCE] [dhp384:4] atthaṁ gacchanti jānato.
+[SOURCE] [dhp385:0] Māravatthu
+[SOURCE] [dhp385:1] Yassa pāraṁ apāraṁ vā,
+[SOURCE] [dhp385:2] pārāpāraṁ na vijjati;
+[SOURCE] [dhp385:3] Vītaddaraṁ visaṁyuttaṁ,
+[SOURCE] [dhp385:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp386:0] Aññatarabrāhmaṇavatthu
+[SOURCE] [dhp386:1] Jhāyiṁ virajamāsīnaṁ,
+[SOURCE] [dhp386:2] katakiccamanāsavaṁ;
+[SOURCE] [dhp386:3] Uttamatthamanuppattaṁ,
+[SOURCE] [dhp386:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp387:0] Ānandattheravatthu
+[SOURCE] [dhp387:1] Divā tapati ādicco,
+[SOURCE] [dhp387:2] rattimābhāti candimā;
+[SOURCE] [dhp387:3] Sannaddho khattiyo tapati,
+[SOURCE] [dhp387:4] jhāyī tapati brāhmaṇo;
+[SOURCE] [dhp387:5] Atha sabbamahorattiṁ,
+[SOURCE] [dhp387:6] buddho tapati tejasā.
+[SOURCE] [dhp388:0] Aññatarabrāhmaṇapabbajitavatthu
+[SOURCE] [dhp388:1] Bāhitapāpoti brāhmaṇo,
+[SOURCE] [dhp388:2] Samacariyā samaṇoti vuccati;
+[SOURCE] [dhp388:3] Pabbājayamattano malaṁ,
+[SOURCE] [dhp388:4] Tasmā “pabbajito”ti vuccati.
+[SOURCE] [dhp389:0] Sāriputtattheravatthu
+[SOURCE] [dhp389:1] Na brāhmaṇassa pahareyya,
+[SOURCE] [dhp389:2] nāssa muñcetha brāhmaṇo;
+[SOURCE] [dhp389:3] Dhī brāhmaṇassa hantāraṁ,
+[SOURCE] [dhp389:4] tato dhī yassa muñcati.
+[SOURCE] [dhp390:1] Na brāhmaṇassetadakiñci seyyo,
+[SOURCE] [dhp390:2] Yadā nisedho manaso piyehi;
+[SOURCE] [dhp390:3] Yato yato hiṁsamano nivattati,
+[SOURCE] [dhp390:4] Tato tato sammatimeva dukkhaṁ.
+[SOURCE] [dhp391:0] Mahāpajāpatigotamīvatthu
+[SOURCE] [dhp391:1] Yassa kāyena vācāya,
+[SOURCE] [dhp391:2] manasā natthi dukkaṭaṁ;
+[SOURCE] [dhp391:3] Saṁvutaṁ tīhi ṭhānehi,
+[SOURCE] [dhp391:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp392:0] Sāriputtattheravatthu
+[SOURCE] [dhp392:1] Yamhā dhammaṁ vijāneyya,
+[SOURCE] [dhp392:2] sammāsambuddhadesitaṁ;
+[SOURCE] [dhp392:3] Sakkaccaṁ taṁ namasseyya,
+[SOURCE] [dhp392:4] aggihuttaṁva brāhmaṇo.
+[SOURCE] [dhp393:0] Jaṭilabrāhmaṇavatthu
+[SOURCE] [dhp393:1] Na jaṭāhi na gottena,
+[SOURCE] [dhp393:2] na jaccā hoti brāhmaṇo;
+[SOURCE] [dhp393:3] Yamhi saccañca dhammo ca,
+[SOURCE] [dhp393:4] so sucī so ca brāhmaṇo.
+[SOURCE] [dhp394:0] Kuhakabrāhmaṇavatthu
+[SOURCE] [dhp394:1] Kiṁ te jaṭāhi dummedha,
+[SOURCE] [dhp394:2] kiṁ te ajinasāṭiyā;
+[SOURCE] [dhp394:3] Abbhantaraṁ te gahanaṁ,
+[SOURCE] [dhp394:4] bāhiraṁ parimajjasi.
+[SOURCE] [dhp395:0] Kisāgotamīvatthu
+[SOURCE] [dhp395:1] Paṁsukūladharaṁ jantuṁ,
+[SOURCE] [dhp395:2] kisaṁ dhamanisanthataṁ;
+[SOURCE] [dhp395:3] Ekaṁ vanasmiṁ jhāyantaṁ,
+[SOURCE] [dhp395:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp396:0] Ekabrāhmaṇavatthu
+[SOURCE] [dhp396:1] Na cāhaṁ brāhmaṇaṁ brūmi,
+[SOURCE] [dhp396:2] yonijaṁ mattisambhavaṁ;
+[SOURCE] [dhp396:3] Bhovādi nāma so hoti,
+[SOURCE] [dhp396:4] sace hoti sakiñcano;
+[SOURCE] [dhp396:5] Akiñcanaṁ anādānaṁ,
+[SOURCE] [dhp396:6] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp397:0] Uggasenaseṭṭhiputtavatthu
+[SOURCE] [dhp397:1] Sabbasaṁyojanaṁ chetvā,
+[SOURCE] [dhp397:2] yo ve na paritassati;
+[SOURCE] [dhp397:3] Saṅgātigaṁ visaṁyuttaṁ,
+[SOURCE] [dhp397:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp398:0] Dvebrāhmaṇavatthu
+[SOURCE] [dhp398:1] Chetvā naddhiṁ varattañca,
+[SOURCE] [dhp398:2] sandānaṁ sahanukkamaṁ;
+[SOURCE] [dhp398:3] Ukkhittapalighaṁ buddhaṁ,
+[SOURCE] [dhp398:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp399:0] Akkosakabhāradvājavatthu
+[SOURCE] [dhp399:1] Akkosaṁ vadhabandhañca,
+[SOURCE] [dhp399:2] aduṭṭho yo titikkhati;
+[SOURCE] [dhp399:3] Khantībalaṁ balānīkaṁ,
+[SOURCE] [dhp399:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp400:0] Sāriputtattheravatthu
+[SOURCE] [dhp400:1] Akkodhanaṁ vatavantaṁ,
+[SOURCE] [dhp400:2] sīlavantaṁ anussadaṁ;
+[SOURCE] [dhp400:3] Dantaṁ antimasārīraṁ,
+[SOURCE] [dhp400:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp401:0] Uppalavaṇṇāttherīvatthu
+[SOURCE] [dhp401:1] Vāri pokkharapatteva,
+[SOURCE] [dhp401:2] āraggeriva sāsapo;
+[SOURCE] [dhp401:3] Yo na limpati kāmesu,
+[SOURCE] [dhp401:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp402:0] Aññatarabrāhmaṇavatthu
+[SOURCE] [dhp402:1] Yo dukkhassa pajānāti,
+[SOURCE] [dhp402:2] idheva khayamattano;
+[SOURCE] [dhp402:3] Pannabhāraṁ visaṁyuttaṁ,
+[SOURCE] [dhp402:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp403:0] Khemābhikkhunīvatthu
+[SOURCE] [dhp403:1] Gambhīrapaññaṁ medhāviṁ,
+[SOURCE] [dhp403:2] maggāmaggassa kovidaṁ;
+[SOURCE] [dhp403:3] Uttamatthamanuppattaṁ,
+[SOURCE] [dhp403:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp404:0] Pabbhāravāsitissattheravatthu
+[SOURCE] [dhp404:1] Asaṁsaṭṭhaṁ gahaṭṭhehi,
+[SOURCE] [dhp404:2] anāgārehi cūbhayaṁ;
+[SOURCE] [dhp404:3] Anokasārimappicchaṁ,
+[SOURCE] [dhp404:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp405:0] Aññatarabhikkhuvatthu
+[SOURCE] [dhp405:1] Nidhāya daṇḍaṁ bhūtesu,
+[SOURCE] [dhp405:2] tasesu thāvaresu ca;
+[SOURCE] [dhp405:3] Yo na hanti na ghāteti,
+[SOURCE] [dhp405:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp406:0] Sāmaṇerānaṁvatthu
+[SOURCE] [dhp406:1] Aviruddhaṁ viruddhesu,
+[SOURCE] [dhp406:2] attadaṇḍesu nibbutaṁ;
+[SOURCE] [dhp406:3] Sādānesu anādānaṁ,
+[SOURCE] [dhp406:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp407:0] Mahāpanthakattheravatthu
+[SOURCE] [dhp407:1] Yassa rāgo ca doso ca,
+[SOURCE] [dhp407:2] māno makkho ca pātito;
+[SOURCE] [dhp407:3] Sāsaporiva āraggā,
+[SOURCE] [dhp407:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp408:0] Pilindavacchattheravatthu
+[SOURCE] [dhp408:1] Akakkasaṁ viññāpaniṁ,
+[SOURCE] [dhp408:2] giraṁ saccamudīraye;
+[SOURCE] [dhp408:3] Yāya nābhisaje kañci,
+[SOURCE] [dhp408:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp409:0] Aññatarattheravatthu
+[SOURCE] [dhp409:1] Yodha dīghaṁ va rassaṁ vā,
+[SOURCE] [dhp409:2] aṇuṁ thūlaṁ subhāsubhaṁ;
+[SOURCE] [dhp409:3] Loke adinnaṁ nādiyati,
+[SOURCE] [dhp409:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp410:0] Sāriputtattheravatthu
+[SOURCE] [dhp410:1] Āsā yassa na vijjanti,
+[SOURCE] [dhp410:2] asmiṁ loke paramhi ca;
+[SOURCE] [dhp410:3] Nirāsāsaṁ visaṁyuttaṁ,
+[SOURCE] [dhp410:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp411:0] Mahāmoggallānattheravatthu
+[SOURCE] [dhp411:1] Yassālayā na vijjanti,
+[SOURCE] [dhp411:2] aññāya akathaṅkathī;
+[SOURCE] [dhp411:3] Amatogadhamanuppattaṁ,
+[SOURCE] [dhp411:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp412:0] Revatattheravatthu
+[SOURCE] [dhp412:1] Yodha puññañca pāpañca,
+[SOURCE] [dhp412:2] ubho saṅgamupaccagā;
+[SOURCE] [dhp412:3] Asokaṁ virajaṁ suddhaṁ,
+[SOURCE] [dhp412:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp413:0] Candābhattheravatthu
+[SOURCE] [dhp413:1] Candaṁva vimalaṁ suddhaṁ,
+[SOURCE] [dhp413:2] vippasannamanāvilaṁ;
+[SOURCE] [dhp413:3] Nandībhavaparikkhīṇaṁ,
+[SOURCE] [dhp413:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp414:0] Sīvalittheravatthu
+[SOURCE] [dhp414:1] Yomaṁ palipathaṁ duggaṁ,
+[SOURCE] [dhp414:2] saṁsāraṁ mohamaccagā;
+[SOURCE] [dhp414:3] Tiṇṇo pāraṅgato jhāyī,
+[SOURCE] [dhp414:4] anejo akathaṅkathī;
+[SOURCE] [dhp414:5] Anupādāya nibbuto,
+[SOURCE] [dhp414:6] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp415:0] Sundarasamuddattheravatthu
+[SOURCE] [dhp415:1] Yodha kāme pahantvāna,
+[SOURCE] [dhp415:2] anāgāro paribbaje;
+[SOURCE] [dhp415:3] Kāmabhavaparikkhīṇaṁ,
+[SOURCE] [dhp415:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp416:0] Jaṭilattheravatthu
+[SOURCE] [dhp416:1] Yodha taṇhaṁ pahantvāna,
+[SOURCE] [dhp416:2] anāgāro paribbaje;
+[SOURCE] [dhp416:3] Taṇhābhavaparikkhīṇaṁ,
+[SOURCE] [dhp416:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp416:5.0] Jotikattheravatthu
+[SOURCE] [dhp416:5.1] Yodha taṇhaṁ pahantvāna,
+[SOURCE] [dhp416:6] anāgāro paribbaje;
+[SOURCE] [dhp416:7] Taṇhābhavaparikkhīṇaṁ,
+[SOURCE] [dhp416:8] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp417:0] Naṭaputtakattheravatthu
+[SOURCE] [dhp417:1] Hitvā mānusakaṁ yogaṁ,
+[SOURCE] [dhp417:2] dibbaṁ yogaṁ upaccagā;
+[SOURCE] [dhp417:3] Sabbayogavisaṁyuttaṁ,
+[SOURCE] [dhp417:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp418:0] Naṭaputtakattheravatthu
+[SOURCE] [dhp418:1] Hitvā ratiñca aratiñca,
+[SOURCE] [dhp418:2] sītibhūtaṁ nirūpadhiṁ;
+[SOURCE] [dhp418:3] Sabbalokābhibhuṁ vīraṁ,
+[SOURCE] [dhp418:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp419:0] Vaṅgīsattheravatthu
+[SOURCE] [dhp419:1] Cutiṁ yo vedi sattānaṁ,
+[SOURCE] [dhp419:2] upapattiñca sabbaso;
+[SOURCE] [dhp419:3] Asattaṁ sugataṁ buddhaṁ,
+[SOURCE] [dhp419:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp420:1] Yassa gatiṁ na jānanti,
+[SOURCE] [dhp420:2] devā gandhabbamānusā;
+[SOURCE] [dhp420:3] Khīṇāsavaṁ arahantaṁ,
+[SOURCE] [dhp420:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp421:0] Dhammadinnāttherīvatthu
+[SOURCE] [dhp421:1] Yassa pure ca pacchā ca,
+[SOURCE] [dhp421:2] majjhe ca natthi kiñcanaṁ;
+[SOURCE] [dhp421:3] Akiñcanaṁ anādānaṁ,
+[SOURCE] [dhp421:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp422:0] Aṅgulimālattheravatthu
+[SOURCE] [dhp422:1] Usabhaṁ pavaraṁ vīraṁ,
+[SOURCE] [dhp422:2] mahesiṁ vijitāvinaṁ;
+[SOURCE] [dhp422:3] Anejaṁ nhātakaṁ buddhaṁ,
+[SOURCE] [dhp422:4] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp423:0] Devahitabrāhmaṇavatthu
+[SOURCE] [dhp423:1] Pubbenivāsaṁ yo vedi,
+[SOURCE] [dhp423:2] saggāpāyañca passati;
+[SOURCE] [dhp423:3] Atho jātikkhayaṁ patto,
+[SOURCE] [dhp423:4] abhiññāvosito muni;
+[SOURCE] [dhp423:5] Sabbavositavosānaṁ,
+[SOURCE] [dhp423:6] tamahaṁ brūmi brāhmaṇaṁ.
+[SOURCE] [dhp423:7] Brāhmaṇavaggo chabbīsatimo.
+[SOURCE] [dhp423:8] Ettāvatā sabbapaṭhame yamakavagge cuddasa vatthūni, appamādavagge nava, cittavagge nava, pupphavagge dvādasa, bālavagge pannarasa, paṇḍitavagge ekādasa, arahantavagge dasa, sahassavagge cuddasa, pāpavagge dvādasa, daṇḍavagge ekādasa, jarāvagge nava, attavagge dasa, lokavagge ekādasa, buddhavagge nava, sukhavagge aṭṭha, piyavagge nava, kodhavagge aṭṭha, malavagge dvādasa, dhammaṭṭhavagge dasa, maggavagge dvādasa, pakiṇṇakavagge nava, nirayavagge nava, nāgavagge aṭṭha, taṇhāvagge dvādasa, bhikkhuvagge dvādasa, brāhmaṇavagge cattālīsāti pañcādhikāni tīṇi vatthusatāni.
+[SOURCE] [dhp423:9] Satevīsacatussatā,
+[SOURCE] [dhp423:10] catusaccavibhāvinā;
+[SOURCE] [dhp423:11] Satattayañca vatthūnaṁ,
+[SOURCE] [dhp423:12] pañcādhikaṁ samuṭṭhitāti.
+[SOURCE] [dhp423:13] Dhammapade vaggānamuddānaṁ
+[SOURCE] [dhp423:14] Yamakappamādo cittaṁ,
+[SOURCE] [dhp423:15] pupphaṁ bālena paṇḍito;
+[SOURCE] [dhp423:16] Arahanto sahassañca,
+[SOURCE] [dhp423:17] pāpaṁ daṇḍena te dasa.
+[SOURCE] [dhp423:18] Jarā attā ca loko ca,
+[SOURCE] [dhp423:19] buddho sukhaṁ piyena ca;
+[SOURCE] [dhp423:20] Kodho malañca dhammaṭṭho,
+[SOURCE] [dhp423:21] maggavaggena vīsati.
+[SOURCE] [dhp423:22] Pakiṇṇaṁ nirayo nāgo,
+[SOURCE] [dhp423:23] taṇhā bhikkhu ca brāhmaṇo;
+[SOURCE] [dhp423:24] Ete chabbīsati vaggā,
+[SOURCE] [dhp423:25] desitādiccabandhunā.
+[SOURCE] [dhp423:26] Gāthānamuddānaṁ
+[SOURCE] [dhp423:27] Yamake vīsati gāthā,
+[SOURCE] [dhp423:28] appamādamhi dvādasa;
+[SOURCE] [dhp423:29] Ekādasa cittavagge,
+[SOURCE] [dhp423:30] pupphavaggamhi soḷasa.
+[SOURCE] [dhp423:31] Bāle ca soḷasa gāthā,
+[SOURCE] [dhp423:32] paṇḍitamhi catuddasa;
+[SOURCE] [dhp423:33] Arahante dasa gāthā,
+[SOURCE] [dhp423:34] sahasse honti soḷasa.
+[SOURCE] [dhp423:35] Terasa pāpavaggamhi,
+[SOURCE] [dhp423:36] daṇḍamhi dasa satta ca;
+[SOURCE] [dhp423:37] Ekādasa jarā vagge,
+[SOURCE] [dhp423:38] attavaggamhi tā dasa.
+[SOURCE] [dhp423:39] Dvādasa lokavaggamhi,
+[SOURCE] [dhp423:40] buddhavaggamhi ṭhārasa;
+[SOURCE] [dhp423:41] Sukhe ca piyavagge ca,
+[SOURCE] [dhp423:42] gāthāyo honti dvādasa.
+[SOURCE] [dhp423:43] Cuddasa kodhavaggamhi,
+[SOURCE] [dhp423:44] malavaggekavīsati;
+[SOURCE] [dhp423:45] Sattarasa ca dhammaṭṭhe,
+[SOURCE] [dhp423:46] maggavagge sattarasa.
+[SOURCE] [dhp423:47] Pakiṇṇe soḷasa gāthā,
+[SOURCE] [dhp423:48] niraye nāge ca cuddasa;
+[SOURCE] [dhp423:49] Chabbīsa taṇhāvaggamhi,
+[SOURCE] [dhp423:50] tevīsa bhikkhuvaggikā.
+[SOURCE] [dhp423:51] Ekatālīsagāthāyo,
+[SOURCE] [dhp423:52] brāhmaṇe vaggamuttame;
+[SOURCE] [dhp423:53] Gāthāsatāni cattāri,
+[SOURCE] [dhp423:54] tevīsa ca punāpare;
+[SOURCE] [dhp423:55] Dhammapade nipātamhi,
+[SOURCE] [dhp423:56] desitādiccabandhunāti.
+[SOURCE] [dhp423:57] Dhammapadapāḷi samattā.
+
+=== LAYER 2: DERIVED SCHOLARLY APPARATUS (COMPLETE MAX MÜLLER 1881 TRANSLATION) ===
+
+[DERIVED] THE DHAMMAPADA
+
+[DERIVED] A Collection of Verses Being One of the Canonical Books of the Buddhists
+
+[DERIVED] Translated from Pali by F. Max Muller
+
+[DERIVED] From:
+
+[DERIVED]      The Sacred Books of the East
+[DERIVED]      Translated by Various Oriental Scholars
+[DERIVED]      Edited by F. Max Muller
+[DERIVED]      Volume X
+[DERIVED]      Part I
+
+[DERIVED] [Note: The introduction, notes and index have been omitted.]
+
+[DERIVED] Contents
+
+[DERIVED]      Chapter 1: The Twin Verses
+[DERIVED]      Chapter 2: On Earnestness
+[DERIVED]      Chapter 3: Thought
+[DERIVED]      Chapter 4: Flowers
+[DERIVED]      Chapter 5: The Fool
+[DERIVED]      Chapter 6: The Wise Man (Pandita)
+[DERIVED]      Chapter 7: The Venerable (Arhat)
+[DERIVED]      Chapter 8: The Thousands
+[DERIVED]      Chapter 9: Evil
+[DERIVED]      Chapter 10: Punishment
+[DERIVED]      Chapter 11: Old Age
+[DERIVED]      Chapter 12: Self
+[DERIVED]      Chapter 13: The World
+[DERIVED]      Chapter 14: The Buddha (the Awakened)
+[DERIVED]      Chapter 15: Happiness
+[DERIVED]      Chapter 16: Pleasure
+[DERIVED]      Chapter 17: Anger
+[DERIVED]      Chapter 18: Impurity
+[DERIVED]      Chapter 19: The Just
+[DERIVED]      Chapter 20: The Way
+[DERIVED]      Chapter 21: Miscellaneous
+[DERIVED]      Chapter 22: The Downward Course
+[DERIVED]      Chapter 23: The Elephant
+[DERIVED]      Chapter 24: Thirst
+[DERIVED]      Chapter 25: The Bhikshu (Mendicant)
+[DERIVED]      Chapter 26 The Brahmana (Arhat)
+
+[DERIVED] DHAMMAPADA
+
+## [DERIVED] English Chapter I. The Twin-Verses
+
+[DERIVED] 1. All that we are is the result of what we have thought: it is founded
+[DERIVED] on our thoughts, it is made up of our thoughts. If a man speaks or acts
+[DERIVED] with an evil thought, pain follows him, as the wheel follows the foot of
+[DERIVED] the ox that draws the carriage.
+
+[DERIVED] 2. All that we are is the result of what we have thought: it is founded
+[DERIVED] on our thoughts, it is made up of our thoughts. If a man speaks or acts
+[DERIVED] with a pure thought, happiness follows him, like a shadow that never
+[DERIVED] leaves him.
+
+[DERIVED] 3. "He abused me, he beat me, he defeated me, he robbed me,"--in those
+[DERIVED] who harbour such thoughts hatred will never cease.
+
+[DERIVED] 4. "He abused me, he beat me, he defeated me, he robbed me,"--in those
+[DERIVED] who do not harbour such thoughts hatred will cease.
+
+[DERIVED] 5. For hatred does not cease by hatred at any time: hatred ceases by
+[DERIVED] love, this is an old rule.
+
+[DERIVED] 6. The world does not know that we must all come to an end here;--but
+[DERIVED] those who know it, their quarrels cease at once.
+
+[DERIVED] 7. He who lives looking for pleasures only, his senses uncontrolled,
+[DERIVED] immoderate in his food, idle, and weak, Mara (the tempter) will
+[DERIVED] certainly overthrow him, as the wind throws down a weak tree.
+
+[DERIVED] 8. He who lives without looking for pleasures, his senses well
+[DERIVED] controlled, moderate in his food, faithful and strong, him Mara will
+[DERIVED] certainly not overthrow, any more than the wind throws down a rocky
+[DERIVED] mountain.
+
+[DERIVED] 9. He who wishes to put on the yellow dress without having cleansed
+[DERIVED] himself from sin, who disregards temperance and truth, is unworthy of
+[DERIVED] the yellow dress.
+
+[DERIVED] 10. But he who has cleansed himself from sin, is well grounded in all
+[DERIVED] virtues, and regards also temperance and truth, he is indeed worthy of
+[DERIVED] the yellow dress.
+
+[DERIVED] 11. They who imagine truth in untruth, and see untruth in truth, never
+[DERIVED] arrive at truth, but follow vain desires.
+
+[DERIVED] 12. They who know truth in truth, and untruth in untruth, arrive at
+[DERIVED] truth, and follow true desires.
+
+[DERIVED] 13. As rain breaks through an ill-thatched house, passion will break
+[DERIVED] through an unreflecting mind.
+
+[DERIVED] 14. As rain does not break through a well-thatched house, passion will
+[DERIVED] not break through a well-reflecting mind.
+
+[DERIVED] 15. The evil-doer mourns in this world, and he mourns in the next; he
+[DERIVED] mourns in both. He mourns and suffers when he sees the evil of his own
+[DERIVED] work.
+
+[DERIVED] 16. The virtuous man delights in this world, and he delights in the
+[DERIVED] next; he delights in both. He delights and rejoices, when he sees the
+[DERIVED] purity of his own work.
+
+[DERIVED] 17. The evil-doer suffers in this world, and he suffers in the next; he
+[DERIVED] suffers in both. He suffers when he thinks of the evil he has done; he
+[DERIVED] suffers more when going on the evil path.
+
+[DERIVED] 18. The virtuous man is happy in this world, and he is happy in the
+[DERIVED] next; he is happy in both. He is happy when he thinks of the good he has
+[DERIVED] done; he is still more happy when going on the good path.
+
+[DERIVED] 19. The thoughtless man, even if he can recite a large portion (of the
+[DERIVED] law), but is not a doer of it, has no share in the priesthood, but is
+[DERIVED] like a cowherd counting the cows of others.
+
+[DERIVED] 20. The follower of the law, even if he can recite only a small portion
+[DERIVED] (of the law), but, having forsaken passion and hatred and foolishness,
+[DERIVED] possesses true knowledge and serenity of mind, he, caring for nothing in
+[DERIVED] this world or that to come, has indeed a share in the priesthood.
+
+## [DERIVED] English Chapter II. On Earnestness
+
+[DERIVED] 21. Earnestness is the path of immortality (Nirvana), thoughtlessness
+[DERIVED] the path of death. Those who are in earnest do not die, those who are
+[DERIVED] thoughtless are as if dead already.
+
+[DERIVED] 22. Those who are advanced in earnestness, having understood this
+[DERIVED] clearly, delight in earnestness, and rejoice in the knowledge of the
+[DERIVED] Ariyas (the elect).
+
+[DERIVED] 23. These wise people, meditative, steady, always possessed of strong
+[DERIVED] powers, attain to Nirvana, the highest happiness.
+
+[DERIVED] 24. If an earnest person has roused himself, if he is not forgetful,
+[DERIVED] if his deeds are pure, if he acts with consideration, if he restrains
+[DERIVED] himself, and lives according to law,--then his glory will increase.
+
+[DERIVED] 25. By rousing himself, by earnestness, by restraint and control, the
+[DERIVED] wise man may make for himself an island which no flood can overwhelm.
+
+[DERIVED] 26. Fools follow after vanity, men of evil wisdom. The wise man keeps
+[DERIVED] earnestness as his best jewel.
+
+[DERIVED] 27. Follow not after vanity, nor after the enjoyment of love and lust!
+[DERIVED] He who is earnest and meditative, obtains ample joy.
+
+[DERIVED] 28. When the learned man drives away vanity by earnestness, he, the
+[DERIVED] wise, climbing the terraced heights of wisdom, looks down upon the
+[DERIVED] fools, serene he looks upon the toiling crowd, as one that stands on a
+[DERIVED] mountain looks down upon them that stand upon the plain.
+
+[DERIVED] 29. Earnest among the thoughtless, awake among the sleepers, the wise
+[DERIVED] man advances like a racer, leaving behind the hack.
+
+[DERIVED] 30. By earnestness did Maghavan (Indra) rise to the lordship of the
+[DERIVED] gods. People praise earnestness; thoughtlessness is always blamed.
+
+[DERIVED] 31. A Bhikshu (mendicant) who delights in earnestness, who looks with
+[DERIVED] fear on thoughtlessness, moves about like fire, burning all his fetters,
+[DERIVED] small or large.
+
+[DERIVED] 32. A Bhikshu (mendicant) who delights in reflection, who looks with
+[DERIVED] fear on thoughtlessness, cannot fall away (from his perfect state)--he
+[DERIVED] is close upon Nirvana.
+
+## [DERIVED] English Chapter III. Thought
+
+[DERIVED] 33. As a fletcher makes straight his arrow, a wise man makes straight
+[DERIVED] his trembling and unsteady thought, which is difficult to guard,
+[DERIVED] difficult to hold back.
+
+[DERIVED] 34. As a fish taken from his watery home and thrown on dry ground, our
+[DERIVED] thought trembles all over in order to escape the dominion of Mara (the
+[DERIVED] tempter).
+
+[DERIVED] 35. It is good to tame the mind, which is difficult to hold in and
+[DERIVED] flighty, rushing wherever it listeth; a tamed mind brings happiness.
+
+[DERIVED] 36. Let the wise man guard his thoughts, for they are difficult to
+[DERIVED] perceive, very artful, and they rush wherever they list: thoughts well
+[DERIVED] guarded bring happiness.
+
+[DERIVED] 37. Those who bridle their mind which travels far, moves about alone,
+[DERIVED] is without a body, and hides in the chamber (of the heart), will be free
+[DERIVED] from the bonds of Mara (the tempter).
+
+[DERIVED] 38. If a man's thoughts are unsteady, if he does not know the true law,
+[DERIVED] if his peace of mind is troubled, his knowledge will never be perfect.
+
+[DERIVED] 39. If a man's thoughts are not dissipated, if his mind is not
+[DERIVED] perplexed, if he has ceased to think of good or evil, then there is no
+[DERIVED] fear for him while he is watchful.
+
+[DERIVED] 40. Knowing that this body is (fragile) like a jar, and making this
+[DERIVED] thought firm like a fortress, one should attack Mara (the tempter) with
+[DERIVED] the weapon of knowledge, one should watch him when conquered, and should
+[DERIVED] never rest.
+
+[DERIVED] 41. Before long, alas! this body will lie on the earth, despised,
+[DERIVED] without understanding, like a useless log.
+
+[DERIVED] 42. Whatever a hater may do to a hater, or an enemy to an enemy, a
+[DERIVED] wrongly-directed mind will do us greater mischief.
+
+[DERIVED] 43. Not a mother, not a father will do so much, nor any other relative;
+[DERIVED] a well-directed mind will do us greater service.
+
+## [DERIVED] English Chapter IV. Flowers
+
+[DERIVED] 44. Who shall overcome this earth, and the world of Yama (the lord of
+[DERIVED] the departed), and the world of the gods? Who shall find out the plainly
+[DERIVED] shown path of virtue, as a clever man finds out the (right) flower?
+
+[DERIVED] 45. The disciple will overcome the earth, and the world of Yama, and the
+[DERIVED] world of the gods. The disciple will find out the plainly shown path of
+[DERIVED] virtue, as a clever man finds out the (right) flower.
+
+[DERIVED] 46. He who knows that this body is like froth, and has learnt that it
+[DERIVED] is as unsubstantial as a mirage, will break the flower-pointed arrow of
+[DERIVED] Mara, and never see the king of death.
+
+[DERIVED] 47. Death carries off a man who is gathering flowers and whose mind is
+[DERIVED] distracted, as a flood carries off a sleeping village.
+
+[DERIVED] 48. Death subdues a man who is gathering flowers, and whose mind is
+[DERIVED] distracted, before he is satiated in his pleasures.
+
+[DERIVED] 49. As the bee collects nectar and departs without injuring the flower,
+[DERIVED] or its colour or scent, so let a sage dwell in his village.
+
+[DERIVED] 50. Not the perversities of others, not their sins of commission or
+[DERIVED] omission, but his own misdeeds and negligences should a sage take notice
+[DERIVED] of.
+
+[DERIVED] 51. Like a beautiful flower, full of colour, but without scent, are the
+[DERIVED] fine but fruitless words of him who does not act accordingly.
+
+[DERIVED] 52. But, like a beautiful flower, full of colour and full of scent, are
+[DERIVED] the fine and fruitful words of him who acts accordingly.
+
+[DERIVED] 53. As many kinds of wreaths can be made from a heap of flowers, so many
+[DERIVED] good things may be achieved by a mortal when once he is born.
+
+[DERIVED] 54. The scent of flowers does not travel against the wind, nor (that
+[DERIVED] of) sandal-wood, or of Tagara and Mallika flowers; but the odour of good
+[DERIVED] people travels even against the wind; a good man pervades every place.
+
+[DERIVED] 55. Sandal-wood or Tagara, a lotus-flower, or a Vassiki, among these
+[DERIVED] sorts of perfumes, the perfume of virtue is unsurpassed.
+
+[DERIVED] 56. Mean is the scent that comes from Tagara and sandal-wood;--the
+[DERIVED] perfume of those who possess virtue rises up to the gods as the highest.
+
+[DERIVED] 57. Of the people who possess these virtues, who live without
+[DERIVED] thoughtlessness, and who are emancipated through true knowledge, Mara,
+[DERIVED] the tempter, never finds the way.
+
+[DERIVED] 58, 59. As on a heap of rubbish cast upon the highway the lily will
+[DERIVED] grow full of sweet perfume and delight, thus the disciple of the truly
+[DERIVED] enlightened Buddha shines forth by his knowledge among those who are
+[DERIVED] like rubbish, among the people that walk in darkness.
+
+## [DERIVED] English Chapter V. The Fool
+
+[DERIVED] 60. Long is the night to him who is awake; long is a mile to him who is
+[DERIVED] tired; long is life to the foolish who do not know the true law.
+
+[DERIVED] 61. If a traveller does not meet with one who is his better, or
+[DERIVED] his equal, let him firmly keep to his solitary journey; there is no
+[DERIVED] companionship with a fool.
+
+[DERIVED] 62. "These sons belong to me, and this wealth belongs to me," with such
+[DERIVED] thoughts a fool is tormented. He himself does not belong to himself; how
+[DERIVED] much less sons and wealth?
+
+[DERIVED] 63. The fool who knows his foolishness, is wise at least so far. But a
+[DERIVED] fool who thinks himself wise, he is called a fool indeed.
+
+[DERIVED] 64. If a fool be associated with a wise man even all his life, he will
+[DERIVED] perceive the truth as little as a spoon perceives the taste of soup.
+
+[DERIVED] 65. If an intelligent man be associated for one minute only with a wise
+[DERIVED] man, he will soon perceive the truth, as the tongue perceives the taste
+[DERIVED] of soup.
+
+[DERIVED] 66. Fools of little understanding have themselves for their greatest
+[DERIVED] enemies, for they do evil deeds which must bear bitter fruits.
+
+[DERIVED] 67. That deed is not well done of which a man must repent, and the
+[DERIVED] reward of which he receives crying and with a tearful face.
+
+[DERIVED] 68. No, that deed is well done of which a man does not repent, and the
+[DERIVED] reward of which he receives gladly and cheerfully.
+
+[DERIVED] 69. As long as the evil deed done does not bear fruit, the fool thinks
+[DERIVED] it is like honey; but when it ripens, then the fool suffers grief.
+
+[DERIVED] 70. Let a fool month after month eat his food (like an ascetic) with the
+[DERIVED] tip of a blade of Kusa grass, yet he is not worth the sixteenth particle
+[DERIVED] of those who have well weighed the law.
+
+[DERIVED] 71. An evil deed, like newly-drawn milk, does not turn (suddenly);
+[DERIVED] smouldering, like fire covered by ashes, it follows the fool.
+
+[DERIVED] 72. And when the evil deed, after it has become known, brings sorrow to
+[DERIVED] the fool, then it destroys his bright lot, nay, it cleaves his head.
+
+[DERIVED] 73. Let the fool wish for a false reputation, for precedence among the
+[DERIVED] Bhikshus, for lordship in the convents, for worship among other people!
+
+[DERIVED] 74. "May both the layman and he who has left the world think that this
+[DERIVED] is done by me; may they be subject to me in everything which is to be
+[DERIVED] done or is not to be done," thus is the mind of the fool, and his desire
+[DERIVED] and pride increase.
+
+[DERIVED] 75. "One is the road that leads to wealth, another the road that leads
+[DERIVED] to Nirvana;" if the Bhikshu, the disciple of Buddha, has learnt this,
+[DERIVED] he will not yearn for honour, he will strive after separation from the
+[DERIVED] world.
+
+## [DERIVED] English Chapter VI. The Wise Man (Pandita)
+
+[DERIVED] 76. If you see an intelligent man who tells you where true treasures are
+[DERIVED] to be found, who shows what is to be avoided, and administers reproofs,
+[DERIVED] follow that wise man; it will be better, not worse, for those who follow
+[DERIVED] him.
+
+[DERIVED] 77. Let him admonish, let him teach, let him forbid what is
+[DERIVED] improper!--he will be beloved of the good, by the bad he will be hated.
+
+[DERIVED] 78. Do not have evil-doers for friends, do not have low people for
+[DERIVED] friends: have virtuous people for friends, have for friends the best of
+[DERIVED] men.
+
+[DERIVED] 79. He who drinks in the law lives happily with a serene mind: the sage
+[DERIVED] rejoices always in the law, as preached by the elect (Ariyas).
+
+[DERIVED] 80. Well-makers lead the water (wherever they like); fletchers bend the
+[DERIVED] arrow; carpenters bend a log of wood; wise people fashion themselves.
+
+[DERIVED] 81. As a solid rock is not shaken by the wind, wise people falter not
+[DERIVED] amidst blame and praise.
+
+[DERIVED] 82. Wise people, after they have listened to the laws, become serene,
+[DERIVED] like a deep, smooth, and still lake.
+
+[DERIVED] 83. Good people walk on whatever befall, the good do not prattle,
+[DERIVED] longing for pleasure; whether touched by happiness or sorrow wise people
+[DERIVED] never appear elated or depressed.
+
+[DERIVED] 84. If, whether for his own sake, or for the sake of others, a man
+[DERIVED] wishes neither for a son, nor for wealth, nor for lordship, and if he
+[DERIVED] does not wish for his own success by unfair means, then he is good,
+[DERIVED] wise, and virtuous.
+
+[DERIVED] 85. Few are there among men who arrive at the other shore (become
+[DERIVED] Arhats); the other people here run up and down the shore.
+
+[DERIVED] 86. But those who, when the law has been well preached to them, follow
+[DERIVED] the law, will pass across the dominion of death, however difficult to
+[DERIVED] overcome.
+
+[DERIVED] 87, 88. A wise man should leave the dark state (of ordinary life), and
+[DERIVED] follow the bright state (of the Bhikshu). After going from his home to
+[DERIVED] a homeless state, he should in his retirement look for enjoyment where
+[DERIVED] there seemed to be no enjoyment. Leaving all pleasures behind, and
+[DERIVED] calling nothing his own, the wise man should purge himself from all the
+[DERIVED] troubles of the mind.
+
+[DERIVED] 89. Those whose mind is well grounded in the (seven) elements of
+[DERIVED] knowledge, who without clinging to anything, rejoice in freedom from
+[DERIVED] attachment, whose appetites have been conquered, and who are full of
+[DERIVED] light, are free (even) in this world.
+
+## [DERIVED] English Chapter VII. The Venerable (Arhat).
+
+[DERIVED] 90. There is no suffering for him who has finished his journey, and
+[DERIVED] abandoned grief, who has freed himself on all sides, and thrown off all
+[DERIVED] fetters.
+
+[DERIVED] 91. They depart with their thoughts well-collected, they are not happy
+[DERIVED] in their abode; like swans who have left their lake, they leave their
+[DERIVED] house and home.
+
+[DERIVED] 92. Men who have no riches, who live on recognised food, who have
+[DERIVED] perceived void and unconditioned freedom (Nirvana), their path is
+[DERIVED] difficult to understand, like that of birds in the air.
+
+[DERIVED] 93. He whose appetites are stilled, who is not absorbed in enjoyment,
+[DERIVED] who has perceived void and unconditioned freedom (Nirvana), his path is
+[DERIVED] difficult to understand, like that of birds in the air.
+
+[DERIVED] 94. The gods even envy him whose senses, like horses well broken in by
+[DERIVED] the driver, have been subdued, who is free from pride, and free from
+[DERIVED] appetites.
+
+[DERIVED] 95. Such a one who does his duty is tolerant like the earth, like
+[DERIVED] Indra's bolt; he is like a lake without mud; no new births are in store
+[DERIVED] for him.
+
+[DERIVED] 96. His thought is quiet, quiet are his word and deed, when he has
+[DERIVED] obtained freedom by true knowledge, when he has thus become a quiet man.
+
+[DERIVED] 97. The man who is free from credulity, but knows the uncreated, who has
+[DERIVED] cut all ties, removed all temptations, renounced all desires, he is the
+[DERIVED] greatest of men.
+
+[DERIVED] 98. In a hamlet or in a forest, in the deep water or on the dry land,
+[DERIVED] wherever venerable persons (Arhanta) dwell, that place is delightful.
+
+[DERIVED] 99. Forests are delightful; where the world finds no delight, there the
+[DERIVED] passionless will find delight, for they look not for pleasures.
+
+## [DERIVED] English Chapter VIII. The Thousands
+
+[DERIVED] 100. Even though a speech be a thousand (of words), but made up of
+[DERIVED] senseless words, one word of sense is better, which if a man hears, he
+[DERIVED] becomes quiet.
+
+[DERIVED] 101. Even though a Gatha (poem) be a thousand (of words), but made up of
+[DERIVED] senseless words, one word of a Gatha is better, which if a man hears, he
+[DERIVED] becomes quiet.
+
+[DERIVED] 102. Though a man recite a hundred Gathas made up of senseless words,
+[DERIVED] one word of the law is better, which if a man hears, he becomes quiet.
+
+[DERIVED] 103. If one man conquer in battle a thousand times thousand men, and if
+[DERIVED] another conquer himself, he is the greatest of conquerors.
+
+[DERIVED] 104, 105. One's own self conquered is better than all other people; not
+[DERIVED] even a god, a Gandharva, not Mara with Brahman could change into defeat
+[DERIVED] the victory of a man who has vanquished himself, and always lives under
+[DERIVED] restraint.
+
+[DERIVED] 106. If a man for a hundred years sacrifice month after month with a
+[DERIVED] thousand, and if he but for one moment pay homage to a man whose soul is
+[DERIVED] grounded (in true knowledge), better is that homage than sacrifice for a
+[DERIVED] hundred years.
+
+[DERIVED] 107. If a man for a hundred years worship Agni (fire) in the forest, and
+[DERIVED] if he but for one moment pay homage to a man whose soul is grounded
+[DERIVED] (in true knowledge), better is that homage than sacrifice for a hundred
+[DERIVED] years.
+
+[DERIVED] 108. Whatever a man sacrifice in this world as an offering or as an
+[DERIVED] oblation for a whole year in order to gain merit, the whole of it is
+[DERIVED] not worth a quarter (a farthing); reverence shown to the righteous is
+[DERIVED] better.
+
+[DERIVED] 109. He who always greets and constantly reveres the aged, four things
+[DERIVED] will increase to him, viz. life, beauty, happiness, power.
+
+[DERIVED] 110. But he who lives a hundred years, vicious and unrestrained, a life
+[DERIVED] of one day is better if a man is virtuous and reflecting.
+
+[DERIVED] 111. And he who lives a hundred years, ignorant and unrestrained, a life
+[DERIVED] of one day is better if a man is wise and reflecting.
+
+[DERIVED] 112. And he who lives a hundred years, idle and weak, a life of one day
+[DERIVED] is better if a man has attained firm strength.
+
+[DERIVED] 113. And he who lives a hundred years, not seeing beginning and end, a
+[DERIVED] life of one day is better if a man sees beginning and end.
+
+[DERIVED] 114. And he who lives a hundred years, not seeing the immortal place, a
+[DERIVED] life of one day is better if a man sees the immortal place.
+
+[DERIVED] 115. And he who lives a hundred years, not seeing the highest law, a
+[DERIVED] life of one day is better if a man sees the highest law.
+
+## [DERIVED] English Chapter IX. Evil
+
+[DERIVED] 116. If a man would hasten towards the good, he should keep his thought
+[DERIVED] away from evil; if a man does what is good slothfully, his mind delights
+[DERIVED] in evil.
+
+[DERIVED] 117. If a man commits a sin, let him not do it again; let him not
+[DERIVED] delight in sin: pain is the outcome of evil.
+
+[DERIVED] 118. If a man does what is good, let him do it again; let him delight in
+[DERIVED] it: happiness is the outcome of good.
+
+[DERIVED] 119. Even an evil-doer sees happiness as long as his evil deed has not
+[DERIVED] ripened; but when his evil deed has ripened, then does the evil-doer see
+[DERIVED] evil.
+
+[DERIVED] 120. Even a good man sees evil days, as long as his good deed has not
+[DERIVED] ripened; but when his good deed has ripened, then does the good man see
+[DERIVED] happy days.
+
+[DERIVED] 121. Let no man think lightly of evil, saying in his heart, It will not
+[DERIVED] come nigh unto me. Even by the falling of water-drops a water-pot is
+[DERIVED] filled; the fool becomes full of evil, even if he gather it little by
+[DERIVED] little.
+
+[DERIVED] 122. Let no man think lightly of good, saying in his heart, It will not
+[DERIVED] come nigh unto me. Even by the falling of water-drops a water-pot is
+[DERIVED] filled; the wise man becomes full of good, even if he gather it little
+[DERIVED] by little.
+
+[DERIVED] 123. Let a man avoid evil deeds, as a merchant, if he has few companions
+[DERIVED] and carries much wealth, avoids a dangerous road; as a man who loves
+[DERIVED] life avoids poison.
+
+[DERIVED] 124. He who has no wound on his hand, may touch poison with his hand;
+[DERIVED] poison does not affect one who has no wound; nor is there evil for one
+[DERIVED] who does not commit evil.
+
+[DERIVED] 125. If a man offend a harmless, pure, and innocent person, the evil
+[DERIVED] falls back upon that fool, like light dust thrown up against the wind.
+
+[DERIVED] 126. Some people are born again; evil-doers go to hell; righteous
+[DERIVED] people go to heaven; those who are free from all worldly desires attain
+[DERIVED] Nirvana.
+
+[DERIVED] 127. Not in the sky, not in the midst of the sea, not if we enter into
+[DERIVED] the clefts of the mountains, is there known a spot in the whole world
+[DERIVED] where a man might be freed from an evil deed.
+
+[DERIVED] 128. Not in the sky, not in the midst of the sea, not if we enter into
+[DERIVED] the clefts of the mountains, is there known a spot in the whole world
+[DERIVED] where death could not overcome (the mortal). 
+
+## [DERIVED] English Chapter X. Punishment
+
+[DERIVED] 129. All men tremble at punishment, all men fear death; remember that
+[DERIVED] you are like unto them, and do not kill, nor cause slaughter.
+
+[DERIVED] 130. All men tremble at punishment, all men love life; remember that
+[DERIVED] thou art like unto them, and do not kill, nor cause slaughter.
+
+[DERIVED] 131. He who seeking his own happiness punishes or kills beings who also
+[DERIVED] long for happiness, will not find happiness after death.
+
+[DERIVED] 132. He who seeking his own happiness does not punish or kill beings who
+[DERIVED] also long for happiness, will find happiness after death.
+
+[DERIVED] 133. Do not speak harshly to anybody; those who are spoken to will
+[DERIVED] answer thee in the same way. Angry speech is painful, blows for blows
+[DERIVED] will touch thee.
+
+[DERIVED] 134. If, like a shattered metal plate (gong), thou utter not, then thou
+[DERIVED] hast reached Nirvana; contention is not known to thee.
+
+[DERIVED] 135. As a cowherd with his staff drives his cows into the stable, so do
+[DERIVED] Age and Death drive the life of men.
+
+[DERIVED] 136. A fool does not know when he commits his evil deeds: but the wicked
+[DERIVED] man burns by his own deeds, as if burnt by fire.
+
+[DERIVED] 137. He who inflicts pain on innocent and harmless persons, will soon
+[DERIVED] come to one of these ten states:
+
+[DERIVED] 138. He will have cruel suffering, loss, injury of the body, heavy
+[DERIVED] affliction, or loss of mind,
+
+[DERIVED] 139. Or a misfortune coming from the king, or a fearful accusation, or
+[DERIVED] loss of relations, or destruction of treasures,
+
+[DERIVED] 140. Or lightning-fire will burn his houses; and when his body is
+[DERIVED] destroyed, the fool will go to hell.
+
+[DERIVED] 141. Not nakedness, not platted hair, not dirt, not fasting, or lying on
+[DERIVED] the earth, not rubbing with dust, not sitting motionless, can purify a
+[DERIVED] mortal who has not overcome desires.
+
+[DERIVED] 142. He who, though dressed in fine apparel, exercises tranquillity, is
+[DERIVED] quiet, subdued, restrained, chaste, and has ceased to find fault with
+[DERIVED] all other beings, he indeed is a Brahmana, an ascetic (sramana), a friar
+[DERIVED] (bhikshu).
+
+[DERIVED] 143. Is there in this world any man so restrained by humility that he
+[DERIVED] does not mind reproof, as a well-trained horse the whip?
+
+[DERIVED] 144. Like a well-trained horse when touched by the whip, be ye active
+[DERIVED] and lively, and by faith, by virtue, by energy, by meditation, by
+[DERIVED] discernment of the law you will overcome this great pain (of reproof),
+[DERIVED] perfect in knowledge and in behaviour, and never forgetful.
+
+[DERIVED] 145. Well-makers lead the water (wherever they like); fletchers bend the
+[DERIVED] arrow; carpenters bend a log of wood; good people fashion themselves.
+
+## [DERIVED] English Chapter XI. Old Age
+
+[DERIVED] 146. How is there laughter, how is there joy, as this world is always
+[DERIVED] burning? Why do you not seek a light, ye who are surrounded by darkness?
+
+[DERIVED] 147. Look at this dressed-up lump, covered with wounds, joined together,
+[DERIVED] sickly, full of many thoughts, which has no strength, no hold!
+
+[DERIVED] 148. This body is wasted, full of sickness, and frail; this heap of
+[DERIVED] corruption breaks to pieces, life indeed ends in death.
+
+[DERIVED] 149. Those white bones, like gourds thrown away in the autumn, what
+[DERIVED] pleasure is there in looking at them?
+
+[DERIVED] 150. After a stronghold has been made of the bones, it is covered with
+[DERIVED] flesh and blood, and there dwell in it old age and death, pride and
+[DERIVED] deceit.
+
+[DERIVED] 151. The brilliant chariots of kings are destroyed, the body also
+[DERIVED] approaches destruction, but the virtue of good people never approaches
+[DERIVED] destruction,--thus do the good say to the good.
+
+[DERIVED] 152. A man who has learnt little, grows old like an ox; his flesh grows,
+[DERIVED] but his knowledge does not grow.
+
+[DERIVED] 153, 154. Looking for the maker of this tabernacle, I shall have to run
+[DERIVED] through a course of many births, so long as I do not find (him); and
+[DERIVED] painful is birth again and again. But now, maker of the tabernacle, thou
+[DERIVED] hast been seen; thou shalt not make up this tabernacle again. All thy
+[DERIVED] rafters are broken, thy ridge-pole is sundered; the mind, approaching
+[DERIVED] the Eternal (visankhara, nirvana), has attained to the extinction of all
+[DERIVED] desires.
+
+[DERIVED] 155. Men who have not observed proper discipline, and have not gained
+[DERIVED] treasure in their youth, perish like old herons in a lake without fish.
+
+[DERIVED] 156. Men who have not observed proper discipline, and have not gained
+[DERIVED] treasure in their youth, lie, like broken bows, sighing after the past.
+
+## [DERIVED] English Chapter XII. Self
+
+[DERIVED] 157. If a man hold himself dear, let him watch himself carefully; during
+[DERIVED] one at least out of the three watches a wise man should be watchful.
+
+[DERIVED] 158. Let each man direct himself first to what is proper, then let him
+[DERIVED] teach others; thus a wise man will not suffer.
+
+[DERIVED] 159. If a man make himself as he teaches others to be, then, being
+[DERIVED] himself well subdued, he may subdue (others); one's own self is indeed
+[DERIVED] difficult to subdue.
+
+[DERIVED] 160. Self is the lord of self, who else could be the lord? With self
+[DERIVED] well subdued, a man finds a lord such as few can find.
+
+[DERIVED] 161. The evil done by oneself, self-begotten, self-bred, crushes the
+[DERIVED] foolish, as a diamond breaks a precious stone.
+
+[DERIVED] 162. He whose wickedness is very great brings himself down to that state
+[DERIVED] where his enemy wishes him to be, as a creeper does with the tree which
+[DERIVED] it surrounds.
+
+[DERIVED] 163. Bad deeds, and deeds hurtful to ourselves, are easy to do; what is
+[DERIVED] beneficial and good, that is very difficult to do.
+
+[DERIVED] 164. The foolish man who scorns the rule of the venerable (Arahat), of
+[DERIVED] the elect (Ariya), of the virtuous, and follows false doctrine, he bears
+[DERIVED] fruit to his own destruction, like the fruits of the Katthaka reed.
+
+[DERIVED] 165. By oneself the evil is done, by oneself one suffers; by oneself
+[DERIVED] evil is left undone, by oneself one is purified. Purity and impurity
+[DERIVED] belong to oneself, no one can purify another.
+
+[DERIVED] 166. Let no one forget his own duty for the sake of another's, however
+[DERIVED] great; let a man, after he has discerned his own duty, be always
+[DERIVED] attentive to his duty.
+
+## [DERIVED] English Chapter XIII. The World
+
+[DERIVED] 167. Do not follow the evil law! Do not live on in thoughtlessness! Do
+[DERIVED] not follow false doctrine! Be not a friend of the world.
+
+[DERIVED] 168. Rouse thyself! do not be idle! Follow the law of virtue! The
+[DERIVED] virtuous rests in bliss in this world and in the next.
+
+[DERIVED] 169. Follow the law of virtue; do not follow that of sin. The virtuous
+[DERIVED] rests in bliss in this world and in the next.
+
+[DERIVED] 170. Look upon the world as a bubble, look upon it as a mirage: the king
+[DERIVED] of death does not see him who thus looks down upon the world.
+
+[DERIVED] 171. Come, look at this glittering world, like unto a royal chariot; the
+[DERIVED] foolish are immersed in it, but the wise do not touch it.
+
+[DERIVED] 172. He who formerly was reckless and afterwards became sober, brightens
+[DERIVED] up this world, like the moon when freed from clouds.
+
+[DERIVED] 173. He whose evil deeds are covered by good deeds, brightens up this
+[DERIVED] world, like the moon when freed from clouds.
+
+[DERIVED] 174. This world is dark, few only can see here; a few only go to heaven,
+[DERIVED] like birds escaped from the net.
+
+[DERIVED] 175. The swans go on the path of the sun, they go through the ether by
+[DERIVED] means of their miraculous power; the wise are led out of this world,
+[DERIVED] when they have conquered Mara and his train.
+
+[DERIVED] 176. If a man has transgressed one law, and speaks lies, and scoffs at
+[DERIVED] another world, there is no evil he will not do.
+
+[DERIVED] 177. The uncharitable do not go to the world of the gods; fools only do
+[DERIVED] not praise liberality; a wise man rejoices in liberality, and through it
+[DERIVED] becomes blessed in the other world.
+
+[DERIVED] 178. Better than sovereignty over the earth, better than going to
+[DERIVED] heaven, better than lordship over all worlds, is the reward of the first
+[DERIVED] step in holiness.
+
+## [DERIVED] English Chapter XIV. The Buddha (The Awakened)
+
+[DERIVED] 179. He whose conquest is not conquered again, into whose conquest no
+[DERIVED] one in this world enters, by what track can you lead him, the Awakened,
+[DERIVED] the Omniscient, the trackless?
+
+[DERIVED] 180. He whom no desire with its snares and poisons can lead astray,
+[DERIVED] by what track can you lead him, the Awakened, the Omniscient, the
+[DERIVED] trackless?
+
+[DERIVED] 181. Even the gods envy those who are awakened and not forgetful, who
+[DERIVED] are given to meditation, who are wise, and who delight in the repose of
+[DERIVED] retirement (from the world).
+
+[DERIVED] 182. Difficult (to obtain) is the conception of men, difficult is the
+[DERIVED] life of mortals, difficult is the hearing of the True Law, difficult is
+[DERIVED] the birth of the Awakened (the attainment of Buddhahood).
+
+[DERIVED] 183. Not to commit any sin, to do good, and to purify one's mind, that
+[DERIVED] is the teaching of (all) the Awakened.
+
+[DERIVED] 184. The Awakened call patience the highest penance, long-suffering the
+[DERIVED] highest Nirvana; for he is not an anchorite (pravragita) who strikes
+[DERIVED] others, he is not an ascetic (sramana) who insults others.
+
+[DERIVED] 185. Not to blame, not to strike, to live restrained under the law,
+[DERIVED] to be moderate in eating, to sleep and sit alone, and to dwell on the
+[DERIVED] highest thoughts,--this is the teaching of the Awakened.
+
+[DERIVED] 186. There is no satisfying lusts, even by a shower of gold pieces; he
+[DERIVED] who knows that lusts have a short taste and cause pain, he is wise;
+
+[DERIVED] 187. Even in heavenly pleasures he finds no satisfaction, the disciple
+[DERIVED] who is fully awakened delights only in the destruction of all desires.
+
+[DERIVED] 188. Men, driven by fear, go to many a refuge, to mountains and forests,
+[DERIVED] to groves and sacred trees.
+
+[DERIVED] 189. But that is not a safe refuge, that is not the best refuge; a man
+[DERIVED] is not delivered from all pains after having gone to that refuge.
+
+[DERIVED] 190. He who takes refuge with Buddha, the Law, and the Church; he who,
+[DERIVED] with clear understanding, sees the four holy truths:--
+
+[DERIVED] 191. Viz. pain, the origin of pain, the destruction of pain, and the
+[DERIVED] eightfold holy way that leads to the quieting of pain;--
+
+[DERIVED] 192. That is the safe refuge, that is the best refuge; having gone to
+[DERIVED] that refuge, a man is delivered from all pain.
+
+[DERIVED] 193. A supernatural person (a Buddha) is not easily found, he is not
+[DERIVED] born everywhere. Wherever such a sage is born, that race prospers.
+
+[DERIVED] 194. Happy is the arising of the awakened, happy is the teaching of the
+[DERIVED] True Law, happy is peace in the church, happy is the devotion of those
+[DERIVED] who are at peace.
+
+[DERIVED] 195, 196. He who pays homage to those who deserve homage, whether the
+[DERIVED] awakened (Buddha) or their disciples, those who have overcome the host
+[DERIVED] (of evils), and crossed the flood of sorrow, he who pays homage to
+[DERIVED] such as have found deliverance and know no fear, his merit can never be
+[DERIVED] measured by anybody.
+
+## [DERIVED] English Chapter XV. Happiness
+
+[DERIVED] 197. Let us live happily then, not hating those who hate us! among men
+[DERIVED] who hate us let us dwell free from hatred!
+
+[DERIVED] 198. Let us live happily then, free from ailments among the ailing!
+[DERIVED] among men who are ailing let us dwell free from ailments!
+
+[DERIVED] 199. Let us live happily then, free from greed among the greedy! among
+[DERIVED] men who are greedy let us dwell free from greed!
+
+[DERIVED] 200. Let us live happily then, though we call nothing our own! We shall
+[DERIVED] be like the bright gods, feeding on happiness!
+
+[DERIVED] 201. Victory breeds hatred, for the conquered is unhappy. He who has
+[DERIVED] given up both victory and defeat, he, the contented, is happy.
+
+[DERIVED] 202. There is no fire like passion; there is no losing throw like
+[DERIVED] hatred; there is no pain like this body; there is no happiness higher
+[DERIVED] than rest.
+
+[DERIVED] 203. Hunger is the worst of diseases, the body the greatest of pains; if
+[DERIVED] one knows this truly, that is Nirvana, the highest happiness.
+
+[DERIVED] 204. Health is the greatest of gifts, contentedness the best riches;
+[DERIVED] trust is the best of relationships, Nirvana the highest happiness.
+
+[DERIVED] 205. He who has tasted the sweetness of solitude and tranquillity,
+[DERIVED] is free from fear and free from sin, while he tastes the sweetness of
+[DERIVED] drinking in the law.
+
+[DERIVED] 206. The sight of the elect (Arya) is good, to live with them is always
+[DERIVED] happiness; if a man does not see fools, he will be truly happy.
+
+[DERIVED] 207. He who walks in the company of fools suffers a long way; company
+[DERIVED] with fools, as with an enemy, is always painful; company with the wise
+[DERIVED] is pleasure, like meeting with kinsfolk.
+
+[DERIVED] 208. Therefore, one ought to follow the wise, the intelligent, the
+[DERIVED] learned, the much enduring, the dutiful, the elect; one ought to follow
+[DERIVED] a good and wise man, as the moon follows the path of the stars.
+
+## [DERIVED] English Chapter XVI. Pleasure
+
+[DERIVED] 209. He who gives himself to vanity, and does not give himself to
+[DERIVED] meditation, forgetting the real aim (of life) and grasping at pleasure,
+[DERIVED] will in time envy him who has exerted himself in meditation.
+
+[DERIVED] 210. Let no man ever look for what is pleasant, or what is unpleasant.
+[DERIVED] Not to see what is pleasant is pain, and it is pain to see what is
+[DERIVED] unpleasant.
+
+[DERIVED] 211. Let, therefore, no man love anything; loss of the beloved is evil.
+[DERIVED] Those who love nothing and hate nothing, have no fetters.
+
+[DERIVED] 212. From pleasure comes grief, from pleasure comes fear; he who is free
+[DERIVED] from pleasure knows neither grief nor fear.
+
+[DERIVED] 213. From affection comes grief, from affection comes fear; he who is
+[DERIVED] free from affection knows neither grief nor fear.
+
+[DERIVED] 214. From lust comes grief, from lust comes fear; he who is free from
+[DERIVED] lust knows neither grief nor fear.
+
+[DERIVED] 215. From love comes grief, from love comes fear; he who is free from
+[DERIVED] love knows neither grief nor fear.
+
+[DERIVED] 216. From greed comes grief, from greed comes fear; he who is free from
+[DERIVED] greed knows neither grief nor fear.
+
+[DERIVED] 217. He who possesses virtue and intelligence, who is just, speaks the
+[DERIVED] truth, and does what is his own business, him the world will hold dear.
+
+[DERIVED] 218. He in whom a desire for the Ineffable (Nirvana) has sprung up, who
+[DERIVED] is satisfied in his mind, and whose thoughts are not bewildered by love,
+[DERIVED] he is called urdhvamsrotas (carried upwards by the stream).
+
+[DERIVED] 219. Kinsmen, friends, and lovers salute a man who has been long away,
+[DERIVED] and returns safe from afar.
+
+[DERIVED] 220. In like manner his good works receive him who has done good, and
+[DERIVED] has gone from this world to the other;--as kinsmen receive a friend on
+[DERIVED] his return.
+
+## [DERIVED] English Chapter XVII. Anger
+
+[DERIVED] 221. Let a man leave anger, let him forsake pride, let him overcome all
+[DERIVED] bondage! No sufferings befall the man who is not attached to name and
+[DERIVED] form, and who calls nothing his own.
+
+[DERIVED] 222. He who holds back rising anger like a rolling chariot, him I call a
+[DERIVED] real driver; other people are but holding the reins.
+
+[DERIVED] 223. Let a man overcome anger by love, let him overcome evil by good;
+[DERIVED] let him overcome the greedy by liberality, the liar by truth!
+
+[DERIVED] 224. Speak the truth, do not yield to anger; give, if thou art asked for
+[DERIVED] little; by these three steps thou wilt go near the gods.
+
+[DERIVED] 225. The sages who injure nobody, and who always control their body,
+[DERIVED] they will go to the unchangeable place (Nirvana), where, if they have
+[DERIVED] gone, they will suffer no more.
+
+[DERIVED] 226. Those who are ever watchful, who study day and night, and who
+[DERIVED] strive after Nirvana, their passions will come to an end.
+
+[DERIVED] 227. This is an old saying, O Atula, this is not only of to-day: `They
+[DERIVED] blame him who sits silent, they blame him who speaks much, they also
+[DERIVED] blame him who says little; there is no one on earth who is not blamed.'
+
+[DERIVED] 228. There never was, there never will be, nor is there now, a man who
+[DERIVED] is always blamed, or a man who is always praised.
+
+[DERIVED] 229, 230. But he whom those who discriminate praise continually day
+[DERIVED] after day, as without blemish, wise, rich in knowledge and virtue, who
+[DERIVED] would dare to blame him, like a coin made of gold from the Gambu river?
+[DERIVED] Even the gods praise him, he is praised even by Brahman.
+
+[DERIVED] 231. Beware of bodily anger, and control thy body! Leave the sins of the
+[DERIVED] body, and with thy body practise virtue!
+
+[DERIVED] 232. Beware of the anger of the tongue, and control thy tongue! Leave
+[DERIVED] the sins of the tongue, and practise virtue with thy tongue!
+
+[DERIVED] 233. Beware of the anger of the mind, and control thy mind! Leave the
+[DERIVED] sins of the mind, and practise virtue with thy mind!
+
+[DERIVED] 234. The wise who control their body, who control their tongue, the wise
+[DERIVED] who control their mind, are indeed well controlled.
+
+## [DERIVED] English Chapter XVIII. Impurity
+
+[DERIVED] 235. Thou art now like a sear leaf, the messengers of death (Yama) have
+[DERIVED] come near to thee; thou standest at the door of thy departure, and thou
+[DERIVED] hast no provision for thy journey.
+
+[DERIVED] 236. Make thyself an island, work hard, be wise! When thy impurities
+[DERIVED] are blown away, and thou art free from guilt, thou wilt enter into the
+[DERIVED] heavenly world of the elect (Ariya).
+
+[DERIVED] 237. Thy life has come to an end, thou art come near to death (Yama),
+[DERIVED] there is no resting-place for thee on the road, and thou hast no
+[DERIVED] provision for thy journey.
+
+[DERIVED] 238. Make thyself an island, work hard, be wise! When thy impurities are
+[DERIVED] blown away, and thou art free from guilt, thou wilt not enter again into
+[DERIVED] birth and decay.
+
+[DERIVED] 239. Let a wise man blow off the impurities of his self, as a smith
+[DERIVED] blows off the impurities of silver one by one, little by little, and
+[DERIVED] from time to time.
+
+[DERIVED] 240. As the impurity which springs from the iron, when it springs from
+[DERIVED] it, destroys it; thus do a transgressor's own works lead him to the evil
+[DERIVED] path.
+
+[DERIVED] 241. The taint of prayers is non-repetition; the taint of houses,
+[DERIVED] non-repair; the taint of the body is sloth; the taint of a watchman,
+[DERIVED] thoughtlessness.
+
+[DERIVED] 242. Bad conduct is the taint of woman, greediness the taint of a
+[DERIVED] benefactor; tainted are all evil ways in this world and in the next.
+
+[DERIVED] 243. But there is a taint worse than all taints,--ignorance is
+[DERIVED] the greatest taint. O mendicants! throw off that taint, and become
+[DERIVED] taintless!
+
+[DERIVED] 244. Life is easy to live for a man who is without shame, a crow hero, a
+[DERIVED] mischief-maker, an insulting, bold, and wretched fellow.
+
+[DERIVED] 245. But life is hard to live for a modest man, who always looks for
+[DERIVED] what is pure, who is disinterested, quiet, spotless, and intelligent.
+
+[DERIVED] 246. He who destroys life, who speaks untruth, who in this world takes
+[DERIVED] what is not given him, who goes to another man's wife;
+
+[DERIVED] 247. And the man who gives himself to drinking intoxicating liquors, he,
+[DERIVED] even in this world, digs up his own root.
+
+[DERIVED] 248. O man, know this, that the unrestrained are in a bad state; take
+[DERIVED] care that greediness and vice do not bring thee to grief for a long
+[DERIVED] time!
+
+[DERIVED] 249. The world gives according to their faith or according to their
+[DERIVED] pleasure: if a man frets about the food and the drink given to others,
+[DERIVED] he will find no rest either by day or by night.
+
+[DERIVED] 250. He in whom that feeling is destroyed, and taken out with the very
+[DERIVED] root, finds rest by day and by night.
+
+[DERIVED] 251. There is no fire like passion, there is no shark like hatred, there
+[DERIVED] is no snare like folly, there is no torrent like greed.
+
+[DERIVED] 252. The fault of others is easily perceived, but that of oneself is
+[DERIVED] difficult to perceive; a man winnows his neighbour's faults like chaff,
+[DERIVED] but his own fault he hides, as a cheat hides the bad die from the
+[DERIVED] gambler.
+
+[DERIVED] 253. If a man looks after the faults of others, and is always inclined
+[DERIVED] to be offended, his own passions will grow, and he is far from the
+[DERIVED] destruction of passions.
+
+[DERIVED] 254. There is no path through the air, a man is not a Samana by outward
+[DERIVED] acts. The world delights in vanity, the Tathagatas (the Buddhas) are
+[DERIVED] free from vanity.
+
+[DERIVED] 255. There is no path through the air, a man is not a Samana by outward
+[DERIVED] acts. No creatures are eternal; but the awakened (Buddha) are never
+[DERIVED] shaken.
+
+## [DERIVED] English Chapter XIX. The Just
+
+[DERIVED] 256, 257. A man is not just if he carries a matter by violence; no, he
+[DERIVED] who distinguishes both right and wrong, who is learned and leads others,
+[DERIVED] not by violence, but by law and equity, and who is guarded by the law
+[DERIVED] and intelligent, he is called just.
+
+[DERIVED] 258. A man is not learned because he talks much; he who is patient, free
+[DERIVED] from hatred and fear, he is called learned.
+
+[DERIVED] 259. A man is not a supporter of the law because he talks much; even if
+[DERIVED] a man has learnt little, but sees the law bodily, he is a supporter of
+[DERIVED] the law, a man who never neglects the law.
+
+[DERIVED] 260. A man is not an elder because his head is grey; his age may be
+[DERIVED] ripe, but he is called `Old-in-vain.'
+
+[DERIVED] 261. He in whom there is truth, virtue, love, restraint, moderation, he
+[DERIVED] who is free from impurity and is wise, he is called an elder.
+
+[DERIVED] 262. An envious greedy, dishonest man does not become respectable by
+[DERIVED] means of much talking only, or by the beauty of his complexion.
+
+[DERIVED] 263. He in whom all this is destroyed, and taken out with the very root,
+[DERIVED] he, when freed from hatred and wise, is called respectable.
+
+[DERIVED] 264. Not by tonsure does an undisciplined man who speaks falsehood
+[DERIVED] become a Samana; can a man be a Samana who is still held captive by
+[DERIVED] desire and greediness?
+
+[DERIVED] 265. He who always quiets the evil, whether small or large, he is called
+[DERIVED] a Samana (a quiet man), because he has quieted all evil.
+
+[DERIVED] 266. A man is not a mendicant (Bhikshu) simply because he asks others
+[DERIVED] for alms; he who adopts the whole law is a Bhikshu, not he who only
+[DERIVED] begs.
+
+[DERIVED] 267. He who is above good and evil, who is chaste, who with knowledge
+[DERIVED] passes through the world, he indeed is called a Bhikshu.
+
+[DERIVED] 268, 269. A man is not a Muni because he observes silence (mona, i.e.
+[DERIVED] mauna), if he is foolish and ignorant; but the wise who, taking the
+[DERIVED] balance, chooses the good and avoids evil, he is a Muni, and is a Muni
+[DERIVED] thereby; he who in this world weighs both sides is called a Muni.
+
+[DERIVED] 270. A man is not an elect (Ariya) because he injures living creatures;
+[DERIVED] because he has pity on all living creatures, therefore is a man called
+[DERIVED] Ariya.
+
+[DERIVED] 271, 272. Not only by discipline and vows, not only by much learning,
+[DERIVED] not by entering into a trance, not by sleeping alone, do I earn the
+[DERIVED] happiness of release which no worldling can know. Bhikshu, be not
+[DERIVED] confident as long as thou hast not attained the extinction of desires.
+
+## [DERIVED] English Chapter XX. The Way
+
+[DERIVED] 273. The best of ways is the eightfold; the best of truths the four
+[DERIVED] words; the best of virtues passionlessness; the best of men he who has
+[DERIVED] eyes to see.
+
+[DERIVED] 274. This is the way, there is no other that leads to the purifying of
+[DERIVED] intelligence. Go on this way! Everything else is the deceit of Mara (the
+[DERIVED] tempter).
+
+[DERIVED] 275. If you go on this way, you will make an end of pain! The way was
+[DERIVED] preached by me, when I had understood the removal of the thorns (in the
+[DERIVED] flesh).
+
+[DERIVED] 276. You yourself must make an effort. The Tathagatas (Buddhas) are only
+[DERIVED] preachers. The thoughtful who enter the way are freed from the bondage
+[DERIVED] of Mara.
+
+[DERIVED] 277. `All created things perish,' he who knows and sees this becomes
+[DERIVED] passive in pain; this is the way to purity.
+
+[DERIVED] 278. `All created things are grief and pain,' he who knows and sees this
+[DERIVED] becomes passive in pain; this is the way that leads to purity.
+
+[DERIVED] 279. `All forms are unreal,' he who knows and sees this becomes passive
+[DERIVED] in pain; this is the way that leads to purity.
+
+[DERIVED] 280. He who does not rouse himself when it is time to rise, who, though
+[DERIVED] young and strong, is full of sloth, whose will and thought are weak,
+[DERIVED] that lazy and idle man will never find the way to knowledge.
+
+[DERIVED] 281. Watching his speech, well restrained in mind, let a man never
+[DERIVED] commit any wrong with his body! Let a man but keep these three roads of
+[DERIVED] action clear, and he will achieve the way which is taught by the wise.
+
+[DERIVED] 282. Through zeal knowledge is gotten, through lack of zeal knowledge is
+[DERIVED] lost; let a man who knows this double path of gain and loss thus place
+[DERIVED] himself that knowledge may grow.
+
+[DERIVED] 283. Cut down the whole forest (of lust), not a tree only! Danger comes
+[DERIVED] out of the forest (of lust). When you have cut down both the forest (of
+[DERIVED] lust) and its undergrowth, then, Bhikshus, you will be rid of the forest
+[DERIVED] and free!
+
+[DERIVED] 284. So long as the love of man towards women, even the smallest, is not
+[DERIVED] destroyed, so long is his mind in bondage, as the calf that drinks milk
+[DERIVED] is to its mother.
+
+[DERIVED] 285. Cut out the love of self, like an autumn lotus, with thy hand!
+[DERIVED] Cherish the road of peace. Nirvana has been shown by Sugata (Buddha).
+
+[DERIVED] 286. `Here I shall dwell in the rain, here in winter and summer,' thus
+[DERIVED] the fool meditates, and does not think of his death.
+
+[DERIVED] 287. Death comes and carries off that man, praised for his children and
+[DERIVED] flocks, his mind distracted, as a flood carries off a sleeping village.
+
+[DERIVED] 288. Sons are no help, nor a father, nor relations; there is no help
+[DERIVED] from kinsfolk for one whom death has seized.
+
+[DERIVED] 289. A wise and good man who knows the meaning of this, should quickly
+[DERIVED] clear the way that leads to Nirvana.
+
+## [DERIVED] English Chapter XXI. Miscellaneous
+
+[DERIVED] 290. If by leaving a small pleasure one sees a great pleasure, let a
+[DERIVED] wise man leave the small pleasure, and look to the great.
+
+[DERIVED] 291. He who, by causing pain to others, wishes to obtain pleasure for
+[DERIVED] himself, he, entangled in the bonds of hatred, will never be free from
+[DERIVED] hatred.
+
+[DERIVED] 292. What ought to be done is neglected, what ought not to be done is
+[DERIVED] done; the desires of unruly, thoughtless people are always increasing.
+
+[DERIVED] 293. But they whose whole watchfulness is always directed to their body,
+[DERIVED] who do not follow what ought not to be done, and who steadfastly do what
+[DERIVED] ought to be done, the desires of such watchful and wise people will come
+[DERIVED] to an end.
+
+[DERIVED] 294. A true Brahmana goes scatheless, though he have killed father and
+[DERIVED] mother, and two valiant kings, though he has destroyed a kingdom with
+[DERIVED] all its subjects.
+
+[DERIVED] 295. A true Brahmana goes scatheless, though he have killed father and
+[DERIVED] mother, and two holy kings, and an eminent man besides.
+
+[DERIVED] 296. The disciples of Gotama (Buddha) are always well awake, and their
+[DERIVED] thoughts day and night are always set on Buddha.
+
+[DERIVED] 297. The disciples of Gotama are always well awake, and their thoughts
+[DERIVED] day and night are always set on the law.
+
+[DERIVED] 298. The disciples of Gotama are always well awake, and their thoughts
+[DERIVED] day and night are always set on the church.
+
+[DERIVED] 299. The disciples of Gotama are always well awake, and their thoughts
+[DERIVED] day and night are always set on their body.
+
+[DERIVED] 300. The disciples of Gotama are always well awake, and their mind day
+[DERIVED] and night always delights in compassion.
+
+[DERIVED] 301. The disciples of Gotama are always well awake, and their mind day
+[DERIVED] and night always delights in meditation.
+
+[DERIVED] 302. It is hard to leave the world (to become a friar), it is hard to
+[DERIVED] enjoy the world; hard is the monastery, painful are the houses; painful
+[DERIVED] it is to dwell with equals (to share everything in common) and the
+[DERIVED] itinerant mendicant is beset with pain. Therefore let no man be an
+[DERIVED] itinerant mendicant and he will not be beset with pain.
+
+[DERIVED] 303. Whatever place a faithful, virtuous, celebrated, and wealthy man
+[DERIVED] chooses, there he is respected.
+
+[DERIVED] 304. Good people shine from afar, like the snowy mountains; bad people
+[DERIVED] are not seen, like arrows shot by night.
+
+[DERIVED] 305. He alone who, without ceasing, practises the duty of sitting
+[DERIVED] alone and sleeping alone, he, subduing himself, will rejoice in the
+[DERIVED] destruction of all desires alone, as if living in a forest.
+
+## [DERIVED] English Chapter XXII. The Downward Course
+
+[DERIVED] 306. He who says what is not, goes to hell; he also who, having done a
+[DERIVED] thing, says I have not done it. After death both are equal, they are men
+[DERIVED] with evil deeds in the next world.
+
+[DERIVED] 307. Many men whose shoulders are covered with the yellow gown are
+[DERIVED] ill-conditioned and unrestrained; such evil-doers by their evil deeds go
+[DERIVED] to hell.
+
+[DERIVED] 308. Better it would be to swallow a heated iron ball, like flaring
+[DERIVED] fire, than that a bad unrestrained fellow should live on the charity of
+[DERIVED] the land.
+
+[DERIVED] 309. Four things does a wreckless man gain who covets his neighbour's
+[DERIVED] wife,--a bad reputation, an uncomfortable bed, thirdly, punishment, and
+[DERIVED] lastly, hell.
+
+[DERIVED] 310. There is bad reputation, and the evil way (to hell), there is the
+[DERIVED] short pleasure of the frightened in the arms of the frightened, and
+[DERIVED] the king imposes heavy punishment; therefore let no man think of his
+[DERIVED] neighbour's wife.
+
+[DERIVED] 311. As a grass-blade, if badly grasped, cuts the arm, badly-practised
+[DERIVED] asceticism leads to hell.
+
+[DERIVED] 312. An act carelessly performed, a broken vow, and hesitating obedience
+[DERIVED] to discipline, all this brings no great reward.
+
+[DERIVED] 313. If anything is to be done, let a man do it, let him attack it
+[DERIVED] vigorously! A careless pilgrim only scatters the dust of his passions
+[DERIVED] more widely.
+
+[DERIVED] 314. An evil deed is better left undone, for a man repents of it
+[DERIVED] afterwards; a good deed is better done, for having done it, one does not
+[DERIVED] repent.
+
+[DERIVED] 315. Like a well-guarded frontier fort, with defences within and
+[DERIVED] without, so let a man guard himself. Not a moment should escape, for
+[DERIVED] they who allow the right moment to pass, suffer pain when they are in
+[DERIVED] hell.
+
+[DERIVED] 316. They who are ashamed of what they ought not to be ashamed of, and
+[DERIVED] are not ashamed of what they ought to be ashamed of, such men, embracing
+[DERIVED] false doctrines enter the evil path.
+
+[DERIVED] 317. They who fear when they ought not to fear, and fear not when they
+[DERIVED] ought to fear, such men, embracing false doctrines, enter the evil path.
+
+[DERIVED] 318. They who forbid when there is nothing to be forbidden, and forbid
+[DERIVED] not when there is something to be forbidden, such men, embracing false
+[DERIVED] doctrines, enter the evil path.
+
+[DERIVED] 319. They who know what is forbidden as forbidden, and what is not
+[DERIVED] forbidden as not forbidden, such men, embracing the true doctrine, enter
+[DERIVED] the good path.
+
+## [DERIVED] English Chapter XXIII. The Elephant
+
+[DERIVED] 320. Silently shall I endure abuse as the elephant in battle endures the
+[DERIVED] arrow sent from the bow: for the world is ill-natured.
+
+[DERIVED] 321. They lead a tamed elephant to battle, the king mounts a tamed
+[DERIVED] elephant; the tamed is the best among men, he who silently endures
+[DERIVED] abuse.
+
+[DERIVED] 322. Mules are good, if tamed, and noble Sindhu horses, and elephants
+[DERIVED] with large tusks; but he who tames himself is better still.
+
+[DERIVED] 323. For with these animals does no man reach the untrodden country
+[DERIVED] (Nirvana), where a tamed man goes on a tamed animal, viz. on his own
+[DERIVED] well-tamed self.
+
+[DERIVED] 324. The elephant called Dhanapalaka, his temples running with sap, and
+[DERIVED] difficult to hold, does not eat a morsel when bound; the elephant longs
+[DERIVED] for the elephant grove.
+
+[DERIVED] 325. If a man becomes fat and a great eater, if he is sleepy and rolls
+[DERIVED] himself about, that fool, like a hog fed on wash, is born again and
+[DERIVED] again.
+
+[DERIVED] 326. This mind of mine went formerly wandering about as it liked, as
+[DERIVED] it listed, as it pleased; but I shall now hold it in thoroughly, as the
+[DERIVED] rider who holds the hook holds in the furious elephant.
+
+[DERIVED] 327. Be not thoughtless, watch your thoughts! Draw yourself out of the
+[DERIVED] evil way, like an elephant sunk in mud.
+
+[DERIVED] 328. If a man find a prudent companion who walks with him, is wise, and
+[DERIVED] lives soberly, he may walk with him, overcoming all dangers, happy, but
+[DERIVED] considerate.
+
+[DERIVED] 329. If a man find no prudent companion who walks with him, is wise,
+[DERIVED] and lives soberly, let him walk alone, like a king who has left his
+[DERIVED] conquered country behind,--like an elephant in the forest.
+
+[DERIVED] 330. It is better to live alone, there is no companionship with a fool;
+[DERIVED] let a man walk alone, let him commit no sin, with few wishes, like an
+[DERIVED] elephant in the forest.
+
+[DERIVED] 331. If an occasion arises, friends are pleasant; enjoyment is pleasant,
+[DERIVED] whatever be the cause; a good work is pleasant in the hour of death; the
+[DERIVED] giving up of all grief is pleasant.
+
+[DERIVED] 332. Pleasant in the world is the state of a mother, pleasant the state
+[DERIVED] of a father, pleasant the state of a Samana, pleasant the state of a
+[DERIVED] Brahmana.
+
+[DERIVED] 333. Pleasant is virtue lasting to old age, pleasant is a faith firmly
+[DERIVED] rooted; pleasant is attainment of intelligence, pleasant is avoiding of
+[DERIVED] sins.
+
+## [DERIVED] English Chapter XXIV. Thirst
+
+[DERIVED] 334. The thirst of a thoughtless man grows like a creeper; he runs from
+[DERIVED] life to life, like a monkey seeking fruit in the forest.
+
+[DERIVED] 335. Whomsoever this fierce thirst overcomes, full of poison, in this
+[DERIVED] world, his sufferings increase like the abounding Birana grass.
+
+[DERIVED] 336. He who overcomes this fierce thirst, difficult to be conquered in
+[DERIVED] this world, sufferings fall off from him, like water-drops from a lotus
+[DERIVED] leaf.
+
+[DERIVED] 337. This salutary word I tell you, `Do ye, as many as are here
+[DERIVED] assembled, dig up the root of thirst, as he who wants the sweet-scented
+[DERIVED] Usira root must dig up the Birana grass, that Mara (the tempter) may not
+[DERIVED] crush you again and again, as the stream crushes the reeds.'
+
+[DERIVED] 338. As a tree, even though it has been cut down, is firm so long as its
+[DERIVED] root is safe, and grows again, thus, unless the feeders of thirst are
+[DERIVED] destroyed, the pain (of life) will return again and again.
+
+[DERIVED] 339. He whose thirst running towards pleasure is exceeding strong in the
+[DERIVED] thirty-six channels, the waves will carry away that misguided man, viz.
+[DERIVED] his desires which are set on passion.
+
+[DERIVED] 340. The channels run everywhere, the creeper (of passion) stands
+[DERIVED] sprouting; if you see the creeper springing up, cut its root by means of
+[DERIVED] knowledge.
+
+[DERIVED] 341. A creature's pleasures are extravagant and luxurious; sunk in lust
+[DERIVED] and looking for pleasure, men undergo (again and again) birth and decay.
+
+[DERIVED] 342. Men, driven on by thirst, run about like a snared hare; held in
+[DERIVED] fetters and bonds, they undergo pain for a long time, again and again.
+
+[DERIVED] 343. Men, driven on by thirst, run about like a snared hare;
+[DERIVED] let therefore the mendicant drive out thirst, by striving after
+[DERIVED] passionlessness for himself.
+
+[DERIVED] 344. He who having got rid of the forest (of lust) (i.e. after having
+[DERIVED] reached Nirvana) gives himself over to forest-life (i.e. to lust), and
+[DERIVED] who, when removed from the forest (i.e. from lust), runs to the forest
+[DERIVED] (i.e. to lust), look at that man! though free, he runs into bondage.
+
+[DERIVED] 345. Wise people do not call that a strong fetter which is made of iron,
+[DERIVED] wood, or hemp; far stronger is the care for precious stones and rings,
+[DERIVED] for sons and a wife.
+
+[DERIVED] 346. That fetter wise people call strong which drags down, yields, but
+[DERIVED] is difficult to undo; after having cut this at last, people leave the
+[DERIVED] world, free from cares, and leaving desires and pleasures behind.
+
+[DERIVED] 347. Those who are slaves to passions, run down with the stream (of
+[DERIVED] desires), as a spider runs down the web which he has made himself;
+[DERIVED] when they have cut this, at last, wise people leave the world free from
+[DERIVED] cares, leaving all affection behind.
+
+[DERIVED] 348. Give up what is before, give up what is behind, give up what is in
+[DERIVED] the middle, when thou goest to the other shore of existence; if thy mind
+[DERIVED] is altogether free, thou wilt not again enter into birth and decay.
+
+[DERIVED] 349. If a man is tossed about by doubts, full of strong passions, and
+[DERIVED] yearning only for what is delightful, his thirst will grow more and
+[DERIVED] more, and he will indeed make his fetters strong.
+
+[DERIVED] 350. If a man delights in quieting doubts, and, always reflecting,
+[DERIVED] dwells on what is not delightful (the impurity of the body, &c.), he
+[DERIVED] certainly will remove, nay, he will cut the fetter of Mara.
+
+[DERIVED] 351. He who has reached the consummation, who does not tremble, who is
+[DERIVED] without thirst and without sin, he has broken all the thorns of life:
+[DERIVED] this will be his last body.
+
+[DERIVED] 352. He who is without thirst and without affection, who understands the
+[DERIVED] words and their interpretation, who knows the order of letters (those
+[DERIVED] which are before and which are after), he has received his last body, he
+[DERIVED] is called the great sage, the great man.
+
+[DERIVED] 353. `I have conquered all, I know all, in all conditions of life I am
+[DERIVED] free from taint; I have left all, and through the destruction of thirst
+[DERIVED] I am free; having learnt myself, whom shall I teach?'
+
+[DERIVED] 354. The gift of the law exceeds all gifts; the sweetness of the law
+[DERIVED] exceeds all sweetness; the delight in the law exceeds all delights; the
+[DERIVED] extinction of thirst overcomes all pain.
+
+[DERIVED] 355. Pleasures destroy the foolish, if they look not for the other
+[DERIVED] shore; the foolish by his thirst for pleasures destroys himself, as if
+[DERIVED] he were his own enemy.
+
+[DERIVED] 356. The fields are damaged by weeds, mankind is damaged by passion:
+[DERIVED] therefore a gift bestowed on the passionless brings great reward.
+
+[DERIVED] 357. The fields are damaged by weeds, mankind is damaged by hatred:
+[DERIVED] therefore a gift bestowed on those who do not hate brings great reward.
+
+[DERIVED] 358. The fields are damaged by weeds, mankind is damaged by vanity:
+[DERIVED] therefore a gift bestowed on those who are free from vanity brings great
+[DERIVED] reward.
+
+[DERIVED] 359. The fields are damaged by weeds, mankind is damaged by lust:
+[DERIVED] therefore a gift bestowed on those who are free from lust brings great
+[DERIVED] reward.
+
+## [DERIVED] English Chapter XXV. The Bhikshu (Mendicant)
+
+[DERIVED] 360. Restraint in the eye is good, good is restraint in the ear, in the
+[DERIVED] nose restraint is good, good is restraint in the tongue.
+
+[DERIVED] 361. In the body restraint is good, good is restraint in speech, in
+[DERIVED] thought restraint is good, good is restraint in all things. A Bhikshu,
+[DERIVED] restrained in all things, is freed from all pain.
+
+[DERIVED] 362. He who controls his hand, he who controls his feet, he who controls
+[DERIVED] his speech, he who is well controlled, he who delights inwardly, who is
+[DERIVED] collected, who is solitary and content, him they call Bhikshu.
+
+[DERIVED] 363. The Bhikshu who controls his mouth, who speaks wisely and calmly,
+[DERIVED] who teaches the meaning and the law, his word is sweet.
+
+[DERIVED] 364. He who dwells in the law, delights in the law, meditates on the
+[DERIVED] law, follows the law, that Bhikshu will never fall away from the true
+[DERIVED] law.
+
+[DERIVED] 365. Let him not despise what he has received, nor ever envy others: a
+[DERIVED] mendicant who envies others does not obtain peace of mind.
+
+[DERIVED] 366. A Bhikshu who, though he receives little, does not despise what he
+[DERIVED] has received, even the gods will praise him, if his life is pure, and if
+[DERIVED] he is not slothful.
+
+[DERIVED] 367. He who never identifies himself with name and form, and does not
+[DERIVED] grieve over what is no more, he indeed is called a Bhikshu.
+
+[DERIVED] 368. The Bhikshu who acts with kindness, who is calm in the doctrine
+[DERIVED] of Buddha, will reach the quiet place (Nirvana), cessation of natural
+[DERIVED] desires, and happiness.
+
+[DERIVED] 369. O Bhikshu, empty this boat! if emptied, it will go quickly; having
+[DERIVED] cut off passion and hatred thou wilt go to Nirvana.
+
+[DERIVED] 370. Cut off the five (senses), leave the five, rise above the five. A
+[DERIVED] Bhikshu, who has escaped from the five fetters, he is called Oghatinna,
+[DERIVED] `saved from the flood.'
+
+[DERIVED] 371. Meditate, O Bhikshu, and be not heedless! Do not direct thy thought
+[DERIVED] to what gives pleasure that thou mayest not for thy heedlessness have to
+[DERIVED] swallow the iron ball (in hell), and that thou mayest not cry out when
+[DERIVED] burning, `This is pain.'
+
+[DERIVED] 372. Without knowledge there is no meditation, without meditation
+[DERIVED] there is no knowledge: he who has knowledge and meditation is near unto
+[DERIVED] Nirvana.
+
+[DERIVED] 373. A Bhikshu who has entered his empty house, and whose mind is
+[DERIVED] tranquil, feels a more than human delight when he sees the law clearly.
+
+[DERIVED] 374. As soon as he has considered the origin and destruction of the
+[DERIVED] elements (khandha) of the body, he finds happiness and joy which belong
+[DERIVED] to those who know the immortal (Nirvana).
+
+[DERIVED] 375. And this is the beginning here for a wise Bhikshu: watchfulness
+[DERIVED] over the senses, contentedness, restraint under the law; keep noble
+[DERIVED] friends whose life is pure, and who are not slothful.
+
+[DERIVED] 376. Let him live in charity, let him be perfect in his duties; then in
+[DERIVED] the fulness of delight he will make an end of suffering.
+
+[DERIVED] 377. As the Vassika plant sheds its withered flowers, men should shed
+[DERIVED] passion and hatred, O ye Bhikshus!
+
+[DERIVED] 378. The Bhikshu whose body and tongue and mind are quieted, who is
+[DERIVED] collected, and has rejected the baits of the world, he is called quiet.
+
+[DERIVED] 379. Rouse thyself by thyself, examine thyself by thyself, thus
+[DERIVED] self-protected and attentive wilt thou live happily, O Bhikshu!
+
+[DERIVED] 380. For self is the lord of self, self is the refuge of self; therefore
+[DERIVED] curb thyself as the merchant curbs a good horse.
+
+[DERIVED] 381. The Bhikshu, full of delight, who is calm in the doctrine of Buddha
+[DERIVED] will reach the quiet place (Nirvana), cessation of natural desires, and
+[DERIVED] happiness.
+
+[DERIVED] 382. He who, even as a young Bhikshu, applies himself to the doctrine of
+[DERIVED] Buddha, brightens up this world, like the moon when free from clouds.
+
+## [DERIVED] English Chapter XXVI. The Brahmana (Arhat)
+
+[DERIVED] 383. Stop the stream valiantly, drive away the desires, O Brahmana!
+[DERIVED] When you have understood the destruction of all that was made, you will
+[DERIVED] understand that which was not made.
+
+[DERIVED] 384. If the Brahmana has reached the other shore in both laws (in
+[DERIVED] restraint and contemplation), all bonds vanish from him who has obtained
+[DERIVED] knowledge.
+
+[DERIVED] 385. He for whom there is neither this nor that shore, nor both, him,
+[DERIVED] the fearless and unshackled, I call indeed a Brahmana.
+
+[DERIVED] 386. He who is thoughtful, blameless, settled, dutiful, without
+[DERIVED] passions, and who has attained the highest end, him I call indeed a
+[DERIVED] Brahmana.
+
+[DERIVED] 387. The sun is bright by day, the moon shines by night, the warrior
+[DERIVED] is bright in his armour, the Brahmana is bright in his meditation; but
+[DERIVED] Buddha, the Awakened, is bright with splendour day and night.
+
+[DERIVED] 388. Because a man is rid of evil, therefore he is called Brahmana;
+[DERIVED] because he walks quietly, therefore he is called Samana; because he
+[DERIVED] has sent away his own impurities, therefore he is called Pravragita
+[DERIVED] (Pabbagita, a pilgrim).
+
+[DERIVED] 389. No one should attack a Brahmana, but no Brahmana (if attacked)
+[DERIVED] should let himself fly at his aggressor! Woe to him who strikes a
+[DERIVED] Brahmana, more woe to him who flies at his aggressor!
+
+[DERIVED] 390. It advantages a Brahmana not a little if he holds his mind back
+[DERIVED] from the pleasures of life; when all wish to injure has vanished, pain
+[DERIVED] will cease.
+
+[DERIVED] 391. Him I call indeed a Brahmana who does not offend by body, word, or
+[DERIVED] thought, and is controlled on these three points.
+
+[DERIVED] 392. After a man has once understood the law as taught by the
+[DERIVED] Well-awakened (Buddha), let him worship it carefully, as the Brahmana
+[DERIVED] worships the sacrificial fire.
+
+[DERIVED] 393. A man does not become a Brahmana by his platted hair, by his
+[DERIVED] family, or by birth; in whom there is truth and righteousness, he is
+[DERIVED] blessed, he is a Brahmana.
+
+[DERIVED] 394. What is the use of platted hair, O fool! what of the raiment of
+[DERIVED] goat-skins? Within thee there is ravening, but the outside thou makest
+[DERIVED] clean.
+
+[DERIVED] 395. The man who wears dirty raiments, who is emaciated and covered with
+[DERIVED] veins, who lives alone in the forest, and meditates, him I call indeed a
+[DERIVED] Brahmana.
+
+[DERIVED] 396. I do not call a man a Brahmana because of his origin or of his
+[DERIVED] mother. He is indeed arrogant, and he is wealthy: but the poor, who is
+[DERIVED] free from all attachments, him I call indeed a Brahmana.
+
+[DERIVED] 397. Him I call indeed a Brahmana who has cut all fetters, who never
+[DERIVED] trembles, is independent and unshackled.
+
+[DERIVED] 398. Him I call indeed a Brahmana who has cut the strap and the thong,
+[DERIVED] the chain with all that pertains to it, who has burst the bar, and is
+[DERIVED] awakened.
+
+[DERIVED] 399. Him I call indeed a Brahmana who, though he has committed no
+[DERIVED] offence, endures reproach, bonds, and stripes, who has endurance for his
+[DERIVED] force, and strength for his army.
+
+[DERIVED] 400. Him I call indeed a Brahmana who is free from anger, dutiful,
+[DERIVED] virtuous, without appetite, who is subdued, and has received his last
+[DERIVED] body.
+
+[DERIVED] 401. Him I call indeed a Brahmana who does not cling to pleasures, like
+[DERIVED] water on a lotus leaf, like a mustard seed on the point of a needle.
+
+[DERIVED] 402. Him I call indeed a Brahmana who, even here, knows the end of his
+[DERIVED] suffering, has put down his burden, and is unshackled.
+
+[DERIVED] 403. Him I call indeed a Brahmana whose knowledge is deep, who possesses
+[DERIVED] wisdom, who knows the right way and the wrong, and has attained the
+[DERIVED] highest end.
+
+[DERIVED] 404. Him I call indeed a Brahmana who keeps aloof both from laymen and
+[DERIVED] from mendicants, who frequents no houses, and has but few desires.
+
+[DERIVED] 405. Him I call indeed a Brahmana who finds no fault with other beings,
+[DERIVED] whether feeble or strong, and does not kill nor cause slaughter.
+
+[DERIVED] 406. Him I call indeed a Brahmana who is tolerant with the intolerant,
+[DERIVED] mild with fault-finders, and free from passion among the passionate.
+
+[DERIVED] 407. Him I call indeed a Brahmana from whom anger and hatred, pride and
+[DERIVED] envy have dropt like a mustard seed from the point of a needle.
+
+[DERIVED] 408. Him I call indeed a Brahmana who utters true speech, instructive
+[DERIVED] and free from harshness, so that he offend no one.
+
+[DERIVED] 409. Him I call indeed a Brahmana who takes nothing in the world that is
+[DERIVED] not given him, be it long or short, small or large, good or bad.
+
+[DERIVED] 410. Him I call indeed a Brahmana who fosters no desires for this world
+[DERIVED] or for the next, has no inclinations, and is unshackled.
+
+[DERIVED] 411. Him I call indeed a Brahmana who has no interests, and when he has
+[DERIVED] understood (the truth), does not say How, how? and who has reached the
+[DERIVED] depth of the Immortal.
+
+[DERIVED] 412. Him I call indeed a Brahmana who in this world is above good and
+[DERIVED] evil, above the bondage of both, free from grief from sin, and from
+[DERIVED] impurity.
+
+[DERIVED] 413. Him I call indeed a Brahmana who is bright like the moon, pure,
+[DERIVED] serene, undisturbed, and in whom all gaiety is extinct.
+
+[DERIVED] 414. Him I call indeed a Brahmana who has traversed this miry road, the
+[DERIVED] impassable world and its vanity, who has gone through, and reached
+[DERIVED] the other shore, is thoughtful, guileless, free from doubts, free from
+[DERIVED] attachment, and content.
+
+[DERIVED] 415. Him I call indeed a Brahmana who in this world, leaving all
+[DERIVED] desires, travels about without a home, and in whom all concupiscence is
+[DERIVED] extinct.
+
+[DERIVED] 416. Him I call indeed a Brahmana who, leaving all longings, travels
+[DERIVED] about without a home, and in whom all covetousness is extinct.
+
+[DERIVED] 417. Him I call indeed a Brahmana who, after leaving all bondage to men,
+[DERIVED] has risen above all bondage to the gods, and is free from all and every
+[DERIVED] bondage.
+
+[DERIVED] 418. Him I call indeed a Brahmana who has left what gives pleasure and
+[DERIVED] what gives pain, who is cold, and free from all germs (of renewed life),
+[DERIVED] the hero who has conquered all the worlds.
+
+[DERIVED] 419. Him I call indeed a Brahmana who knows the destruction and the
+[DERIVED] return of beings everywhere, who is free from bondage, welfaring
+[DERIVED] (Sugata), and awakened (Buddha).
+
+[DERIVED] 420. Him I call indeed a Brahmana whose path the gods do not know, nor
+[DERIVED] spirits (Gandharvas), nor men, whose passions are extinct, and who is an
+[DERIVED] Arhat (venerable).
+
+[DERIVED] 421. Him I call indeed a Brahmana who calls nothing his own, whether it
+[DERIVED] be before, behind, or between, who is poor, and free from the love of
+[DERIVED] the world.
+
+[DERIVED] 422. Him I call indeed a Brahmana, the manly, the noble, the hero,
+[DERIVED] the great sage, the conqueror, the impassible, the accomplished, the
+[DERIVED] awakened.
+
+[DERIVED] 423. Him I call indeed a Brahmana who knows his former abodes, who sees
+[DERIVED] heaven and hell, has reached the end of births, is perfect in knowledge,
+[DERIVED] a sage, and whose perfections are all perfect.

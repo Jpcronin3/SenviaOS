@@ -1,0 +1,11 @@
+{
+  "version": "1.7.8",
+  "branch": "android-magisk",
+  "engine_ear": {
+    "primary": "aural",
+    "confirmation": "optical",
+    "mode": "aural_primary_optical_confirm",
+    "optical_flow": "q15_16_lucas_kanade"
+  },
+  "preserve_grove": true
+}

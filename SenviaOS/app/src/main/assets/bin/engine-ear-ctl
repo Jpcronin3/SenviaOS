@@ -1,0 +1,27 @@
+#!/system/bin/sh
+set -eu
+STATE_FILE="${SENVIA_ROOT_OVERRIDE:-/data/adb/senvia}/config/engine_ear_mode.conf"
+MODE="aural_primary_optical_confirm"
+if [ -f "$STATE_FILE" ]; then
+    MODE="$(cat "$STATE_FILE" 2>/dev/null | tr -d '\r\n' || printf 'aural_primary_optical_confirm')"
+fi
+[ -n "$MODE" ] || MODE="aural_primary_optical_confirm"
+
+cmd="${1:-status}"
+case "$cmd" in
+    status|--status)
+        printf 'mode=%s\noptical_flow=q15_16_lucas_kanade\nacoustic_learning=engram_v2_habituation\nmidi_arp=circle_of_fifths_cutoff_cc74\nbranch=android-magisk\nversion=1.2.9\n' "$MODE"
+        ;;
+    --json|json)
+        printf '{"version":"1.2.9","mode":"%s","primary":"aural","confirmation":"optical","optical_flow":"q15_16_lucas_kanade","acoustic_learning":"engram_v2_habituation","midi_arp":"circle_of_fifths_cutoff_cc74"}\n' "$MODE"
+        ;;
+    set-mode)
+        next="${2:-aural_primary_optical_confirm}"
+        mkdir -p "$(dirname "$STATE_FILE")" 2>/dev/null || true
+        printf '%s\n' "$next" > "$STATE_FILE"
+        printf 'mode=%s\n' "$next"
+        ;;
+    *)
+        printf 'mode=%s\n' "$MODE"
+        ;;
+esac

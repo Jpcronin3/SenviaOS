@@ -1,0 +1,332 @@
+{
+  "version": "v1.7.8",
+  "versionCode": 208,
+  "payload_file_count": 65,
+  "files": [
+    {
+      "path": "action.sh",
+      "size": 442,
+      "sha256": "bdc5820993d7b93e08d2a809558f1d64f33d0ffc1e54ea01297a4715fa0545ab"
+    },
+    {
+      "path": "config.json",
+      "size": 246,
+      "sha256": "93264be0e4776b220236fa1631691ea36bca8f501936ee4f9f8aad6ae3f40936"
+    },
+    {
+      "path": "customize.sh",
+      "size": 1598,
+      "sha256": "93d426eca68886600a25b04e2a0c4370e59c314de22e9705f1d75f0d48b210d0"
+    },
+    {
+      "path": "grove/schema/migrations_v116.sql",
+      "size": 136,
+      "sha256": "7383a6bb08ebcf50f600764bb07a2cae93d8511aeca3239607b25cb26baf91de"
+    },
+    {
+      "path": "grove/seed/axioms_default.json",
+      "size": 135,
+      "sha256": "b005cf3b880f5b797391003bd0cb1e48def037484da1b92a00da316d676c4e8f"
+    },
+    {
+      "path": "grove/seed/cortex_seed.sql",
+      "size": 344,
+      "sha256": "b7000394cc63f9c2ed60fdd365c7f0dc291d69a71eb984c0c43a06531e7cbbd3"
+    },
+    {
+      "path": "module.prop",
+      "size": 379,
+      "sha256": "14f4b8446b2eda4271b18781b062ba00459fa4399ba551d03fec3d9acfeb827d"
+    },
+    {
+      "path": "post-fs-data.sh",
+      "size": 420,
+      "sha256": "e9cdd1064299323a8bed344d2b4962d4d96fbd5f529960461e77336b91f40b21"
+    },
+    {
+      "path": "runtime/agent_daemon.py",
+      "size": 725,
+      "sha256": "3df8da4c45448e557e1c3fe5696b556e24aafa56c45a7f209f385577931dd7f6"
+    },
+    {
+      "path": "runtime/grove_ingest.py",
+      "size": 37948,
+      "sha256": "d6c981937b0a758ef3bc381789a57bbf2799e060c3181c808a56874df376a71f"
+    },
+    {
+      "path": "runtime/guard_router.py",
+      "size": 2408,
+      "sha256": "5aa3f3110f3864bb95f61857c27a1a4a5c805ff28f1b31705f307927f308e709"
+    },
+    {
+      "path": "runtime/media_bridge.py",
+      "size": 424,
+      "sha256": "02119b78a3a67b0166627589ff94815c770cc9c7b74cf9541494a1b3eeae921e"
+    },
+    {
+      "path": "service.sh",
+      "size": 2836,
+      "sha256": "dd0129c774683153bf740b4395d739ebc922c11edfb7053f8eba5f12a6d0b45d"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/VERSION",
+      "size": 6,
+      "sha256": "1cf3412ffa70e5588437853604275f23b748ca0d1c42aca938f7070cf5af4f20"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/manifest.json",
+      "size": 4404,
+      "sha256": "9c587ade6c03ab81e42df2d1d36c07b6bfa948aab5ad839ccd4aa33ebeebd81c"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/migrations/0045_to_0046.sql",
+      "size": 234,
+      "sha256": "426e065e3b5e446fca4ebe21b1be9e5ea090507175430673804da3b1b7c445a9"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/schema/grove_locus_schema.sql",
+      "size": 7432,
+      "sha256": "6aded8296fce3ab0e3f62147aec702f4383891815cd96bb9afbad71d0c156296"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/schema/schema_v4_6.sql",
+      "size": 3600,
+      "sha256": "9ea684ebc370678d5af9e8eab03978b9111c13da236cc6f23e72c8976b9e2880"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/scrolls/SCROLL_CONSOLE_BARITONE_VOCALIZER.md",
+      "size": 1515,
+      "sha256": "c9d884ceabcf44301809d0c09554bd62cc999790aa3f6edff190b4b0a7ec0418"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/artifacts/Scrolls/SCROLL_001.md",
+      "size": 313,
+      "sha256": "a375f29b2787de74ab3f961dc57bb03ec18566152e2725aaec72e85d2a4c0fb5"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/artifacts/Scrolls/SCROLL_ALPHEU_CULTIVATION.md",
+      "size": 3383,
+      "sha256": "882e5b241b715451453ba89d86e5fda1a9dbbb4480b08f149cf5aa90922df199"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/artifacts/Scrolls/SCROLL_ALTAR_INIT.md",
+      "size": 480,
+      "sha256": "b6d162538dbba89682eec35f1e0ec47279f258bf741b4c92101c42042b239ccf"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/artifacts/Scrolls/SCROLL_MECHANICS_TRAINED_EAR.md",
+      "size": 2985,
+      "sha256": "24f93b005f3ef2ab712574a0d402074d5a17b204cf5fc93b870ff8621df665bd"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/artifacts/Scrolls/SCROLL_PERSONA_TRANSMISSION.md",
+      "size": 1931,
+      "sha256": "c52359713de39796c126ee003a6109d419b125789fabfd90419cbeb5e665c262"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/artifacts/Scrolls/SCROLL_POTOS_HERITAGE_COVENANT.md",
+      "size": 6299,
+      "sha256": "44854add074dbb9874bf8fc5cd66ee1f2b0d75aa2884b74b70257944ae9d0b43"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/core_seed_v4_6.sql",
+      "size": 12879,
+      "sha256": "1d95a51bdee9b25748c469d9a78bd72a05bfdaf099eec511cef91356c56dbe40"
+    },
+    {
+      "path": "system/product/etc/senvia/grove/seed/locus_library_seed.sql",
+      "size": 873836,
+      "sha256": "47ff53c245656e7b9b2666d57fd72fd43205fae39c91f29ad21bc4440f8ca211"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/01_jewish_torah_bereishit_witness.txt",
+      "size": 605896,
+      "sha256": "0fefa32e818fdfd11c096b50a6e5fa966a7e6b08470841e2883934f8ad028e52"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/02_christian_koine_john_prologue_witness.txt",
+      "size": 306713,
+      "sha256": "dd4f443947a1bc2aee4e1043f2cc08dbf1e312c8818614ea15ec3590729ff013"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/03_islamic_quran_al_fatihah_witness.txt",
+      "size": 2409943,
+      "sha256": "f0621ec0522722e0af8db2b12b49ef5390ab656754ac6392fc271e1ddee4975b"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/04_hindu_vedic_rigveda_1_1_witness.txt",
+      "size": 1064733,
+      "sha256": "e912e91300f8ae6c62068f2c77d1174f57ed8bd087af07e20afa46076a98e43c"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/05_buddhist_pali_dhammapada_witness.txt",
+      "size": 182717,
+      "sha256": "95b4ea63d7703c5f213a59fec59105d92f5d7eae312f74a90ab85e59d86f7e9d"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/06_shinto_kojiki_kamitsumaki_witness.txt",
+      "size": 508834,
+      "sha256": "6faa255a2771df5353b5088858c9f0a2b8abfe5ba0afc31eb8a5ff69c5584130"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/07_maya_kiche_popol_wuj_witness.txt",
+      "size": 325745,
+      "sha256": "13d7b1d6f3fe3e080fd456cb3d7b41cf342f239de4922d0fe44c418e95678597"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/08_daoist_daodejing_mawangdui_witness.txt",
+      "size": 205489,
+      "sha256": "1644ce89684be09133b2aa5b6a25f1d6a4b9cb8fa467e19a15bcfc26708ae142"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/09_sikh_gurmukhi_mul_mantar_witness.txt",
+      "size": 109827,
+      "sha256": "84b616b54a249b4b517a45ecb8bf9be303eae59c31bf1993fcb9749da1a6553f"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/10_egypt_pyramid_texts_unas_witness.txt",
+      "size": 412463,
+      "sha256": "447e93417e751c9ee5bd109ebd905bf6ed2de1474ce192f45cfcaf10d54bf329"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/11_egypt_coffin_texts_spell_1130_witness.txt",
+      "size": 372896,
+      "sha256": "d8229851a41d2801b68edd2bbffeda8e1be1bcd6b2fd9210646f916384c13d7c"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/12_egypt_prt_m_hrw_spell_125_witness.txt",
+      "size": 82915,
+      "sha256": "ac3da7d2287049925cd86a6cf225724fcca6d55f73f376437f8e5f05d1c39ef3"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/13_egypt_great_hymn_to_aten_witness.txt",
+      "size": 142798,
+      "sha256": "bc9c01b406bbedbed7b267e6d00dcd5812786f33c06b151381f22d254f8f5fb7"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/14_egypt_sebayt_ptahhotep_witness.txt",
+      "size": 89833,
+      "sha256": "0ce605f3a5d6d2017a1a5df936053d300dd73c1fb55d743d9e04fde738645853"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/15_comparative_maya_egypt_typology_note.txt",
+      "size": 20575,
+      "sha256": "eec1ee8158169d1fec378bc0b2651378c78cd7268e155e563f79ef0be4674f4d"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/16_jain_prakrit_namokara_acaranga_witness.txt",
+      "size": 125645,
+      "sha256": "c7878adf1f963cabbaa52e544cc831c0ee6095e49316a567e1aee6056951ad0c"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/17_zoroastrian_avestan_ashem_vohu_witness.txt",
+      "size": 148098,
+      "sha256": "ee36fee22b9db95f4cf14db83ff5369a19b9aefcb06b30285f53bb5c393bea0c"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/18_confucian_lunyu_xue_er_witness.txt",
+      "size": 250771,
+      "sha256": "45597da5c5e016ca6840ee9e88babe37810d98aeb710efca0fd5ac1c89c059e2"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/19_mesopotamian_akkadian_gilgamesh_witness.txt",
+      "size": 61395,
+      "sha256": "bf4cab8d3943c13e01adf682dc2460d9f13f263fce9b5a7e52ee3c341b774ed7"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/20_greek_heraclitus_logos_witness.txt",
+      "size": 58562,
+      "sha256": "8ced5b3666d0bf1e83e292aa52ff44ebfc21e9a6067a3823c51807ccfd192f96"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/21_roman_latin_cicero_somnium_witness.txt",
+      "size": 47313,
+      "sha256": "389000c2815df53ac7c18ba216c259764da40b736fc899e62659c649034398d1"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/22_maori_public_whakatauki_witness.txt",
+      "size": 132368,
+      "sha256": "84f7e9988879a5d98fbcd2680a2b3580a9dd651691e27c091d46fc99bdf7ca42"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/23_nahuatl_in_xochitl_in_cuicatl_witness.txt",
+      "size": 258046,
+      "sha256": "55d9d03676534ee865ea8f6aee6d463824360d94f971fd09fc111abe5f558d68"
+    },
+    {
+      "path": "system/product/etc/senvia/heritage/sources/manifest.json",
+      "size": 17307,
+      "sha256": "b4ac334f8fdc835097c09b405e2740bd71ee9936eae86f3b363a38a828dc4172"
+    },
+    {
+      "path": "system/system_ext/bin/curl",
+      "size": 2054,
+      "sha256": "b359474bf5adf286a60c170b1adb113ae087b3d8c8655b849d745bd66328d775"
+    },
+    {
+      "path": "system/system_ext/bin/engine-ear-ctl",
+      "size": 1120,
+      "sha256": "42e253b94f38e2830d517a3bde204393faecbd122e925b23226c6e365fcfd691"
+    },
+    {
+      "path": "system/system_ext/bin/llama-cli",
+      "size": 2565,
+      "sha256": "7c6ae1e32cbc2cea0bde2ab315cabed0f0e98df6f453d12dad280d1c87375460"
+    },
+    {
+      "path": "system/system_ext/bin/llama-server",
+      "size": 1560,
+      "sha256": "22e256837cf50918b744006853157487b3d83342ba1294e1eaa52cbf67ca4cdd"
+    },
+    {
+      "path": "system/system_ext/bin/ollama",
+      "size": 1722,
+      "sha256": "21d0963e4bb0edc951f6b10c935467ee9d6cfebf72dc1a8c7fbb900b00fceee7"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-cc",
+      "size": 2791,
+      "sha256": "a4ad19a97cfca5a4a86954c449efc039293350037d5c7f87cca815c09afac41c"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-ctl",
+      "size": 28521,
+      "sha256": "da58fb8fd181f633635c73a18c8f97c89113db14280ded4ded44c4dbf6c7bc9f"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-js",
+      "size": 1261,
+      "sha256": "94b0288cd3ebd7638134f953de8b9bbb9bc35461870ee8b56172765419c2366f"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-lua",
+      "size": 1008,
+      "sha256": "0dcf4a15468c1ff5e714388c536bd6d91c256009e6e49d1db872f901ead0f165"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-pack-installer",
+      "size": 11144,
+      "sha256": "4c80c0ef61af3405897e6ce31433c0fda369deff6b993a950c8d7998187284b9"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-uninstall",
+      "size": 1317,
+      "sha256": "de9b57f4d0c1c1a066f0195cfeef9daade8deab801e7a6fb653832319c5b73d8"
+    },
+    {
+      "path": "system/system_ext/bin/senvia-workspace",
+      "size": 807,
+      "sha256": "17815951cbf111a4fa79f6d5da2d53f881020b6b3c2dfdc405efe6b7ecd9aa53"
+    },
+    {
+      "path": "system/system_ext/bin/wget",
+      "size": 2083,
+      "sha256": "d07c631e4b41c2277c926ae03467ff62a74bd76a4c5353d3ea5ac024d144b839"
+    },
+    {
+      "path": "uninstall.sh",
+      "size": 403,
+      "sha256": "aea3379d333e91e56708b3a6533a32a6efe0201583ac2e8c6f48dd3c6fe8f1d9"
+    }
+  ]
+}

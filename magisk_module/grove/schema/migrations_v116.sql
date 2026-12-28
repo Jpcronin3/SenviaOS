@@ -1,0 +1,2 @@
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS proposals (id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at INTEGER NOT NULL);
