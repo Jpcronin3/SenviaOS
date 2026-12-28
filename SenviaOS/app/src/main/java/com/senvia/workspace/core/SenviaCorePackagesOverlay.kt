@@ -22,7 +22,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * SenviaOS v1.8.3 Core VM, Shinbashira Kernel, TLA+/SNV_SFS & Google Keep Applicability Overlay.
+ * SenviaOS v1.8.4 Core VM, Shinbashira Kernel, TLA+/SNV_SFS & Google Keep Applicability Overlay.
  *
  * Uses a full-screen Dialog (keeping `AndroidManifest.xml` at exactly 11 Activities) with
  * hardened Android 15/16 status-bar inset clearance.
@@ -95,7 +95,7 @@ object SenviaCorePackagesOverlay {
                 typeface = tf
                 textSize = 12.6f
                 setTextColor(SenviaUiChrome.ACCENT_GOLD)
-                text = "⚙ Core VM, Shinbashira & Keep Applicability · v1.8.3"
+                text = "⚙ Core VM, Shinbashira & Keep Applicability · v1.8.4"
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             hdr.addView(Button(activity).apply {
@@ -343,11 +343,11 @@ object SenviaCorePackagesOverlay {
         }
 
         private fun renderApplicabilityMatrix() {
-            statusTv.text = "Source Mirror Applicability Audit (v2.5.0 -> v1.8.3)"
+            statusTv.text = "Source Mirror Applicability Audit (v2.5.0 -> v1.8.4)"
             reportTv.text = buildString {
                 appendLine("=== Integrated Core Packages Applicability Matrix ===")
                 appendLine("Source mirror: ~/Desktop/senviaos_integrated_project_v2.5.0 (2)")
-                appendLine("Version synced: 1.5.0 -> 1.8.3 (versionCode 213)")
+                appendLine("Version synced: 1.5.0 -> 1.8.4 (versionCode 214)")
                 appendLine()
                 appendLine("[INTEGRATED]")
                 appendLine("• TVM / VISA visual compiler (.sasm, SNVA, 0xA1..0xFF)")

@@ -85,7 +85,7 @@ data class ClusterJobReport(
 )
 
 /**
- * SenviaOS v1.8.3 Sovereign Multi-Node Compute Cluster Mesh Engine.
+ * SenviaOS v1.8.4 Sovereign Multi-Node Compute Cluster Mesh Engine.
  * Links Android devices with Linux (`rpi-arm64`, `macmini-lts-x64`, `x86_64-l64-601`, `x86-lhpup-503`)
  * nodes over private RFC-1918 LAN (`:8105` HTTP + `:17425` UDP beacon) with strict CIDR guards
  * and `SENVIA_EDGE_V1` SHA-256 request authentication.

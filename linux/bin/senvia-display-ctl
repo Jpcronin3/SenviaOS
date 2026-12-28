@@ -1,6 +1,6 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.3 — Full-Resolution Display, Rotation & XFCE HiDPI Controller
+# SenviaOS v1.8.4 — Full-Resolution Display, Rotation & XFCE HiDPI Controller
 #
 # Profiles:
 #   480p-touch  -> 800x480   (96 DPI,  26px bar, 38px dock — RPi 7" DSI Touch)

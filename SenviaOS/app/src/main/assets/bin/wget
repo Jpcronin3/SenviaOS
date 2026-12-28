@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# SenviaOS v1.8.3 Universal `wget` Wrapper:
+# SenviaOS v1.8.4 Universal `wget` Wrapper:
 # 1. Runs verified native ELF `wget.bin` or Termux `wget` when staged & executable.
 # 2. Otherwise seamlessly executes built-in `SenviaCliNet` (`app_process` + Android BoringSSL TLS 1.3) — ZERO staging errors!
 set -eu

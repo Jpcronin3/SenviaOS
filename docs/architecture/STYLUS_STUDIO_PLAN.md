@@ -1,7 +1,7 @@
 # SENVIAOS ARCHITECTURE PROPOSAL · SSD-001 — Senvia Stylus Studio
 
 **Status:** Implemented (Android Phase 0–4 Overlay + Portable Linux Companion)  
-**Version:** SenviaOS `v1.8.3` (`versionCode = 213`)  
+**Version:** SenviaOS `v1.8.4` (`versionCode = 214`)  
 **Distinction Note:** Commercial "Stylus Studio" is an XML/XSLT IDE. **Senvia Stylus Studio** is SenviaOS's own sovereign digital-ink, calligraphy, technical drafting, geometry, woodblock typesetting, and spatial CAD composition workspace.
 
 ---

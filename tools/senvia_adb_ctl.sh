@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# SenviaOS v1.8.3 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
+# SenviaOS v1.8.4 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
 # Usage:
 #   ./tools/senvia_adb_ctl.sh nav <route> [cmd]
 #   ./tools/senvia_adb_ctl.sh cmd <cmd>
 #   ./tools/senvia_adb_ctl.sh stream [seconds]
 #   ./tools/senvia_adb_ctl.sh dump | all | routes
+#   ./tools/senvia_adb_ctl.sh mind {status|scenario <id>}
+#   ./tools/senvia_adb_ctl.sh atlas {status|lineage [MACHINES|ATLAS_NAV|ONE_WORLD]}
 #   ./tools/senvia_adb_ctl.sh guard {status|posture <id>|diagnose <ep>|eval <pkg:proto:port:ep>|rule <allow|deny:pkg:proto:port>|connections|integrity}
 #   ./tools/senvia_adb_ctl.sh obd {status|sim_start|sim_cel|sim_stop|faults_on|faults_off|dtc_scan|dtc_clear|lookup <code>|elm <cmd>|log_start|log_stop}
 #   ./tools/senvia_adb_ctl.sh abstain {status|propose <boardId>|attest <boardId>}
@@ -69,7 +71,31 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove library timelines cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    echo "home grove library timelines atlas sentia_mind cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    ;;
+  mind)
+    sub="${2:-status}"
+    arg="${3:-live_auto}"
+    case "$sub" in
+      status) run_json_cmd "mind_status" 1.0 ;;
+      scenario) run_json_cmd "mind_scenario:${arg}" 1.1 ;;
+      *) echo "Usage: $0 mind {status|scenario <id>}" >&2; exit 1 ;;
+    esac
+    ;;
+  atlas)
+    sub="${2:-status}"
+    arg="${3:-}"
+    case "$sub" in
+      status) run_json_cmd "atlas_status" 1.0 ;;
+      lineage)
+        if [[ -n "$arg" ]]; then
+          run_json_cmd "atlas_lineage:${arg}" 1.1
+        else
+          run_json_cmd "atlas_lineage" 1.1
+        fi
+        ;;
+      *) echo "Usage: $0 atlas {status|lineage [track]}" >&2; exit 1 ;;
+    esac
     ;;
   sfs)
     sub="${2:-status}"

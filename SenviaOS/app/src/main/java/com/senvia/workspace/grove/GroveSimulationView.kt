@@ -4825,7 +4825,7 @@ class GroveSimulationPanel(
         })
 
         val stage116CompatToolboxTag = "🧰 Toolbox ▾"
-        val toolboxBtn = flexChip("⚙ Options & Tools ▾", true, SenviaUiChrome.ACCENT_GOLD) {}.apply { tag = stage116CompatToolboxTag }
+        val toolboxBtn = flexChip("⚙ Tools ▾", true, SenviaUiChrome.ACCENT_GOLD) {}.apply { tag = stage116CompatToolboxTag }
         toolboxBtn.setOnClickListener { anchor ->
             val s = sim.fieldRegistry
             val cats = listOf(
@@ -5168,7 +5168,7 @@ class GroveSimulationPanel(
                 },
             )
         }
-        val traverseBtn = flexChip("🧭 Traverse ▾", true, 0xFF34D399.toInt()) {}
+        val traverseBtn = flexChip("🧭 Area ▾", true, 0xFF34D399.toInt()) {}
         traverseBtn.setOnClickListener { anchor ->
             SanctuaryTraversalDropdownMenu.showDropdown(
                 context = context,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.3 — Native XFCE4 Live Home Tile HUD, Launcher & Sovereign Lock Overlay.
+SenviaOS v1.8.4 — Native XFCE4 Live Home Tile HUD, Launcher & Sovereign Lock Overlay.
 Features:
   - Consolidated Environmental + User State Tile with pulsing Braille Healthy Heart,
     real-calendar Sanctuary season, multi-core CPU/RAM/thermal readout & clickable User State.
@@ -80,7 +80,7 @@ def run_tk_lock_screen() -> None:
 
     badge = tk.Label(
         frame,
-        text="🛡 SENVIA OS v1.8.3 // MARINER SOVEREIGN LOCK SCREEN",
+        text="🛡 SENVIA OS v1.8.4 // MARINER SOVEREIGN LOCK SCREEN",
         fg="#22D3EE",
         bg="#02080B",
         font=("DejaVu Sans Mono", 11, "bold"),
@@ -131,7 +131,7 @@ def run_tk_hud() -> None:
     import tkinter as tk
 
     root = tk.Tk()
-    root.title("SenviaOS v1.8.3 // Sovereign Canopy HUD")
+    root.title("SenviaOS v1.8.4 // Sovereign Canopy HUD")
     root.configure(bg="#041016")
     root.geometry("460x600")
 
@@ -140,7 +140,7 @@ def run_tk_hud() -> None:
 
     hdr = tk.Label(
         root,
-        text="✦ SENVIA OS v1.8.3 // MARINER XFCE HUD",
+        text="✦ SENVIA OS v1.8.4 // MARINER XFCE HUD",
         fg="#22D3EE",
         bg="#041016",
         font=("DejaVu Sans Mono", 12, "bold"),

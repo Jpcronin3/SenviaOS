@@ -1,5 +1,5 @@
 /*
- * senvia_tvm_shinbashira.c — SenviaOS v1.8.3 Unified Pure-C11 Core Package Engine
+ * senvia_tvm_shinbashira.c — SenviaOS v1.8.4 Unified Pure-C11 Core Package Engine
  *
  * Shared between Linux (linux/Makefile) and Android NDK (libSenviaPty JNI).
  * Implements:
@@ -667,7 +667,7 @@ static CoreAuditSummary run_core_self_test(void) {
 static int format_summary_json(const CoreAuditSummary *s, char *buf, size_t cap) {
     return snprintf(
         buf, cap,
-        "{\"ok\":%s,\"engine\":\"senvia_tvm_shinbashira_c11\",\"version\":\"1.8.3\","
+        "{\"ok\":%s,\"engine\":\"senvia_tvm_shinbashira_c11\",\"version\":\"1.8.4\","
         "\"tvmOk\":%s,\"snvaAcc\":%u,\"timeoutSteps\":%u,"
         "\"shinbashiraOk\":%s,\"jitterRatio\":%.3f,\"npuJobsDone\":%u,"
         "\"bloomKept\":%u,\"bloomPruned\":%u,\"cacheLineBytes\":%u,"

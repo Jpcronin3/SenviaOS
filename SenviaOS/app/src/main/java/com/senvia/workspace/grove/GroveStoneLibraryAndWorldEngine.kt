@@ -3536,7 +3536,7 @@ object SenviaNoaaBiomeAndWorldManager {
                 saveCurrentSectorEntity(context, sim)
             }
             lastTransitionBanner = if (migrated) {
-                "Migrated Sector ($targetSx, $targetSz) → v1.8.3 (6×3) • ${activeBiome.title}"
+                "Migrated Sector ($targetSx, $targetSz) → v1.8.4 (6×3) • ${activeBiome.title}"
             } else {
                 "Loaded Saved Sector ($targetSx, $targetSz)${if (fromRamSfs) " [RAM-SFS]" else ""} • ${activeBiome.title}"
             }

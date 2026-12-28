@@ -62,7 +62,7 @@ import org.json.JSONObject
 import com.senvia.workspace.config.SenviaAppVersion
 
 /**
- * Low-RAM Native Sentia Cognitive Console (`v1.8.3`) with Structured Runtime-State HUD UI.
+ * Low-RAM Native Sentia Cognitive Console (`v1.8.4`) with Structured Runtime-State HUD UI.
  * Converts all setup, provisioning, model-loading, and recovery conditions into clean
  * interactive Runtime-State Cards instead of raw error strings in chat history.
  */

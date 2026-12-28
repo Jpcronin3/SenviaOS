@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.3 Raspberry Pi Real-Time PID, Servo, Motor, Hardware Limit-Stop
+ * SenviaOS v1.8.4 Raspberry Pi Real-Time PID, Servo, Motor, Hardware Limit-Stop
  * & Behavioral Component Inference Controller (C11)
  * Supports PCA9685 I2C 16-ch PWM (0x40), Linux sysfs PWM, GPIO Fail-Safe NC/NO Endstops,
  * Zero-Velocity Stall Protection, and Behavioral Component Archetype Inference.
@@ -21,7 +21,7 @@
 #include <sys/ioctl.h>
 #endif
 
-#define SENVIA_RPI_VERSION "1.8.3"
+#define SENVIA_RPI_VERSION "1.8.4"
 #define SENVIA_PID_AXES 4
 #define SENVIA_SERVO_CH 8
 #define SENVIA_MOTOR_CH 4

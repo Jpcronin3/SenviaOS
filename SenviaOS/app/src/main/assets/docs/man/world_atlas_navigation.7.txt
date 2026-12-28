@@ -1,0 +1,60 @@
+WORLD_ATLAS_NAVIGATION(7)     SenviaOS v1.8.4 Manual     WORLD_ATLAS_NAVIGATION(7)
+
+NAME
+    world_atlas_navigation - Interactive World Atlas, History of Maps,
+    Global Navigation, Communications Lineage & Simple Machines DAG
+
+DESCRIPTION
+    Offline encyclopedic and interactive companion inside SenviaOS v1.8.4
+    (`SenviaWorldAtlasAndNavigationLineage.kt`) connecting all 18 Sanctuary
+    biomes and 9 World Heritage sites on a live dual-projection globe/map
+    (Robinson & Orthographic 3D) with the human lineage that turned six simple
+    machines and oral wayfinding into One World Society.
+
+1. HISTORY OF MAPS & CARTOGRAPHY
+    - Babylonian Imago Mundi (c. 600 BCE): schematic clay disc cosmos.
+    - Polynesian Mattang / Rebbelib stick charts: ocean swell interference
+      lattices memorized alongside zenith stars and homing seabird flights.
+    - Eratosthenes of Cyrene (c. 240 BCE): measured Earth's circumference from
+      the 7.2° midday shadow angle between Syene and Alexandria.
+    - Ptolemy's Geographia (c. 150 CE) & Pei Xiu's Six Principles (270 CE):
+      unified scale, rectilinear grid, orientation, and elevation reduction.
+    - Al-Idrisi's Tabula Rogeriana (1154) & Portolan rhumb-line charts.
+    - Gerardus Mercator (1569 conformal projection; 1595 first bound "Atlas").
+
+2. GLOBAL NAVIGATION & CHRONOMETRY
+    - Kamal latitude tablet & monsoon sailing across the Indian Ocean.
+    - Magnetic compass (Shen Kuo, 1088, recording magnetic declination).
+    - Mariner's astrolabe & octant/sextant zenith altitude sights.
+    - John Harrison's H4 Marine Chronometer (1761): solved longitude at sea
+      via 15° per hour of solar-time difference from reference meridian.
+    - Orbital atomic-clock GPS trilateration (general + special relativity
+      corrections required daily to prevent >10 km drift).
+
+3. GLOBAL COMMUNICATIONS LINEAGE
+    - Oral messengers, beacon fires & Persian/Silk Road mounted relays.
+    - Chappe optical semaphore arms (Paris-Lille, 1794).
+    - Morse electrical telegraph & 1866 Transatlantic gutta-percha cable.
+    - Marconi 1901 ionospheric radio arc (Poldhu to St. John's).
+    - Claude Shannon (1948): information entropy H and channel capacity C.
+    - Fused-silica submarine optical fiber (TAT-8, 1988) & packet internet.
+    - Sovereign offline-first mesh stewardship.
+
+4. SIMPLE MACHINES -> COMPLEX & EXPRESSIVE SYSTEMS (LEXICAL DAG)
+    Every milestone in `PREREQUISITE_LINEAGE_NODES` (16 acyclic nodes) binds:
+      * associatedWord   - The word coined or anchored so humanity could name
+                           and share the idea (e.g., mochlos, machina, logos,
+                           escapement, typos, transducer, bit, oikoumene).
+      * lexicalWhyNeeded - Why the concept needed a name before scaling.
+      * whatWasLearned   - The enduring principle discovered.
+      * prerequisiteIds  - Causal DAG edges verifying cumulative progress.
+      * witnesses        - Paired non-OER primary/historical/field witnesses.
+
+5. CONTROLS & QUICKNAV
+    - QuickNav route: `atlas`
+    - ADB zero-screenshot CLI: `./tools/senvia_adb_ctl.sh atlas {status|lineage}`
+    - Library tab: `⏳ Timelines` -> Open Interactive World Atlas
+    - Tap any of the 18 biome/heritage pins -> `🧭 Traverse Sanctuary Here`.
+
+SEE ALSO
+    senvia(1), user_guide(7), field_guides(7), masters_arts_sciences(7)

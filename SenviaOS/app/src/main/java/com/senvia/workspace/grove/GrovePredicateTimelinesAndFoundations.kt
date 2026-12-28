@@ -557,6 +557,18 @@ object GrovePredicateTimelinesAndFoundations {
         val tf = SenviaPreferences.activeTypeface(activity)
         val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
 
+        container.addView(Button(activity).apply {
+            text = "🗺 Open Interactive World Atlas (18 Biomes, Nav Routes & Comms)"
+            typeface = tf; textSize = 10.0f; isAllCaps = false
+            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+            background = SenviaUiChrome.roundedPanel(0xFF0C2A36.toInt(), SenviaUiChrome.PRIMARY_CYAN, 11f * d, 2)
+            setPadding((10 * d).roundToInt(), (9 * d).roundToInt(), (10 * d).roundToInt(), (9 * d).roundToInt())
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = (8 * d).roundToInt()
+            }
+            setOnClickListener { SenviaWorldAtlasAndNavigationLineage.showWorldAtlasDialog(activity) }
+        })
+
         val chipScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false }
         val chipRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
         fun addChip(lbl: String, active: Boolean, col: Int, dom: ContextFrameDomain?) {
@@ -639,5 +651,6 @@ object GrovePredicateTimelinesAndFoundations {
             })
             container.addView(card)
         }
+        SenviaWorldAtlasAndNavigationLineage.renderLineageCardsInto(activity, container, query = query)
     }
 }

@@ -54,8 +54,10 @@ object SenviaQuickNavAndAdbStream {
     val CANONICAL_ROUTES: List<Pair<String, String>> = listOf(
         "home" to "Home Canopy Shell",
         "grove" to "Sanctuary Grove 3D World",
-        "library" to "Grove Canonical Library (75 Works)",
+        "library" to "Grove Canonical Library (79 Works)",
         "timelines" to "Grove Predicate Timelines & Contexts",
+        "atlas" to "🗺 World Atlas, Nav & Global Lineage",
+        "sentia_mind" to "🧠 Sentia Triad State Space & Key",
         "cad" to "Wavefront .OBJ CAD Studio",
         "cad_sketch" to "CAD 2D→3D Lathe/Extrude/Sweep",
         "cad_paint" to "First-Principles Raster, Vector & Texture Studio",
@@ -484,6 +486,22 @@ object SenviaQuickNavAndAdbStream {
                     .put("folios", c.manuscriptFoliosWritten).put("broadsheets", c.printedBroadsheets)
                     .toString()
             }
+            cmd == "mind_status" -> {
+                com.senvia.workspace.audio.SentiaTriadStateSpaceEngine.captureSnapshot(context, 0.35f).toJson()
+            }
+            cmd.startsWith("mind_scenario:") -> {
+                val scId = cmdRaw.trim().substringAfter(':').trim()
+                val snap = com.senvia.workspace.audio.SentiaTriadStateSpaceEngine.applyScenario(scId)
+                com.senvia.workspace.audio.EngineEarActiveBus.notifyChanged()
+                snap.toJson()
+            }
+            cmd == "atlas_status" -> {
+                com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.formatCompactStatusJson()
+            }
+            cmd == "atlas_lineage" || cmd.startsWith("atlas_lineage:") -> {
+                val tr = cmdRaw.trim().substringAfter(':', "").trim()
+                com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.formatLineageDigestJson(tr)
+            }
             cmd == "quicknav" -> {
                 if (context is Activity) showQuickNavDialog(context, SenviaPreferences.activeTypeface(context))
                 "quicknav=OPEN"
@@ -524,6 +542,12 @@ object SenviaQuickNavAndAdbStream {
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 activity.startActivity(i)
+            }
+            "atlas" -> {
+                com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.showWorldAtlasDialog(activity)
+            }
+            "sentia_mind" -> {
+                com.senvia.workspace.audio.SentiaMindSharedBus.showDeepInspectorDialog(activity)
             }
             "robot" -> {
                 com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.showEmbeddedAndCellRobotDialog(activity, tf)
@@ -724,7 +748,7 @@ object SenviaQuickNavAndAdbStream {
         val diag = EngineEarMidiEngine.latestBusDiagnostics
         val routesStr = CANONICAL_ROUTES.joinToString(", ") { it.first }
         val obd = com.senvia.workspace.obd.SenviaObdEngine.snapshot
-        return "QuickNav Routes: $routesStr | Manuals: senvia(1), user_guide(7), engine_ear(1), music_masters(7), cad_masters(7), masters_arts_sciences(7), guard(8), credits(7) | Live: route=$lastRoute lantern=${com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled}(${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%) midiPlaying=${EngineEarMidiEngine.seqPlaying} peak=${"%.1f".format(Locale.US, diag.peakDbfs)}dBFS bassLim=${"%.1f".format(Locale.US, latestMbLowGrDb)}dB guard=${com.senvia.workspace.firewall.SenviaGuardEngine.activePosture.id}(rules=${com.senvia.workspace.firewall.SenviaGuardEngine.rememberedRuleCount(context)}) obd=${obd.rpm}rpm/${obd.storedDtcCount}dtc clusterNodes=${SenviaClusterMeshEngine.activeRoster().size}"
+        return "QuickNav Routes: $routesStr | Manuals: senvia(1), user_guide(7), world_atlas_navigation(7), engine_ear(1), music_masters(7), cad_masters(7), masters_arts_sciences(7), guard(8), credits(7) | Live: route=$lastRoute lantern=${com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled}(${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%) midiPlaying=${EngineEarMidiEngine.seqPlaying} peak=${"%.1f".format(Locale.US, diag.peakDbfs)}dBFS bassLim=${"%.1f".format(Locale.US, latestMbLowGrDb)}dB guard=${com.senvia.workspace.firewall.SenviaGuardEngine.activePosture.id}(rules=${com.senvia.workspace.firewall.SenviaGuardEngine.rememberedRuleCount(context)}) obd=${obd.rpm}rpm/${obd.storedDtcCount}dtc clusterNodes=${SenviaClusterMeshEngine.activeRoster().size}"
     }
 
     fun showQuickNavDialog(activity: Activity, tf: Typeface, anchor: android.view.View? = null) {
@@ -738,7 +762,9 @@ object SenviaQuickNavAndAdbStream {
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🌲 Sanctuary Grove 3D" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "grove") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📖 Field Guides & Handbooks (6 Vols)" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "field_guides") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏛 World Heritage Locales" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { dispatchRoute(activity, "world_heritage") },
-                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📚 Canonical Library (75 Works)" }, closeOnSelect = true) { dispatchRoute(activity, "library") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📚 Canonical Library (79 Works)" }, closeOnSelect = true) { dispatchRoute(activity, "library") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🗺 World Atlas & Global Lineage" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { dispatchRoute(activity, "atlas") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🧠 Sentia Triad State Space & Key" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "sentia_mind") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⏳ Predicate Timelines" }, closeOnSelect = true) { dispatchRoute(activity, "timelines") },
                 ),
             ),

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.3 — Sovereign Multi-Node Compute Cluster Mesh, Map-Reduce Coordinator & Web Studio (:8105).
+SenviaOS v1.8.4 — Sovereign Multi-Node Compute Cluster Mesh, Map-Reduce Coordinator & Web Studio (:8105).
 
 Links heterogeneous SenviaOS machines on a private RFC-1918 LAN:
   - Raspberry Pi ARM64 (`rpi-arm64`)
@@ -37,7 +37,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SENVIA_VER = "1.8.3"
+SENVIA_VER = "1.8.4"
 DEFAULT_HTTP_PORT = 8105
 DEFAULT_UDP_PORT = 17425
 DEFAULT_NBNS_PORT = 13700
@@ -1120,7 +1120,7 @@ def run_self_test() -> None:
         assert ok_l1 and (not ok_l2 and reason_l2 == "rate_limited")
 
         # 4) Sovereign NAS round-trip (put -> list -> get + path-traversal blocked)
-        nas_bytes = b"SenviaOS v1.8.3 NAS Test Payload\n"
+        nas_bytes = b"SenviaOS v1.8.4 NAS Test Payload\n"
         put_req = urllib.request.Request(
             f"http://127.0.0.1:{port_a}/api/cluster/nas/put?path=test_vault.txt",
             data=nas_bytes,

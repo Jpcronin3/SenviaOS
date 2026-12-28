@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.3 — Sanctuary Grove 12-Level Quadrivium 3D, Wavefront OBJ, S^3 Glome Sky & 9-Biome Studio (:8097).
+SenviaOS v1.8.4 — Sanctuary Grove 12-Level Quadrivium 3D, Wavefront OBJ, S^3 Glome Sky & 9-Biome Studio (:8097).
 Runs natively on Raspberry Pi ARM64, Lighthouse 64 6.01, and Lighthouse Pup 5.03 with zero external deps!
 Features:
   - Deterministic 3D Shunya-Eka-Phi-Pi Quadrivium growth engine (1..12 levels, self-spaced radial
@@ -20,7 +20,7 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-SENVIA_VER = "1.8.3"
+SENVIA_VER = "1.8.4"
 
 PHI = 1.618033988749895
 GOLDEN_ANGLE_RAD = 2.399963229728653  # 137.5077 deg phyllotaxis self-spacing
@@ -192,7 +192,7 @@ def export_quadrivium_to_obj(snap: dict) -> str:
             faces.append((i0, j0, j1, i1))
 
     lines = [
-        f"# SenviaOS v1.8.3 Quadrivium 3D OBJ Export ({snap['archetype']}, depth={snap['max_depth']}, sha256={snap['sha256']})",
+        f"# SenviaOS v1.8.4 Quadrivium 3D OBJ Export ({snap['archetype']}, depth={snap['max_depth']}, sha256={snap['sha256']})",
         f"o SenviaQuadrivium_{snap['archetype']}",
     ]
     for vx, vy, vz in verts:
@@ -425,7 +425,7 @@ STUDIO_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.8.3 // Sanctuary Grove S³ Glome Sky &amp; 9-Biome Studio</title>
+<title>SenviaOS v1.8.4 // Sanctuary Grove S³ Glome Sky &amp; 9-Biome Studio</title>
 <style>
   body { background:#030d12; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:16px; }
   h1 { color:#34d399; font-size:16px; margin:0 0 10px 0; }
@@ -438,7 +438,7 @@ STUDIO_HTML = """<!doctype html>
 </style>
 </head>
 <body>
-  <h1>🌿 SENVIA OS v1.8.3 // SANCTUARY GROVE S³ GLOME SKY &amp; 9-BIOME STUDIO (:8097)</h1>
+  <h1>🌿 SENVIA OS v1.8.4 // SANCTUARY GROVE S³ GLOME SKY &amp; 9-BIOME STUDIO (:8097)</h1>
   <div class="bar">
     <label>Archetype <select id="arch" onchange="reloadAll()">
       <option value="cedar">Salish Cedar</option>
@@ -602,7 +602,7 @@ class Grove3DHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="SenviaOS v1.8.3 Sanctuary Grove S^3 Sky, 9-Biome & Braille OBJ Studio")
+    ap = argparse.ArgumentParser(description="SenviaOS v1.8.4 Sanctuary Grove S^3 Sky, 9-Biome & Braille OBJ Studio")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8097)
     ap.add_argument("--self-test", action="store_true")

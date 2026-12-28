@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.3 — Native C11 Sanctuary Grove 12-Level Quadrivium 3D Engine,
+ * SenviaOS v1.8.4 — Native C11 Sanctuary Grove 12-Level Quadrivium 3D Engine,
  * Real-Calendar Seasonal Phenology, Wavefront .OBJ Exporter & CPU Braille Renderer.
  * Port of GroveQuadriviumGrowthEngine.kt, GroveCoupledSolvers.kt & SentiaAsciiSpatialEngine.kt.
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_quadrivium_grove.c -lm
@@ -14,7 +14,7 @@
 #include <string.h>
 #include <time.h>
 
-#define SENVIA_VER "1.8.3"
+#define SENVIA_VER "1.8.4"
 #define QUADRIVIUM_MAX_DEPTH 12
 #define QUADRIVIUM_MAX_NODES 2048
 #define QUADRIVIUM_MAX_EDGES 2048

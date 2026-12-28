@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.3 — Native C11 Media Player Core & Live DSP Equation Engine.
+ * SenviaOS v1.8.4 — Native C11 Media Player Core & Live DSP Equation Engine.
  * Direct C11 port of SenviaAudioPlayer.kt & SenviaDspEquationEngine:
  *   - Recursive-descent mathematical expression evaluator for y(x, t, bass, mid, high, rms)
  *     supporting + - * / ^, unary -, sin, cos, tan, abs, sqrt, exp.
@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SENVIA_VER "1.8.3"
+#define SENVIA_VER "1.8.4"
 #define PI_D 3.14159265358979323846
 #define PRESET_COUNT 5
 

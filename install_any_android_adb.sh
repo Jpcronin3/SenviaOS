@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Universal ADB Installer for SenviaOS v1.8.3
+# Universal ADB Installer for SenviaOS v1.8.4
 # Auto-discovers optional Magisk / KernelSU / APatch APKs and bootanimation*.zip in `prebuilt/`,
 # installs SenviaShell APK, grants WRITE_SECURE_SETTINGS, and suppresses pickup lock-screen popups.
 set -eo pipefail
@@ -9,7 +9,9 @@ SKIP_LLAMA=0
 KEEP_PICKUP_WAKE=0
 INSTALL_BOOTANIM="auto"
 APK_PATH=""
-if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk" ]]; then
+if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.4-debug.apk" ]]; then
+    APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.4-debug.apk"
+elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk"
 elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.2-debug.apk"
@@ -107,4 +109,4 @@ elif [[ "$INSTALL_BOOTANIM" == "auto" ]]; then
     "$SCRIPT_DIR/install_bootanimation_adb.sh" --if-present
 fi
 
-printf '\nSenviaOS v1.8.3 Universal Install Complete!\n'
+printf '\nSenviaOS v1.8.4 Universal Install Complete!\n'

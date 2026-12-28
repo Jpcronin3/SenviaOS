@@ -130,7 +130,7 @@ class SenviaSimAndLibraryUpgradesTest {
                 assertTrue("Work $id englishBody blank", loc.englishBody.isNotBlank())
             }
         }
-        assertEquals("r7_ethics_psych_aesop_talos_vanloon_glass_chem_backyard", GroveCanonicalLibraryExpansion.EXPANSION_META_REV)
+        assertEquals("r8_world_atlas_cartography_navigation_comms_simple_machines", GroveCanonicalLibraryExpansion.EXPANSION_META_REV)
     }
 
     @Test
@@ -336,7 +336,7 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Unified launcher script must exist", java.io.File(repoRoot, "linux/build_linux_distros.sh").isFile)
         assertTrue("Unified ISO/ZIP builder must exist", java.io.File(repoRoot, "linux/os_builder/build_all_isos_and_zip.py").isFile)
         val manifest = java.io.File(repoRoot, "linux/os_builder/senvia_os_manifest.json").readText(Charsets.UTF_8)
-        assertTrue("Manifest must target version 1.8.3", manifest.contains("\"version\": \"1.8.3\""))
+        assertTrue("Manifest must target version 1.8.4", manifest.contains("\"version\": \"1.8.4\""))
         for (tid in listOf("rpi-arm64", "macmini-lts-x64", "x86_64-l64-601", "x86-lhpup-503")) {
             assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
         }
@@ -1612,21 +1612,21 @@ class SenviaSimAndLibraryUpgradesTest {
                 }
             }
 
-            // 3. Version continuity sweep: zero stale 1.2.2/1.2.9/1.7.8/1.8.2 tags in active v1.8.3 files + manifest SHA-256 parity
+            // 3. Version continuity sweep: zero stale 1.2.2/1.2.9/1.7.8/1.8.2/1.8.3 tags in active v1.8.4 files + manifest SHA-256 parity
             val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
             val repoRoot = listOf(cwd, cwd.parentFile, cwd.parentFile?.parentFile).firstOrNull {
                 it != null && java.io.File(it, "SenviaOS/app/build.gradle.kts").isFile
             } ?: throw AssertionError("Could not locate repo root from $cwd")
             val staleTargets = listOf(
-                "SenviaOS/app/src/main/assets/webui/index.html" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/assets/config/sentia_intro_script.md" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/assets/bin/engine-ear-ctl" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/assets/bin/senvia-ctl" to listOf("1.1.4", "1.7.8-universal", "1.8.2"),
-                "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/hardware/SenviaEmbeddedDisplaysAndCellRobot.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/audio/SenviaInstrumentPackManager.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/log/SenviaActivityLog.kt" to listOf("1.0.8", "1.2.2", "1.2.9", "1.7.8", "1.8.2"),
+                "SenviaOS/app/src/main/assets/webui/index.html" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/assets/config/sentia_intro_script.md" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/assets/bin/engine-ear-ctl" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/assets/bin/senvia-ctl" to listOf("1.1.4", "1.7.8-universal", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/hardware/SenviaEmbeddedDisplaysAndCellRobot.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/audio/SenviaInstrumentPackManager.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/log/SenviaActivityLog.kt" to listOf("1.0.8", "1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
             )
             for ((rel, badList) in staleTargets) {
                 val content = java.io.File(repoRoot, rel).readText(Charsets.UTF_8)
@@ -1685,6 +1685,9 @@ class SenviaSimAndLibraryUpgradesTest {
             "SenviaOS/app/src/main/java/com/senvia/workspace/cad/SenviaCabLiveBuildAnimator.kt",
             "SenviaOS/app/src/main/java/com/senvia/workspace/docs/SenviaFieldGuidesAndHandbooks.kt",
             "SenviaOS/app/src/main/assets/docs/man/field_guides.7.txt",
+            "SenviaOS/app/src/main/assets/docs/man/world_atlas_navigation.7.txt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/audio/SentiaMindTriadStatespaceAndLegend.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SenviaWorldAtlasAndNavigationLineage.kt",
             "SenviaOS/app/src/main/assets/docs/man/languages_reference.txt",
             "SenviaOS/app/src/main/assets/docs/man/senvia.1.txt",
             "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt",
@@ -2002,7 +2005,7 @@ class SenviaSimAndLibraryUpgradesTest {
         val sentiaSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
         assertTrue("Sentia must expose integrated_core_verify_or_ingest", sentiaSrc.contains(".put(\"name\", \"integrated_core_verify_or_ingest\")"))
         val cfgJson = java.io.File("../linux/core_packages/senvia_config.json").let { if (it.isFile) it else java.io.File("../../linux/core_packages/senvia_config.json") }.readText()
-        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.3", cfgJson.contains("\"version\": \"1.8.3\""))
+        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.4", cfgJson.contains("\"version\": \"1.8.4\""))
     }
 
     @Test
@@ -2069,5 +2072,87 @@ class SenviaSimAndLibraryUpgradesTest {
             ram.trimForMemoryPressure(null, emptySet())
             tmpDir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun sentiaTriadStateSpaceVectorsScenariosAndLegendAudit() {
+        val eng = com.senvia.workspace.audio.SentiaTriadStateSpaceEngine
+        try {
+            // 1. All 6 deterministic scenarios transition ENV[6D], USER[10D], SYS[6D] coherently
+            for (sc in com.senvia.workspace.audio.SentiaTriadStateSpaceEngine.TriadTestScenario.values()) {
+                val snap = eng.applyScenario(sc.id)
+                assertEquals(sc.id, snap.activeScenarioId)
+                assertEquals(6, snap.env.toFloatArray6().size)
+                assertEquals(10, snap.user.attention10.size)
+                assertEquals(6, snap.sys.toFloatArray6().size)
+                for (v in snap.env.toFloatArray6()) assertTrue("ENV axis out of [0,1]: $v", v in 0f..1f)
+                for (v in snap.user.attention10) assertTrue("USER axis out of [0,1]: $v", v in 0f..1f)
+                for (v in snap.sys.toFloatArray6()) assertTrue("SYS axis out of [0,1]: $v", v in 0f..1f)
+                assertTrue("Coherence out of [0,1]: ${snap.triadCoherence01}", snap.triadCoherence01 in 0f..1f)
+                assertTrue("Entropy bits out of [0,3.33]: ${snap.user.attentionEntropyBits}", snap.user.attentionEntropyBits in 0f..3.33f)
+                val j = snap.toJson()
+                assertTrue(j.contains("\"env\":{") && j.contains("\"user\":{") && j.contains("\"sys\":{"))
+            }
+            val rainSnap = eng.applyScenario("outdoor_rain_walking")
+            assertEquals("RAINING", rainSnap.env.skyWeather)
+            assertEquals("OUTSIDE", rainSnap.env.enclosure)
+            assertTrue("Walking outdoors must enable hands-free TTS", rainSnap.user.handsFreeTts)
+
+            val lowBattSnap = eng.applyScenario("low_battery_mem_pressure")
+            assertEquals("LOW_BATTERY", lowBattSnap.sys.healthState)
+            assertEquals("COMPACT_LOW_RAM", lowBattSnap.sys.ecoTier)
+
+            // 2. Legend covers ENV, USER, and SYS
+            val panes = eng.LEGEND_SECTIONS.map { it.paneCode }.toSet()
+            assertEquals(setOf("ENV", "USER", "SYS"), panes)
+            assertTrue(eng.LEGEND_SECTIONS.all { it.items.size >= 4 })
+
+            // 3. Pure-Kotlin invariant (zero org.json imports) & QuickNav route
+            val src = java.io.File("src/main/java/com/senvia/workspace/audio/SentiaMindTriadStatespaceAndLegend.kt").readText()
+            assertFalse("SentiaMindTriadStatespaceAndLegend must not import org.json", src.contains("import org.json."))
+            val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+            assertTrue("QuickNav must include sentia_mind", "sentia_mind" in routes)
+        } finally {
+            eng.applyScenario("live_auto")
+        }
+    }
+
+    @Test
+    fun worldAtlasGeodeticProjectionAndPrerequisiteLexicalDagAudit() {
+        val atlas = com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage
+        // 1. All 18 biomes project cleanly inside normalized canvas bounds for both Robinson and Orthographic projections
+        assertEquals(18, atlas.LOCALE_PINS.size)
+        for (pin in atlas.LOCALE_PINS) {
+            val rob = atlas.projectPoint(pin.biome.latitudeDeg, pin.biome.longitudeDeg, com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.AtlasProjection.ROBINSON, 0f, 0f, 100f, 50f)
+            assertTrue("Robinson X out of bounds for ${pin.biome}: ${rob[0]}", rob[0] in -105f..105f)
+            assertTrue("Robinson Y out of bounds for ${pin.biome}: ${rob[1]}", rob[1] in -55f..55f)
+            val ort = atlas.projectPoint(pin.biome.latitudeDeg, pin.biome.longitudeDeg, com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.AtlasProjection.ORTHOGRAPHIC, 0f, 0f, 100f, 100f, pin.biome.latitudeDeg, pin.biome.longitudeDeg)
+            assertEquals("Centered orthographic pin must be visible", 1f, ort[2], 0.01f)
+        }
+        assertTrue("Historic nav routes must be populated", atlas.HISTORIC_NAVIGATION_ROUTES.size >= 4)
+        assertTrue("Global comm links must be populated", atlas.GLOBAL_COMMUNICATIONS_LINKS.size >= 5)
+
+        // 2. Prerequisite Lexical DAG integrity (acyclic, valid prereqIds, non-blank word & learned, paired OER witnesses)
+        assertTrue("Prerequisite Lexical DAG failed integrity check", atlas.verifyPrerequisiteDagIntegrity())
+        assertTrue(atlas.PREREQUISITE_LINEAGE_NODES.any { it.associatedWord.contains("mochlos") })
+        assertTrue(atlas.PREREQUISITE_LINEAGE_NODES.any { it.associatedWord.contains("oikoumen") })
+
+        // 3. Pure-Kotlin invariant, QuickNav route, new canonical library works, and Grove zero-ellipsis labels
+        val src = java.io.File("src/main/java/com/senvia/workspace/grove/SenviaWorldAtlasAndNavigationLineage.kt").readText()
+        assertFalse("SenviaWorldAtlasAndNavigationLineage must not import org.json", src.contains("import org.json."))
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        assertTrue("QuickNav must include atlas", "atlas" in routes)
+        val libIds = com.senvia.workspace.grove.GroveCanonicalLibraryExpansion.EXPANDED_WORKS.map { it.workId }.toSet()
+        for (req in listOf(
+            "cartography.history_of_maps",
+            "navigation.global_wayfinding_chronometer",
+            "communications.telegraph_to_one_world",
+            "mechanics.simple_machines_to_expressive_systems",
+        )) {
+            assertTrue("Missing canonical work $req", req in libIds)
+        }
+        val gsvSrc = java.io.File("src/main/java/com/senvia/workspace/grove/GroveSimulationView.kt").readText()
+        assertTrue("Bottom chip must use compact Area label", gsvSrc.contains("flexChip(\"🧭 Area ▾\""))
+        assertTrue("Bottom chip must use compact Tools label", gsvSrc.contains("flexChip(\"⚙ Tools ▾\""))
     }
 }

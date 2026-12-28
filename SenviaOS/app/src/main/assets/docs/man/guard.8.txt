@@ -10,7 +10,7 @@ DESCRIPTION
   Approving or denying immediately saves the rule for (shortApp, port) in
   senvia_guard_app_port_rules.tsv. Includes a Term-styled /activity console,
   Live /proc/net socket & CIDR network testing, SystemPackageGuide dependency advisor, and curl routing to Sentia Core (:8088).
-  COMP_091 (since v1.2.9; active in v1.8.3) adds SSRF-safe CIDR & IPv4-mapped IPv6 validation across
+  COMP_091 (since v1.2.9; active in v1.8.4) adds SSRF-safe CIDR & IPv4-mapped IPv6 validation across
   127/8, 10/8, 172.16/12, 192.168/16, 169.254/16, ::1, fc00::/7, and fe80::/10.
 
 v1.3.0 GUARD HARDENING:

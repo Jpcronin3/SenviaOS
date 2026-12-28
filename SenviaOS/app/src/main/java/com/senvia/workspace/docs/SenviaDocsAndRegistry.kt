@@ -248,10 +248,12 @@ object SenviaDocsAndRegistry {
     const val DOC_ASSET_HERITAGE_COVENANT = "docs/man/potos_heritage_covenant.7.txt"
     const val DOC_ASSET_HERITAGE_SOURCES = "docs/man/potos_heritage_sources.7.txt"
     const val DOC_ASSET_CREDITS = "docs/man/credits.7.txt"
+    const val DOC_MAN_WORLD_ATLAS = "docs/man/world_atlas_navigation.7.txt"
 
     private val DOC_TABS = listOf(
         "MAN(1) SENVIA" to "docs/man/senvia.1.txt",
-        "USER GUIDE (v1.8.3)" to "docs/man/user_guide.7.txt",
+        "USER GUIDE (v1.8.4)" to "docs/man/user_guide.7.txt",
+        "MAN(7) WORLD ATLAS & NAV" to DOC_MAN_WORLD_ATLAS,
         "HERITAGE COVENANT" to DOC_ASSET_HERITAGE_COVENANT,
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,
         "CREDITS" to DOC_ASSET_CREDITS,

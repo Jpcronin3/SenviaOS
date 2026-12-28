@@ -30,7 +30,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * End-to-End Local LLM Provisioning, Runtime-State Machine & Inference Engine (`v1.8.3`).
+ * End-to-End Local LLM Provisioning, Runtime-State Machine & Inference Engine (`v1.8.4`).
  *
  * Binary Resolution Priority (strict `\x7fELF` verification — never shadowed by shell wrappers):
  *   1. APK-Bundled NDK Static Engine (`applicationInfo.nativeLibraryDir/libllama_server.so` & `libllama_cli.so`)

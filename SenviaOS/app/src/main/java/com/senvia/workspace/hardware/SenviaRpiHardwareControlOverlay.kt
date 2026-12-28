@@ -617,7 +617,7 @@ object SenviaSovereignOfflineBundleManager {
         val canonicalPayload = fileHashes.entries.sortedBy { it.key }.joinToString("|") { "${it.key}=${it.value}" }
         val seal = SenviaAppIntegrityHardener.computeSealedIntegrityDigest("sovereign_offline_bundle", canonicalPayload, appCtx)
         val master = JSONObject().apply {
-            put("bundleVersion", "1.8.3")
+            put("bundleVersion", "1.8.4")
             put("createdAtMs", System.currentTimeMillis())
             put("integritySealSha256", seal)
             put("artifactCount", fileHashes.size)

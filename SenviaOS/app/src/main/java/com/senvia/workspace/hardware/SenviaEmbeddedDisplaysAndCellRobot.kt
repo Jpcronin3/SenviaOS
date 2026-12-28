@@ -316,7 +316,7 @@ object SenviaEmbeddedDisplaysAndCellRobot {
         val cores = Runtime.getRuntime().availableProcessors()
         val abi = runCatching { Build.SUPPORTED_ABIS.firstOrNull() }.getOrNull() ?: "jvm-host"
         val devName = listOfNotNull(Build.MANUFACTURER, Build.MODEL).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Unknown Host" }
-        who.add(EpistemicFact("identity", "SenviaOS ${if (context != null) SenviaAppVersion.bannerTag(context) else "v1.8.3"} Sentia Agent", EpistemicCertaintyTier.VERIFIED_PASSIVE, "build-manifest"))
+        who.add(EpistemicFact("identity", "SenviaOS ${if (context != null) SenviaAppVersion.bannerTag(context) else "v1.8.4"} Sentia Agent", EpistemicCertaintyTier.VERIFIED_PASSIVE, "build-manifest"))
         who.add(EpistemicFact("host_device", "$devName ($abi, $cores cores)", EpistemicCertaintyTier.VERIFIED_PASSIVE, "android.os.Build/Runtime"))
 
         if (context != null) {
@@ -427,7 +427,7 @@ object SenviaEmbeddedDisplaysAndCellRobot {
     /** Generates a safe, non-assuming Arduino Reflex Spine sketch: all pins start high-Z INPUT, 250ms deadman E-stop. */
     fun generateSafeArduinoReflexFirmwareIno(manifest: CellPhoneRobotManifest): String = buildString {
         appendLine("/*")
-        appendLine(" * SenviaOS v1.8.3 — Safe Non-Assuming Cell Phone Robot Reflex Spine")
+        appendLine(" * SenviaOS v1.8.4 — Safe Non-Assuming Cell Phone Robot Reflex Spine")
         appendLine(" * Chassis : ${manifest.chassisName}")
         appendLine(" * Target  : ${manifest.mcuBoard} | Display: ${manifest.displayProfile.label} (${manifest.displayProfile.widthPx}x${manifest.displayProfile.heightPx})")
         appendLine(" * Protocol: USB-OTG Serial @ ${manifest.serialBaud} baud | Deadman timeout: 250 ms")

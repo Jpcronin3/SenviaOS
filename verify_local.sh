@@ -8963,7 +8963,7 @@ with tempfile.TemporaryDirectory() as td:
     assert "SENVIA_RPI_PID_SELF_TEST_OK" in st_out
     js_out = subprocess.check_output([str(bin_out), "--json-status"], text=True)
     jdoc = json.loads(js_out)
-    assert jdoc["version"] in ("1.7.8", "1.8.0", "1.8.1", "1.8.2", "1.8.3") and len(jdoc["pid"]) == 4 and len(jdoc["servos"]) == 8 and len(jdoc["motors"]) == 4
+    assert jdoc["version"] in ("1.7.8", "1.8.0", "1.8.1", "1.8.2", "1.8.3", "1.8.4") and len(jdoc["pid"]) == 4 and len(jdoc["servos"]) == 8 and len(jdoc["motors"]) == 4
 
     # Copy to /tmp/senvia_rpi_motor_pid so senvia_rpi_server.py --self-test exercises the live C11 pipe
     tmp_bin = Path("/tmp/senvia_rpi_motor_pid")

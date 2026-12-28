@@ -301,6 +301,9 @@ class SenviaAppsActivity : Activity() {
         studiosRow.addView(studioChip("⚙ Core VM & Keep", SenviaUiChrome.PRIMARY_CYAN) {
             com.senvia.workspace.core.SenviaCorePackagesOverlay.open(this)
         })
+        studiosRow.addView(studioChip("🗺 World Atlas", SenviaUiChrome.ACCENT_GOLD) {
+            com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.showWorldAtlasDialog(this)
+        })
         studiosRow.addView(studioChip("🛰 ISS Space Sim", SenviaUiChrome.ACCENT_GOLD) {
             SenviaSimulatorsStudioOverlay.open(this, SenviaSimulatorsStudioOverlay.TAB_SPACE_ISS)
         })

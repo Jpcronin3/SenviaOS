@@ -17,7 +17,7 @@ import java.util.Locale
 object GroveCanonicalLibraryExpansion {
 
     const val EXPANSION_META_KEY = "locus_library_expansion_rev"
-    const val EXPANSION_META_REV = "r7_ethics_psych_aesop_talos_vanloon_glass_chem_backyard"
+    const val EXPANSION_META_REV = "r8_world_atlas_cartography_navigation_comms_simple_machines"
 
     data class ExpandedLocusSeed(
         val locusSuffix: String,
@@ -1225,9 +1225,97 @@ object GroveCanonicalLibraryExpansion {
                 ),
             ),
         ),
+        // =====================================================================
+        // V1.8.4: WORLD ATLAS, CARTOGRAPHY, NAVIGATION, COMMS & SIMPLE MACHINES
+        // =====================================================================
+        ExpandedWorkSeed(
+            workId = "cartography.history_of_maps",
+            domainCode = "ATLAS",
+            formCode = "TREATISE",
+            canonicalTitle = "Atlas & History of Cartography (Imago Mundi, Mattang, Eratosthenes, Pei Xiu & Mercator)",
+            author = "Babylonian, Polynesian, Greek, Chinese, Andalusian & Flemish Cartographers",
+            origLang = "grc",
+            eraYear = 1569,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Synthesized historical public-domain overview of world cartographic traditions.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "eratosthenes.meridian", "Eratosthenes & Ptolemy Graticule", "SECTION", "grc", "pd_classic_grc",
+                    "χάρτης καὶ γεωγραφία — Σκιὰ γνάμονος μεταξὺ Συήνης καὶ Ἀλεξανδρείας ζʹ πέμπτον (7.2°)· τὴν οἰκουμένην ἐν μεσημβρινοῖς καὶ παραλλήλοις γράφειν.",
+                    "From the 7.2° midday shadow arc between Syene and Alexandria, Eratosthenes deduced Earth's circumference (~40,000 km), and Ptolemy's graticule placed the inhabited world (oikoumene) upon latitude and longitude circles.",
+                ),
+                ExpandedLocusSeed(
+                    "peixiu.six_principles", "Pei Xiu's Six Cartographic Principles (270 CE)", "SECTION", "zho", "pd_classic_zho",
+                    "制圖六體：一曰分率，二曰準望，三曰道里，四曰高下，五曰方邪，六曰迂直。",
+                    "Six principles of mapmaking: proportional scale (fenlu), rectilinear grid bearings (zhunwang), road distance, elevation change, oblique angles, and curved-to-straight reduction.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "navigation.global_wayfinding_chronometer",
+            domainCode = "ATLAS",
+            formCode = "MANUAL",
+            canonicalTitle = "Global Navigation & One World Society (Kamal, Compass, Astrolabe, Harrison H4 & GPS)",
+            author = "Shen Kuo, Pacific Navigators, John Harrison & Nathaniel Bowditch",
+            origLang = "eng",
+            eraYear = 1761,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Public-domain synthesis with Shen Kuo (1088), Harrison H4 trials (1761), and Bowditch (PD).",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "h4.longitude", "Harrison H4 Chronometer & 15° per Hour", "SECTION", "eng", "pd_nav_eng",
+                    "Fifteen degrees of longitude correspond to one hour of Earth's rotation (360° / 24 h). Carrying reliable home-port time across ocean swells finally closed the latitude-longitude pair and united maritime trade.",
+                    "Reliable horology paired with star altitude sights brought distant shores into a single shared geodetic coordinate system.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "communications.telegraph_to_one_world",
+            domainCode = "COMMS",
+            formCode = "HISTORY",
+            canonicalTitle = "Global Communications Lineage (Relays, Chappe, Telegraph, Radio, Shannon & Fiber)",
+            author = "Chappe, Morse, Maxwell, Marconi, Shannon & Optical Fiber Pioneers",
+            origLang = "eng",
+            eraYear = 1948,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Public historical summary connecting classical postal relays to modern optical packet networks.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "far_writing", "Tele-graph ('Far-Writing') to Packet Fiber", "SECTION", "eng", "pd_comms_eng",
+                    "From Silk Road relays and Chappe's optical semaphore arms to the 1866 transatlantic cable, Marconi's 1901 wireless arc, Shannon's 1948 bit, and silica optical fibers, naming the medium allowed humanity to speak globally at the speed of light.",
+                    "Every leap in communication compressed distance and demanded ethical stewardship of a single interconnected world society.",
+                ),
+            ),
+        ),
+        ExpandedWorkSeed(
+            workId = "mechanics.simple_machines_to_expressive_systems",
+            domainCode = "MECHANICS",
+            formCode = "TREATISE",
+            canonicalTitle = "From Six Simple Machines to Complex & Expressive Systems (Lexical Prerequisite Lineage)",
+            author = "Archimedes, Heron, Su Song, Bi Sheng, Boole, Shannon & Modern Craft",
+            origLang = "lat",
+            eraYear = 1948,
+            licenseTag = "PD-PRE1931",
+            licenseNotes = "Traces mochlos/lever through gears, escapements, movable type, transducers, and bits.",
+            loci = listOf(
+                ExpandedLocusSeed(
+                    "six_to_expression", "Lever, Ratio, Transducer & Bit", "SECTION", "lat", "pd_mech_lat",
+                    "Vectis, rota, trochlea, planum inclinatum, cuneus et cochlea: his sex machinis simplicibus, additis ratione dentium, transductore electrico, et digito binario ('bit'), ars humana fit musica, pictura et mundus vivus.",
+                    "Lever, wheel, pulley, inclined plane, wedge, and screw: with these six simple machines—joined by gear ratios, electrical transducers, and the binary digit ('bit')—human craft grows into music, graphics, and living expressive worlds.",
+                ),
+            ),
+        ),
     )
 
     val EXPANDED_LEMMAS: List<ExpandedLemmaSeed> = listOf(
+        ExpandedLemmaSeed("grc", "μοχλός", "N", "μοχλ-", "lever, lifting bar multiplying mechanical force", "LSJ (PD): μοχλός, ὁ — crowbar or lever pivoting on a fulcrum (Archimedes On the Equilibrium of Planes I).", "LSJ", listOf("μοχλος" to "N-NOM-S", "μοχλον" to "N-ACC-S")),
+        ExpandedLemmaSeed("grc", "χάρτης", "N", "χαρτ-", "papyrus sheet, chart, map", "LSJ (PD): χάρτης, ὁ — prepared sheet for writing or charting Earth (origin of 'chart' and 'cartography').", "LSJ", listOf("χαρτης" to "N-NOM-S", "χαρτην" to "N-ACC-S")),
+        ExpandedLemmaSeed("grc", "οἰκουμένη", "N", "οικ-", "inhabited world, shared human household", "LSJ (PD): ἡ οἰκουμένη (γῆ) — the whole inhabited Earth (root of 'ecumenical' & one world society).", "LSJ", listOf("οικουμενη" to "N-NOM-S", "οικουμενην" to "N-ACC-S")),
+        ExpandedLemmaSeed("grc", "τηλέγραφος", "N", "τηλε-γραφ-", "telegraph, far-writing across distance", "Modern compound from Greek τῆλε (far) + γράφειν (to write), coined with Chappe's 1794 optical semaphore.", "LSJ", listOf("τηλεγραφος" to "N-NOM-S")),
+        ExpandedLemmaSeed("zho", "準望", "N", "水+目", "rectilinear bearing / grid orientation (Pei Xiu)", "Jin Dynasty Cartography (270 CE): 準望 (zhǔnwàng) — keeping relative compass bearings true across a map.", "CLASSICAL_ZHO", listOf("準望" to "N+N")),
+        ExpandedLemmaSeed("zho", "指南", "N", "手+十", "south-pointing compass needle", "Song Dynasty (Shen Kuo 1088): 指南 (zhǐnán) — magnetic compass needle used for maritime navigation.", "CLASSICAL_ZHO", listOf("指南" to "V+N")),
+        ExpandedLemmaSeed("lat", "meridianus", "ADJ", "medi-di-", "meridian, midday great circle of longitude", "Lewis & Short (PD): meridianus, -a, -um — belonging to noon; great circle connecting poles through observer's zenith.", "LEWIS_SHORT", listOf("meridianus" to "ADJ-NOM-MS", "meridiano" to "ADJ-DAT/ABL-MS")),
+        ExpandedLemmaSeed("lat", "machina", "N", "μηχαν-", "machine, mechanical contrivance", "Lewis & Short (PD): machina, -ae, f. — crane, press, or engineered device combining simple machines (Vitruvius X).", "LEWIS_SHORT", listOf("machina" to "N-NOM-S", "machinae" to "N-GEN/DAT-S")),
         // Newton's Latin Mechanics, Calculus & Optics Lexicon
         ExpandedLemmaSeed("lat", "quantitas", "N", "quant-", "quantity, magnitude, amount", "Lewis & Short (PD): quantitas, -atis, f. — physical or mathematical magnitude (Newton Principia Def. I–II: quantitas materiae, quantitas motus).", "LEWIS_SHORT", listOf("quantitas" to "N-NOM-S", "quantitatis" to "N-GEN-S", "quantitatem" to "N-ACC-S", "quantitates" to "N-NOM/ACC-P", "quantitatum" to "N-GEN-P")),
         ExpandedLemmaSeed("lat", "materia", "N", "mater-", "matter, physical substance, mass substrate", "Lewis & Short (PD): materia, -ae, f. — matter, physical substance measured by density and volume (Newton Principia Def. I).", "LEWIS_SHORT", listOf("materia" to "N-NOM/ABL-S", "materiae" to "N-GEN/DAT-S", "materiam" to "N-ACC-S")),
@@ -1493,6 +1581,7 @@ object GrovePublicDomainFullWorkCatalog {
         PublicWorkDownload("boyle_sceptical_chymist_pg22914", "Robert Boyle — The Sceptical Chymist (1661)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/22914/pg22914.txt", "Classic founding text of experimental skepticism in chemistry."),
         PublicWorkDownload("aristotle_nicomachean_ethics_pg8438", "Aristotle — The Nicomachean Ethics (Chase/Peters PD)", "Project Gutenberg / Public Domain", "Public Domain", "txt", "https://www.gutenberg.org/cache/epub/8438/pg8438.txt", "Complete treatise on practical wisdom (phronesis), virtue, and civic ethics."),
         PublicWorkDownload("comstock_handbook_nature_study", "Anna Botsford Comstock — Handbook of Nature-Study (1911)", "Internet Archive / Public Domain", "Public Domain", "txt", "https://archive.org/download/handbookofnature00coms/handbookofnature00coms_djvu.txt", "Field-naturalist classic inspiring backyard curiosity and careful sketching."),
+        PublicWorkDownload("bowditch_american_practical_navigator", "Nathaniel Bowditch — American Practical Navigator (Pub. 9, PD)", "NGA / U.S. Public Domain", "Public Domain", "pdf", "https://msi.nga.mil/api/publications/download?type=view&key=16693975/SFH00000/Bowditch_Vol_1.pdf", "Authoritative U.S. maritime manual of projections, compass, celestial sights & longitude."),
     )
 
     fun localFileFor(context: android.content.Context, work: PublicWorkDownload): java.io.File {
@@ -1516,7 +1605,7 @@ object GrovePublicDomainFullWorkCatalog {
                     connectTimeout = 15000
                     readTimeout = 30000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "SenviaOS-GroveLibrary/1.8.3")
+                    setRequestProperty("User-Agent", "SenviaOS-GroveLibrary/1.8.4")
                 }
                 val code = conn.responseCode
                 if (code !in 200..299) error("HTTP $code")

@@ -1066,6 +1066,41 @@ object SentiaMindSharedBus {
         }
         col.addView(summaryTv)
 
+        val triadSlot = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = (8 * d).toInt() }
+        }
+        val triadView = SentiaPanoramicSystemHeart.mountConsolidatedHomeTileIntoContainer(
+            cardContainer = triadSlot,
+            heightDp = 232,
+            refreshMs = 120L,
+            onInspect = {
+                SentiaPanoramicSystemHeart.useBrailleHeartMode = !SentiaPanoramicSystemHeart.useBrailleHeartMode
+            },
+        )
+        col.addView(triadSlot)
+
+        val explorerView = SentiaTriadStateSpaceEngine.createTriadStateSpaceExplorerView(activity)
+        col.addView(explorerView)
+
+        col.addView(android.widget.TextView(activity).apply {
+            typeface = tf; textSize = 9.6f
+            setTextColor(com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD)
+            text = "Triad State-Space Self-Test Scenarios (ENV + USER + SYS):"
+            setPadding(0, (2 * d).toInt(), 0, (4 * d).toInt())
+        })
+        val scenScroll = android.widget.HorizontalScrollView(activity).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = (6 * d).toInt() }
+        }
+        val scenRow = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+
         val mindBigSlot = android.widget.LinearLayout(activity).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             layoutParams = android.widget.LinearLayout.LayoutParams(
@@ -1082,27 +1117,28 @@ object SentiaMindSharedBus {
         }
         val mindView = View(activity).apply {
             background = createCanopyTileDrawable(d)
-            layoutParams = android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (164 * d).toInt())
+            layoutParams = android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (132 * d).toInt())
         }
         val userView = View(activity).apply {
             background = createUserStateCanopyDrawable(d)
-            layoutParams = android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (164 * d).toInt())
+            layoutParams = android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (132 * d).toInt())
         }
         mindBigSlot.addView(mindView)
         userBigSlot.addView(userView)
-        col.addView(mindBigSlot)
-        col.addView(userBigSlot)
 
         fun refreshDeepText() {
+            val snap = SentiaTriadStateSpaceEngine.captureSnapshot(activity, 0.35f)
             val m = mind
             val u = userState
             val ov = u.manualStateOverride?.shortTag ?: "AUTO"
             summaryTv.text =
-                "WORLD MIND: ${m.thoughtSummary}\n" +
-                    "Spoof/Media Gate: ${m.spoofVerdict.name} | Focus: ${m.focusEntity.name} | Crowd: ${m.crowd.name}\n" +
-                    "USER STATE: ${u.occupation.shortTag} (${u.attentionLocus.label}) -> ${u.inferredNeed.cueText}\n" +
-                    "Module: ${u.activeWorkspaceModule} | Mode: $ov | Policies: " +
-                    "Defer=${u.shouldDeferNonCriticalPrompts()}, HandsFree=${u.prefersHandsFreeTts()}, Quiet=${u.shouldMuteAudibleChimes()}"
+                "SCENARIO: ${snap.activeScenarioId.uppercase(java.util.Locale.US)} | COHERENCE: ${(snap.triadCoherence01 * 100f).toInt()}% | H(user)=${String.format(java.util.Locale.US, "%.2f", snap.user.attentionEntropyBits)} bits\n" +
+                    "ENV [6D]: ${snap.env.skyWeather}/${snap.env.enclosure}/${snap.env.crowd} | Spoof: ${snap.env.spoofVerdict} | Biome: ${snap.env.biomeId}\n" +
+                    "USER [10D]: ${u.occupation.shortTag} (${u.attentionLocus.label}) → ${u.inferredNeed.cueText} | Mod: ${u.activeWorkspaceModule} ($ov)\n" +
+                    "SYS [6D]: ${snap.sys.healthState} ${snap.sys.heartBpm}BPM | Batt=${(snap.sys.battery01 * 100f).toInt()}% | RAM=${snap.sys.availRamMb}/${snap.sys.totalRamMb}MB | SFS=${snap.sys.ramSfsAllocatedKb}KB | Eco=${snap.sys.ecoTier}\n" +
+                    "Policies: Defer=${u.shouldDeferNonCriticalPrompts()} HandsFree=${u.prefersHandsFreeTts()} Quiet=${u.shouldMuteAudibleChimes()} | Mind: ${m.thoughtSummary}"
+            triadView.invalidate()
+            explorerView.invalidate()
             mindView.invalidate()
             userView.invalidate()
         }
@@ -1116,6 +1152,22 @@ object SentiaMindSharedBus {
                 background = com.senvia.workspace.ui.SenviaUiChrome.roundedPanel(fill, stroke, 8f * d, 1)
                 setOnClickListener { fn() }
             }
+
+        for (sc in SentiaTriadStateSpaceEngine.TriadTestScenario.values()) {
+            scenRow.addView(pill(sc.shortLabel, sc.accentArgb, if (SentiaTriadStateSpaceEngine.activeScenario == sc) 0xFF173A47.toInt() else 0xFF0D222B.toInt()) {
+                SentiaTriadStateSpaceEngine.applyScenario(sc.id)
+                refreshDeepText()
+            }.apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    rightMargin = (5 * d).toInt()
+                }
+            })
+        }
+        scenScroll.addView(scenRow)
+        col.addView(scenScroll)
+        col.addView(SentiaTriadStateSpaceEngine.buildLegendPanelView(activity))
+        col.addView(mindBigSlot)
+        col.addView(userBigSlot)
 
         col.addView(android.widget.TextView(activity).apply {
             typeface = tf; textSize = 9.6f

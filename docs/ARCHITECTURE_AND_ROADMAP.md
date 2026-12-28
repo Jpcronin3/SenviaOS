@@ -1,9 +1,9 @@
-# SenviaOS v1.8.3 — Architecture, Maturity Matrix & Roadmap
+# SenviaOS v1.8.4 — Architecture, Maturity Matrix & Roadmap
 
 ## 1. Repository Layout
 ```text
 SenviaOS-v1.7.8/
-├── SenviaOS/                  # Primary Android Studio / Gradle module (v1.8.3, versionCode 213)
+├── SenviaOS/                  # Primary Android Studio / Gradle module (v1.8.4, versionCode 214)
 │   └── app/src/main/java/com/senvia/workspace/
 │       ├── audio/             # Engine Ear, MIDI DSP, Fast-LUT, LR2 limiter, SF2 Pack Manager, Player
 │       ├── cad/               # Wavefront .OBJ Studio, Sketch/Lathe, Paint/Texture Suite, Masters
@@ -20,10 +20,10 @@ SenviaOS-v1.7.8/
 ├── linux/                     # 4-distro Linux OS builder (rpi-arm64, macmini-lts-x64, l64-601, lhpup-503),
 │                              #   C11 tools & senvia_cluster_mesh.py (:8105)
 ├── docs/                      # External operator documentation & roadmap
-├── config/                    # Shared config schemas (instrument_pack.json v1.8.3)
+├── config/                    # Shared config schemas (instrument_pack.json v1.8.4)
 ├── tools/                     # Developer CLI helpers (senvia_adb_ctl.sh)
 ├── scripts/legacy_patches/    # Archived historical patch scripts
-└── prebuilt/                  # Staging dir (SenviaOS-1.8.3-debug.apk + sha256 + untouched 1.7.8 fallback)
+└── prebuilt/                  # Staging dir (SenviaOS-1.8.4-debug.apk + sha256 + untouched 1.7.8 fallback)
 ```
 
 ---
@@ -36,11 +36,12 @@ SenviaOS-v1.7.8/
 
 ---
 
-## 3. Honest Maturity Matrix (`v1.8.3`)
+## 3. Honest Maturity Matrix (`v1.8.4`)
 
 | Subsystem | Status | Notes / Verification Basis |
 | :--- | :--- | :--- |
 | **Android `SenviaOS` Build & Unit Tests** | Verified | Gradle 8.9 debug build, stripped APK, JVM unit tests |
+| **Sentia Triad State Space & World Atlas (`v1.8.4`)** | Verified (unit + device) | Formal `ENV[6D]/USER[10D]/SYS[6D]` vectors, `32`-step sparkline, integrated Key/Legend, 6 self-test scenarios, dual-projection 18-biome World Atlas & 16-node acyclic lexical DAG (`74/74` JVM tests) |
 | **Engine Ear Fast-LUT DSP & Idle Sleep** | Verified on device | Measured underrun delta & thread CPU via `dumpsys media.audio_flinger` + `top -H` on Moto G Stylus (`ZL8328FDSP`) |
 | **SoundFont2 (`.sf2`) Pack Manager** | Verified (unit + device) | Pure-Kotlin RIFF `sfbk` parser, offline studio baker, HTTPS download (`VintageDreamsWaves-v2.sf2`, `TimGM6mb.sf2`); `.sf3` Vorbis not yet supported |
 | **Sanctuary Grove 9-Biome World & Lantern** | Interactive / On-Device | Real-time S³ glome sky, fuel-backed lantern state machine, tap-to-walk, boat → reef transition |
@@ -72,7 +73,7 @@ SenviaOS-v1.7.8/
 7. **Windows Port:** Extract portable C11/CMake targets (`senvia_cluster_scheduler`, `senvia_quadrivium_grove`) and package the Python Cluster/Studio tools for Windows 11.
 8. **Reproducible CI Releases:** Pin toolchain versions, publish reproducible build attestations with checksums, and gate releases on verified boot + audio underrun tests.
 
-### Completed Architectural Milestones (v1.8.3)
+### Completed Architectural Milestones (v1.8.4)
 - **18-Area (`6×3`) Open World & 9 World Heritage Locales:** Every heritage monument occupies its own sector with auto-synced real-sky ephemeris and dry graded pads.
 - **Time & Materials Craft Lineage (Ch. 5–8):** `SenviaStewardshipCraftAndScriptorium` connects Flax→Linen, Molted Feather Quill / Reed Qalam, Rag/Mulberry Paper & Ink Manuscripts, and Woodblock/Movable-Type Broadsheets.
 - **Senvia Stylus Studio (`SSD-001`):** Modular overlay + pure-Kotlin `senvia.stylus.document.v1` core + decoupled Grove/CAD/opt-in Alpheu-Vision adapters + Linux companion (`linux/senvia_stylus_studio.py`). See [`docs/architecture/STYLUS_STUDIO_PLAN.md`](architecture/STYLUS_STUDIO_PLAN.md).

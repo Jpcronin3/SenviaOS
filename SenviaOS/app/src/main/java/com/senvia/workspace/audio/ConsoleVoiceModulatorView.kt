@@ -11,7 +11,7 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Sovereign 3-Column Center-Outward Segmented Console Voice Modulator (`v1.8.3`).
+ * Sovereign 3-Column Center-Outward Segmented Console Voice Modulator (`v1.8.4`).
  * Renders three vertical LED-segment columns (Left = Chest Low-Mid, Center = Primary
  * Vocal Envelope, Right = High-Mid Diction) stepping symmetrically outward from the
  * horizontal center axis in real time as the 48 kHz Male Baritone Formant Vocalizer speaks.

@@ -308,7 +308,7 @@ class CognitiveCoreHomeBarView(context: Context) : LinearLayout(context) {
             }
             SentiaPanoramicSystemHeart.mountConsolidatedHomeTileIntoContainer(
                 cardContainer = sentiaBanner,
-                heightDp = 122,
+                heightDp = 206,
                 refreshMs = 95L,
                 onInspect = {
                     val act = context as? Activity

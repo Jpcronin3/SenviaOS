@@ -72,7 +72,7 @@ import org.json.JSONObject
 
 /**
  * Manages Sentia's editable Introduction / System Boot Script (`sentia_intro_script.md`)
- * and the toggleable Process-of-Thought (`Thinking...`) reasoning mode (v1.8.3).
+ * and the toggleable Process-of-Thought (`Thinking...`) reasoning mode (v1.8.4).
  */
 object SentiaBrainConfig {
     private const val PREFS = "sentia_brain_config_v119"
@@ -125,7 +125,7 @@ object SentiaBrainConfig {
     fun ensureIntroScriptSeeded(context: Context): File {
         val f = introScriptFile(context)
         val shouldUpgradeDefault = f.isFile && runCatching {
-            f.readText(StandardCharsets.UTF_8).let { txt -> txt.startsWith("# Sentia Cognitive Core — Introduction & Boot Script (v1.") && !txt.startsWith("# Sentia Cognitive Core — Introduction & Boot Script (v1.8.3)") }
+            f.readText(StandardCharsets.UTF_8).let { txt -> txt.startsWith("# Sentia Cognitive Core — Introduction & Boot Script (v1.") && !txt.startsWith("# Sentia Cognitive Core — Introduction & Boot Script (v1.8.4)") }
         }.getOrDefault(false)
         if (!f.isFile || f.length() < 16L || shouldUpgradeDefault) {
             runCatching {

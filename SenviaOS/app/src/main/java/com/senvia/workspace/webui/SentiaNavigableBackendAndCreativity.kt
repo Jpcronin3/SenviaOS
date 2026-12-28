@@ -28,7 +28,7 @@ import java.util.Locale
 import com.senvia.workspace.config.SenviaAppVersion
 
 /**
- * Instructable Backend Instruction Layer & Grounded Creative Expression Engine for Sentia (`v1.8.3`).
+ * Instructable Backend Instruction Layer & Grounded Creative Expression Engine for Sentia (`v1.8.4`).
  *
  * Teaches the local LLM:
  *   1. Epistemic non-assumption rules ("Who Am I / Where Am I / What Could I Do").
@@ -60,6 +60,7 @@ object SentiaNavigableBackendAndCreativity {
         appendLine("11. Composite Image → Textures/CAD/CAB: Call `composite_image_to_cab_cad_workflow(image_path_or_preset,layout_mode,material_id,envelope_mm,emboss_mm,explode01)` to convert Solid Diffusion/CGI/local images into 4-layer textures, watertight embossed CAD meshes, and CAB-01 multi-part assemblies.")
         appendLine("12. Senvia Stylus Studio (SSD-001): Call `stylus_studio_compose_document(exercise_id,title,substrate)` to generate portable `.senvia-ink.json` + `.svg` technical diagrams, geometry studies, or calligraphic broadsheets without altering user raw ink files.")
         appendLine("13. Integrated Core Packages & Keep/Drive Classifier: Call `integrated_core_verify_or_ingest(action,target_dir)` (`verify` or `keep_scan`) to audit TVM/VISA, Shinbashira Kuramoto damper, TLA+ allocator, SNV_SFS extents, SpectralALU, and offline Keep/Drive exports (refusing superseded binaries and UNDETERMINED_ABSTAIN notes).")
+        appendLine("14. Sentia Triad State Space & World Atlas Lineage: Call `world_atlas_and_statespace_inspect(action,param)` (`mind_status`, `mind_scenario`, `atlas_status`, or `atlas_lineage`) to inspect the formal 3-component ENV[6D]/USER[10D]/SYS[6D] state space, run self-test scenarios, or query the 18-biome World Atlas and 16-node Simple-Machines-to-One-World lexical DAG.")
     }.trim()
 
     fun appendNewToolSchemas(arr: JSONArray) {
@@ -169,6 +170,14 @@ object SentiaNavigableBackendAndCreativity {
                 .put("parameters", JSONObject()
                     .put("action", "verify|keep_scan|ram_sfs_status|ram_sfs_bench|ram_sfs_trim")
                     .put("target_dir", "string optional local directory path")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "world_atlas_and_statespace_inspect")
+                .put("description", "Inspect Sentia's formal 3-component Triad State Space (ENV[6D], USER[10D], SYS[6D]), inject a deterministic self-test scenario, or query the World Atlas & Simple-Machines-to-One-World prerequisite lexical DAG.")
+                .put("parameters", JSONObject()
+                    .put("action", "mind_status|mind_scenario|atlas_status|atlas_lineage")
+                    .put("param", "string optional scenario id or lineage track")),
         )
     }
 
@@ -628,6 +637,22 @@ object SentiaNavigableBackendAndCreativity {
         return JSONObject()
             .put("ok", true)
             .put("tool", "integrated_core_verify_or_ingest")
+            .put("action", action)
+            .put("report", rawJson)
+    }
+
+    fun toolWorldAtlasAndStateSpaceInspect(context: Context, args: JSONObject): JSONObject {
+        val action = args.optString("action", "mind_status").trim().lowercase(Locale.US)
+        val param = args.optString("param", "").trim()
+        val rawJson = when (action) {
+            "mind_scenario" -> com.senvia.workspace.audio.SentiaTriadStateSpaceEngine.applyScenario(param.ifBlank { "live_auto" }).toJson()
+            "atlas_status" -> com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.formatCompactStatusJson()
+            "atlas_lineage" -> com.senvia.workspace.grove.SenviaWorldAtlasAndNavigationLineage.formatLineageDigestJson(param)
+            else -> com.senvia.workspace.audio.SentiaTriadStateSpaceEngine.captureSnapshot(context, 0.35f).toJson()
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "world_atlas_and_statespace_inspect")
             .put("action", action)
             .put("report", rawJson)
     }

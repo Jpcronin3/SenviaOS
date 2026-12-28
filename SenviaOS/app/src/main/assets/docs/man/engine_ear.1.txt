@@ -10,11 +10,11 @@ DESCRIPTION
       18-key piano keyboard, 4-page (64-step) sequencer, Circle-of-Fifths
       arpeggiator, per-step SVF cutoff lane (CC74), 2D (X,Y) Formant pad,
       and 6-stage Masters of Music walkthrough.
-    - v1.8.3 Fast-LUT DSP & Zero-Aliasing Fix: Lookup-table sine/pitch/tanh
+    - v1.8.4 Fast-LUT DSP & Zero-Aliasing Fix: Lookup-table sine/pitch/tanh
       eliminates CPU-starvation underruns, fixes 413 kHz rimshot aliasing with
       continuous phase accumulators, smooths handclap bursts, and pauses the
       AudioTrack automatically after 20 silent blocks (idle auto-sleep).
-    - v1.8.3 SoundFont2 (.sf2) Instrument Packs: Tap [Packs] to select Built-in
+    - v1.8.4 SoundFont2 (.sf2) Instrument Packs: Tap [Packs] to select Built-in
       Fast-LUT Synth, bake an instant offline Studio .sf2 bank, download
       VintageDreamsWaves-v2.sf2 (315 KB) or TimGM6mb.sf2 (5.7 MB, 128 GM
       instruments), or load local .sf2 files from Audio/InstrumentPacks/ or
@@ -23,7 +23,7 @@ DESCRIPTION
       0%, Delay 3%, Reverb 6%), 48 Hz subsonic HPF, polarity-aligned LR2 3-band
       limiter (230 Hz / 2.8 kHz), and 20 Hz stereo DC blocker.
     - 16-Band EQ Spectrum Analyzer, Waveform Scope & WAV Recorder.
-    - v1.8.3 Multi-Codec VDJ Mixer (Dual Decks A/B + GLES3 Platter/Video):
+    - v1.8.4 Multi-Codec VDJ Mixer (Dual Decks A/B + GLES3 Platter/Video):
         * Direct & MediaExtractor/MediaCodec: MP3, MP2, OGG/OGA (Vorbis &
           Opus), OPUS, FLAC, WAV, M4A/AAC/ALAC, MKA, AMR/AWB, AC3/EAC3, MP4,
           MKV, WEBM, MOV, 3GP, TS/M2TS, OGV, WMV/ASF.

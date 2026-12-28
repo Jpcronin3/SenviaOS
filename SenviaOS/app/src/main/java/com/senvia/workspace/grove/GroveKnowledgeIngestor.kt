@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets
 import java.util.Locale
 
 /**
- * SenviaOS v1.8.3 Grove Knowledgebase Ingestor & Ranked Multi-Keyword Recall Engine.
+ * SenviaOS v1.8.4 Grove Knowledgebase Ingestor & Ranked Multi-Keyword Recall Engine.
  *
  * Lets the operator ingest Markdown/text notes, files (`.md`, `.txt`, `.json`, `.csv`, `.tsv`, `.log`, `.html`),
  * entire folders (`/sdcard/Senvia/Grove/Ingest` & `Library`), or shell/URL snapshots directly into Grove

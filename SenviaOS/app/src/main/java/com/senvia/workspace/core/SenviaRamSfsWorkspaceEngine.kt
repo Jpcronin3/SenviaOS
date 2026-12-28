@@ -15,7 +15,7 @@ import java.nio.ByteOrder
 import java.util.Locale
 
 /**
- * SenviaOS v1.8.3 Android RAM-Backed Modular `SNV_SFS` Workspace Engine.
+ * SenviaOS v1.8.4 Android RAM-Backed Modular `SNV_SFS` Workspace Engine.
  *
  * Uses off-heap `ByteBuffer.allocateDirect(...)` arenas (zero Java GC pressure, works on 100%
  * of unrooted Android 8-16 devices and host JVM unit tests) structured with `SNV_SFS`

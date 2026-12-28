@@ -221,6 +221,10 @@ class SenviaGroveActivity : Activity() {
             currentSearch = ""
             rootScaffoldRef?.post { SenviaSimulatorsStudioOverlay.open(this, targetSimTab) }
             return false
+        } else if (q.startsWith("atlas:", ignoreCase = true)) {
+            currentSearch = ""
+            rootScaffoldRef?.post { SenviaWorldAtlasAndNavigationLineage.showWorldAtlasDialog(this) }
+            return false
         } else if (q.startsWith("heritage:", ignoreCase = true)) {
             heritageModeActive = true
             locusLibraryModeActive = false
@@ -309,8 +313,11 @@ class SenviaGroveActivity : Activity() {
         quickRow.addView(pillBtn("+ New Axiom", SenviaUiChrome.PRIMARY_CYAN) {
             showAxiomEditorDialog(existing = null)
         })
-        quickRow.addView(pillBtn("Heritage Sources (23)", SenviaUiChrome.BORDER_TEAL) {
+        quickRow.addView(pillBtn("Heritage (23)", SenviaUiChrome.BORDER_TEAL) {
             SenviaDocsAndRegistry.openDocsOverlay(this, SenviaDocsAndRegistry.DOC_ASSET_HERITAGE_SOURCES)
+        })
+        quickRow.addView(pillBtn("🗺 World Atlas", SenviaUiChrome.PRIMARY_CYAN) {
+            SenviaWorldAtlasAndNavigationLineage.showWorldAtlasDialog(this)
         })
         val groveToolboxBtn = pillBtn("⚙ Options & Tools ▾", SenviaUiChrome.ACCENT_GOLD) {}
         groveToolboxBtn.setOnClickListener { anchorView ->
@@ -357,6 +364,13 @@ class SenviaGroveActivity : Activity() {
                                 closeOnSelect = true,
                             ) {
                                 com.senvia.workspace.docs.SenviaFieldGuidesAndHandbooks.showFieldGuidesDialog(this, SenviaPreferences.activeTypeface(this))
+                            },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🗺 World Atlas & Global Lineage" },
+                                accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                                closeOnSelect = true,
+                            ) {
+                                SenviaWorldAtlasAndNavigationLineage.showWorldAtlasDialog(this)
                             },
                             SenviaTwoLayerToolboxPopup.ToolboxItem(
                                 labelProvider = { "Build Physics Pack (${GroveAxiomCatalog.CORE_PACK.size})" },

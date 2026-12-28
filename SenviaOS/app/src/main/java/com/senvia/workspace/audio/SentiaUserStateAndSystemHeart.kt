@@ -1212,7 +1212,7 @@ object SentiaPanoramicSystemHeart {
     @JvmStatic
     fun mountConsolidatedHomeTileIntoContainer(
         cardContainer: ViewGroup,
-        heightDp: Int = 122,
+        heightDp: Int = 206,
         refreshMs: Long = 95L,
         onInspect: (() -> Unit)? = null,
         onLongPressAction: ((String, SentiaUserStateModel.InferredNeed) -> Unit)? = null,
@@ -1251,7 +1251,12 @@ object SentiaPanoramicSystemHeart {
 
                 val mind = SentiaMindSharedBus.mind
                 val uState = SentiaMindSharedBus.userState
-                val sys = cachedSys
+                val sys = SentiaTriadStateSpaceEngine.effectiveSysSnapshot(ctx)
+                val effSky = SentiaTriadStateSpaceEngine.effectiveSkyState(mind)
+                val effEnc = SentiaTriadStateSpaceEngine.effectiveEnclosure(mind)
+                val effCrowd = SentiaTriadStateSpaceEngine.effectiveCrowd(mind)
+                val effBands = SentiaTriadStateSpaceEngine.effectiveBands7(animSec)
+                val testBadge = if (SentiaTriadStateSpaceEngine.activeScenario != SentiaTriadStateSpaceEngine.TriadTestScenario.LIVE_AUTO) " [TEST]" else ""
 
                 // Outer rounded panoramic frame spanning the entire Cognitive Core
                 rectTmp.set(0f, 0f, w, h)
@@ -1262,9 +1267,10 @@ object SentiaPanoramicSystemHeart {
 
                 val pad = 5f * d
                 val gap = 4f * d
+                val legendH = 26f * d
                 val paneW = ((w - pad * 2f - gap * 2f) / 3f).coerceAtLeast(24f)
                 val paneTop = pad
-                val paneBot = h - pad
+                val paneBot = (h - pad - legendH).coerceAtLeast(paneTop + 60f * d)
                 val paneH = (paneBot - paneTop).coerceAtLeast(24f)
 
                 val xEnv = pad
@@ -1273,11 +1279,12 @@ object SentiaPanoramicSystemHeart {
 
                 // ================= PANEL 1 (LEFT): ENVIRONMENTAL STATE =================
                 drawPaneFrame(canvas, xEnv, paneTop, xEnv + paneW, paneBot, 0xFF38BDF8.toInt())
-                val envTopY = paneTop + 13f * d
-                val envBotY = paneBot - 13f * d
+                val envTopY = paneTop + 15f * d
+                val envBotY = paneBot - 15f * d
                 val envMidY = (envTopY + envBotY) * 0.5f
+                val envInnerH = (envBotY - envTopY).coerceAtLeast(36f)
                 // Sky backdrop by live weather
-                val skyCol = when (mind.skyState) {
+                val skyCol = when (effSky) {
                     SentiaSituationalMind.SkyWeatherState.SUNNY_DAY -> 0xFF155E75.toInt()
                     SentiaSituationalMind.SkyWeatherState.RAINING -> 0xFF1E293B.toInt()
                     SentiaSituationalMind.SkyWeatherState.OVERCAST -> 0xFF334155.toInt()
@@ -1287,92 +1294,90 @@ object SentiaPanoramicSystemHeart {
                 rectTmp.set(xEnv + 3f * d, envTopY, xEnv + paneW - 3f * d, envBotY)
                 canvas.drawRoundRect(rectTmp, 5f * d, 5f * d, fillP)
                 // Ground horizon strip (indoor wood floor vs outdoor forest turf)
-                fillP.color = if (mind.enclosure == SentiaSituationalMind.EnclosureState.INSIDE) 0xFF3B2820.toInt() else 0xFF1B4332.toInt()
-                canvas.drawRect(xEnv + 3f * d, envBotY - paneH * 0.20f, xEnv + paneW - 3f * d, envBotY, fillP)
+                fillP.color = if (effEnc == SentiaSituationalMind.EnclosureState.INSIDE) 0xFF3B2820.toInt() else 0xFF1B4332.toInt()
+                canvas.drawRect(xEnv + 3f * d, envBotY - envInnerH * 0.24f, xEnv + paneW - 3f * d, envBotY, fillP)
 
                 val skyCx = xEnv + paneW * 0.5f
-                when (mind.skyState) {
+                when (effSky) {
                     SentiaSituationalMind.SkyWeatherState.SUNNY_DAY -> {
-                        val sunX = xEnv + paneW * 0.28f; val sunY = envTopY + (envBotY - envTopY) * 0.30f
+                        val sunX = xEnv + paneW * 0.28f; val sunY = envTopY + envInnerH * 0.30f
                         fillP.color = 0xFFFDE047.toInt()
-                        canvas.drawCircle(sunX, sunY, 5.5f * d, fillP)
-                        lineP.color = 0xCCFDE047.toInt(); lineP.strokeWidth = 1.2f * d
+                        canvas.drawCircle(sunX, sunY, 8.2f * d, fillP)
+                        lineP.color = 0xCCFDE047.toInt(); lineP.strokeWidth = 1.5f * d
                         for (r in 0 until 8) {
                             val a = animSec * 0.9f + r * (Math.PI.toFloat() * 0.25f)
-                            canvas.drawLine(sunX + kotlin.math.cos(a) * 7.2f * d, sunY + kotlin.math.sin(a) * 7.2f * d, sunX + kotlin.math.cos(a) * 10.5f * d, sunY + kotlin.math.sin(a) * 10.5f * d, lineP)
+                            canvas.drawLine(sunX + kotlin.math.cos(a) * 10.5f * d, sunY + kotlin.math.sin(a) * 10.5f * d, sunX + kotlin.math.cos(a) * 15.0f * d, sunY + kotlin.math.sin(a) * 15.0f * d, lineP)
                         }
                     }
                     SentiaSituationalMind.SkyWeatherState.RAINING -> {
-                        // Cloud + animated slanted rain streaks
                         fillP.color = 0xFF64748B.toInt()
-                        canvas.drawCircle(skyCx - 7f * d, envTopY + 9f * d, 5.5f * d, fillP)
-                        canvas.drawCircle(skyCx, envTopY + 7f * d, 6.8f * d, fillP)
-                        canvas.drawCircle(skyCx + 7f * d, envTopY + 9f * d, 5.2f * d, fillP)
-                        lineP.color = 0xBB7DD3FC.toInt(); lineP.strokeWidth = 1.2f * d
-                        for (dr in 0 until 7) {
-                            val dropT = ((animSec * 1.9f + dr * 0.27f) % 1.0f)
-                            val rx = xEnv + 8f * d + ((dr * 13f) % (paneW - 16f * d))
-                            val ry = envTopY + 13f * d + dropT * (envBotY - envTopY - 18f * d)
-                            canvas.drawLine(rx, ry, rx - 2.2f * d, ry + 5.5f * d, lineP)
+                        canvas.drawCircle(skyCx - 11f * d, envTopY + 14f * d, 8.5f * d, fillP)
+                        canvas.drawCircle(skyCx, envTopY + 11f * d, 10.5f * d, fillP)
+                        canvas.drawCircle(skyCx + 11f * d, envTopY + 14f * d, 8.0f * d, fillP)
+                        lineP.color = 0xCC7DD3FC.toInt(); lineP.strokeWidth = 1.5f * d
+                        for (dr in 0 until 9) {
+                            val dropT = ((animSec * 1.9f + dr * 0.21f) % 1.0f)
+                            val rx = xEnv + 8f * d + ((dr * 11f) % (paneW - 16f * d))
+                            val ry = envTopY + 20f * d + dropT * (envInnerH - 28f * d)
+                            canvas.drawLine(rx, ry, rx - 3.0f * d, ry + 7.5f * d, lineP)
                         }
                     }
                     SentiaSituationalMind.SkyWeatherState.OVERCAST -> {
-                        val drift = kotlin.math.sin(animSec * 0.7f) * 5f * d
+                        val drift = kotlin.math.sin(animSec * 0.7f) * 7f * d
                         fillP.color = 0xFF94A3B8.toInt()
-                        canvas.drawCircle(skyCx - 8f * d + drift, envTopY + 13f * d, 6f * d, fillP)
-                        canvas.drawCircle(skyCx + drift, envTopY + 10f * d, 7.5f * d, fillP)
-                        canvas.drawCircle(skyCx + 9f * d + drift, envTopY + 13f * d, 5.8f * d, fillP)
+                        canvas.drawCircle(skyCx - 12f * d + drift, envTopY + 20f * d, 9.2f * d, fillP)
+                        canvas.drawCircle(skyCx + drift, envTopY + 15f * d, 11.4f * d, fillP)
+                        canvas.drawCircle(skyCx + 13f * d + drift, envTopY + 20f * d, 8.8f * d, fillP)
                     }
                     SentiaSituationalMind.SkyWeatherState.CLEAR_NIGHT -> {
-                        // Crescent moon + twinkling stars
-                        val mx = xEnv + paneW * 0.74f; val my = envTopY + 11f * d
+                        val mx = xEnv + paneW * 0.72f; val my = envTopY + 17f * d
                         fillP.color = 0xFFFEF08A.toInt()
-                        canvas.drawCircle(mx, my, 5.4f * d, fillP)
+                        canvas.drawCircle(mx, my, 8.6f * d, fillP)
                         fillP.color = skyCol
-                        canvas.drawCircle(mx + 2.5f * d, my - 1.4f * d, 4.6f * d, fillP)
-                        for (stI in 0 until 6) {
+                        canvas.drawCircle(mx + 3.8f * d, my - 2.2f * d, 7.2f * d, fillP)
+                        for (stI in 0 until 8) {
                             val tw = (0.45f + 0.55f * kotlin.math.sin(animSec * 3.1f + stI * 1.4f))
                             fillP.color = android.graphics.Color.argb((tw * 235).toInt().coerceIn(60, 240), 224, 242, 254)
-                            val sx = xEnv + 8f * d + ((stI * 17f) % (paneW - 22f * d))
-                            val sy = envTopY + 5f * d + ((stI * 11f) % (paneH * 0.34f))
-                            canvas.drawCircle(sx, sy, (1.1f + 0.7f * tw) * d, fillP)
+                            val sx = xEnv + 8f * d + ((stI * 15f) % (paneW - 22f * d))
+                            val sy = envTopY + 6f * d + ((stI * 11f) % (envInnerH * 0.42f))
+                            canvas.drawCircle(sx, sy, (1.4f + 0.9f * tw) * d, fillP)
                         }
                     }
                 }
-                // Conifer grove silhouette or indoor desk lamp + live 8-bar acoustic visualizer along bottom
-                if (mind.enclosure == SentiaSituationalMind.EnclosureState.OUTSIDE) {
+                if (effEnc == SentiaSituationalMind.EnclosureState.OUTSIDE) {
                     fillP.color = 0xFF14532D.toInt()
                     for (tr in 0 until 3) {
                         val tx = xEnv + paneW * (0.20f + tr * 0.28f)
-                        val ty = envBotY - paneH * 0.20f
+                        val ty = envBotY - envInnerH * 0.24f
                         val p = android.graphics.Path()
-                        p.moveTo(tx, ty - 14f * d); p.lineTo(tx - 6f * d, ty); p.lineTo(tx + 6f * d, ty); p.close()
+                        p.moveTo(tx, ty - 22f * d); p.lineTo(tx - 9.5f * d, ty); p.lineTo(tx + 9.5f * d, ty); p.close()
                         canvas.drawPath(p, fillP)
                     }
                 } else {
-                    // Warm indoor window/lamp glow
-                    val lx = xEnv + paneW * 0.22f; val ly = envBotY - paneH * 0.28f
+                    val lx = xEnv + paneW * 0.24f; val ly = envBotY - envInnerH * 0.34f
                     fillP.color = 0x55FBBF24
-                    canvas.drawCircle(lx, ly, 9f * d, fillP)
+                    canvas.drawCircle(lx, ly, 14f * d, fillP)
                     fillP.color = 0xFFFDE047.toInt()
-                    canvas.drawCircle(lx, ly, 3.2f * d, fillP)
+                    canvas.drawCircle(lx, ly, 5.0f * d, fillP)
                 }
-                // Live 7-bar micro-acoustic spectrum driven by EngineEarBridge.latest.rmsPermille & bands16!
-                val earSnap = EngineEarBridge.latest
-                val earE = (earSnap.rmsPermille / 1000f).coerceIn(0f, 1f)
+                // Live 7-bar acoustic spectrum along bottom of ENV pane
                 for (bi in 0 until 7) {
-                    val bVal = if (earSnap.active && earSnap.bands16.size >= 14) (earSnap.bands16[bi * 2] / 1000f).coerceIn(0f, 1f) else 0f
-                    val wave = 0.25f + 0.75f * kotlin.math.abs(kotlin.math.sin(animSec * (2.6f + bi * 0.5f) + bi))
-                    val barH = (2.5f + (4.5f + max(earE, bVal) * 11f) * wave) * d
+                    val barH = (4f + effBands[bi] * (envInnerH * 0.34f)) * 1f
                     val bx = xEnv + 7f * d + bi * ((paneW - 14f * d) / 7f)
-                    fillP.color = 0xCC38BDF8.toInt()
-                    canvas.drawRect(bx, envBotY - barH, bx + 2.8f * d, envBotY - 1f * d, fillP)
+                    fillP.color = 0xDD38BDF8.toInt()
+                    canvas.drawRect(bx, envBotY - barH, bx + ((paneW - 22f * d) / 9f).coerceAtLeast(3.5f * d), envBotY - 1.5f * d, fillP)
+                }
+                val skyShort = when (effSky) {
+                    SentiaSituationalMind.SkyWeatherState.SUNNY_DAY -> "SUNNY"
+                    SentiaSituationalMind.SkyWeatherState.RAINING -> "RAIN"
+                    SentiaSituationalMind.SkyWeatherState.OVERCAST -> "CLOUDY"
+                    SentiaSituationalMind.SkyWeatherState.CLEAR_NIGHT -> "NIGHT"
                 }
                 drawPaneHeaderFooter(
                     canvas, xEnv, paneTop, xEnv + paneW, paneBot,
-                    header = "ENV",
-                    badge = if (mind.enclosure == SentiaSituationalMind.EnclosureState.INSIDE) "IN" else "OUT",
-                    footer = "${mind.skyState.name.take(5)} • ${mind.crowd.name.take(5)}",
+                    header = "ENV$testBadge",
+                    badge = if (effEnc == SentiaSituationalMind.EnclosureState.INSIDE) "IN" else "OUT",
+                    footer = "$skyShort • ${effCrowd.name}",
                     accent = 0xFF38BDF8.toInt(),
                 )
 
@@ -1380,14 +1385,23 @@ object SentiaPanoramicSystemHeart {
                 val uAcc = uState.occupation.accentArgb
                 drawPaneFrame(canvas, xUser, paneTop, xUser + paneW, paneBot, uAcc)
                 val uCx = xUser + paneW * 0.5f
-                val uCy = envMidY + 1f * d
-                val scU = min(paneW, (envBotY - envTopY)) * 0.036f
+                val uCy = envMidY + 2f * d
+                val scU = min(paneW, envInnerH) * 0.038f
+                // Attention-certainty radial arc ring driven by max(S_user.attention10)
+                var wMax = 0f
+                for (aw in uState.attentionWeights) if (aw > wMax) wMax = aw
+                val ringR = min(paneW, envInnerH) * 0.42f
+                lineP.color = 0x2864748B; lineP.strokeWidth = 2.6f * d
+                canvas.drawCircle(uCx, uCy, ringR, lineP)
+                lineP.color = uAcc; lineP.strokeWidth = 2.8f * d
+                rectTmp.set(uCx - ringR, uCy - ringR, uCx + ringR, uCy + ringR)
+                canvas.drawArc(rectTmp, -90f, (wMax.coerceIn(0.08f, 1f) * 360f), false, lineP)
                 drawDetailedUserStateAnimation(canvas, uState.occupation, uCx, uCy, scU, animSec, uAcc)
                 drawPaneHeaderFooter(
                     canvas, xUser, paneTop, xUser + paneW, paneBot,
                     header = "USER",
-                    badge = uState.occupation.shortTag.take(8),
-                    footer = "${uState.attentionLocus.label} • ${uState.inferredNeed.cueText.take(10)}",
+                    badge = "${(wMax * 100f).toInt()}% ${uState.occupation.shortTag.take(7)}",
+                    footer = "${uState.attentionLocus.label} • ${uState.inferredNeed.cueText}",
                     accent = uAcc,
                 )
 
@@ -1396,32 +1410,30 @@ object SentiaPanoramicSystemHeart {
                 drawPaneFrame(canvas, xSys, paneTop, xSys + paneW, paneBot, sAcc)
                 val phase = 2f * Math.PI.toFloat() * animSec * sys.state.beatHz
                 val sinP = kotlin.math.max(0f, kotlin.math.sin(phase))
-                val pulse = sinP * sinP * sinP * sinP * sinP * sinP // exact max(0, sin(phase))^6 double-beat!
+                val pulse = sinP * sinP * sinP * sinP * sinP * sinP
                 val heartScale = 0.87f + 0.13f * pulse
                 val hCx = xSys + paneW * 0.5f
                 val hTop = envTopY + 1f * d
-                val hAvailH = (envBotY - envTopY - 10f * d).coerceAtLeast(18f)
+                val hAvailH = (envInnerH - 16f * d).coerceAtLeast(28f)
 
                 if (useBrailleHeartMode) {
-                    val cols = 14
-                    val rows = 6
+                    val cols = 16
+                    val rows = 7
                     val outline = (sys.state == SystemHealthState.LOW_BATTERY)
                     val lines = renderHeartBrailleLines(cols, rows, heartScale, outline = outline)
                     val rowH = hAvailH / rows.toFloat()
                     txtP.textAlign = Paint.Align.CENTER
-                    txtP.textSize = (rowH * 1.08f).coerceIn(5.5f * d, 13.5f * d)
-                    // Soft heart pulse glow behind Braille heart
-                    fillP.color = android.graphics.Color.argb((38 + (pulse * 70f).toInt()).coerceIn(28, 120), (sys.state.heartCoreArgb ushr 16) and 0xFF, (sys.state.heartCoreArgb ushr 8) and 0xFF, sys.state.heartCoreArgb and 0xFF)
-                    canvas.drawCircle(hCx, hTop + hAvailH * 0.48f, hAvailH * (0.36f + 0.08f * pulse), fillP)
+                    txtP.textSize = (rowH * 1.12f).coerceIn(6.5f * d, 16.5f * d)
+                    fillP.color = android.graphics.Color.argb((42 + (pulse * 78f).toInt()).coerceIn(30, 128), (sys.state.heartCoreArgb ushr 16) and 0xFF, (sys.state.heartCoreArgb ushr 8) and 0xFF, sys.state.heartCoreArgb and 0xFF)
+                    canvas.drawCircle(hCx, hTop + hAvailH * 0.48f, hAvailH * (0.39f + 0.08f * pulse), fillP)
                     txtP.color = sys.state.heartCoreArgb
                     for (ri in lines.indices) {
-                        canvas.drawText(lines[ri], hCx, hTop + (ri + 0.85f) * rowH, txtP)
+                        canvas.drawText(lines[ri], hCx, hTop + (ri + 0.86f) * rowH, txtP)
                     }
                     txtP.textAlign = Paint.Align.LEFT
                 } else {
-                    // Glowing shaded pixel-art heart using the same implicit curve!
-                    val gw = 22; val gh = 18
-                    val cell = min((paneW - 14f * d) / gw, hAvailH / gh)
+                    val gw = 26; val gh = 20
+                    val cell = min((paneW - 12f * d) / gw, hAvailH / gh)
                     val gx0 = hCx - (gw * cell) * 0.5f
                     val gy0 = hTop + (hAvailH - gh * cell) * 0.5f
                     val invS = 1.35f / heartScale
@@ -1438,21 +1450,20 @@ object SentiaPanoramicSystemHeart {
                         }
                     }
                 }
-                // Live animated ECG heartbeat trace along the bottom of System panel
-                val ecgY = envBotY - 4.5f * d
+                val ecgY = envBotY - 6.5f * d
                 val ecgLeft = xSys + 6f * d
                 val ecgW = (paneW - 12f * d).coerceAtLeast(12f)
-                lineP.color = sAcc; lineP.strokeWidth = 1.25f * d
-                val steps = 20
+                lineP.color = sAcc; lineP.strokeWidth = 1.55f * d
+                val steps = 24
                 var prevX = ecgLeft; var prevY = ecgY
                 for (si in 1..steps) {
                     val f = si.toFloat() / steps.toFloat()
                     val tWave = ((f - (animSec * sys.state.beatHz * 0.55f)) % 1f + 1f) % 1f
                     val spike = when {
-                        tWave in 0.44f..0.48f -> 2.8f * d
-                        tWave in 0.48f..0.52f -> -6.8f * d * (0.75f + 0.35f * pulse)
-                        tWave in 0.52f..0.56f -> 3.4f * d
-                        tWave in 0.62f..0.70f -> -1.8f * d
+                        tWave in 0.44f..0.48f -> 3.6f * d
+                        tWave in 0.48f..0.52f -> -9.2f * d * (0.75f + 0.35f * pulse)
+                        tWave in 0.52f..0.56f -> 4.2f * d
+                        tWave in 0.62f..0.70f -> -2.2f * d
                         else -> 0f
                     }
                     val cx = ecgLeft + f * ecgW
@@ -1460,13 +1471,32 @@ object SentiaPanoramicSystemHeart {
                     canvas.drawLine(prevX, prevY, cx, cy, lineP)
                     prevX = cx; prevY = cy
                 }
+                val bpm = (sys.state.beatHz * 60f).toInt()
                 drawPaneHeaderFooter(
                     canvas, xSys, paneTop, xSys + paneW, paneBot,
                     header = "SYS",
-                    badge = sys.state.badge.take(7),
+                    badge = "${sys.state.badge} ${bpm}",
                     footer = "${sys.batteryPct}%${if (sys.isCharging) "⚡" else ""} • ${sys.availRamMb}M • ${sys.ctxK}K",
                     accent = sAcc,
                 )
+
+                // ================= INTEGRATED KEY / LEGEND STRIP =================
+                val lgTop = paneBot + 3f * d
+                val lgBot = h - pad
+                fillP.color = 0xFF0A1D26.toInt()
+                rectTmp.set(pad, lgTop, w - pad, lgBot)
+                canvas.drawRoundRect(rectTmp, 5f * d, 5f * d, fillP)
+                strokeP.color = 0x5538BDF8; strokeP.strokeWidth = 0.8f * d
+                canvas.drawRoundRect(rectTmp, 5f * d, 5f * d, strokeP)
+                txtP.textAlign = Paint.Align.CENTER
+                txtP.textSize = 6.9f * d
+                txtP.color = 0xFF7DD3FC.toInt()
+                canvas.drawText("KEY: ☀/🌧/🌙 Sky • ▬ In/Out • ▮ 7-EQ", xEnv + paneW * 0.5f, lgTop + 13.5f * d, txtP)
+                txtP.color = 0xFF99F6E4.toInt()
+                canvas.drawText("◉ Pose=Act • ○ Arc=Focus %", xUser + paneW * 0.5f, lgTop + 13.5f * d, txtP)
+                txtP.color = 0xFFFDA4AF.toInt()
+                canvas.drawText("♥ Heart/BPM • ~ ECG • Tap→Key", xSys + paneW * 0.5f, lgTop + 13.5f * d, txtP)
+                txtP.textAlign = Paint.Align.LEFT
             }
 
             private fun drawPaneFrame(canvas: Canvas, l: Float, t: Float, r: Float, b: Float, accent: Int) {

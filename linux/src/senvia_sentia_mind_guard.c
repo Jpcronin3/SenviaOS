@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.3 — Native C11 Sentia Situational Mind, Healthy Braille Heart,
+ * SenviaOS v1.8.4 — Native C11 Sentia Situational Mind, Healthy Braille Heart,
  * Grove Artifact Pinning/Domain Filter, SenviaGuard Fail-Closed Policy & OBD-II PID Decoder.
  * Port of SentiaSituationalMindAndUserState.kt, SenviaGuardPolicyV3 & SenviaObdEngine.kt.
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_sentia_mind_guard.c -lm
@@ -13,7 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SENVIA_VER "1.8.3"
+#define SENVIA_VER "1.8.4"
 
 typedef struct {
     const char *id;

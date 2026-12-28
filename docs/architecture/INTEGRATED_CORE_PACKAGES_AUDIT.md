@@ -1,16 +1,16 @@
-# SenviaOS Integrated Core Packages — Context & Applicability Audit (`v1.8.3`)
+# SenviaOS Integrated Core Packages — Context & Applicability Audit (`v1.8.4`)
 
 **Audit Date:** 2026-12-28
-**Target Baseline:** SenviaOS `v1.8.3` (`versionCode = 213`, Android + 4-target Linux)
+**Target Baseline:** SenviaOS `v1.8.4` (`versionCode = 214`, Android + 4-target Linux)
 **Inspected Local Mirror:** `/Users/Admin/Desktop/senviaos_integrated_project_v2.5.0 (2)`
 **Cloud Drive / Keep Status:** No local Google Drive mount (`/Users/Admin/Library/CloudStorage/`) or Google Keep Takeout export was found on disk during this audit. The built-in `SenviaKeepAndDrivePackageIngestor` classifies any future user-provided Keep Takeout JSON/HTML/MD/TXT export or Drive folder offline and refuses superseded/foreign payloads via `UNDETERMINED_ABSTAIN`.
 
 > [!NOTE]
-> The source mirror's `senvia_config.json` still reported `"version": "1.5.0"`. When integrated into `linux/core_packages/senvia_config.json`, the metadata version was synced to `"1.8.3"` to match the active release baseline.
+> The source mirror's `senvia_config.json` still reported `"version": "1.5.0"`. When integrated into `linux/core_packages/senvia_config.json`, the metadata version was synced to `"1.8.4"` to match the active release baseline.
 
 ## 1. Subsystem Applicability Matrix
 
-| Source Component (`v2.5.0` Mirror) | Verdict | Target Location in SenviaOS `v1.8.3` | Notes & Rationale |
+| Source Component (`v2.5.0` Mirror) | Verdict | Target Location in SenviaOS `v1.8.4` | Notes & Rationale |
 | --- | --- | --- | --- |
 | `visual_compiler/` (`senvia_compile.py`, `senvia_disasm.py`, `tvmvm.py`, `tvmtestsuite.py`, `*.sasm`, `tvm_vm.cpp` logic) | **Integrated** | [linux/core_packages/visual_compiler](file:///Users/Admin/SenviaOS-v1.7.8/linux/core_packages/visual_compiler), [senvia_tvm_shinbashira.c](file:///Users/Admin/SenviaOS-v1.7.8/linux/src/senvia_tvm_shinbashira.c), [SenviaIntegratedCorePackages.kt](file:///Users/Admin/SenviaOS-v1.7.8/SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt) | Clean 3-byte `SNVA` bytecode & Triadic-Vector (`0xA1..0xFF`) sandbox with 256 B memory, page-protection traps, privilege-reduction guard, and 1,000-cycle timeout. |
 | `senviaos_kernel_specification.md` & `src/{senvia_core.hpp, senvia_npu_coprocessor.hpp, senvia_execution_dispatcher.hpp}` | **Integrated** | [SHINBASHIRA_KERNEL_SPEC.md](file:///Users/Admin/SenviaOS-v1.7.8/docs/architecture/SHINBASHIRA_KERNEL_SPEC.md), [senvia_tvm_shinbashira.c](file:///Users/Admin/SenviaOS-v1.7.8/linux/src/senvia_tvm_shinbashira.c), [SenviaIntegratedCorePackages.kt](file:///Users/Admin/SenviaOS-v1.7.8/SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt) | Shinbashira Kuramoto out-of-phase jitter damper (`>2.5×` reduction), 64-byte aligned 16-slot lock-free SWSR NPU ring, and `BloomEngram` `< 0.40f` pruner ported to pure ISO C11 and Kotlin. |
