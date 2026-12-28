@@ -620,7 +620,44 @@ class SentiaUserStateModel {
 object SentiaUserMemoryAndCareEngine {
     private const val PREFS_NAME = "sentia_user_memory_v1"
     private const val KEY_JSON = "memory_items_json"
+    private const val KEY_PASSIVE_CONSENT = "passive_memory_consent_enabled"
     private const val MAX_ITEMS = 60
+    private const val RETENTION_TTL_MS = 30L * 86_400_000L
+
+    private val BIOMETRIC_SENSITIVE_RX = Regex(
+        """(?i)(?:\b\d{2,3}\s*bpm\b|\bhrv\b|\brmssd\b|\becg\b|\bppg\b|\brr[- ]?interval|\bspo2\b|\bblood\s+pressure\b)""",
+    )
+    private val PASSIVE_WELLBEING_RX = Regex(
+        """(?i)(?:recent wellbeing/activity note:|\b(?:tired|exhausted|stressed|overwhelmed|feeling down|sleepy)\b)""",
+    )
+
+    fun sanitizeOrRejectSensitiveMemory(rawFact: String, isExplicitUserCommand: Boolean): String? {
+        val clean = rawFact.replace(Regex("\\s+"), " ").trim().trimEnd('.', ';', ',').take(160)
+        if (clean.length < 4) return null
+        if (BIOMETRIC_SENSITIVE_RX.containsMatchIn(clean)) return null
+        if (!isExplicitUserCommand && PASSIVE_WELLBEING_RX.containsMatchIn(clean)) return null
+        return clean
+    }
+
+    fun passiveMemoryConsentEnabled(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_PASSIVE_CONSENT, false)
+
+    fun setPassiveMemoryConsentEnabled(context: Context, enabled: Boolean) {
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_PASSIVE_CONSENT, enabled).apply()
+        runCatching {
+            PotosHumanCoordinationHub.emitGovernanceDecisionToGlyphstream(
+                "MEMORY_PASSIVE_CONSENT",
+                "passiveConsentEnabled=$enabled",
+            )
+        }
+    }
+
+    private fun legacySharedMemoryFile(context: Context): File {
+        val dir = File(com.senvia.workspace.android.AndroidWorkspaceStorage(context.applicationContext).sharedRoot(), "Sentia/Memory")
+        return File(dir, "user_memory_v1.json")
+    }
 
     data class UserMemoryItem(
         val id: String,
@@ -637,7 +674,7 @@ object SentiaUserMemoryAndCareEngine {
     @Volatile private var loaded = false
 
     private fun memoryDiskFile(context: Context): File {
-        val dir = File(com.senvia.workspace.android.AndroidWorkspaceStorage(context.applicationContext).sharedRoot(), "Sentia/Memory")
+        val dir = File(context.applicationContext.filesDir, "sentia_memory")
         runCatching { dir.mkdirs() }
         return File(dir, "user_memory_v1.json")
     }
@@ -647,33 +684,50 @@ object SentiaUserMemoryAndCareEngine {
         synchronized(lock) {
             if (loaded) return
             val appCtx = context.applicationContext
-            val rawDisk = runCatching {
-                val f = memoryDiskFile(appCtx)
-                if (f.isFile && f.length() in 2L..262_144L) f.readText(Charsets.UTF_8) else ""
+            val privFile = memoryDiskFile(appCtx)
+            val legacyFile = legacySharedMemoryFile(appCtx)
+            val rawPriv = runCatching {
+                if (privFile.isFile && privFile.length() in 2L..262_144L) privFile.readText(Charsets.UTF_8) else ""
+            }.getOrDefault("")
+            val rawLegacy = runCatching {
+                if (legacyFile.isFile && legacyFile.length() in 2L..262_144L) legacyFile.readText(Charsets.UTF_8) else ""
             }.getOrDefault("")
             val rawPref = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_JSON, "").orEmpty()
-            val raw = if (rawDisk.length >= rawPref.length) rawDisk else rawPref
+            val raw = when {
+                rawPriv.length >= 2 -> rawPriv
+                rawPref.length >= 2 -> rawPref
+                else -> rawLegacy
+            }
+            val now = System.currentTimeMillis()
             items.clear()
             if (raw.isNotBlank()) {
                 runCatching {
                     val arr = org.json.JSONArray(raw)
                     for (i in 0 until arr.length()) {
                         val o = arr.optJSONObject(i) ?: continue
-                        val fact = o.optString("fact", "").trim()
-                        if (fact.length < 3) continue
+                        val rawFact = o.optString("fact", "").trim()
+                        val learnedAt = o.optLong("learnedAtMs", now)
+                        if (now - learnedAt > RETENTION_TTL_MS) continue
+                        val cat = o.optString("category", "PREFERENCE")
+                        val safe = sanitizeOrRejectSensitiveMemory(rawFact, isExplicitUserCommand = (cat != "CARE_NOTE")) ?: continue
                         items.add(
                             UserMemoryItem(
                                 id = o.optString("id", "mem_$i"),
-                                category = o.optString("category", "PREFERENCE"),
-                                fact = fact,
+                                category = cat,
+                                fact = safe,
                                 confidence = o.optDouble("confidence", 0.85).toFloat().coerceIn(0.1f, 1f),
-                                learnedAtMs = o.optLong("learnedAtMs", System.currentTimeMillis()),
-                                lastUsedMs = o.optLong("lastUsedMs", System.currentTimeMillis()),
+                                learnedAtMs = learnedAt,
+                                lastUsedMs = o.optLong("lastUsedMs", learnedAt),
                                 useCount = o.optInt("useCount", 1).coerceAtLeast(1),
                             ),
                         )
                     }
                 }
+            }
+            // Scrub legacy shared-storage copy once migrated to app-private filesDir
+            if (legacyFile.isFile) {
+                runCatching { legacyFile.writeText("", Charsets.UTF_8); legacyFile.delete() }
+                persistLocked(appCtx)
             }
             loaded = true
         }
@@ -708,13 +762,19 @@ object SentiaUserMemoryAndCareEngine {
         return synchronized(lock) { items.sortedByDescending { it.lastUsedMs } }
     }
 
-    fun rememberFact(context: Context, category: String, rawFact: String, confidence: Float = 0.88f): Boolean {
-        val clean = rawFact.replace(Regex("\\s+"), " ").trim().trimEnd('.', ';', ',').take(160)
-        if (clean.length < 4) return false
+    fun rememberFact(
+        context: Context,
+        category: String,
+        rawFact: String,
+        confidence: Float = 0.88f,
+        isExplicitUserCommand: Boolean = false,
+    ): Boolean {
+        val clean = sanitizeOrRejectSensitiveMemory(rawFact, isExplicitUserCommand) ?: return false
         ensureLoaded(context)
         val now = System.currentTimeMillis()
         val normKey = clean.lowercase(Locale.US)
         synchronized(lock) {
+            items.removeAll { (now - it.learnedAtMs) > RETENTION_TTL_MS }
             val existingIdx = items.indexOfFirst { it.fact.lowercase(Locale.US) == normKey }
             if (existingIdx >= 0) {
                 val cur = items[existingIdx]
@@ -780,9 +840,43 @@ object SentiaUserMemoryAndCareEngine {
         }
     }
 
+    fun purgeSensitiveAndLegacyMemory(context: Context): Int {
+        ensureLoaded(context)
+        val appCtx = context.applicationContext
+        var purged = 0
+        synchronized(lock) {
+            val before = items.size
+            items.removeAll { sanitizeOrRejectSensitiveMemory(it.fact, isExplicitUserCommand = false) == null }
+            purged = before - items.size
+            val legacy = legacySharedMemoryFile(appCtx)
+            if (legacy.isFile) {
+                runCatching { legacy.writeText("", Charsets.UTF_8); legacy.delete() }
+            }
+            if (purged > 0) persistLocked(appCtx)
+        }
+        return purged
+    }
+
+    fun memoryGovernanceAuditJson(context: Context): String {
+        val appCtx = context.applicationContext
+        ensureLoaded(appCtx)
+        val legacyPresent = runCatching { legacySharedMemoryFile(appCtx).isFile }.getOrDefault(false)
+        val passive = passiveMemoryConsentEnabled(appCtx)
+        val count = synchronized(lock) { items.size }
+        return "{" +
+            "\"appPrivateStorage\":true," +
+            "\"legacySharedFilePresent\":$legacyPresent," +
+            "\"passiveConsentEnabled\":$passive," +
+            "\"itemCount\":$count," +
+            "\"retentionDays\":30" +
+            "}"
+    }
+
     /**
-     * Passively extracts and stores useful user identity, preference, project, and wellbeing cues
-     * from a user chat message without adding inference latency.
+     * Explicit-first user memory handler:
+     *  - `/remember <note>`, `/forget <kw>`, `/memory clear`, `/memory passive on|off` always work.
+     *  - Passive extraction (`nameRx` / `prefRx` / `projRx`) runs ONLY when `passiveMemoryConsentEnabled` is true.
+     *  - Wellbeing cues (`careRx`) update ephemeral RAM occupation state only — NEVER persisted passively.
      */
     fun learnFromUserMessage(context: Context, rawUserText: String): List<String> {
         val trimmed = rawUserText.trim()
@@ -790,10 +884,22 @@ object SentiaUserMemoryAndCareEngine {
         ensureLoaded(context)
         val learned = ArrayList<String>()
 
+        if (trimmed.equals("/memory clear", ignoreCase = true)) {
+            clearAll(context)
+            return learned
+        }
+        if (trimmed.equals("/memory passive on", ignoreCase = true)) {
+            setPassiveMemoryConsentEnabled(context, true)
+            return learned
+        }
+        if (trimmed.equals("/memory passive off", ignoreCase = true)) {
+            setPassiveMemoryConsentEnabled(context, false)
+            return learned
+        }
         // Explicit /remember and /forget commands
         if (trimmed.startsWith("/remember ", ignoreCase = true)) {
             val note = trimmed.substring(10).trim()
-            if (rememberFact(context, "CARE_NOTE", note, 0.98f)) learned.add(note)
+            if (rememberFact(context, "CARE_NOTE", note, 0.98f, isExplicitUserCommand = true)) learned.add(note)
             return learned
         }
         if (trimmed.startsWith("/forget ", ignoreCase = true)) {
@@ -807,23 +913,26 @@ object SentiaUserMemoryAndCareEngine {
         val prefRx = Regex("\\b(?:i (?:really )?(?:like|love|prefer|enjoy|dislike|hate)|my favorite\\s+[a-z ]{2,24}\\s+is)\\s+(.{3,110})", RegexOption.IGNORE_CASE)
         val projRx = Regex("\\b(?:i'?m working on|i am working on|we are building|my project is|i live in)\\s+(.{3,110})", RegexOption.IGNORE_CASE)
         val careRx = Regex("\\b(?:i'?m|i am)\\s+(tired|exhausted|stressed|sleepy|heading to bed|driving|relaxing|drinking tea|studying|feeling (?:great|good|down|overwhelmed|calm))\\b", RegexOption.IGNORE_CASE)
+        val passiveAllowed = passiveMemoryConsentEnabled(context)
 
         for (s in sentences) {
-            nameRx.find(s)?.let { m ->
-                val fact = "User's name is ${m.groupValues[1].trim()}"
-                if (rememberFact(context, "IDENTITY", fact, 0.96f)) learned.add(fact)
-            }
             rememberRx.find(s)?.let { m ->
                 val fact = m.groupValues[1].trim()
-                if (rememberFact(context, "CARE_NOTE", fact, 0.95f)) learned.add(fact)
+                if (rememberFact(context, "CARE_NOTE", fact, 0.95f, isExplicitUserCommand = true)) learned.add(fact)
             }
-            prefRx.find(s)?.let { m ->
-                val fact = s.take(140)
-                if (rememberFact(context, "PREFERENCE", fact, 0.85f)) learned.add(fact)
-            }
-            projRx.find(s)?.let { m ->
-                val fact = s.take(140)
-                if (rememberFact(context, "PROJECT", fact, 0.86f)) learned.add(fact)
+            if (passiveAllowed) {
+                nameRx.find(s)?.let { m ->
+                    val fact = "User's name is ${m.groupValues[1].trim()}"
+                    if (rememberFact(context, "IDENTITY", fact, 0.96f, isExplicitUserCommand = false)) learned.add(fact)
+                }
+                prefRx.find(s)?.let {
+                    val fact = s.take(140)
+                    if (rememberFact(context, "PREFERENCE", fact, 0.85f, isExplicitUserCommand = false)) learned.add(fact)
+                }
+                projRx.find(s)?.let {
+                    val fact = s.take(140)
+                    if (rememberFact(context, "PROJECT", fact, 0.86f, isExplicitUserCommand = false)) learned.add(fact)
+                }
             }
             val sLow = s.lowercase(Locale.US)
             // Explicit indoor/home/not-driving context sync clears stale DRIVING state immediately!
@@ -842,8 +951,7 @@ object SentiaUserMemoryAndCareEngine {
                 } else if ("bed" in mood || "sleepy" in mood) {
                     SentiaMindSharedBus.userState.setManualStateOverride(SentiaUserStateModel.OccupationState.SLEEPING)
                 }
-                val fact = "Recent wellbeing/activity note: $s"
-                if (rememberFact(context, "CARE_NOTE", fact, 0.78f)) learned.add(fact)
+                // Ephemeral RAM-only posture update; do NOT persist passive wellbeing notes to disk!
             }
         }
         return learned
@@ -1043,10 +1151,22 @@ object SentiaUserMemoryAndCareEngine {
                 layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = (5 * d).toInt() }
                 setOnClickListener {
                     val txt = addEt.text?.toString().orEmpty().trim()
-                    if (rememberFact(activity, "CARE_NOTE", txt, 0.98f)) {
+                    if (rememberFact(activity, "CARE_NOTE", txt, 0.98f, isExplicitUserCommand = true)) {
                         android.widget.Toast.makeText(activity, "Sentia remembered: ${txt.take(48)}", android.widget.Toast.LENGTH_SHORT).show()
                         rebuild?.invoke()
                     }
+                }
+            })
+            val passiveOn = passiveMemoryConsentEnabled(activity)
+            btnRow.addView(android.widget.Button(activity).apply {
+                text = if (passiveOn) "Passive Capture: ON" else "Passive Capture: OFF"
+                typeface = tf; textSize = 9.0f; isAllCaps = false
+                setTextColor(if (passiveOn) 0xFF34D399.toInt() else 0xFFFDE047.toInt())
+                background = com.senvia.workspace.ui.SenviaUiChrome.roundedPanel(0xFF0A2029.toInt(), if (passiveOn) 0xFF34D399.toInt() else 0xFFF59E0B.toInt(), 8f * d, 1)
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f).apply { rightMargin = (5 * d).toInt() }
+                setOnClickListener {
+                    setPassiveMemoryConsentEnabled(activity, !passiveOn)
+                    rebuild?.invoke()
                 }
             })
             btnRow.addView(android.widget.Button(activity).apply {
@@ -1408,13 +1528,18 @@ object SentiaPanoramicSystemHeart {
                     accent = uAcc,
                 )
 
-                // ================= PANEL 3 (RIGHT): HEALTHY SYSTEM HEART (POTOS KURAMOTO SYNC) =================
+                // ================= PANEL 3 (RIGHT): HEALTHY SYSTEM HEART (SYNTHETIC vs TACTILE vs BIO) =================
                 val sAcc = sys.state.accentArgb
                 drawPaneFrame(canvas, xSys, paneTop, xSys + paneW, paneBot, sAcc)
                 val potosArr = PotosBiometricEngine.effectiveHeartState(ctx)
-                val syncBpm = potosArr[1]
-                val pulse = potosArr[2].coerceIn(0f, 1.15f)
+                val hMode = PotosBiometricEngine.currentHeartDisplayMode()
+                val isSynth = (hMode == PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH)
+                val sysSynthBpm = (sys.state.beatHz * 60f).coerceIn(36f, 160f)
+                val syncBpm = if (isSynth) sysSynthBpm else potosArr[1]
                 val effBeatHz = (syncBpm / 60f).coerceIn(0.6f, 2.8f)
+                val synthPhase = animSec * effBeatHz * (2f * Math.PI.toFloat())
+                val synthSin = kotlin.math.max(0f, kotlin.math.sin(synthPhase))
+                val pulse = if (isSynth) (synthSin * synthSin * synthSin * synthSin) else potosArr[2].coerceIn(0f, 1.15f)
                 val heartScale = 0.87f + 0.13f * pulse
                 val hCx = xSys + paneW * 0.5f
                 val hTop = envTopY + 1f * d
@@ -1457,18 +1582,35 @@ object SentiaPanoramicSystemHeart {
                 val ecgY = envBotY - 6.5f * d
                 val ecgLeft = xSys + 6f * d
                 val ecgW = (paneW - 12f * d).coerceAtLeast(12f)
-                lineP.color = sAcc; lineP.strokeWidth = 1.55f * d
+                lineP.color = if (isSynth) 0xFF38BDF8.toInt() else sAcc
+                lineP.strokeWidth = 1.55f * d
                 val steps = 24
                 var prevX = ecgLeft; var prevY = ecgY
                 for (si in 1..steps) {
                     val f = si.toFloat() / steps.toFloat()
                     val tWave = ((f - (animSec * effBeatHz * 0.55f)) % 1f + 1f) % 1f
                     val spike = when {
-                        tWave in 0.44f..0.48f -> 3.6f * d
-                        tWave in 0.48f..0.52f -> -9.2f * d * (0.75f + 0.35f * pulse)
-                        tWave in 0.52f..0.56f -> 4.2f * d
-                        tWave in 0.62f..0.70f -> -2.2f * d
-                        else -> 0f
+                        isSynth -> {
+                            // Stepped synthetic telemetry health wave (distinct from clinical QRS ECG)
+                            when {
+                                tWave in 0.20f..0.34f -> -5.5f * d
+                                tWave in 0.58f..0.68f -> -3.2f * d
+                                tWave in 0.72f..0.80f -> 2.8f * d
+                                else -> 0f
+                            }
+                        }
+                        hMode == PotosBiometricEngine.HeartDisplayMode.TACTILE_USER_CADENCE -> {
+                            -6.4f * d * kotlin.math.max(0f, kotlin.math.sin(tWave * Math.PI.toFloat() * 2f))
+                        }
+                        else -> {
+                            when {
+                                tWave in 0.44f..0.48f -> 3.6f * d
+                                tWave in 0.48f..0.52f -> -9.2f * d * (0.75f + 0.35f * pulse)
+                                tWave in 0.52f..0.56f -> 4.2f * d
+                                tWave in 0.62f..0.70f -> -2.2f * d
+                                else -> 0f
+                            }
+                        }
                     }
                     val cx = ecgLeft + f * ecgW
                     val cy = ecgY + spike
@@ -1476,10 +1618,15 @@ object SentiaPanoramicSystemHeart {
                     prevX = cx; prevY = cy
                 }
                 val bpm = syncBpm.toInt()
+                val sysBadge = when (hMode) {
+                    PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH -> "${sys.state.badge} ${bpm}c"
+                    PotosBiometricEngine.HeartDisplayMode.TACTILE_USER_CADENCE -> "TAP $bpm"
+                    PotosBiometricEngine.HeartDisplayMode.VALIDATED_BIOMETRIC_SENSOR -> "BIO $bpm ${(PotosBiometricEngine.activeSqi01 * 100f).toInt()}%"
+                }
                 drawPaneHeaderFooter(
                     canvas, xSys, paneTop, xSys + paneW, paneBot,
-                    header = "SYS",
-                    badge = "${sys.state.badge} ${bpm}",
+                    header = hMode.paneHeader,
+                    badge = sysBadge,
                     footer = "${sys.batteryPct}%${if (sys.isCharging) "⚡" else ""} • ${sys.availRamMb}M • ${sys.ctxK}K",
                     accent = sAcc,
                 )
@@ -1499,7 +1646,12 @@ object SentiaPanoramicSystemHeart {
                 txtP.color = 0xFF99F6E4.toInt()
                 canvas.drawText("◉ Pose=Act • ○ Arc=Focus %", xUser + paneW * 0.5f, lgTop + 13.5f * d, txtP)
                 txtP.color = 0xFFFDA4AF.toInt()
-                canvas.drawText("♥ Heart/BPM • ~ ECG • Tap→Key", xSys + paneW * 0.5f, lgTop + 13.5f * d, txtP)
+                val sysLegend = when (hMode) {
+                    PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH -> "♥ SysHealth (Synth) • Tap→Key"
+                    PotosBiometricEngine.HeartDisplayMode.TACTILE_USER_CADENCE -> "♥ TapCadence • Tap→Key"
+                    PotosBiometricEngine.HeartDisplayMode.VALIDATED_BIOMETRIC_SENSOR -> "♥ BioLock (SQI) • Tap→Key"
+                }
+                canvas.drawText(sysLegend, xSys + paneW * 0.5f, lgTop + 13.5f * d, txtP)
                 txtP.textAlign = Paint.Align.LEFT
             }
 

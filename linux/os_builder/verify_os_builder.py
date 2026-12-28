@@ -76,11 +76,14 @@ def main() -> None:
         "senvia_glyphstream_bus.py",
         "senvia_media_player.py",
         "senvia_cluster_mesh.py",
+        "potos_biometric_hub.py",
+        "senvia_stylus_studio.py",
     ):
         out = run([sys.executable, str(RPI_DIR / py_mod), "--self-test"]).splitlines()[-1]
         print(" ", out)
     assert "SenviaOS-Canopy" in run(["sh", str(RPI_DIR / "bin" / "senvia-xfce-ctl"), "status"])
     assert "3840x2160" in run(["sh", str(RPI_DIR / "bin" / "senvia-display-ctl"), "status"])
+    assert "2900K" in run(["sh", str(RPI_DIR / "bin" / "senvia-display-ctl"), "kelvin", "2900"])
     assert "llama-server" in run(["sh", str(RPI_DIR / "bin" / "senvia-ai-ctl"), "status"])
     assert "retro_green_crt" in run(["sh", str(RPI_DIR / "bin" / "senvia-theme-ctl"), "list"])
     print("  senvia-xfce-ctl, senvia-display-ctl, senvia-ai-ctl & senvia-theme-ctl: OK")
@@ -180,10 +183,10 @@ def main() -> None:
 
     print("=== [5/6] Verify All-In-One SquashFS Codecs & Embedded 4K + 10-Module Payloads ===")
     expected_sfs = [
-        ("SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs", "xz"),
-        ("SenviaOS-v1.8.2-L64-601-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.4-RPi-Mariner-601-arm64.sfs", "xz"),
+        ("SenviaOS-v1.8.4-L64-601-x86_64.sfs", "xz"),
         ("SenviaOS_503_x86.sfs", "gzip"),
-        ("SenviaOS-v1.8.2-MacMini-LTS-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.4-MacMini-LTS-x86_64.sfs", "xz"),
     ]
     unsquash = shutil.which("unsquashfs")
     for fname, codec in expected_sfs:

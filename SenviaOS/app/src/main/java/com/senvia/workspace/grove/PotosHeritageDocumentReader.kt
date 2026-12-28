@@ -387,6 +387,12 @@ object PotosHeritageDocumentReader {
         closeOverlayIfOpen(activity)
 
         val tf = SenviaPreferences.activeTypeface(activity)
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val sidePad = (12f * d).toInt()
+        val statusRes = activity.resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusPx = if (statusRes > 0) activity.resources.getDimensionPixelSize(statusRes) else (32f * d).toInt()
+        val fallbackTop = maxOf((44f * d).toInt(), statusPx + (10f * d).toInt())
+        val fallbackBot = (20f * d).toInt()
 
         val overlay = LinearLayout(activity).apply {
             tag = OVERLAY_TAG
@@ -394,11 +400,37 @@ object PotosHeritageDocumentReader {
             setBackgroundColor(SenviaUiChrome.BG_ABYSS)
             isClickable = true
             isFocusable = true
-            setPadding(18, 16, 18, 14)
+            setPadding(sidePad, fallbackTop, sidePad, fallbackBot)
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT,
             )
+            setOnApplyWindowInsetsListener { v, insets ->
+                val topInset: Int
+                val botInset: Int
+                val leftInset: Int
+                val rightInset: Int
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    val sys = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                    topInset = sys.top; botInset = sys.bottom; leftInset = sys.left; rightInset = sys.right
+                } else {
+                    @Suppress("DEPRECATION")
+                    topInset = insets.systemWindowInsetTop
+                    @Suppress("DEPRECATION")
+                    botInset = insets.systemWindowInsetBottom
+                    @Suppress("DEPRECATION")
+                    leftInset = insets.systemWindowInsetLeft
+                    @Suppress("DEPRECATION")
+                    rightInset = insets.systemWindowInsetRight
+                }
+                v.setPadding(
+                    maxOf(sidePad, leftInset + (8f * d).toInt()),
+                    maxOf(topInset + (8f * d).toInt(), fallbackTop),
+                    maxOf(sidePad, rightInset + (8f * d).toInt()),
+                    maxOf(botInset + (12f * d).toInt(), fallbackBot),
+                )
+                insets
+            }
         }
 
         // 1. Top Title & Utility Bar

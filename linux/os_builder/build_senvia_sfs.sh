@@ -1,11 +1,11 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.2 — Universal Multi-Arch Mariner SquashFS (.sfs) OS Layer Builder
+# SenviaOS v1.8.4 — Universal Multi-Arch Mariner SquashFS (.sfs) OS Layer Builder
 #
 # Targets:
-#   rpi-arm64       -> SenviaOS-v1.8.2-RPi-Mariner-601-arm64.sfs (XZ SquashFS)
-#   macmini-lts-x64 -> SenviaOS-v1.8.2-MacMini-LTS-x86_64.sfs    (XZ SquashFS)
-#   x86_64-l64-601  -> SenviaOS-v1.8.2-L64-601-x86_64.sfs        (XZ SquashFS)
+#   rpi-arm64       -> SenviaOS-v1.8.4-RPi-Mariner-601-arm64.sfs (XZ SquashFS)
+#   macmini-lts-x64 -> SenviaOS-v1.8.4-MacMini-LTS-x86_64.sfs    (XZ SquashFS)
+#   x86_64-l64-601  -> SenviaOS-v1.8.4-L64-601-x86_64.sfs        (XZ SquashFS)
 #   x86-lhpup-503   -> SenviaOS_503_x86.sfs                      (GZIP SquashFS, kernel 2.6.33 safe!)
 #   all             -> Builds all four targets into linux/dist/
 # ==============================================================================
@@ -15,7 +15,7 @@ export PATH="/opt/local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 RPI_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
 DIST_DIR="$RPI_DIR/dist"
-SENVIA_VER="1.8.2"
+SENVIA_VER="1.8.4"
 
 TARGET="${1:-all}"
 if [ "$TARGET" = "--target" ]; then
@@ -85,7 +85,8 @@ build_one_target() {
         senvia_glyphstream_ledger.c \
         senvia_theme_engine.c \
         senvia_media_player_dsp.c \
-        senvia_cluster_scheduler.c
+        senvia_cluster_scheduler.c \
+        senvia_tvm_shinbashira.c
     do
         cp "$RPI_DIR/src/$cf" "$STAGE/usr/local/senvia-os/src/"
     done
@@ -103,7 +104,9 @@ build_one_target() {
         senvia_files_cad_studio.py \
         senvia_glyphstream_bus.py \
         senvia_media_player.py \
-        senvia_cluster_mesh.py
+        senvia_cluster_mesh.py \
+        potos_biometric_hub.py \
+        senvia_stylus_studio.py
     do
         cp "$RPI_DIR/$pyf" "$STAGE/usr/local/senvia-os/"
         chmod 755 "$STAGE/usr/local/senvia-os/$pyf"
@@ -299,6 +302,7 @@ EOF
             "usr/local/senvia-os/senvia_os_shell.py" \
             "usr/local/senvia-os/senvia_xfce_hud.py" \
             "usr/local/senvia-os/senvia_glyphstream_bus.py" \
+            "usr/local/senvia-os/potos_biometric_hub.py" \
             "usr/local/senvia-os/bin"
         pack_mod "02_senvia_hw_guard_obd" \
             "usr/local/senvia-os/src" "usr/local/senvia-os/Makefile" \
@@ -309,7 +313,9 @@ EOF
         pack_mod "03_senvia_sentia_grove_cad" \
             "usr/local/senvia-os/senvia_sentia_brain_studio.py" \
             "usr/local/senvia-os/senvia_grove_3d_studio.py" \
-            "usr/local/senvia-os/senvia_files_cad_studio.py"
+            "usr/local/senvia-os/senvia_files_cad_studio.py" \
+            "usr/local/senvia-os/potos_biometric_hub.py" \
+            "usr/local/senvia-os/senvia_stylus_studio.py"
         pack_mod "04_senvia_vdj_sims" \
             "usr/local/senvia-os/senvia_vdj_midi_studio.py" \
             "usr/local/senvia-os/senvia_media_player.py" \

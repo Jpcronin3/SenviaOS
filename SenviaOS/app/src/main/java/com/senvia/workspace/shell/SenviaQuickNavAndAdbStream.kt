@@ -590,6 +590,18 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.audio.PotosHumanCoordinationHub.setAdaptiveAudioSyncEnabled(context, on)
                 "{\"event\":\"potos_audio_sync\",\"enabled\":$on}"
             }
+            cmd == "memory_audit" || cmd == "potos_memory_audit" -> {
+                com.senvia.workspace.audio.SentiaUserMemoryAndCareEngine.memoryGovernanceAuditJson(context)
+            }
+            cmd == "memory_clear" || cmd == "potos_memory_clear" -> {
+                com.senvia.workspace.audio.SentiaUserMemoryAndCareEngine.clearAll(context)
+                "{\"event\":\"memory_clear\",\"ok\":true}"
+            }
+            cmd.startsWith("memory_passive:") || cmd.startsWith("potos_memory_passive:") -> {
+                val on = cmd.substringAfter(':').trim() in setOf("on", "true", "1")
+                com.senvia.workspace.audio.SentiaUserMemoryAndCareEngine.setPassiveMemoryConsentEnabled(context, on)
+                "{\"event\":\"memory_passive\",\"passiveConsentEnabled\":$on}"
+            }
             cmd == "lang_status" -> {
                 val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
                 val lex = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.lexiconFor(spec.code)

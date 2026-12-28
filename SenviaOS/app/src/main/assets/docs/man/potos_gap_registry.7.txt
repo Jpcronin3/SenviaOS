@@ -1,61 +1,52 @@
 POTOS_GAP_REGISTRY(7)      SenviaOS System Reference      POTOS_GAP_REGISTRY(7)
 
 NAME
-    potos_gap_registry — POTOS-to-SenviaOS Implementation Gap Registry (v1.8.4)
+    potos_gap_registry — 18-Domain POTOS-to-SenviaOS Registry (v1.8.4)
 
 SUMMARY
-    Distinguishes [VERIFIED], [PARTIAL], [MISSING], and
-    [REQUIRES_HARDWARE_TESTING] across Android, Raspberry Pi ARM64, Mac Intel
-    LTS, Lighthouse 64 Mariner, and Lighthouse Pup 5.03.
+    Permanent concept-to-code-to-test registry covering all 18 POTOS domains
+    across Android, Raspberry Pi ARM64, Mac Intel LTS, Lighthouse 64 Mariner,
+    and Lighthouse Pup 5.03 (PotosConceptTraceabilityRegistry.DOMAINS_18).
 
-CORE EPISTEMIC RULE
-    A heartBpm variable in code is NOT a validated hardware heartbeat.
-    Every physiological or ambient reading carries explicit provenance:
-      MEASURED_VALIDATED        — Sensor active, SQI >= 0.65 (>= 3 RR intervals)
-                                  or fresh Sensor.TYPE_LIGHT (< 30s)
-      MEASURED_LOW_SQI_ABSTAIN  — Sensor active but noisy/flat/no-finger; ABSTAIN
-      USER_TACTILE_OR_DECLARED  — 3+ tactile pulse taps (RAM-only)
-      SIMULATED_OR_PREDEFINED   — Honest 64 BPM resting baseline or sky/preset
+P0 HARDENING STATUS (VERIFIED)
+    [P0] Synthetic vs Biometric Heart Separation:
+         SYS•SYN  — Stepped synthetic system telemetry wave (beatHz * 60)
+         SYS•TAP  — User tactile pulse tap cadence (RAM-only)
+         SYS•BIO  — Validated hardware/PPG/BLE reading (SQI >= 0.65, >= 3 RR)
 
-KEY VERIFIED HARDENING (v1.8.4)
-    1. Zero-Retention RAM-Only Privacy:
-       Legacy potos_manual_target_bpm key removed & auto-scrubbed from
-       SharedPreferences("senvia_potos_prefs"). Camera2 finger-PPG (176x144,
-       64x64 center crop, 25s auto-stop) and BLE 0x2A37 parser live strictly
-       in volatile RAM. [Zeroize] wipes all rings and sets ABSTAIN.
+    [P0] Memory Privacy & Consent (SentiaUserMemoryAndCareEngine):
+         - Stored strictly in app-private filesDir/sentia_memory/
+         - Legacy shared-storage Sentia/Memory/ file auto-migrated & scrubbed
+         - Passive capture OFF by default (/memory passive on|off or dialog)
+         - 30-day TTL; biometric telemetry (BPM/HRV/ECG/PPG/SpO2) always blocked
+         - Wellbeing cues update RAM occupation only (never persisted passively)
 
-    2. Real Hardware Findings (Moto G Stylus 2025 / ZL8328FDSP):
-       PRESENT: icm4x6xx accel/gyro, qmc630x mag, stk_stk3bfx light & proximity,
-                bosch_bmp5 pressure, QTI linear accel, rear camera+flash, BLE.
-       ABSENT:  Sensor.TYPE_HEART_RATE (type 21). Real cardiac sensing on
-                phone requires opt-in Finger-PPG or BLE HRS (0x180D/0x2A37).
+    [P0] Platform Permissions & Two-Phase Boot Truth:
+         - Phase 1 (SurfaceFlinger bootanimation.zip): synthetic 72->64 BPM
+         - Phase 2 (Post-launch Invocation Visor): opt-in sensor/tactile sync
+         - Live runtime permissions reported in `potos audit` JSON
 
-    3. Four-Spoke Human Coordination Hub (PotosHumanCoordinationHub.kt):
-       Spoke 1: Sentia prompt directive (provenance + opt-in comm style)
-       Spoke 2: GlyphstreamBus.explorerAmbientSensorSupplier
-       Spoke 3: TTS rate multiplier (0.90..1.04) & SQI>=0.65 BPM lock guard
-       Spoke 4: Real Sensor.TYPE_LIGHT + Kelvin psychological illumination
+    [P1/P2] Cross-Platform, Provenance & Regression Guard:
+         - Linux glyphstream bus adds verify_ledger_chain() tamper detection
+         - Linux SFS builder v1.8.4 stages potos_biometric_hub.py,
+           senvia_stylus_studio.py, and senvia_tvm_shinbashira.c
+         - Personality-informed dialogue bounded strictly to opt-in style
+           preferences + classical psychology library (no covert profiling)
+         - D01..D18 verified against files, symbols & tests inside JUnit
 
-    4. Cross-Platform Linux Parity:
-       linux/potos_biometric_hub.py  — Kuramoto, SQI validator, /dev/shm only
-       linux/senvia_xfce_hud.py      — Kuramoto Braille heart + Kelvin readout
-       linux/senvia_sentia_brain_studio.py — Provenance & comm style directive
-       linux/bin/senvia-display-ctl kelvin <2200..6500> — xrandr gamma tint
-
-REMAINING [REQUIRES_HARDWARE_TESTING] / [MISSING]
-    - Physical BLE 0x180D/0x2A37 strap/watch live GATT scan/connect loop.
-    - Original Oct 25 2025 PDF (Deployment of Full-Field Invocation Visor.pdf)
-      not cached offline (OneDrive/Google Drive unmounted).
-    - Linux bootable ISO tests (RPi ARM64, Mac Intel LTS, Mariner, LH Pup 5.03).
-    - Native Linux port of Alpheu-Vision OCR/Sobel/Flow daemon.
+REMAINING [REQUIRES_HARDWARE_TESTING]
+    - Live BLE 0x180D/0x2A37 chest strap / watch pairing & GATT loop
+    - Local copy of Oct 25 2025 Invocation Visor PDF (docs/archive/potos/)
+    - Bootable ISO checks on RPi ARM64, Mac Intel LTS, Mariner, LH Pup 5.03
+    - Native Linux Alpheu-Vision OCR/Sobel/Flow daemon
 
 CLI / ADB COMMANDS
     ./tools/senvia_adb_ctl.sh potos audit
+    ./tools/senvia_adb_ctl.sh potos memory_audit | memory_clear
+    ./tools/senvia_adb_ctl.sh potos memory_passive on|off
     ./tools/senvia_adb_ctl.sh potos zeroize
-    ./tools/senvia_adb_ctl.sh potos ppg_start | ppg_stop
-    ./tools/senvia_adb_ctl.sh potos style <id>
-    ./tools/senvia_adb_ctl.sh potos audio_sync <on|off>
-    python3 linux/potos_biometric_hub.py --self-test | --audit-json | --zeroize
+    python3 linux/senvia_glyphstream_bus.py --self-test
+    python3 linux/potos_biometric_hub.py --self-test
     sh linux/bin/senvia-display-ctl kelvin 2900
 
 SEE ALSO

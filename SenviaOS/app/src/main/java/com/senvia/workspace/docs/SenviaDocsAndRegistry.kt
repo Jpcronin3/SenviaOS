@@ -1452,24 +1452,66 @@ object SenviaDocsAndRegistry {
         if (!SenviaSafeUi.isActivityAlive(activity)) return
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val tf = SenviaPreferences.activeTypeface(activity)
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val sidePad = (14f * d).roundToInt()
+        val statusRes = activity.resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusPx = if (statusRes > 0) activity.resources.getDimensionPixelSize(statusRes) else (32f * d).roundToInt()
+        val fallbackTop = maxOf((44f * d).roundToInt(), statusPx + (10f * d).roundToInt())
+        val fallbackBot = (20f * d).roundToInt()
         val overlay = LinearLayout(activity).apply {
             tag = "senvia_docs_overlay"
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(SenviaUiChrome.BG_ABYSS)
             isClickable = true
             isFocusable = true
-            setPadding(16, 28, 16, 16)
+            setPadding(sidePad, fallbackTop, sidePad, fallbackBot)
+        }
+        overlay.setOnApplyWindowInsetsListener { v, insets ->
+            val topInset: Int
+            val botInset: Int
+            val leftInset: Int
+            val rightInset: Int
+            if (Build.VERSION.SDK_INT >= 30) {
+                val sys = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                topInset = sys.top
+                botInset = sys.bottom
+                leftInset = sys.left
+                rightInset = sys.right
+            } else {
+                @Suppress("DEPRECATION")
+                topInset = insets.systemWindowInsetTop
+                @Suppress("DEPRECATION")
+                botInset = insets.systemWindowInsetBottom
+                @Suppress("DEPRECATION")
+                leftInset = insets.systemWindowInsetLeft
+                @Suppress("DEPRECATION")
+                rightInset = insets.systemWindowInsetRight
+            }
+            v.setPadding(
+                maxOf(sidePad, leftInset + (8f * d).roundToInt()),
+                maxOf(topInset + (8f * d).roundToInt(), fallbackTop),
+                maxOf(sidePad, rightInset + (8f * d).roundToInt()),
+                maxOf(botInset + (12f * d).roundToInt(), fallbackBot),
+            )
+            insets
         }
         val topRow = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (4f * d).roundToInt())
         }
         topRow.addView(TextView(activity).apply {
-            typeface = tf; textSize = 13f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+            typeface = tf; textSize = 12.2f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
             text = "SENVIAOS ${SenviaAppVersion.bannerTag(activity)} // MAN, DOCS & PACKAGE LICENSES"
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                rightMargin = (8f * d).roundToInt()
+            }
         })
         topRow.addView(Button(activity).apply {
-            text = "Close"; typeface = tf; textSize = 10.5f; isAllCaps = false
+            text = "Close ✕"; typeface = tf; textSize = 10.2f; isAllCaps = false
+            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+            background = SenviaUiChrome.roundedPanel(0xFF0A2029.toInt(), SenviaUiChrome.ACCENT_GOLD, 10f * d, 1)
+            minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
+            setPadding((10f * d).roundToInt(), (6f * d).roundToInt(), (10f * d).roundToInt(), (6f * d).roundToInt())
             setOnClickListener { content.removeView(overlay) }
         })
         overlay.addView(topRow)
@@ -1525,6 +1567,7 @@ object SenviaDocsAndRegistry {
         val startAsset = initialAssetPath?.takeIf { req -> DOC_TABS.any { it.second == req } } ?: DOC_TABS.first().second
         loadDoc(startAsset)
         content.addView(overlay, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        overlay.requestApplyInsets()
     }
 
     /**
@@ -2364,5 +2407,6 @@ object SenviaDocsAndRegistry {
             }
         }
         content.addView(overlay, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        overlay.requestApplyInsets()
     }
 }

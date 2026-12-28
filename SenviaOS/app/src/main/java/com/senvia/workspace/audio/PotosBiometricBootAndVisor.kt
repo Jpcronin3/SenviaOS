@@ -79,6 +79,21 @@ object PotosBiometricEngine {
         RESTING_COHERENCE_CADENCE("BASELINE 64 BPM (ABSTAIN)", false),
     }
 
+    enum class HeartDisplayMode(val wire: String, val paneHeader: String) {
+        SYNTHETIC_SYSTEM_HEALTH("SYNTHETIC_SYSTEM_HEALTH", "SYS•SYN"),
+        TACTILE_USER_CADENCE("TACTILE_USER_CADENCE", "SYS•TAP"),
+        VALIDATED_BIOMETRIC_SENSOR("VALIDATED_BIOMETRIC_SENSOR", "SYS•BIO"),
+    }
+
+    fun resolveHeartDisplayMode(provenance: PotosDataProvenance): HeartDisplayMode = when (provenance) {
+        PotosDataProvenance.MEASURED_VALIDATED -> HeartDisplayMode.VALIDATED_BIOMETRIC_SENSOR
+        PotosDataProvenance.USER_TACTILE_OR_DECLARED -> HeartDisplayMode.TACTILE_USER_CADENCE
+        PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN,
+        PotosDataProvenance.SIMULATED_OR_PREDEFINED -> HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH
+    }
+
+    fun currentHeartDisplayMode(): HeartDisplayMode = resolveHeartDisplayMode(activeProvenance)
+
     enum class PotosBootStage(val label: String, val minProgress: Float, val maxProgress: Float) {
         SEED_IGNITION("SEED IGNITION", 0.00f, 0.18f),
         BIOMETRIC_ACQUISITION("BIOMETRIC ACQUISITION", 0.18f, 0.42f),
@@ -356,8 +371,14 @@ object PotosBiometricEngine {
             detachLocalSensors()
             if (mode == PotosConsentMode.ABSTAIN_BASELINE_ONLY) {
                 activeSource = PotosSignalSource.RESTING_COHERENCE_CADENCE
+                activeProvenance = PotosDataProvenance.SIMULATED_OR_PREDEFINED
+                activeSqi01 = 0f
+                activeHrvRmssdMs = 0f
                 entrainer.targetUserBpm = HONEST_BASELINE_BPM
             }
+        }
+        runCatching {
+            PotosHumanCoordinationHub.emitGovernanceDecisionToGlyphstream("POTOS_CONSENT", "consent=${mode.wire}")
         }
     }
 
@@ -584,6 +605,7 @@ object PotosBiometricEngine {
             "\"consent\":\"${mode.wire}\"," +
             "\"source\":\"${src.name}\"," +
             "\"provenance\":\"${activeProvenance.wire}\"," +
+            "\"heartDisplayMode\":\"${currentHeartDisplayMode().wire}\"," +
             "\"sqi\":${String.format(Locale.US, "%.2f", activeSqi01)}," +
             "\"hrvRmssdMs\":${String.format(Locale.US, "%.1f", activeHrvRmssdMs)}," +
             "\"ppgActive\":${PotosPpgSignalValidator.sessionActive}," +

@@ -649,6 +649,13 @@ object PotosPrivacyAndRetentionGuard {
                 if (FORBIDDEN_FILE_TOKENS.any { it in low } && f.delete()) deletedFiles++
             }
         }
-        return "{\"event\":\"potos_zeroize\",\"ok\":true,\"scrubbedKeys\":$scrubbedKeys,\"deletedFiles\":$deletedFiles,\"consent\":\"abstain_baseline_only\"}"
+        val purgedMem = runCatching { SentiaUserMemoryAndCareEngine.purgeSensitiveAndLegacyMemory(appCtx) }.getOrDefault(0)
+        runCatching {
+            PotosHumanCoordinationHub.emitGovernanceDecisionToGlyphstream(
+                "POTOS_ZEROIZE",
+                "consent=abstain_baseline_only scrubbedKeys=$scrubbedKeys deletedFiles=$deletedFiles purgedMem=$purgedMem",
+            )
+        }
+        return "{\"event\":\"potos_zeroize\",\"ok\":true,\"scrubbedKeys\":$scrubbedKeys,\"deletedFiles\":$deletedFiles,\"purgedMemoryItems\":$purgedMem,\"consent\":\"abstain_baseline_only\"}"
     }
 }

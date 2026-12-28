@@ -26,6 +26,24 @@ object PotosHumanCoordinationHub {
     private const val KEY_COMM_STYLE = "potos_comm_style"
     private const val KEY_ADAPTIVE_AUDIO_SYNC = "potos_adaptive_audio_sync"
     private const val LUX_STALE_MS = 30_000L
+    private const val MAX_GOV_EVENTS = 32
+    private val govLock = Any()
+    private val governanceDecisionRing = ArrayList<String>(MAX_GOV_EVENTS)
+
+    /** Records non-biometric governance decisions (consent, style, zeroize) without touching sensors or disk. */
+    fun emitGovernanceDecisionToGlyphstream(kind: String, detail: String) {
+        val ts = System.currentTimeMillis()
+        val entry = "$ts|$kind|$detail"
+        synchronized(govLock) {
+            if (governanceDecisionRing.size >= MAX_GOV_EVENTS) governanceDecisionRing.removeAt(0)
+            governanceDecisionRing.add(entry)
+        }
+        runCatching {
+            android.util.Log.i("SENVIA_STREAM", "{\"event\":\"potos_governance\",\"kind\":${jsonEsc(kind)},\"detail\":${jsonEsc(detail)},\"ts\":$ts}")
+        }
+    }
+
+    fun recentGovernanceDecisions(): List<String> = synchronized(govLock) { governanceDecisionRing.toList() }
 
     enum class PotosCommunicationStyle(
         val id: String,
@@ -120,6 +138,7 @@ object PotosHumanCoordinationHub {
     fun setCommunicationStyle(context: Context, style: PotosCommunicationStyle) {
         context.applicationContext.getSharedPreferences(PotosBiometricEngine.PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putString(KEY_COMM_STYLE, style.id).apply()
+        emitGovernanceDecisionToGlyphstream("POTOS_STYLE", "style=${style.id}")
     }
 
     fun adaptiveAudioSyncEnabled(context: Context): Boolean =
@@ -235,12 +254,26 @@ object PotosHumanCoordinationHub {
             }
         }.getOrDefault(false)
         val priv = PotosPrivacyAndRetentionGuard.auditZeroRetentionCompliance(appCtx)
+        val memJson = runCatching { SentiaUserMemoryAndCareEngine.memoryGovernanceAuditJson(appCtx) }.getOrDefault("{}")
+        val permCam = appCtx.checkSelfPermission(android.Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        val permMic = appCtx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val permBtConn = if (android.os.Build.VERSION.SDK_INT >= 31) {
+            appCtx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        } else true
+        val permBtScan = if (android.os.Build.VERSION.SDK_INT >= 31) {
+            appCtx.checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+        } else true
+        val permLoc = appCtx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val luxNorm = measuredLux01OrNull()
         val style = communicationStyle(appCtx)
         val prov = PotosBiometricEngine.activeProvenance
 
         return "{" +
             "\"event\":\"potos_audit\"," +
+            "\"heartDisplayMode\":${jsonEsc(PotosBiometricEngine.currentHeartDisplayMode().wire)}," +
+            "\"bootPhaseArchitecture\":{\"phase1SurfaceFlingerBootAnim\":\"SYNTHETIC_72_TO_64_BPM_PRE_SENSOR_SERVICE\",\"phase2PostLaunchVisor\":\"LIVE_OPT_IN_SENSOR_OR_TACTILE_KURAMOTO\"}," +
+            "\"permissions\":{\"CAMERA\":$permCam,\"RECORD_AUDIO\":$permMic,\"BLUETOOTH_CONNECT\":$permBtConn,\"BLUETOOTH_SCAN\":$permBtScan,\"ACCESS_FINE_LOCATION\":$permLoc}," +
+            "\"memoryPrivacy\":$memJson," +
             "\"sensors\":{" +
             "\"TYPE_HEART_RATE\":$hasHr," +
             "\"TYPE_LIGHT\":$hasLight," +

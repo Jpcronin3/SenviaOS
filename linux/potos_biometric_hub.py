@@ -33,6 +33,13 @@ PROVENANCE_MEASURED_LOW_SQI_ABSTAIN = "MEASURED_LOW_SQI_ABSTAIN"
 PROVENANCE_USER_TACTILE_OR_DECLARED = "USER_TACTILE_OR_DECLARED"
 PROVENANCE_SIMULATED_OR_PREDEFINED = "SIMULATED_OR_PREDEFINED"
 
+HEART_DISPLAY_MODES: dict[str, str] = {
+    PROVENANCE_SIMULATED_OR_PREDEFINED: "SYNTHETIC_SYSTEM_HEALTH",
+    PROVENANCE_MEASURED_LOW_SQI_ABSTAIN: "SYNTHETIC_SYSTEM_HEALTH",
+    PROVENANCE_USER_TACTILE_OR_DECLARED: "TACTILE_USER_CADENCE",
+    PROVENANCE_MEASURED_VALIDATED: "VALIDATED_BIOMETRIC_SENSOR",
+}
+
 COMMUNICATION_STYLES: dict[str, dict[str, Any]] = {
     "neutral_balanced": {
         "label": "Neutral & Balanced",
@@ -279,6 +286,14 @@ def main() -> None:
         return
     if args.zeroize:
         ok = zeroize_ephemeral_state()
+        try:
+            import sys
+            if str(Path(__file__).resolve().parent) not in sys.path:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import senvia_glyphstream_bus as gs_bus
+            gs_bus.emit_event("potos_hub", "ZEROIZE", "RAM-only ephemeral state zeroized", {"ok": ok})
+        except Exception:
+            pass
         print(json.dumps({"event": "linux_potos_zeroize", "ok": ok, "path": str(EPHEMERAL_SHM_PATH)}))
         return
     if args.gamma is not None:

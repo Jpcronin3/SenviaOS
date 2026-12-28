@@ -60,6 +60,31 @@ def emit_event(module: str, kind: str, summary: str, payload: dict | None = None
     return rec
 
 
+def verify_ledger_chain(ledger_path: Path | None = None) -> dict:
+    p = resolve_ledger_path(ledger_path)
+    if not p.is_file():
+        return {"ok": True, "count": 0, "tampered_index": None}
+    expected_prev = "0" * 16
+    count = 0
+    for idx, line in enumerate(p.read_text(encoding="utf-8").splitlines()):
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            return {"ok": False, "count": count, "tampered_index": idx}
+        if rec.get("prev_sha256") != expected_prev:
+            return {"ok": False, "count": count, "tampered_index": idx}
+        claimed = rec.get("sha256", "")
+        core = {k: v for k, v in rec.items() if k != "sha256"}
+        recomputed = hashlib.sha256(json.dumps(core, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+        if claimed != recomputed:
+            return {"ok": False, "count": count, "tampered_index": idx}
+        expected_prev = claimed
+        count += 1
+    return {"ok": True, "count": count, "tampered_index": None}
+
+
 def tail_events(limit: int = 20, ledger_path: Path | None = None) -> list[dict]:
     p = resolve_ledger_path(ledger_path)
     if not p.is_file():
@@ -88,8 +113,18 @@ def main() -> None:
         assert e2["prev_sha256"] == e1["sha256"]
         events = tail_events(10, tmp)
         assert len(events) == 2
+        ok_check = verify_ledger_chain(tmp)
+        assert ok_check["ok"] is True and ok_check["count"] == 2 and ok_check["tampered_index"] is None
+        # Mutate payload byte on event #1 and confirm deterministic tamper detection
+        lines = tmp.read_text(encoding="utf-8").splitlines()
+        bad_rec = json.loads(lines[1])
+        bad_rec["summary"] = "TAMPERED_SUMMARY"
+        lines[1] = json.dumps(bad_rec)
+        tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        bad_check = verify_ledger_chain(tmp)
+        assert bad_check["ok"] is False and bad_check["tampered_index"] == 1
         tmp.unlink(missing_ok=True)
-        print("SENVIA_GLYPHSTREAM_SELF_TEST_OK", json.dumps({"events": 2, "chain_tip": e2["sha256"]}))
+        print("SENVIA_GLYPHSTREAM_SELF_TEST_OK", json.dumps({"events": 2, "chain_tip": e2["sha256"], "tamper_detected": True}))
         return
 
     if args.tail > 0:

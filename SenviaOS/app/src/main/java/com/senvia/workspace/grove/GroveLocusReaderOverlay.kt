@@ -51,8 +51,13 @@ object GroveLocusReaderOverlay {
         val content = activity.window?.decorView?.findViewById<FrameLayout>(android.R.id.content) ?: return
         content.findViewWithTag<View>(OVERLAY_TAG)?.let { content.removeView(it) }
 
-        val d = activity.resources.displayMetrics.density
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
         val tf = SenviaPreferences.activeTypeface(activity)
+        val sidePad = (12f * d).roundToInt()
+        val statusRes = activity.resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusPx = if (statusRes > 0) activity.resources.getDimensionPixelSize(statusRes) else (32f * d).roundToInt()
+        val fallbackTop = maxOf((44f * d).roundToInt(), statusPx + (10f * d).roundToInt())
+        val fallbackBot = (20f * d).roundToInt()
 
         val overlayRoot = LinearLayout(activity).apply {
             tag = OVERLAY_TAG
@@ -60,7 +65,33 @@ object GroveLocusReaderOverlay {
             isClickable = true
             isFocusable = true
             setBackgroundColor(SenviaUiChrome.BG_ABYSS)
-            setPadding((12 * d).roundToInt(), (26 * d).roundToInt(), (12 * d).roundToInt(), (14 * d).roundToInt())
+            setPadding(sidePad, fallbackTop, sidePad, fallbackBot)
+            setOnApplyWindowInsetsListener { v, insets ->
+                val topInset: Int
+                val botInset: Int
+                val leftInset: Int
+                val rightInset: Int
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    val sys = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                    topInset = sys.top; botInset = sys.bottom; leftInset = sys.left; rightInset = sys.right
+                } else {
+                    @Suppress("DEPRECATION")
+                    topInset = insets.systemWindowInsetTop
+                    @Suppress("DEPRECATION")
+                    botInset = insets.systemWindowInsetBottom
+                    @Suppress("DEPRECATION")
+                    leftInset = insets.systemWindowInsetLeft
+                    @Suppress("DEPRECATION")
+                    rightInset = insets.systemWindowInsetRight
+                }
+                v.setPadding(
+                    maxOf(sidePad, leftInset + (8f * d).roundToInt()),
+                    maxOf(topInset + (8f * d).roundToInt(), fallbackTop),
+                    maxOf(sidePad, rightInset + (8f * d).roundToInt()),
+                    maxOf(botInset + (12f * d).roundToInt(), fallbackBot),
+                )
+                insets
+            }
         }
 
         val topBar = LinearLayout(activity).apply {

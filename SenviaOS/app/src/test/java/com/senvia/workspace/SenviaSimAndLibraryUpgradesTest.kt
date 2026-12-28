@@ -2486,4 +2486,82 @@ class SenviaSimAndLibraryUpgradesTest {
             hub.injectLuxForTest(-1f)
         }
     }
+
+    @Test
+    fun potos18DomainConceptToCodeToTestTraceabilityAndP0AuditTest() {
+        val repoRoot = java.io.File("..").let { if (java.io.File(it, "docs").isDirectory) it else java.io.File("../..") }
+        val reg = com.senvia.workspace.audio.PotosConceptTraceabilityRegistry
+        assertEquals(18, reg.DOMAINS_18.size)
+        val errors = reg.verifyRegistryAgainstWorkspace(repoRoot)
+        assertTrue("18-domain traceability registry errors: $errors", errors.isEmpty())
+
+        // P0.1: Synthetic system-health pulse strictly separated from tactile and validated biological readings
+        val pe = com.senvia.workspace.audio.PotosBiometricEngine
+        assertEquals(
+            com.senvia.workspace.audio.PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH,
+            pe.resolveHeartDisplayMode(com.senvia.workspace.audio.PotosDataProvenance.SIMULATED_OR_PREDEFINED),
+        )
+        assertEquals(
+            com.senvia.workspace.audio.PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH,
+            pe.resolveHeartDisplayMode(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_LOW_SQI_ABSTAIN),
+        )
+        assertEquals(
+            com.senvia.workspace.audio.PotosBiometricEngine.HeartDisplayMode.TACTILE_USER_CADENCE,
+            pe.resolveHeartDisplayMode(com.senvia.workspace.audio.PotosDataProvenance.USER_TACTILE_OR_DECLARED),
+        )
+        assertEquals(
+            com.senvia.workspace.audio.PotosBiometricEngine.HeartDisplayMode.VALIDATED_BIOMETRIC_SENSOR,
+            pe.resolveHeartDisplayMode(com.senvia.workspace.audio.PotosDataProvenance.MEASURED_VALIDATED),
+        )
+        assertEquals("SYS•SYN", com.senvia.workspace.audio.PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH.paneHeader)
+
+        // P0.2: Memory privacy guard blocks biometrics always, blocks passive wellbeing cues, uses app-private storage
+        val mem = com.senvia.workspace.audio.SentiaUserMemoryAndCareEngine
+        org.junit.Assert.assertNull(mem.sanitizeOrRejectSensitiveMemory("Heart rate 74 BPM resting", isExplicitUserCommand = true))
+        org.junit.Assert.assertNull(mem.sanitizeOrRejectSensitiveMemory("HRV 42ms RMSSD today", isExplicitUserCommand = true))
+        org.junit.Assert.assertNull(mem.sanitizeOrRejectSensitiveMemory("Recent wellbeing/activity note: I am exhausted", isExplicitUserCommand = false))
+        org.junit.Assert.assertNull(mem.sanitizeOrRejectSensitiveMemory("I feel stressed today", isExplicitUserCommand = false))
+        org.junit.Assert.assertNotNull(mem.sanitizeOrRejectSensitiveMemory("Prefers dark cyan theme", isExplicitUserCommand = true))
+        org.junit.Assert.assertNotNull(mem.sanitizeOrRejectSensitiveMemory("Working on Salish canoe CAD", isExplicitUserCommand = false))
+        val userHeartSrc = java.io.File("src/main/java/com/senvia/workspace/audio/SentiaUserStateAndSystemHeart.kt").readText()
+        assertTrue("Memory must store in app-private filesDir/sentia_memory", userHeartSrc.contains("File(context.applicationContext.filesDir, \"sentia_memory\")"))
+        assertTrue("Passive memory consent must default false", userHeartSrc.contains("getBoolean(KEY_PASSIVE_CONSENT, false)"))
+
+        // Domain 3 & 15: User-state manual override precedence & indoor driving clearance
+        val u = com.senvia.workspace.audio.SentiaUserStateModel()
+        val m = com.senvia.workspace.audio.SentiaSituationalMind()
+        try {
+            u.setManualStateOverride(com.senvia.workspace.audio.SentiaUserStateModel.OccupationState.SLEEPING)
+            u.evaluateAndRender(m, false)
+            assertTrue(u.shouldMuteAudibleChimes())
+            u.setManualStateOverride(com.senvia.workspace.audio.SentiaUserStateModel.OccupationState.DRIVING)
+            u.evaluateAndRender(m, false)
+            assertTrue(u.prefersHandsFreeTts())
+            assertTrue(u.shouldDeferNonCriticalPrompts())
+        } finally {
+            u.setManualStateOverride(null)
+        }
+
+        // Domain 12 & 14: Watertight composite 3D relief & Heritage UNKNOWN != OPEN
+        val reliefRes = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.processCompositeImageWorkflow(
+            sourcePathOrPreset = "indian_temple_lotus_frieze",
+            layoutMode = com.senvia.workspace.cad.SenviaCompositeImageModelingWorkflow.CompositeEmbossLayoutMode.PLANAR_ARCHITECTURAL_FRIEZE,
+            materialId = "mat:basalt",
+            envelopeMm = 480f,
+            embossMm = 44f,
+        )
+        assertEquals("Composite 3D relief must be watertight", 0, reliefRes.cabAssembly.cab01Audit.openBoundaryEdges)
+        assertTrue(com.senvia.workspace.grove.PotosHeritageGovernance.ConsentState.UNKNOWN != com.senvia.workspace.grove.PotosHeritageGovernance.ConsentState.OPEN)
+
+        // UI Quirk Regression Guard: all 3 reader overlays apply status_bar_height + WindowInsets padding
+        for (rel in listOf(
+            "src/main/java/com/senvia/workspace/docs/SenviaDocsAndRegistry.kt",
+            "src/main/java/com/senvia/workspace/grove/PotosHeritageDocumentReader.kt",
+            "src/main/java/com/senvia/workspace/grove/GroveLocusReaderOverlay.kt",
+        )) {
+            val txt = java.io.File(rel).readText()
+            assertTrue("$rel must apply status_bar_height padding", txt.contains("status_bar_height"))
+            assertTrue("$rel must install setOnApplyWindowInsetsListener", txt.contains("setOnApplyWindowInsetsListener"))
+        }
+    }
 }
