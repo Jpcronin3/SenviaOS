@@ -1,6 +1,6 @@
 id=senvia_os_runtime
-name=SenviaOS v1.7.8 Magisk Runtime, Guard CIDR/MIDI & Q15.16 Engine Ear Kit
-version=v1.7.8
-versionCode=208
+name=SenviaOS v1.8.2 Magisk Runtime, Sovereign Cluster & Multi-Codec Studio Kit
+version=v1.8.2
+versionCode=212
 author=John Patrick Cronin III
-description=SenviaOS v1.7.8 Android Magisk runtime: aural-primary Engine Ear + Q15.16 optical spoof confirm, Guard CIDR & App:Port auto-rules, MIDI studio, Opaque Canopy meters, Grove COMP_091-092, and NDK ARMv8.0 LLM.
+description=SenviaOS v1.8.2 Android Magisk runtime: aural-primary Engine Ear + Q15.16 optical spoof confirm, Guard CIDR & App:Port auto-rules, MIDI/VDJ multi-codec studio, Sovereign Cluster Mesh, QuickNav & NDK ARMv8.0 LLM.

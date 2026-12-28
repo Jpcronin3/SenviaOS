@@ -30,6 +30,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -43,7 +44,9 @@ enum class CadArtTool(val label: String) {
     AIRBRUSH("💨 Air"),
     ERASER("🧽 Erase"),
     FLOOD_FILL("🪣 Fill"),
-    VEC_SPLINE("〰 Spline"),
+    VEC_SPLINE("〰 Catmull"),
+    VEC_BEZIER("∿ Bézier"),
+    VEC_AUTO_SHAPE("✨ AutoShape"),
     VEC_LINE("╱ Line"),
     VEC_CIRCLE("◯ Circle"),
     VEC_RECT("▭ Rect"),
@@ -57,6 +60,8 @@ enum class CadTexGenPreset(val label: String) {
     BASALT_MARBLE("Basalt"),
     CARBON_WEAVE("Carbon"),
     BLUEPRINT_GRID("Blueprint"),
+    PERLIN_FBM_CLOUD("fBm Noise"),
+    VORONOI_CELLULAR("Voronoi"),
 }
 
 enum class CadImageFilterKind(val label: String) {
@@ -288,6 +293,85 @@ class CadArtStudioDocument(val size: Int = 512) {
                             else -> 0xFF0A2540.toInt()
                         }
                     }
+                    CadTexGenPreset.PERLIN_FBM_CLOUD -> {
+                        fun hash2(ix: Int, iy: Int, period: Int): Float {
+                            val px = ((ix % period) + period) % period
+                            val py = ((iy % period) + period) % period
+                            var h = px * 374761393 + py * 668265263 + period * 1442695041
+                            h = (h xor (h ushr 13)) * 1274126177
+                            return ((h xor (h ushr 16)) and 0xFFFF) / 65535f
+                        }
+                        fun smoothVal(fu: Float, fv: Float, period: Int): Float {
+                            val gx = fu * period
+                            val gy = fv * period
+                            val ix = floor(gx).toInt()
+                            val iy = floor(gy).toInt()
+                            val fx = gx - ix
+                            val fy = gy - iy
+                            val sx = fx * fx * (3f - 2f * fx)
+                            val sy = fy * fy * (3f - 2f * fy)
+                            val n00 = hash2(ix, iy, period)
+                            val n10 = hash2(ix + 1, iy, period)
+                            val n01 = hash2(ix, iy + 1, period)
+                            val n11 = hash2(ix + 1, iy + 1, period)
+                            val nx0 = n00 + (n10 - n00) * sx
+                            val nx1 = n01 + (n11 - n01) * sx
+                            return nx0 + (nx1 - nx0) * sy
+                        }
+                        var fbm = 0f
+                        var amp = 0.5f
+                        var norm = 0f
+                        for (period in intArrayOf(4, 8, 16, 32)) {
+                            fbm += amp * smoothVal(u, v, period)
+                            norm += amp
+                            amp *= 0.5f
+                        }
+                        val f = (fbm / norm).coerceIn(0f, 1f)
+                        val r = (36f + f * 188f).roundToInt().coerceIn(0, 255)
+                        val g = (62f + f * 172f).roundToInt().coerceIn(0, 255)
+                        val b = (98f + f * 150f).roundToInt().coerceIn(0, 255)
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
+                    CadTexGenPreset.VORONOI_CELLULAR -> {
+                        val gridN = 8
+                        val gx = u * gridN
+                        val gy = v * gridN
+                        val cx0 = floor(gx).toInt()
+                        val cy0 = floor(gy).toInt()
+                        var f1 = 9f
+                        var f2 = 9f
+                        for (oy in -1..1) {
+                            for (ox in -1..1) {
+                                val nx = ((cx0 + ox) % gridN + gridN) % gridN
+                                val ny = ((cy0 + oy) % gridN + gridN) % gridN
+                                var h1 = nx * 1597334677 + ny * 3812015801.toInt()
+                                h1 = (h1 xor (h1 ushr 13)) * 1274126177
+                                var h2 = nx * 668265263 + ny * 374761393 + 97
+                                h2 = (h2 xor (h2 ushr 13)) * 1274126177
+                                val jx = 0.14f + 0.72f * (((h1 xor (h1 ushr 16)) and 0xFFFF) / 65535f)
+                                val jy = 0.14f + 0.72f * (((h2 xor (h2 ushr 16)) and 0xFFFF) / 65535f)
+                                var dx = ((cx0 + ox) + jx) - gx
+                                var dy = ((cy0 + oy) + jy) - gy
+                                val half = gridN * 0.5f
+                                if (dx > half) dx -= gridN else if (dx < -half) dx += gridN
+                                if (dy > half) dy -= gridN else if (dy < -half) dy += gridN
+                                val dist = sqrt(dx * dx + dy * dy)
+                                if (dist < f1) {
+                                    f2 = f1
+                                    f1 = dist
+                                } else if (dist < f2) {
+                                    f2 = dist
+                                }
+                            }
+                        }
+                        val edge = (f2 - f1).coerceIn(0f, 1f)
+                        val ridge = (1f - (edge / 0.24f).coerceIn(0f, 1f))
+                        val lum = (0.20f + edge * 0.78f + ridge * 0.22f).coerceIn(0f, 1f)
+                        val r = (48f + lum * 155f + ridge * 42f).roundToInt().coerceIn(0, 255)
+                        val g = (84f + lum * 145f + ridge * 28f).roundToInt().coerceIn(0, 255)
+                        val b = (110f + lum * 135f).roundToInt().coerceIn(0, 255)
+                        (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+                    }
                 }
                 buf[y * size + x] = argb
             }
@@ -478,6 +562,80 @@ object CadGeometricDigitizer {
         return CadDigitizedRecognition("POLYLINE", simplifyRdp(pts, diag * 0.03f), 0.7f)
     }
 
+    /** Evaluates a Bernstein-polynomial Bézier curve via numerically stable De Casteljau subdivision. */
+    fun evaluateDeCasteljauBezier(
+        ctrl: List<Pair<Float, Float>>,
+        samples: Int = 32,
+    ): List<Pair<Float, Float>> {
+        if (ctrl.size <= 2) return ctrl
+        val pts = if (ctrl.size > 12) {
+            (0 until 12).map { i ->
+                val idx = ((i.toFloat() / 11f) * (ctrl.size - 1)).roundToInt().coerceIn(0, ctrl.lastIndex)
+                ctrl[idx]
+            }
+        } else {
+            ctrl
+        }
+        val n = pts.size
+        val stepCount = samples.coerceIn(4, 128)
+        val wx = FloatArray(n)
+        val wy = FloatArray(n)
+        val out = ArrayList<Pair<Float, Float>>(stepCount + 1)
+        for (s in 0..stepCount) {
+            val t = s.toFloat() / stepCount.toFloat()
+            val oneMinusT = 1f - t
+            for (i in 0 until n) {
+                wx[i] = pts[i].first
+                wy[i] = pts[i].second
+            }
+            for (r in 1 until n) {
+                for (i in 0 until n - r) {
+                    wx[i] = oneMinusT * wx[i] + t * wx[i + 1]
+                    wy[i] = oneMinusT * wy[i] + t * wy[i + 1]
+                }
+            }
+            out.add(wx[0] to wy[0])
+        }
+        return out
+    }
+
+    /** Evaluates a C¹ cubic Catmull-Rom spline passing through RDP-smoothed control points. */
+    fun evaluateCatmullRomSpline(
+        ctrlRaw: List<Pair<Float, Float>>,
+        samplesPerSpan: Int = 6,
+    ): List<Pair<Float, Float>> {
+        val ctrl = if (ctrlRaw.size > 4) simplifyRdp(ctrlRaw, 0.012f) else ctrlRaw
+        if (ctrl.size <= 2) return ctrl
+        val spans = samplesPerSpan.coerceIn(2, 24)
+        val out = ArrayList<Pair<Float, Float>>((ctrl.size - 1) * spans + 1)
+        for (i in 0 until ctrl.size - 1) {
+            val p0 = ctrl[(i - 1).coerceAtLeast(0)]
+            val p1 = ctrl[i]
+            val p2 = ctrl[i + 1]
+            val p3 = ctrl[(i + 2).coerceAtMost(ctrl.lastIndex)]
+            val startStep = if (i == 0) 0 else 1
+            for (s in startStep..spans) {
+                val t = s.toFloat() / spans.toFloat()
+                val t2 = t * t
+                val t3 = t2 * t
+                val x = 0.5f * (
+                    (2f * p1.first) +
+                        (-p0.first + p2.first) * t +
+                        (2f * p0.first - 5f * p1.first + 4f * p2.first - p3.first) * t2 +
+                        (-p0.first + 3f * p1.first - 3f * p2.first + p3.first) * t3
+                    )
+                val y = 0.5f * (
+                    (2f * p1.second) +
+                        (-p0.second + p2.second) * t +
+                        (2f * p0.second - 5f * p1.second + 4f * p2.second - p3.second) * t2 +
+                        (-p0.second + 3f * p1.second - 3f * p2.second + p3.second) * t3
+                    )
+                out.add(x.coerceIn(0f, 1f) to y.coerceIn(0f, 1f))
+            }
+        }
+        return out
+    }
+
     fun traceBitmapSilhouetteContour(
         pixels: IntArray,
         width: Int,
@@ -622,11 +780,12 @@ object CadGeometricDigitizer {
     }
 }
 
-/** Interactive Corel/Adobe-style multi-layer raster + vector canvas widget. */
+/** Interactive first-principles multi-layer Porter-Duff raster + parametric Bézier/Catmull-Rom vector canvas with hardware stylus pressure & palm rejection. */
 class CadArtStudioCanvasView(context: Context, val doc: CadArtStudioDocument) : View(context) {
     var activeTool: CadArtTool = CadArtTool.BRUSH
     var activeColorArgb: Int = 0xFFD97706.toInt()
     var brushRadiusPx: Float = 11f
+    var palmRejectFinger: Boolean = false
     var lastRecognitionNote: String = "Draw freely or tap a procedural texture preset."
     var onStatusChanged: ((String) -> Unit)? = null
 
@@ -698,49 +857,75 @@ class CadArtStudioCanvasView(context: Context, val doc: CadArtStudioDocument) : 
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val toolType = event.getToolType(0)
+        if (palmRejectFinger && toolType == MotionEvent.TOOL_TYPE_FINGER) {
+            return false
+        }
+        val effectiveTool = if (toolType == MotionEvent.TOOL_TYPE_ERASER) CadArtTool.ERASER else activeTool
+        fun radiusFor(pressure: Float): Float = if (toolType == MotionEvent.TOOL_TYPE_STYLUS) {
+            (brushRadiusPx * (0.35f + 0.95f * pressure.coerceIn(0.05f, 1.0f))).coerceAtLeast(1.2f)
+        } else {
+            brushRadiusPx
+        }
         val w = width.toFloat().coerceAtLeast(1f)
         val h = height.toFloat().coerceAtLeast(1f)
         val u = (event.x / w).coerceIn(0f, 1f)
         val v = (event.y / h).coerceIn(0f, 1f)
         val dx = u * (doc.size - 1)
         val dy = v * (doc.size - 1)
+        val isFreeCurve = (effectiveTool == CadArtTool.VEC_SPLINE || effectiveTool == CadArtTool.VEC_BEZIER || effectiveTool == CadArtTool.VEC_AUTO_SHAPE)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                if (activeTool == CadArtTool.FLOOD_FILL) {
+                if (effectiveTool == CadArtTool.FLOOD_FILL) {
                     doc.floodFill(dx.roundToInt(), dy.roundToInt(), activeColorArgb)
                     refreshBitmap()
                     return true
                 }
-                if (activeTool.name.startsWith("VEC_")) {
+                if (effectiveTool.name.startsWith("VEC_")) {
                     dragPoints.clear()
                     dragPoints.add(u to v)
                 } else {
                     doc.pushUndo()
-                    doc.applySymmetryStroke(dx, dy, dx, dy, activeTool, brushRadiusPx, activeColorArgb)
+                    doc.applySymmetryStroke(dx, dy, dx, dy, effectiveTool, radiusFor(event.pressure), activeColorArgb)
                     refreshBitmap()
                 }
                 lastX = dx; lastY = dy
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
-                if (activeTool.name.startsWith("VEC_")) {
-                    if (activeTool == CadArtTool.VEC_SPLINE || dragPoints.size < 2) {
+                if (effectiveTool.name.startsWith("VEC_")) {
+                    if (isFreeCurve) {
+                        for (idx in 0 until event.historySize) {
+                            val hu = (event.getHistoricalX(idx) / w).coerceIn(0f, 1f)
+                            val hv = (event.getHistoricalY(idx) / h).coerceIn(0f, 1f)
+                            dragPoints.add(hu to hv)
+                        }
+                        dragPoints.add(u to v)
+                    } else if (dragPoints.size < 2) {
                         dragPoints.add(u to v)
                     } else {
                         dragPoints[1] = u to v
                     }
                     invalidate()
-                } else if (activeTool != CadArtTool.FLOOD_FILL) {
-                    doc.applySymmetryStroke(lastX, lastY, dx, dy, activeTool, brushRadiusPx, activeColorArgb)
+                } else if (effectiveTool != CadArtTool.FLOOD_FILL) {
+                    for (idx in 0 until event.historySize) {
+                        val hu = (event.getHistoricalX(idx) / w).coerceIn(0f, 1f)
+                        val hv = (event.getHistoricalY(idx) / h).coerceIn(0f, 1f)
+                        val hdx = hu * (doc.size - 1)
+                        val hdy = hv * (doc.size - 1)
+                        doc.applySymmetryStroke(lastX, lastY, hdx, hdy, effectiveTool, radiusFor(event.getHistoricalPressure(idx)), activeColorArgb)
+                        lastX = hdx; lastY = hdy
+                    }
+                    doc.applySymmetryStroke(lastX, lastY, dx, dy, effectiveTool, radiusFor(event.pressure), activeColorArgb)
                     lastX = dx; lastY = dy
                     refreshBitmap()
                 }
                 return true
             }
             MotionEvent.ACTION_UP -> {
-                if (activeTool.name.startsWith("VEC_") && dragPoints.size >= 2) {
-                    val shapePts = when (activeTool) {
+                if (effectiveTool.name.startsWith("VEC_") && dragPoints.size >= 2) {
+                    val shapePts = when (effectiveTool) {
                         CadArtTool.VEC_LINE -> listOf(dragPoints.first(), dragPoints.last())
                         CadArtTool.VEC_RECT -> {
                             val a = dragPoints.first(); val b = dragPoints.last()
@@ -766,6 +951,18 @@ class CadArtStudioCanvasView(context: Context, val doc: CadArtStudioDocument) : 
                                 (cx + cos(ang) * r).coerceIn(0f, 1f) to (cy + sin(ang) * r).coerceIn(0f, 1f)
                             }
                         }
+                        CadArtTool.VEC_BEZIER -> {
+                            val pts = CadGeometricDigitizer.evaluateDeCasteljauBezier(dragPoints, 32)
+                            lastRecognitionNote = "Evaluated De Casteljau Bézier curve (${pts.size} pts)"
+                            onStatusChanged?.invoke(lastRecognitionNote)
+                            pts
+                        }
+                        CadArtTool.VEC_SPLINE -> {
+                            val pts = CadGeometricDigitizer.evaluateCatmullRomSpline(dragPoints, 6)
+                            lastRecognitionNote = "Evaluated C¹ Catmull-Rom spline (${pts.size} pts)"
+                            onStatusChanged?.invoke(lastRecognitionNote)
+                            pts
+                        }
                         else -> {
                             val rec = CadGeometricDigitizer.recognizeAndRegularizePrimitive(dragPoints)
                             lastRecognitionNote = "Digitized ${rec.primitiveKind} (${(rec.confidence * 100).roundToInt()}% conf, ${rec.points.size} pts)"
@@ -773,7 +970,7 @@ class CadArtStudioCanvasView(context: Context, val doc: CadArtStudioDocument) : 
                             rec.points
                         }
                     }
-                    doc.vectorShapes.add(CadVectorShape(activeTool, shapePts, activeColorArgb, brushRadiusPx * 0.7f, doc.symmetryOrder))
+                    doc.vectorShapes.add(CadVectorShape(effectiveTool, shapePts, activeColorArgb, radiusFor(event.pressure) * 0.7f, doc.symmetryOrder))
                     dragPoints.clear()
                     invalidate()
                 }
@@ -784,7 +981,7 @@ class CadArtStudioCanvasView(context: Context, val doc: CadArtStudioDocument) : 
     }
 }
 
-object SenviaCorelAdobeRasterVectorTextureStudio {
+object SenviaRasterVectorTextureStudio {
 
     fun exportTexturedObjAndMtl(
         context: Context,
@@ -800,7 +997,7 @@ object SenviaCorelAdobeRasterVectorTextureStudio {
 
         val mtlFile = File(cadDir, "$slug.mtl")
         val mtlText = buildString {
-            appendLine("# SenviaOS Corel/Adobe Texture Suite MTL")
+            appendLine("# SenviaOS First-Principles Raster, Vector & Procedural Texture Studio MTL")
             appendLine("newmtl senvia_art_tex")
             appendLine("Ka 0.25 0.25 0.25")
             appendLine("Kd 0.92 0.92 0.92")
@@ -879,6 +1076,13 @@ object SenviaCorelAdobeRasterVectorTextureStudio {
             setPadding(p, p, p, p)
         }
         root.addView(col)
+        col.addView(TextView(activity).apply {
+            typeface = tf
+            textSize = 8.6f
+            setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+            text = "Porter-Duff SRC_OVER • De Casteljau Bézier & Catmull-Rom • Toroidal fBm / Voronoi • Sobel ∇h"
+            setPadding((4 * d).roundToInt(), 0, (4 * d).roundToInt(), (4 * d).roundToInt())
+        })
 
         // Row 1: Raster + Vector Tools
         val toolRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
@@ -917,6 +1121,19 @@ object SenviaCorelAdobeRasterVectorTextureStudio {
             artView.invalidate()
             statusTv.text = "Symmetry mode: ${doc.symmetryOrder}×"
         })
+        lateinit var stylusBtn: Button
+        stylusBtn = miniBtn("✋ Stylus", 0xFF38BDF8.toInt(), artView.palmRejectFinger) {
+            artView.palmRejectFinger = !artView.palmRejectFinger
+            stylusBtn.background = SenviaUiChrome.roundedPanel(
+                if (artView.palmRejectFinger) 0xFF194852.toInt() else 0xFF07161C.toInt(),
+                if (artView.palmRejectFinger) SenviaUiChrome.ACCENT_GOLD else 0xFF38BDF8.toInt(),
+                8f * d,
+                if (artView.palmRejectFinger) 2 else 1,
+            )
+            stylusBtn.setTextColor(if (artView.palmRejectFinger) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.TEXT_ICE)
+            statusTv.text = "Stylus-only palm rejection: ${if (artView.palmRejectFinger) "ON" else "OFF"}"
+        }
+        optRow.addView(stylusBtn)
         optRow.addView(miniBtn("↶ Undo", 0xFFF59E0B.toInt()) {
             if (doc.undo()) artView.refreshBitmap()
         })
@@ -977,7 +1194,7 @@ object SenviaCorelAdobeRasterVectorTextureStudio {
         col.addView(HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false; addView(actRow) })
 
         dlg = AlertDialog.Builder(activity)
-            .setTitle("🎨 Corel/Adobe Raster, Vector & Texture Studio")
+            .setTitle("🎨 First-Principles Raster, Vector & Texture Studio")
             .setView(root)
             .setNegativeButton("Close", null)
             .create()

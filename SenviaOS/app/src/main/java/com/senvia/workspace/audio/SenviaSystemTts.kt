@@ -13,6 +13,7 @@ import com.senvia.workspace.config.SenviaPreferences
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.sin
@@ -46,6 +47,12 @@ object SenviaSystemTts {
     private val seq = AtomicInteger(1)
     private val pending = ConcurrentLinkedQueue<Pair<String, Boolean>>()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val ttsWorker = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "senvia-tts-worker").apply { isDaemon = true }
+    }
+    @Volatile private var cachedVoices: Set<Voice>? = null
+    @Volatile private var cachedVoicesEngine: TextToSpeech? = null
+    @Volatile private var lastProsodySig: String = ""
     private var animPhase: Double = 0.0
 
     @Volatile var activeVoiceSummary: String = "Google TTS (Initializing...)"
@@ -80,8 +87,8 @@ object SenviaSystemTts {
 
         if (!forceRebind && tts != null && (ready.get() || initializing.get()) && boundEnginePkg == desiredPkg) {
             val existing = tts
-            if (existing != null && ready.get()) {
-                applySelectedVoiceAndProsody(appCtx, existing)
+            if (existing != null && ready.get() && currentProsodySig(appCtx) != lastProsodySig) {
+                ttsWorker.execute { runCatching { applySelectedVoiceAndProsody(appCtx, existing) } }
             }
             return
         }
@@ -89,16 +96,23 @@ object SenviaSystemTts {
 
         runCatching { tts?.shutdown() }
         ready.set(false)
+        cachedVoices = null
+        cachedVoicesEngine = null
+        lastProsodySig = ""
         boundEnginePkg = desiredPkg
 
         val listener = TextToSpeech.OnInitListener { status ->
-            initializing.set(false)
             if (status == TextToSpeech.SUCCESS) {
                 val engine = tts
                 if (engine != null) {
-                    configureEngineInstance(appCtx, engine)
-                    ready.set(true)
-                    drainPending(appCtx)
+                    ttsWorker.execute {
+                        runCatching { configureEngineInstance(appCtx, engine) }
+                        ready.set(true)
+                        initializing.set(false)
+                        drainPending(appCtx)
+                    }
+                } else {
+                    initializing.set(false)
                 }
             } else if (desiredPkg.isNotEmpty()) {
                 // Fallback cleanly to default Android TTS engine if Google TTS package rejected bind
@@ -107,12 +121,21 @@ object SenviaSystemTts {
                     if (fbStatus == TextToSpeech.SUCCESS) {
                         val fbEngine = tts
                         if (fbEngine != null) {
-                            configureEngineInstance(appCtx, fbEngine)
-                            ready.set(true)
-                            drainPending(appCtx)
+                            ttsWorker.execute {
+                                runCatching { configureEngineInstance(appCtx, fbEngine) }
+                                ready.set(true)
+                                initializing.set(false)
+                                drainPending(appCtx)
+                            }
+                        } else {
+                            initializing.set(false)
                         }
+                    } else {
+                        initializing.set(false)
                     }
                 }
+            } else {
+                initializing.set(false)
             }
         }
 
@@ -192,11 +215,42 @@ object SenviaSystemTts {
         return vLang == sLang
     }
 
+    private fun getVoicesCached(engine: TextToSpeech): Set<Voice> {
+        val cached = cachedVoices
+        if (cachedVoicesEngine === engine && cached != null) return cached
+        val fetched = runCatching { engine.voices }.getOrNull().orEmpty()
+        if (fetched.isNotEmpty()) {
+            cachedVoicesEngine = engine
+            cachedVoices = fetched
+        }
+        return fetched
+    }
+
+    private fun peekOrLoadVoicesSafe(engine: TextToSpeech): Set<Voice> {
+        val cached = cachedVoices
+        if (cachedVoicesEngine === engine && cached != null) return cached
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            ttsWorker.execute { getVoicesCached(engine) }
+            return emptySet()
+        }
+        return getVoicesCached(engine)
+    }
+
+    private fun currentProsodySig(context: Context): String =
+        listOf(
+            boundEnginePkg,
+            SenviaLocaleManager.activeLanguageSpec(context).code,
+            SenviaPreferences.ttsVoiceGender(context),
+            SenviaPreferences.ttsExplicitVoiceName(context),
+            SenviaPreferences.ttsGooglePitch(context).toString(),
+            SenviaPreferences.ttsCadenceSpeed(context).toString(),
+        ).joinToString("|")
+
     fun listInstalledVoicesForActiveLanguage(context: Context): List<VoiceChoice> {
         init(context)
         val engine = tts ?: return emptyList()
         val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
-        val rawVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        val rawVoices = peekOrLoadVoicesSafe(engine)
         return rawVoices
             .filter { v -> matchesLanguageSpec(v.locale, activeSpec) }
             .map { v ->
@@ -213,7 +267,7 @@ object SenviaSystemTts {
     fun listAllInstalledVoices(context: Context): List<VoiceChoice> {
         init(context)
         val engine = tts ?: return emptyList()
-        val rawVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        val rawVoices = peekOrLoadVoicesSafe(engine)
         return rawVoices
             .map { v ->
                 VoiceChoice(
@@ -229,7 +283,7 @@ object SenviaSystemTts {
     fun listInstalledEnglishVoices(context: Context): List<VoiceChoice> {
         init(context)
         val engine = tts ?: return emptyList()
-        val rawVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        val rawVoices = peekOrLoadVoicesSafe(engine)
         return rawVoices
             .filter { v -> v.locale?.language?.startsWith("en", ignoreCase = true) == true }
             .map { v ->
@@ -265,14 +319,16 @@ object SenviaSystemTts {
         }
     }
 
-    private fun applySelectedVoiceAndProsody(context: Context, engine: TextToSpeech) {
+    private fun applySelectedVoiceAndProsody(context: Context, engine: TextToSpeech, force: Boolean = false) {
+        val sig = currentProsodySig(context)
+        if (!force && sig == lastProsodySig && cachedVoicesEngine === engine) return
         val activeSpec = SenviaLocaleManager.activeLanguageSpec(context)
         val preferredCountry = activeSpec.toLocale().country.uppercase(Locale.US)
         bindTargetLocale(context, engine)
 
         val genderWanted = SenviaPreferences.ttsVoiceGender(context)
         val explicitName = SenviaPreferences.ttsExplicitVoiceName(context)
-        val allVoices = runCatching { engine.voices }.getOrNull().orEmpty()
+        val allVoices = getVoicesCached(engine)
         val matchingLangVoices = allVoices
             .filter { matchesLanguageSpec(it.locale, activeSpec) }
             .sortedWith(
@@ -321,6 +377,7 @@ object SenviaSystemTts {
         val engTag = if (boundEnginePkg == GOOGLE_TTS_PACKAGE) "Google TTS" else "System TTS"
         val voiceLabel = chosenVoice?.name?.substringAfterLast('-')?.take(14) ?: activeSpec.bcp47Tag
         activeVoiceSummary = "$engTag • ${activeSpec.bcp47Tag} • $genderWanted ($voiceLabel • ${"%.2f".format(Locale.US, effectivePitch)}x pitch)"
+        lastProsodySig = sig
     }
 
     fun stop() {
@@ -336,20 +393,25 @@ object SenviaSystemTts {
         urgentFlush: Boolean = false,
         forceSpeakEvenIfSystemMuted: Boolean = false,
     ) {
-        if (!forceSpeakEvenIfSystemMuted && !SenviaPreferences.systemTtsEnabled(context)) return
+        val appCtx = context.applicationContext
+        if (!forceSpeakEvenIfSystemMuted && !SenviaPreferences.systemTtsEnabled(appCtx)) return
         val clean = text.trim()
         if (clean.isEmpty()) return
 
-        init(context)
-        val engine = tts
-        if (!ready.get() || engine == null) {
+        init(appCtx)
+        if (!ready.get() || tts == null) {
             pending.offer(clean to urgentFlush)
             return
         }
-        applySelectedVoiceAndProsody(context, engine)
-        val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
-        engine.speak(clean, mode, params, "senvia_gtts_${seq.getAndIncrement()}")
+        ttsWorker.execute {
+            val engine = tts ?: return@execute
+            runCatching {
+                applySelectedVoiceAndProsody(appCtx, engine)
+                val mode = if (urgentFlush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+                val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f) }
+                engine.speak(clean, mode, params, "senvia_gtts_${seq.getAndIncrement()}")
+            }
+        }
     }
 
     fun exportGoogleTtsWav(context: Context, text: String, onDone: (File?) -> Unit) {

@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.os.SystemClock
 import android.view.View
 import android.widget.LinearLayout
+import com.senvia.workspace.config.SenviaHardwareProfileManager
 import com.senvia.workspace.config.SenviaPreferences
 import kotlin.math.abs
 import kotlin.math.cos
@@ -169,8 +170,10 @@ class LivingCanopyNavGarlandView(context: Context) : View(context) {
             }
         }
 
-        if (this.isAttachedToWindow && this.windowVisibility == View.VISIBLE) {
-            this.postInvalidateDelayed(48L)
+        val sentiaActive = SenviaPreferences.sentiaCoreActive(context)
+        if (sentiaActive && this.isAttachedToWindow && this.windowVisibility == View.VISIBLE) {
+            val frameDelayMs = if (SenviaHardwareProfileManager.effectiveProfile(context).prefer24BitDepth) 48L else 88L
+            this.postInvalidateDelayed(frameDelayMs)
         }
     }
 

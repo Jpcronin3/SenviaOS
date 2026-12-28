@@ -1701,9 +1701,9 @@ object SenviaWavefrontObjIo {
                 }
                 for (i in 0 until segs) {
                     val nxt = (i + 1) % segs
-                    addQuad(bRing[i], bRing[nxt], tRing[nxt], tRing[i])
-                    addTri(cBot, bRing[nxt], bRing[i])
-                    addTri(cTop, tRing[i], tRing[nxt])
+                    addQuad(bRing[i], tRing[i], tRing[nxt], bRing[nxt])
+                    addTri(cBot, bRing[i], bRing[nxt])
+                    addTri(cTop, tRing[nxt], tRing[i])
                 }
             }
             CadStandardPrimitive.SPHERE -> {
@@ -1735,8 +1735,8 @@ object SenviaWavefrontObjIo {
                 }
                 for (i in 0 until segs) {
                     val nxt = (i + 1) % segs
-                    addTri(ring[i], ring[nxt], apex)
-                    addTri(cBot, ring[nxt], ring[i])
+                    addTri(ring[i], apex, ring[nxt])
+                    addTri(cBot, ring[i], ring[nxt])
                 }
             }
             CadStandardPrimitive.TORUS -> {
@@ -1755,7 +1755,7 @@ object SenviaWavefrontObjIo {
                     val inxt = (i + 1) % uN
                     for (j in 0 until vN) {
                         val jnxt = (j + 1) % vN
-                        addQuad(grid[i][j], grid[inxt][j], grid[inxt][jnxt], grid[i][jnxt])
+                        addQuad(grid[i][j], grid[i][jnxt], grid[inxt][jnxt], grid[inxt][j])
                     }
                 }
             }
@@ -1770,10 +1770,10 @@ object SenviaWavefrontObjIo {
                 }
                 for (i in 0 until segs) {
                     val n = (i + 1) % segs
-                    addQuad(ob[i], ob[n], ot[n], ot[i])
-                    addQuad(it[i], it[n], ib[n], ib[i])
-                    addQuad(ot[i], ot[n], it[n], it[i])
-                    addQuad(ib[i], ib[n], ob[n], ob[i])
+                    addQuad(ob[i], ot[i], ot[n], ob[n])
+                    addQuad(it[i], ib[i], ib[n], it[n])
+                    addQuad(ot[i], it[i], it[n], ot[n])
+                    addQuad(ib[i], ob[i], ob[n], ib[n])
                 }
             }
             CadStandardPrimitive.WEDGE -> {
@@ -1781,15 +1781,15 @@ object SenviaWavefrontObjIo {
                 val b0 = addV(-hw, -hh, -hd); val b1 = addV(hw, -hh, -hd)
                 val b2 = addV(hw, -hh, hd); val b3 = addV(-hw, -hh, hd)
                 val t0 = addV(-hw, hh, -hd); val t1 = addV(hw, hh, -hd)
-                addQuad(b0, b3, b2, b1); addQuad(b0, b1, t1, t0)
-                addQuad(t0, t1, b2, b3); addTri(b0, t0, b3); addTri(b1, b2, t1)
+                addQuad(b0, b1, b2, b3); addQuad(b0, t0, t1, b1)
+                addQuad(t0, b3, b2, t1); addTri(b0, b3, t0); addTri(b1, t1, b2)
             }
             CadStandardPrimitive.PYRAMID -> {
                 val h = 0.72f; val peak = addV(0f, h, 0f)
                 val p0 = addV(-h, -h, -h); val p1 = addV(h, -h, -h)
                 val p2 = addV(h, -h, h); val p3 = addV(-h, -h, h)
-                addQuad(p0, p3, p2, p1)
-                addTri(p0, p1, peak); addTri(p1, p2, peak); addTri(p2, p3, peak); addTri(p3, p0, peak)
+                addQuad(p0, p1, p2, p3)
+                addTri(p0, peak, p1); addTri(p1, peak, p2); addTri(p2, peak, p3); addTri(p3, peak, p0)
             }
             CadStandardPrimitive.SPUR_GEAR -> {
                 val teeth = 16; val segs = teeth * 2; val rRoot = 0.60f; val rTip = 0.86f; val rBore = 0.24f; val hh = 0.20f
@@ -1803,10 +1803,10 @@ object SenviaWavefrontObjIo {
                 }
                 for (i in 0 until segs) {
                     val n = (i + 1) % segs
-                    addQuad(ob[i], ob[n], ot[n], ot[i])
-                    addQuad(it[i], it[n], ib[n], ib[i])
-                    addQuad(ot[i], ot[n], it[n], it[i])
-                    addQuad(ib[i], ib[n], ob[n], ob[i])
+                    addQuad(ob[i], ot[i], ot[n], ob[n])
+                    addQuad(it[i], ib[i], ib[n], it[n])
+                    addQuad(ot[i], it[i], it[n], ot[n])
+                    addQuad(ib[i], ob[i], ob[n], ib[n])
                 }
             }
         }

@@ -437,19 +437,51 @@ object SenviaCircuitDesignAndCalloutLab {
                 Triple(halfW / norm, 0.045f, halfH / norm),
             ) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) },
         )
-        design.components.take(8).forEachIndexed { i, c ->
-            val nx = ((c.xMm - halfW) / norm).coerceIn(-0.9f, 0.9f)
-            val nz = ((c.yMm - halfH) / norm).coerceIn(-0.9f, 0.9f)
+        design.components.forEachIndexed { i, c ->
+            val nx = ((c.xMm - halfW) / norm).coerceIn(-0.92f, 0.92f)
+            val nz = ((c.yMm - halfH) / norm).coerceIn(-0.92f, 0.92f)
+            val mat: String
+            val prim: CadStandardPrimitive
+            val sc: Triple<Float, Float, Float>
+            val py: Float
+            when (c.kind) {
+                CircuitPartKind.MOUNTING_HOLE_M3 -> {
+                    mat = "mat:304"; prim = CadStandardPrimitive.HOLLOW_TUBE; sc = Triple(0.055f, 0.06f, 0.055f); py = 0.01f
+                }
+                CircuitPartKind.LDO_REGULATOR, CircuitPartKind.OPAMP_GAIN -> {
+                    mat = "mat:si"; prim = CadStandardPrimitive.CUBE; sc = Triple(0.095f, 0.055f, 0.075f); py = 0.08f
+                }
+                CircuitPartKind.VDC_SOURCE, CircuitPartKind.MCU_HEADER -> {
+                    mat = "mat:c360"; prim = CadStandardPrimitive.CUBE; sc = Triple(0.085f, 0.095f, 0.085f); py = 0.11f
+                }
+                CircuitPartKind.TEST_POINT -> {
+                    mat = "mat:c360"; prim = CadStandardPrimitive.CYLINDER; sc = Triple(0.045f, 0.025f, 0.045f); py = 0.055f
+                }
+                CircuitPartKind.LED_INDICATOR -> {
+                    mat = "mat:boroglass"; prim = CadStandardPrimitive.CYLINDER; sc = Triple(0.055f, 0.065f, 0.055f); py = 0.085f
+                }
+                CircuitPartKind.MOTOR_INDUCTIVE, CircuitPartKind.INDUCTOR -> {
+                    mat = "mat:cu110"; prim = CadStandardPrimitive.CYLINDER; sc = Triple(0.09f, 0.10f, 0.09f); py = 0.11f
+                }
+                CircuitPartKind.CAPACITOR -> {
+                    mat = "mat:al2o3"; prim = CadStandardPrimitive.CUBE; sc = Triple(0.065f, 0.05f, 0.045f); py = 0.075f
+                }
+                CircuitPartKind.DIODE_SCHOTTKY, CircuitPartKind.NMOS_SWITCH -> {
+                    mat = "mat:cfqi"; prim = CadStandardPrimitive.CUBE; sc = Triple(0.07f, 0.048f, 0.05f); py = 0.075f
+                }
+                CircuitPartKind.RESISTOR, CircuitPartKind.GND_REF -> {
+                    mat = "mat:cu110"; prim = CadStandardPrimitive.CUBE; sc = Triple(0.06f, 0.038f, 0.04f); py = 0.068f
+                }
+            }
             val isHole = c.kind == CircuitPartKind.MOUNTING_HOLE_M3
-            val mat = if (isHole || c.kind == CircuitPartKind.LDO_REGULATOR) "mat:304" else "mat:6061"
             specs.add(
                 SenviaCabGenerativeAssemblyDesigner.CabAssemblyComponentSpec(
                     "CMP-${i + 1}", c.refDes, "PCB > Parts > ${c.kind.code}", "${c.valueLabel} (${c.footprint})",
                     mat, "SMT Pick&Place", if (isHole) "M3 0.6 N·m" else "IPC-A-610 Cl.2",
-                    Triple(nx, if (isHole) -0.02f else 0.10f, nz),
+                    Triple(nx, py, nz),
                     Triple(nx * 0.25f, 0.22f, nz * 0.25f),
-                    Triple(0.08f, if (isHole) 0.12f else 0.06f, 0.08f),
-                ) { SenviaWavefrontObjIo.buildStandardPrimitive(if (isHole) CadStandardPrimitive.CYLINDER else CadStandardPrimitive.CUBE) },
+                    sc,
+                ) { SenviaWavefrontObjIo.buildStandardPrimitive(prim) },
             )
         }
         return SenviaCabGenerativeAssemblyDesigner.synthesizeAssembly(brief, explode01 = 0.02f, customSpecs = specs, revisionTag = "Rev A (PCB)")
@@ -552,7 +584,6 @@ object SenviaCircuitDesignAndCalloutLab {
 
             // Draw components + callout balloons
             val sr = solveReport
-            val circled = listOf("", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧")
             for (c in board.components) {
                 val cx = ox + c.xMm * scale
                 val cy = oy + c.yMm * scale
@@ -575,6 +606,9 @@ object SenviaCircuitDesignAndCalloutLab {
                 }
                 if (c.calloutNumber in 1..8) {
                     val bx = cx + 24f; val by = cy - 24f
+                    tracePaint.color = 0xAAFFB020.toInt()
+                    tracePaint.strokeWidth = 1.8f
+                    canvas.drawLine(cx, cy, bx, by, tracePaint)
                     canvas.drawCircle(bx, by, 10f, balloonPaint)
                     darkText.textSize = 11f
                     canvas.drawText(c.calloutNumber.toString(), bx, by + 4f, darkText)
@@ -584,7 +618,7 @@ object SenviaCircuitDesignAndCalloutLab {
             textPaint.textSize = 12f
             textPaint.color = 0xFF67E8F9.toInt()
             val modeLbl = if (pcbMode) "PCB & CALLOUT VIEW" else "SCHEMATIC NET VIEW"
-            canvas.drawText("$modeLbl • ${board.widthMm.roundToInt()}×${board.heightMm.roundToInt()}mm • ${circled.getOrElse(0) { "" }}", 10f, 18f, textPaint)
+            canvas.drawText("$modeLbl • ${board.widthMm.roundToInt()}×${board.heightMm.roundToInt()}mm • ${board.layerCount}-Layer ${board.copperOz.roundToInt()}oz", 10f, 18f, textPaint)
         }
     }
 
@@ -641,6 +675,7 @@ object SenviaCircuitDesignAndCalloutLab {
 
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF061318.toInt())
             val p = (10 * d).roundToInt(); setPadding(p, p, p, p)
             addView(btnScroll)
             addView(cv)

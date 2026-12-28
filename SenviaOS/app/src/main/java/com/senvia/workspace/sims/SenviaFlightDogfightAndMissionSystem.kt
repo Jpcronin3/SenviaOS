@@ -2646,13 +2646,18 @@ class FlightDogfightAndMissionSystem {
             // Center Tactical Announcement Banner (Fox-2, Splash One, Mission Accomplished!)
             if (combatBannerTimerSec > 0f && combatBannerText.isNotEmpty()) {
                 smallPaint.color = SenviaUiChrome.ACCENT_GOLD
-                val approxW = min(w - 28f * d, (combatBannerText.length * 5.6f + 22f) * d)
-                hudRect.set(w * 0.5f - approxW * 0.5f, 92f * d, w * 0.5f + approxW * 0.5f, 112f * d)
+                val textW = smallPaint.measureText(combatBannerText)
+                val boxW = min(w - 20f * d, textW + 20f * d)
+                hudRect.set(w * 0.5f - boxW * 0.5f, 92f * d, w * 0.5f + boxW * 0.5f, 112f * d)
                 fillPaint.color = 0xD4061822.toInt()
                 canvas.drawRoundRect(hudRect, 7f * d, 7f * d, fillPaint)
                 linePaint.color = SenviaUiChrome.ACCENT_GOLD
                 canvas.drawRoundRect(hudRect, 7f * d, 7f * d, linePaint)
-                canvas.drawText(combatBannerText, hudRect.left + 8f * d, hudRect.centerY() + 3.2f * d, smallPaint)
+                canvas.save()
+                canvas.clipRect(hudRect)
+                val tx = max(hudRect.left + 8f * d, hudRect.centerX() - textW * 0.5f)
+                canvas.drawText(combatBannerText, tx, hudRect.centerY() + 3.2f * d, smallPaint)
+                canvas.restore()
             }
         }
 

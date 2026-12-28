@@ -94,8 +94,8 @@ enum class ManufacturerHardwareProfile(
     ),
     MEDIATEK_MALI_COMPAT(
         id = "mediatek_mali",
-        shortLabel = "MediaTek / Mali",
-        detailSummary = "MediaTek Dimensity / Helio & ARM Mali GPUs: strict 16-bit non-MSAA EGL config, 10x audio buffer",
+        shortLabel = "MediaTek / Mali & PowerVR",
+        detailSummary = "MediaTek Dimensity / Helio (Mali & PowerVR GE8320): strict 16-bit non-MSAA EGL config, 10x audio buffer",
         prefer24BitDepth = false,
         audioBufferBlocks = 10,
         safeCutoutTopDp = 58,
@@ -287,7 +287,7 @@ object SenviaHardwareProfileManager {
                 ManufacturerHardwareProfile.ONEPLUS_OPPO_REALME
             combined.contains("sony") || combined.contains("asus") || combined.contains("nothing") ->
                 ManufacturerHardwareProfile.SONY_ASUS_NOTHING
-            hw.contains("mt6") || hw.contains("mt8") || soc.contains("mediatek") || board.contains("mtk") ->
+            combined.contains("nuu") || hw.contains("mt6") || hw.contains("mt8") || soc.contains("mediatek") || board.contains("mtk") ->
                 ManufacturerHardwareProfile.MEDIATEK_MALI_COMPAT
             else ->
                 ManufacturerHardwareProfile.UNIVERSAL_SAFE_COMPAT
@@ -322,20 +322,24 @@ object SenviaHardwareProfileManager {
     var preferredMsaaSamples: Int = 4
 
     fun createSafeEglConfigChooser(ctx: Context? = null): SafeManufacturerEglConfigChooser {
+        val eff = effectiveProfile(ctx)
         val msaa = if (ctx != null) {
-            val raw = ctx.applicationContext.getSharedPreferences("senvia_sims_config", Context.MODE_PRIVATE)
-                .getString("sim_msaa_mode", "MSAA_4X")
-            when (raw) {
-                "OFF" -> 0
-                "MSAA_2X" -> 2
-                else -> 4
+            val prefs = ctx.applicationContext.getSharedPreferences("senvia_sims_config", Context.MODE_PRIVATE)
+            if (!prefs.contains("sim_msaa_mode")) {
+                if (eff.prefer24BitDepth) 4 else 0
+            } else {
+                when (prefs.getString("sim_msaa_mode", null)) {
+                    "OFF" -> 0
+                    "MSAA_2X" -> 2
+                    else -> 4
+                }
             }
         } else {
             preferredMsaaSamples
         }
         preferredMsaaSamples = msaa
         return SafeManufacturerEglConfigChooser(
-            prefer24BitDepth = effectiveProfile(ctx).prefer24BitDepth,
+            prefer24BitDepth = eff.prefer24BitDepth,
             requestedMsaaSamples = msaa,
         )
     }

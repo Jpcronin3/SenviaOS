@@ -10,6 +10,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 // Curated Open-Source ARM64 Toolchain Manager & Native Uninstaller
@@ -26,6 +27,8 @@ object SenviaOpenSourceManager {
     }
     private val probeInFlight = AtomicBoolean(false)
     @Volatile private var cachedTools: List<OssToolStatus> = emptyList()
+    @Volatile private var verifiedBashKey: String = ""
+    @Volatile private var verifiedBashOk: Boolean = false
 
     fun peekInstalledToolsCached(context: Context): List<OssToolStatus> {
         val snap = cachedTools
@@ -69,7 +72,7 @@ object SenviaOpenSourceManager {
                 File("/system_ext/bin/$bin"),
                 File("/data/data/com.termux/files/usr/bin/$bin"),
             )
-            return cands.firstOrNull { it.isFile && it.canExecute() }?.absolutePath
+            return cands.firstOrNull { it.isFile && it.canRead() && it.canExecute() }?.absolutePath
         }
         return listOf(
             OssToolStatus("GNU Bash 5.2", "GPL-3.0 (robxu9/bash-static)", locate("bash")),
@@ -91,6 +94,25 @@ object SenviaOpenSourceManager {
         )
     }
 
+    private fun canExecuteShellBinary(file: File): Boolean {
+        if (!file.isFile || !file.canRead() || !file.canExecute()) return false
+        val key = "${file.absolutePath}:${file.lastModified()}"
+        if (key == verifiedBashKey) return verifiedBashOk
+        val ok = runCatching {
+            val p = ProcessBuilder(file.absolutePath, "-c", "true").redirectErrorStream(true).start()
+            val done = p.waitFor(1500, TimeUnit.MILLISECONDS)
+            if (!done) {
+                p.destroyForcibly()
+                false
+            } else {
+                p.exitValue() == 0
+            }
+        }.getOrDefault(false)
+        verifiedBashKey = key
+        verifiedBashOk = ok
+        return ok
+    }
+
     fun findBestInteractiveShell(context: Context): Pair<String, Boolean> {
         val rtBin = SenviaRuntimeBootstrap.runtimeBinDir(context)
         val bashCands = listOf(
@@ -99,7 +121,7 @@ object SenviaOpenSourceManager {
             File("/data/data/com.termux/files/usr/bin/bash"),
             File(rtBin, "bash"),
         )
-        val hit = bashCands.firstOrNull { it.isFile && it.canExecute() }
+        val hit = bashCands.firstOrNull { canExecuteShellBinary(it) }
         return if (hit != null) hit.absolutePath to true else "/system/bin/sh" to false
     }
 
@@ -139,7 +161,7 @@ object SenviaOpenSourceManager {
             runCatching {
                 ProcessBuilder(
                     "su", "-c",
-                    "mkdir -p /data/local/senvia/bin && cp -Rf '${binDir.absolutePath}/.' /data/local/senvia/bin/ && chmod -R 0755 /data/local/senvia/bin"
+                    "mkdir -p /data/local/senvia/bin && cp -Rf '${binDir.absolutePath}/.' /data/local/senvia/bin/ && chmod -R 0755 /data/local/senvia/bin && chcon u:object_r:system_file:s0 /data/local/senvia 2>/dev/null; chcon -R u:object_r:system_file:s0 /data/local/senvia/bin 2>/dev/null || true"
                 ).start().waitFor()
             }
 

@@ -532,8 +532,10 @@ object SenviaSimulatorsStudioOverlay {
             imm?.hideSoftInputFromWindow(focused.windowToken, 0)
             focused.clearFocus()
         }
-        // Close OBD overlay cleanly if open so full-screen overlays never stack on top of each other
+        // Close sibling full-screen overlays cleanly so GLSurfaceView layers never stack
         SenviaObdDashboardOverlay.closeOverlayIfOpen(activity)
+        SenviaWavefrontObjCadStudioOverlay.closeIfOpen(activity)
+        com.senvia.workspace.net.SenviaClusterMeshOverlay.closeIfOpen(activity)
 
         val (hostContainer, canopyStack) = resolveOverlayHost(activity) ?: return
         activity.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -114,7 +114,7 @@ object SenviaCabGenerativeAssemblyDesigner {
         "micro_hydro_pelton_unit" to "Micro-Hydro Pelton Unit (L3/L4)",
     )
 
-    private val MATERIAL_CYCLE = listOf("mat:6061", "mat:304", "mat:316l", "mat:174ph", "mat:boroglass", "mat:gfrp", "mat:cfqi", "mat:4140")
+    private val MATERIAL_CYCLE = listOf("mat:6061", "mat:304", "mat:316l", "mat:174ph", "mat:c360", "mat:cu110", "mat:boroglass", "mat:gfrp", "mat:cfqi", "mat:4140")
 
     @Volatile var lastAssembly: CabGeneratedAssembly? = null
         private set
@@ -216,11 +216,11 @@ object SenviaCabGenerativeAssemblyDesigner {
                 specs.add(part("CAB-104", "Borosilicate_Window", "Sys > Optics > Lens", "Optical transmission pane", "mat:boroglass", "Ground optical blank", "Silicone O-ring 1.8mm CS", Triple(0f, 0.44f, 0f), Triple(0f, 0.72f, 0f), Triple(0.42f, 0.06f, 0.42f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
             }
             "stewardship_optical_lantern" -> {
-                specs.add(part("CAB-201", "Weighted_Footing", "Sys > Base > Footing", "Low CoM tipping stability", "mat:304", "CNC Turn + Chamfer", "M6 base boss", Triple(0f, -0.66f, 0f), Triple(0f, -0.55f, 0f), Triple(0.52f, 0.10f, 0.52f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                specs.add(part("CAB-201", "Weighted_Footing", "Sys > Base > Footing", "Low CoM tipping stability", "mat:c360", "CNC Turn + Chamfer", "M6 base boss", Triple(0f, -0.66f, 0f), Triple(0f, -0.55f, 0f), Triple(0.52f, 0.10f, 0.52f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-202", "Fuel_Cell_Reservoir", "Sys > Base > Body", "Core battery/fuel chamber", "mat:6061", "Lathe Spin + Anodize", "ISO H7/g6 slip cap", Triple(0f, -0.34f, 0f), Triple(0f, -0.25f, 0f), Triple(0.42f, 0.22f, 0.42f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-203", "LED_Driver_Ring", "Sys > Electronics > Driver", "Constant-current ring PCB", "mat:gfrp", "FR-4 1.6mm ENIG", "3× M2.5 brass standoffs", Triple(0f, -0.05f, 0f), Triple(0f, 0.02f, 0f), Triple(0.36f, 0.04f, 0.36f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-204", "Borosilicate_Chimney", "Sys > Optics > Globe", "Diffusive optical enclosure", "mat:boroglass", "Blown / Annealed Glass", "EPDM seat cushion", Triple(0f, 0.26f, 0f), Triple(0f, 0.30f, 0f), Triple(0.38f, 0.28f, 0.38f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.HOLLOW_TUBE) })
-                specs.add(part("CAB-205", "Vented_Crown_Cap", "Sys > Top > Cap", "Rain-shedding thermal vent", "mat:304", "Press-Form + Deburr", "3× radial tie rods", Triple(0f, 0.62f, 0f), Triple(0f, 0.65f, 0f), Triple(0.46f, 0.12f, 0.46f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
+                specs.add(part("CAB-205", "Vented_Crown_Cap", "Sys > Top > Cap", "Rain-shedding thermal vent", "mat:c360", "Press-Form + Deburr", "3× radial tie rods", Triple(0f, 0.62f, 0f), Triple(0f, 0.65f, 0f), Triple(0.46f, 0.12f, 0.46f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
                 specs.add(part("CAB-206", "Swept_Bail_Handle", "Sys > Carry > Bail", "Balanced carrying arc", "mat:304", "CNC Wire Bend", "2× clevis pins Ø4 mm", Triple(0f, 0.80f, 0f), Triple(0f, 0.96f, 0f), Triple(0.46f, 0.26f, 0.12f)) {
                     SenviaCadSketchAndLatheStudio.buildSweptTubeMesh("Bail_Handle", listOf(-0.6f to -0.2f, -0.45f to 0.45f, 0f to 0.68f, 0.45f to 0.45f, 0.6f to -0.2f), 0.08f, 12, 1)
                 })
@@ -230,20 +230,20 @@ object SenviaCabGenerativeAssemblyDesigner {
                 specs.add(part("CAB-302", "Pelton_Runner_Wheel", "Sys > Rotor > Runner", "Impulse bucket wheel", "mat:174ph", "CNC Mill / Balance G2.5", "Keyed bore H7/k6", Triple(0f, 0.0f, 0f), Triple(0f, 0.05f, 0f), Triple(0.46f, 0.18f, 0.46f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.SPUR_GEAR) })
                 specs.add(part("CAB-303", "Main_Drive_Shaft", "Sys > Rotor > Shaft", "Torque transmission", "mat:174ph", "Precision Turn + Grind", "Bearing journal 6001-2RS", Triple(0f, 0.02f, 0f), Triple(0f, 0.30f, 0.35f), Triple(0.09f, 0.56f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-304", "Nozzle_Jet_Boss", "Sys > Hydraulics > Nozzle", "High-velocity jet inlet", "mat:316l", "CNC Turn + Bore", "1/2\" NPT thread + seal", Triple(-0.78f, -0.18f, 0f), Triple(-0.62f, 0f, 0f), Triple(0.28f, 0.16f, 0.16f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
-                specs.add(part("CAB-305", "Stator_Gen_Ring", "Sys > Generator > Stator", "Permanent-magnet frame", "mat:6061", "CNC Turn + Coat", "Radial airgap 0.6 mm", Triple(0f, 0.34f, 0f), Triple(0f, 0.48f, 0f), Triple(0.42f, 0.16f, 0.42f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
+                specs.add(part("CAB-305", "Stator_Gen_Ring", "Sys > Generator > Stator", "Permanent-magnet copper winding frame", "mat:cu110", "CNC Turn + Wind + Coat", "Radial airgap 0.6 mm", Triple(0f, 0.34f, 0f), Triple(0f, 0.48f, 0f), Triple(0.42f, 0.16f, 0.42f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
                 specs.add(part("CAB-306", "Upper_Volute_Cover", "Sys > Housing > Upper", "Removable service shroud", "mat:316l", "Laser Cut + Form", "6× M5×16 SS316 @ 4.5 N·m", Triple(0f, 0.56f, 0f), Triple(0f, 0.80f, 0f), Triple(0.66f, 0.14f, 0.56f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
                 specs.add(part("CAB-307", "Rectifier_PCB_Box", "Sys > Electronics > Reg", "3-phase bridge & MPPT", "mat:gfrp", "FR-4 Conformal Coat", "IP65 PG7 cable gland", Triple(0.76f, 0.18f, 0f), Triple(0.58f, 0.25f, 0f), Triple(0.28f, 0.22f, 0.32f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
             }
             else -> {
-                // cell_phone_robot_rover (L3 8-part assembly)
+                // cell_phone_robot_rover (L3 8-part assembly with physically accurate contrasting materials)
                 specs.add(part("CAB-401", "Chassis_Base_Deck", "Sys > Chassis > Deck", "Primary rigid sensor/motor deck", "mat:6061", "CNC Waterjet / Laser Cut", "Datum A flat | M3 grid 20 mm", Triple(0f, -0.22f, 0f), Triple(0f, -0.18f, 0f), Triple(0.78f * asp, 0.08f, 0.58f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
-                specs.add(part("CAB-402", "Left_Drive_Pod", "Sys > Drive > Left", "Geared motor + wheel pod", "mat:6061", "3D Print PETG / CNC", "4× M3×8 SHCS @ 0.9 N·m", Triple(-0.78f * asp, -0.34f, 0f), Triple(-0.52f, -0.22f, 0f), Triple(0.20f, 0.28f, 0.28f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
-                specs.add(part("CAB-403", "Right_Drive_Pod", "Sys > Drive > Right", "Geared motor + wheel pod", "mat:6061", "3D Print PETG / CNC", "4× M3×8 SHCS @ 0.9 N·m", Triple(0.78f * asp, -0.34f, 0f), Triple(0.52f, -0.22f, 0f), Triple(0.20f, 0.28f, 0.28f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                specs.add(part("CAB-402", "Left_Drive_Pod", "Sys > Drive > Left", "Geared motor + wheel pod", "mat:cfqi", "CFRP / 3D Print PETG-CF", "4× M3×8 SHCS @ 0.9 N·m", Triple(-0.78f * asp, -0.34f, 0f), Triple(-0.52f, -0.22f, 0f), Triple(0.20f, 0.28f, 0.28f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                specs.add(part("CAB-403", "Right_Drive_Pod", "Sys > Drive > Right", "Geared motor + wheel pod", "mat:cfqi", "CFRP / 3D Print PETG-CF", "4× M3×8 SHCS @ 0.9 N·m", Triple(0.78f * asp, -0.34f, 0f), Triple(0.52f, -0.22f, 0f), Triple(0.20f, 0.28f, 0.28f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-404", "Reflex_Spine_PCB", "Sys > Electronics > Spine", "High-Z boot MCU + E-Stop board", "mat:gfrp", "FR-4 1.6mm ENIG PCB", "4× M3 brass standoffs 10 mm", Triple(0f, 0.04f, -0.06f), Triple(0f, 0.16f, -0.22f), Triple(0.56f * asp, 0.04f, 0.38f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
                 specs.add(part("CAB-405", "Phone_Tilt_Cradle", "Sys > Payload > Cradle", "Cushioned Android cortex mount", "mat:304", "Sheet Bend + Foam Pad", "Tool-less thumbscrew tilt", Triple(0f, 0.36f, -0.18f), Triple(0f, 0.56f, -0.25f), Triple(0.46f, 0.28f, 0.10f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.WEDGE) })
-                specs.add(part("CAB-406", "Bumper_Cliff_Bar", "Sys > Safety > EStop", "Hardware NC bumper & cliff bar", "mat:304", "CNC Bend + Microswitch", "Active-LOW <2 ms override", Triple(0f, -0.22f, 0.72f), Triple(0f, -0.12f, 0.56f), Triple(0.72f * asp, 0.08f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
+                specs.add(part("CAB-406", "Bumper_Cliff_Bar", "Sys > Safety > EStop", "Hardware NC bumper & cliff bar", "mat:cu110", "CNC Bend + Microswitch", "Active-LOW <2 ms override", Triple(0f, -0.22f, 0.72f), Triple(0f, -0.12f, 0.56f), Triple(0.72f * asp, 0.08f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
                 specs.add(part("CAB-407", "SSD1306_Face_Bezel", "Sys > HMI > OLED", "128×64 expressive face shroud", "mat:boroglass", "Printed Bezel + Glass", "I²C 0x3C ribbon clearance", Triple(0f, 0.26f, 0.38f), Triple(0f, 0.42f, 0.48f), Triple(0.30f, 0.16f, 0.06f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
-                specs.add(part("CAB-408", "Rear_Standoff_Pack", "Sys > Chassis > Fasteners", "Load-bearing M3 standoff pair", "mat:304", "Turned Brass / SS304", "M3×12 + split lockwasher", Triple(0f, -0.06f, -0.52f), Triple(0f, -0.14f, -0.52f), Triple(0.18f, 0.12f, 0.12f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
+                specs.add(part("CAB-408", "Rear_Standoff_Pack", "Sys > Chassis > Fasteners", "Load-bearing M3 standoff pair", "mat:c360", "Turned Brass C360", "M3×12 + split lockwasher", Triple(0f, -0.06f, -0.52f), Triple(0f, -0.14f, -0.52f), Triple(0.18f, 0.12f, 0.12f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
             }
         }
         // Add alignment jig whenever L4 tooling is selected
@@ -540,6 +540,7 @@ object SenviaCabGenerativeAssemblyDesigner {
 
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF061318.toInt())
             val p = (10 * d).roundToInt(); setPadding(p, p, p, p)
         }
         val tabScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false }
@@ -582,7 +583,12 @@ object SenviaCabGenerativeAssemblyDesigner {
                             rebuildAsm("Rev A"); renderPhase()
                         }
                     })
-                    val titleEd = EditText(activity).apply { setText(brief.ideaTitle); hint = "Design title" }
+                    val titleEd = EditText(activity).apply {
+                        setText(brief.ideaTitle)
+                        hint = "Design title"
+                        setTextColor(SenviaUiChrome.TEXT_ICE)
+                        setHintTextColor(SenviaUiChrome.MUTED_SLATE)
+                    }
                     bodyCol.addView(titleEd)
                     bodyCol.addView(CheckBox(activity).apply { text = "Moving Mechanism (bearings/shaft/rotor)"; isChecked = brief.movingParts; setTextColor(SenviaUiChrome.TEXT_ICE); setOnCheckedChangeListener { _, c -> brief = brief.copy(movingParts = c, ideaTitle = titleEd.text.toString()); workingSpecs = buildComponentSpecs(brief, decideHierarchyLevel(brief)).toMutableList(); rebuildAsm() } })
                     bodyCol.addView(CheckBox(activity).apply { text = "Embedded PCB / Circuit"; isChecked = brief.hasElectronics; setTextColor(SenviaUiChrome.TEXT_ICE); setOnCheckedChangeListener { _, c -> brief = brief.copy(hasElectronics = c, ideaTitle = titleEd.text.toString()); workingSpecs = buildComponentSpecs(brief, decideHierarchyLevel(brief)).toMutableList(); rebuildAsm() } })

@@ -12,6 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import com.senvia.workspace.config.SenviaHardwareProfileManager
 import com.senvia.workspace.config.SenviaPreferences
 import kotlin.math.PI
 import kotlin.math.abs
@@ -166,6 +167,7 @@ class SenviaAmbientThemeOverlayView(
         val tSec = (now % 3_600_000L) / 1000f
         val d = resources.displayMetrics.density
 
+        val sentiaActive = SenviaPreferences.sentiaCoreActive(context)
         val preset = SenviaPreferences.themePreset(context)
         val isDusk = preset == SenviaThemePreset.AFTER_DUSK
         val natureActive = SenviaPreferences.natureModifierEnabled(context)
@@ -184,7 +186,7 @@ class SenviaAmbientThemeOverlayView(
         glowPaint.shader = null
 
         // 2. Step lightning bugs FIRST in Dusk mode so nearby vines, blossoms & birds receive true proximity illumination & shadow contrast!
-        if (isDusk) {
+        if (isDusk && sentiaActive) {
             advanceLightningBugKinematics(w, h, dt, tSec, d)
         }
 
@@ -198,8 +200,8 @@ class SenviaAmbientThemeOverlayView(
             stepAndDrawLightningBugs(canvas, w, h, dt, tSec, d)
         }
 
-        // 4. Cross-page flying songbirds & iridescent hummingbirds (strictly gated by AI Birds enabled preference)
-        val birdsAllowed = SenviaPreferences.aiBirdsEnabled(context) && SenviaPreferences.natureBirdCount(context) > 0
+        // 4. Cross-page flying songbirds & iridescent hummingbirds (strictly gated by AI Birds enabled preference & SentiaCore active)
+        val birdsAllowed = sentiaActive && SenviaPreferences.aiBirdsEnabled(context) && SenviaPreferences.natureBirdCount(context) > 0
         val showBirds = birdsAllowed && (natureActive || isDusk || preset == SenviaThemePreset.NATURAL_GREENS || isObdHost)
         if (showBirds) {
             stepAndDrawSongbirds(canvas, w, h, dt, tSec, d, isDusk)
@@ -231,8 +233,10 @@ class SenviaAmbientThemeOverlayView(
             glowPaint.strokeWidth = prevStroke
         }
 
-        if (this.isAttachedToWindow && this.windowVisibility == View.VISIBLE) {
-            this.postInvalidateDelayed(48L)
+        val hasActiveAnimation = sentiaActive && (isDusk || natureActive || showBirds)
+        if (hasActiveAnimation && this.isAttachedToWindow && this.windowVisibility == View.VISIBLE) {
+            val frameDelayMs = if (SenviaHardwareProfileManager.effectiveProfile(context).prefer24BitDepth) 48L else 88L
+            this.postInvalidateDelayed(frameDelayMs)
         }
     }
 

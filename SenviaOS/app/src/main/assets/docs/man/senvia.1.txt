@@ -11,7 +11,7 @@ DESCRIPTION
   SenviaOS v1.8.2 (versionCode = 212) unifies the widescreen Canopy shell with
   1-tap SentiaCore eco suspend, Sanctuary Grove 9-biome open world with S³
   glome sky & fuel-tracked brass lantern, 5 simulators on a shared render core,
-  Wavefront .OBJ CAD Studio (Sketch/Lathe, Corel/Adobe Paint Suite, Masters of
+  Wavefront .OBJ CAD Studio (Sketch/Lathe, Raster/Vector Texture Studio, Masters of
   CAD), Engine Ear Fast-LUT MIDI DSP with downloadable SoundFont2 (.sf2) packs,
   Dual-Surface Guard [app : port] auto-rules, persistent Sentia WebUI/RAG,
   and Sovereign Compute Cluster Mesh (:8105) with deterministic IP & NAS.

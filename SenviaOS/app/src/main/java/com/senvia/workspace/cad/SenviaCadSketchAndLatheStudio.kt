@@ -533,6 +533,15 @@ object SenviaCadSketchAndLatheStudio {
         toolRow.addView(mkPill("🗑 Clear", 0xFFEF4444.toInt()) {
             padView.clearPoints()
         })
+        toolRow.addView(mkPill("✋ Stylus", 0xFF38BDF8.toInt()) {
+            padView.palmRejectFinger = !padView.palmRejectFinger
+            updateStatus()
+            Toast.makeText(
+                activity,
+                "Stylus-only palm rejection: ${if (padView.palmRejectFinger) "ON" else "OFF"}",
+                Toast.LENGTH_SHORT,
+            ).show()
+        })
         toolRow.addView(mkPill("➕ Add Layer", 0xFF34D399.toInt()) {
             val baseName = titleEd.text?.toString()?.trim().orEmpty().ifBlank { "Sketch_Model" }
             val minPts = if (padView.processMode == CadSketchProcessMode.CLOSED_EXTRUDE_BEVEL) 3 else 2
@@ -634,6 +643,7 @@ object SenviaCadSketchAndLatheStudio {
 class CadSketchDraftingPadView(context: Context, private val tf: Typeface) : View(context) {
     var processMode: CadSketchProcessMode = CadSketchProcessMode.REVOLVE_LATHE_360
     var snapGrid: Boolean = false
+    var palmRejectFinger: Boolean = false
     val points = ArrayList<Pair<Float, Float>>()
     private val ghostPolylines = ArrayList<Pair<CadSketchProcessMode, List<Pair<Float, Float>>>>()
     var onPointsChanged: (() -> Unit)? = null
@@ -708,11 +718,17 @@ class CadSketchDraftingPadView(context: Context, private val tf: Typeface) : Vie
     private fun normToScreenY(ny: Float): Float = height * 0.5f - ny * min(width, height) * 0.44f
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val toolType = event.getToolType(0)
+        if (palmRejectFinger && toolType == MotionEvent.TOOL_TYPE_FINGER) {
+            return false
+        }
+        val minStep = if (toolType == MotionEvent.TOOL_TYPE_STYLUS) 0.024f else 0.048f
+        val ptCap = if (toolType == MotionEvent.TOOL_TYPE_STYLUS) 240 else 160
         val pt = screenToNorm(event.x, event.y)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                if (points.isEmpty() || hypot(pt.first - points.last().first, pt.second - points.last().second) > 0.025f) {
+                if (points.isEmpty() || hypot(pt.first - points.last().first, pt.second - points.last().second) > minStep * 0.52f) {
                     points.add(pt)
                     onPointsChanged?.invoke()
                     invalidate()
@@ -721,13 +737,27 @@ class CadSketchDraftingPadView(context: Context, private val tf: Typeface) : Vie
             }
             MotionEvent.ACTION_MOVE -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                val last = points.lastOrNull()
-                if (last == null || hypot(pt.first - last.first, pt.second - last.second) > 0.048f) {
-                    if (points.size < 160) {
-                        points.add(pt)
-                        onPointsChanged?.invoke()
-                        invalidate()
+                var added = false
+                for (i in 0 until event.historySize) {
+                    val hpt = screenToNorm(event.getHistoricalX(i), event.getHistoricalY(i))
+                    val lastH = points.lastOrNull()
+                    if (lastH == null || hypot(hpt.first - lastH.first, hpt.second - lastH.second) > minStep) {
+                        if (points.size < ptCap) {
+                            points.add(hpt)
+                            added = true
+                        }
                     }
+                }
+                val last = points.lastOrNull()
+                if (last == null || hypot(pt.first - last.first, pt.second - last.second) > minStep) {
+                    if (points.size < ptCap) {
+                        points.add(pt)
+                        added = true
+                    }
+                }
+                if (added) {
+                    onPointsChanged?.invoke()
+                    invalidate()
                 }
                 return true
             }

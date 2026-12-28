@@ -86,6 +86,7 @@ object SenviaMastersOfArtsSciencesAcademy {
         val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
         val col = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF061318.toInt())
             val p = (12 * d).roundToInt(); setPadding(p, p, p, p)
         }
         col.addView(TextView(activity).apply {

@@ -386,6 +386,7 @@ object SenviaEpistemicAbstainWalkthrough {
 
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF061318.toInt())
             val p = (10 * d).roundToInt()
             setPadding(p, p, p, p)
         }

@@ -1326,6 +1326,17 @@ class CadObjOpenGlSurfaceView(
         this.preserveEGLContextOnPause = true
         this.setRenderer(glRenderer)
         this.renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
+        this.holder.addCallback(object : android.view.SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: android.view.SurfaceHolder) {
+                this@CadObjOpenGlSurfaceView.requestRender()
+            }
+
+            override fun surfaceChanged(holder: android.view.SurfaceHolder, format: Int, width: Int, height: Int) {
+                this@CadObjOpenGlSurfaceView.requestRender()
+            }
+
+            override fun surfaceDestroyed(holder: android.view.SurfaceHolder) = Unit
+        })
     }
 
     fun syncState(
@@ -1588,6 +1599,28 @@ class CadObjOpenGlRenderer : GLSurfaceView.Renderer {
                 batch.pushLine(rx0, ry0, rz0 + 0.003f, wCol, rx1, ry1, rz1 + 0.003f, wCol)
                 batch.pushLine(rx1, ry1, rz1 + 0.003f, wCol, rx2, ry2, rz2 + 0.003f, wCol)
                 batch.pushLine(rx2, ry2, rz2 + 0.003f, wCol, rx0, ry0, rz0 + 0.003f, wCol)
+            }
+        }
+
+        // Crisp CAD sharp-crease edge lines on solid Phong assemblies (zero heap allocations)
+        if (renderMode == CadRenderMode.LIT_PHONG_SOLID) {
+            val edgeCol = 0x88103846.toInt()
+            val edges = mesh.edgeVertPairs
+            val creases = mesh.edgeIsSharpCrease
+            val edgeLim = kotlin.math.min(mesh.edgeCount, creases.size)
+            val vLim = verts.size / 3
+            for (e in 0 until edgeLim) {
+                if (!creases[e]) continue
+                val v0 = edges[e * 2]
+                val v1 = edges[e * 2 + 1]
+                if (v0 !in 0 until vLim || v1 !in 0 until vLim) continue
+                val ax = verts[v0 * 3]; val ay = verts[v0 * 3 + 1]; val az = verts[v0 * 3 + 2]
+                val bx = verts[v1 * 3]; val by = verts[v1 * 3 + 1]; val bz = verts[v1 * 3 + 2]
+                if (sectionCutEnabled && ((az + bz) * 0.5f) > sectionCutZ) continue
+                batch.pushLine(
+                    rotX(ax, az), rotY(ax, ay, az), rotZ(ax, ay, az) + 0.0025f, edgeCol,
+                    rotX(bx, bz), rotY(bx, by, bz), rotZ(bx, by, bz) + 0.0025f, edgeCol,
+                )
             }
         }
 

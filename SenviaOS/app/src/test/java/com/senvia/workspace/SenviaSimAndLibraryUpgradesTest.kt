@@ -1286,4 +1286,136 @@ class SenviaSimAndLibraryUpgradesTest {
             assertTrue("Slash command $slash missing", slash in sentiaDisp)
         }
     }
+
+    @Test
+    fun materialTintsSubcomponentFaceMappingAndObdInstantClear() {
+        val gfrp = com.senvia.workspace.grove.GroveEngineeringAndMaterialsTables.findMaterialSpec("mat:gfrp").previewArgb
+        val gR = (gfrp shr 16) and 0xFF
+        val gG = (gfrp shr 8) and 0xFF
+        val gB = gfrp and 0xFF
+        assertTrue("mat:gfrp must be emerald green (G > R && G > B), got rgb($gR,$gG,$gB)", gG > gR && gG > gB)
+
+        val ids = listOf("mat:gfrp", "mat:boroglass", "mat:6061", "mat:c360", "mat:cfqi", "mat:si")
+        val tints = ids.map { com.senvia.workspace.grove.GroveEngineeringAndMaterialsTables.findMaterialSpec(it).previewArgb }.toSet()
+        assertEquals("Key engineering materials must have distinct GLES3 preview colors", ids.size, tints.size)
+
+        val d = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner
+        val roverAsm = d.synthesizeAssembly(d.defaultBriefForArchetype("cell_phone_robot_rover"), explode01 = 0.2f)
+        val triCount = roverAsm.combinedMesh.triangleCount
+        val seenFaces = HashSet<Int>()
+        for (range in roverAsm.componentRanges) {
+            for (f in range) {
+                assertTrue("Face index $f out of bounds (0..${triCount - 1})", f in 0 until triCount)
+                assertTrue("Component triangle range overlap at face $f", seenFaces.add(f))
+            }
+        }
+        assertEquals("All triangles must be covered by componentRanges", triCount, seenFaces.size)
+
+        val lab = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab
+        val clean = lab.loadTemplate("cellbot_power_and_estop")
+        val pcbAsm = lab.build3dPcbAssembly(clean)
+        assertEquals("3D PCB assembly must contain FR-4 board plus all components", 1 + clean.components.size, pcbAsm.components.size)
+
+        val obd = com.senvia.workspace.obd.SenviaObdEngine
+        obd.setSimulatorFaults(true)
+        assertTrue("Fault injection should illuminate MIL", obd.snapshot.milIlluminated)
+        assertEquals(2, obd.snapshot.storedDtcCount)
+        obd.setSimulatorFaults(false)
+        assertFalse("Clearing simulated DTCs must turn MIL off immediately", obd.snapshot.milIlluminated)
+        assertEquals(0, obd.snapshot.storedDtcCount)
+
+        for (prim in com.senvia.workspace.cad.CadStandardPrimitive.values()) {
+            val mesh = com.senvia.workspace.cad.SenviaWavefrontObjIo.buildStandardPrimitive(prim)
+            val v = mesh.verticesXYZ
+            val t = mesh.triIndices
+            var signedVol = 0.0
+            for (f in 0 until mesh.triangleCount) {
+                val i0 = t[f * 3] * 3
+                val i1 = t[f * 3 + 1] * 3
+                val i2 = t[f * 3 + 2] * 3
+                val x0 = v[i0].toDouble(); val y0 = v[i0 + 1].toDouble(); val z0 = v[i0 + 2].toDouble()
+                val x1 = v[i1].toDouble(); val y1 = v[i1 + 1].toDouble(); val z1 = v[i1 + 2].toDouble()
+                val x2 = v[i2].toDouble(); val y2 = v[i2 + 1].toDouble(); val z2 = v[i2 + 2].toDouble()
+                signedVol += (x0 * (y1 * z2 - z1 * y2) + y0 * (z1 * x2 - x1 * z2) + z0 * (x1 * y2 - y1 * x2)) / 6.0
+            }
+            assertTrue("${prim.name} must have positive outward signed volume (got $signedVol)", signedVol > 0.05)
+        }
+    }
+
+    @Test
+    fun nuuX7TtsSelinuxAndPowerVrHardwareGuards() {
+        assertFalse(
+            "Nonexistent/unreadable path must fail PureArchiveExtractor probe without opening stream",
+            com.senvia.workspace.net.PureArchiveExtractor.isValidExecutablePayload(
+                java.io.File("/nonexistent/unreadable/senvia_bin"),
+            ),
+        )
+        val mtk = com.senvia.workspace.config.ManufacturerHardwareProfile.MEDIATEK_MALI_COMPAT
+        assertFalse("MediaTek/PowerVR profile must prefer 16-bit non-MSAA EGL by default", mtk.prefer24BitDepth)
+        assertEquals(10, mtk.audioBufferBlocks)
+
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val srcRoot = listOf(
+            java.io.File(cwd, "src/main/java"),
+            java.io.File(cwd, "app/src/main/java"),
+            java.io.File(cwd, "SenviaOS/app/src/main/java"),
+        ).firstOrNull { it.isDirectory }
+            ?: throw AssertionError("Could not locate src/main/java from $cwd")
+
+        val ttsText = java.io.File(srcRoot, "com/senvia/workspace/audio/SenviaSystemTts.kt").readText()
+        assertTrue("SenviaSystemTts must offload work to ttsWorker", ttsText.contains("ttsWorker"))
+        val engineVoicesHits = Regex("""engine\.voices""").findAll(ttsText).count()
+        assertEquals("engine.voices must only be queried inside getVoicesCached", 1, engineVoicesHits)
+
+        val telText = java.io.File(srcRoot, "com/senvia/workspace/shell/SenviaTelemetry.kt").readText()
+        assertTrue(
+            "SenviaTelemetry must guard readProcNetDevCounters() with Build.VERSION_CODES.Q",
+            telText.contains("Build.VERSION.SDK_INT < Build.VERSION_CODES.Q") &&
+                telText.contains("readProcNetDevCounters()"),
+        )
+    }
+
+    @Test
+    fun firstPrinciplesRasterVectorMathAndZeroBrandNamesGuard() {
+        val dig = com.senvia.workspace.cad.CadGeometricDigitizer
+        val ctrl = listOf(0.1f to 0.8f, 0.35f to 0.1f, 0.65f to 0.9f, 0.9f to 0.2f)
+        val bez = dig.evaluateDeCasteljauBezier(ctrl, samples = 32)
+        assertEquals(33, bez.size)
+        assertEquals(0.1f, bez.first().first, 1e-4f)
+        assertEquals(0.8f, bez.first().second, 1e-4f)
+        assertEquals(0.9f, bez.last().first, 1e-4f)
+        assertEquals(0.2f, bez.last().second, 1e-4f)
+        assertTrue("De Casteljau interior point must lie inside control hull", bez[16].first in 0.2f..0.8f && bez[16].second in 0.2f..0.8f)
+
+        val cr = dig.evaluateCatmullRomSpline(ctrl, samplesPerSpan = 6)
+        assertEquals(19, cr.size)
+        assertEquals(0.1f, cr.first().first, 1e-4f)
+        assertEquals(0.9f, cr.last().first, 1e-4f)
+
+        val doc = com.senvia.workspace.cad.CadArtStudioDocument(size = 64)
+        doc.generateProceduralTexture(com.senvia.workspace.cad.CadTexGenPreset.PERLIN_FBM_CLOUD)
+        val fbmDistinct = doc.compositePixels().toSet().size
+        assertTrue("Toroidal fBm texture must contain diverse tones (got $fbmDistinct)", fbmDistinct > 32)
+
+        doc.generateProceduralTexture(com.senvia.workspace.cad.CadTexGenPreset.VORONOI_CELLULAR)
+        val vorDistinct = doc.compositePixels().toSet().size
+        assertTrue("Toroidal Voronoi cellular texture must contain diverse tones (got $vorDistinct)", vorDistinct > 32)
+
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val mainRoot = listOf(
+            java.io.File(cwd, "src/main"),
+            java.io.File(cwd, "app/src/main"),
+            java.io.File(cwd, "SenviaOS/app/src/main"),
+        ).firstOrNull { it.isDirectory }
+            ?: throw AssertionError("Could not locate src/main from $cwd")
+        val brandRe = Regex("""\b(?:corel|adobe)\b""", RegexOption.IGNORE_CASE)
+        val hits = mutableListOf<String>()
+        mainRoot.walkTopDown()
+            .filter { it.isFile && (it.extension == "kt" || (it.extension == "txt" && it.path.contains("docs/man"))) }
+            .forEach { f ->
+                val txt = f.readText()
+                if (brandRe.containsMatchIn(txt)) hits += f.name
+            }
+        assertTrue("Found legacy Corel/Adobe brand references in: $hits", hits.isEmpty())
+    }
 }

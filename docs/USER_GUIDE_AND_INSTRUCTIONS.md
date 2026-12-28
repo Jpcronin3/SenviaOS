@@ -66,7 +66,7 @@ All 5 simulators share `SenviaUnifiedRenderCore` (`SenviaFrustum3D`, `SenviaAtmo
 
 ## 5. Wavefront `.OBJ` CAD Studio, Masters & Texture Suite
 - **2D→3D Sketchpad & Lathe (`cad_sketch`):** Draw a profile with finger or stylus; RDP/Chaikin curve smoothing converts it into a 360° **Lathe**, **Extrude**, or **Swept Tube** watertight mesh.
-- **Corel/Adobe Paint & Texture Suite (`cad_paint`):** Raster brush/fill layers, vector shapes, procedural wood/stone/metal patterns, UV `map_Kd` PNG export, and `.MTL` material generation.
+- **First-Principles Raster, Vector & Texture Studio (`cad_paint`):** Multi-layer Porter-Duff raster brush/fill layers, De Casteljau Bézier & C¹ Catmull-Rom parametric vector splines, toroidal fBm/Voronoi procedural generators, Sobel `∇h` normal map filter, hardware stylus pressure & palm rejection, UV `map_Kd` PNG export, and `.MTL` material generation.
 - **Masters of CAD 6-Stage Guide (`cad_masters`):** Step through Vitruvius/da Vinci proportion, Monge 4-view orthographic blueprint (`TOP/FRONT/RIGHT/ISO`), Bezier airfoil loft, Bauhaus enclosure, watertight manifold checks, and Senvia textured `.OBJ` export.
 - **Viewpoints & Grove Bridge:** Switch between Perspective Orbit, Front, Right, Top, and 4-View Blueprint; export props straight into the Sanctuary Grove.
 - **ARK-64 Optical Encoding:** Encodes binary payloads as reversible `64 = 4×4×4` triadic RGB color grids (`6 bits/state`, scalable from 3-bit Base-2 up to 24-bit full RGB).

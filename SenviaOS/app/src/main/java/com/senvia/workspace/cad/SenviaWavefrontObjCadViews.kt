@@ -1262,18 +1262,22 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
 object SenviaWavefrontObjCadStudioOverlay {
     const val OVERLAY_TAG = "senvia_wavefront_obj_cad_overlay"
     @Volatile private var activeCanvasRef: java.lang.ref.WeakReference<WavefrontObjCadCanvasView>? = null
+    @Volatile private var activeRefreshChromeRef: (() -> Unit)? = null
+    @Volatile private var cachedDiscoveredObjFiles: List<File> = emptyList()
+    @Volatile private var objDiscoveryRunning: Boolean = false
 
     fun applyCabAssemblyToActiveStudio(asm: SenviaCabGenerativeAssemblyDesigner.CabGeneratedAssembly): Boolean {
         val canvas = activeCanvasRef?.get() ?: return false
         canvas.customPaintedFaceColors.clear()
+        canvas.subcomponents.clear()
         canvas.mesh = asm.combinedMesh
-        // Map disjoint vertex islands back to exact component names & SI material IDs
+        // Map disjoint triangle-index islands back to exact component names & SI material IDs
         val assigned = HashSet<Int>()
         for (i in asm.componentRanges.indices) {
             val range = asm.componentRanges[i]
             val (label, matId) = asm.subcomponentLabels.getOrNull(i) ?: continue
             val match = canvas.subcomponents.firstOrNull { sub ->
-                sub.id !in assigned && sub.vertexIndices.any { it in range }
+                sub.id !in assigned && sub.faceIndices.any { it in range }
             }
             if (match != null) {
                 assigned.add(match.id)
@@ -1287,10 +1291,18 @@ object SenviaWavefrontObjCadStudioOverlay {
             val tint = if (sub.customColorArgb != 0) sub.customColorArgb else mat.previewArgb
             for (f in sub.faceIndices) if (f in fc.indices) fc[f] = tint
         }
+        // Guarantee 100% of every component's triangle range carries its exact material tint in Canvas & GLES3
+        for (i in asm.componentRanges.indices) {
+            val range = asm.componentRanges[i]
+            val matId = asm.subcomponentLabels.getOrNull(i)?.second ?: continue
+            val tint = com.senvia.workspace.grove.GroveEngineeringAndMaterialsTables.findMaterialSpec(matId).previewArgb
+            for (f in range) if (f in fc.indices) fc[f] = tint
+        }
         canvas.faceMaterialArgb = fc
         canvas.renderMode = CadRenderMode.LIT_PHONG_SOLID
         canvas.setStandardCameraView(0.78f, 0.50f, 1.05f)
         canvas.onSelectionChanged?.invoke()
+        activeRefreshChromeRef?.invoke()
         canvas.onRequestGlSync?.invoke()
         canvas.invalidate()
         return true
@@ -1427,6 +1439,7 @@ object SenviaWavefrontObjCadStudioOverlay {
                 )
             val useGl = com.senvia.workspace.sims.SenviaSimulatorConfig.shouldUseOpenGlHardware() && cadGlView != null
             cadCanvas.openGlHardwareActive = useGl
+            val wasHidden = cadGlView?.visibility != View.VISIBLE
             cadGlView?.visibility = if (useGl && glSupportedMode) View.VISIBLE else View.GONE
             if (useGl && glSupportedMode && cadGlView != null) {
                 cadGlView.syncState(
@@ -1445,6 +1458,10 @@ object SenviaWavefrontObjCadStudioOverlay {
                     faceColorsArgb = cadCanvas.faceMaterialArgb,
                 )
                 cadGlView.requestRender()
+                if (wasHidden) {
+                    cadGlView.post { cadGlView.requestRender() }
+                    cadGlView.postDelayed({ cadGlView.requestRender() }, 96L)
+                }
             }
         }
         cadCanvas.onRequestGlSync = { syncCadOpenGlBackend() }
@@ -3007,7 +3024,7 @@ object SenviaWavefrontObjCadStudioOverlay {
                     }
                 },
                 onOpenPaintStudio = {
-                    SenviaCorelAdobeRasterVectorTextureStudio.showPaintAndTextureStudioDialog(activity, tf) { maybeMesh, texBmp, _ ->
+                    SenviaRasterVectorTextureStudio.showPaintAndTextureStudioDialog(activity, tf) { maybeMesh, texBmp, _ ->
                         cadCanvas.customAlbedoBitmap = texBmp
                         if (maybeMesh != null) {
                             pushUndoSnapshot()
@@ -3098,20 +3115,7 @@ object SenviaWavefrontObjCadStudioOverlay {
                     rebuildPresetRow()
                 })
             }
-            SenviaGroveObjStudioBridge.ensureAllAnimalObjFilesSaved(activity)
-            val sharedRoot = AndroidWorkspaceStorage(activity).sharedRoot()
-            val candidateDirs = listOf(
-                File(sharedRoot, "CAD"),
-                File(sharedRoot, "CAD/Animals"),
-                File(sharedRoot, "CAD/GroveProps"),
-                File(sharedRoot, "Grove/Worlds"),
-                File("/storage/emulated/0/Download"),
-                File("/storage/emulated/0/Documents"),
-            )
-            val objFiles = candidateDirs
-                .flatMap { dir -> runCatching { dir.listFiles()?.filter { it.isFile && it.name.endsWith(".obj", ignoreCase = true) }.orEmpty() }.getOrDefault(emptyList()) }
-                .distinctBy { it.absolutePath }
-                .take(24)
+            val objFiles = cachedDiscoveredObjFiles
             for (f in objFiles) {
                 presetRow.addView(pill("📂 ${f.name}", SenviaUiChrome.ACCENT_GOLD) {
                     runCatching {
@@ -3125,8 +3129,46 @@ object SenviaWavefrontObjCadStudioOverlay {
                     }
                 })
             }
+            if (!objDiscoveryRunning) {
+                objDiscoveryRunning = true
+                val appCtx = activity.applicationContext
+                Thread({
+                    val found = try {
+                        SenviaGroveObjStudioBridge.ensureAllAnimalObjFilesSaved(appCtx)
+                        val sharedRoot = AndroidWorkspaceStorage(appCtx).sharedRoot()
+                        val candidateDirs = listOf(
+                            File(sharedRoot, "CAD"),
+                            File(sharedRoot, "CAD/Animals"),
+                            File(sharedRoot, "CAD/GroveProps"),
+                            File(sharedRoot, "Grove/Worlds"),
+                            File("/storage/emulated/0/Download"),
+                            File("/storage/emulated/0/Documents"),
+                        )
+                        candidateDirs
+                            .flatMap { dir -> runCatching { dir.listFiles()?.filter { it.isFile && it.name.endsWith(".obj", ignoreCase = true) }.orEmpty() }.getOrDefault(emptyList()) }
+                            .distinctBy { it.absolutePath }
+                            .take(24)
+                    } catch (_: Throwable) {
+                        cachedDiscoveredObjFiles
+                    } finally {
+                        objDiscoveryRunning = false
+                    }
+                    if (found != cachedDiscoveredObjFiles) {
+                        cachedDiscoveredObjFiles = found
+                        activity.runOnUiThread {
+                            if (SenviaSafeUi.isActivityAlive(activity)) {
+                                rebuildPresetRow()
+                            }
+                        }
+                    }
+                }, "senvia-cad-obj-scan").apply { isDaemon = true; start() }
+            }
         }
         rebuildPresetRow()
+        activeRefreshChromeRef = {
+            rebuildModeRow()
+            rebuildPresetRow()
+        }
         presetScroll.addView(presetRow)
         panel.addView(presetScroll)
         return panel
@@ -3136,6 +3178,9 @@ object SenviaWavefrontObjCadStudioOverlay {
         if (!SenviaSafeUi.isActivityAlive(activity)) return
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         closeIfOpen(activity)
+        com.senvia.workspace.sims.SenviaSimulatorsStudioOverlay.closeOverlayIfOpen(activity)
+        com.senvia.workspace.obd.SenviaObdDashboardOverlay.closeOverlayIfOpen(activity)
+        com.senvia.workspace.net.SenviaClusterMeshOverlay.closeIfOpen(activity)
 
         val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
         val tf = SenviaPreferences.activeTypeface(activity)
@@ -3147,6 +3192,9 @@ object SenviaWavefrontObjCadStudioOverlay {
                 backCb = null
             }
             closeIfOpen(activity)
+        com.senvia.workspace.sims.SenviaSimulatorsStudioOverlay.closeOverlayIfOpen(activity)
+        com.senvia.workspace.obd.SenviaObdDashboardOverlay.closeOverlayIfOpen(activity)
+        com.senvia.workspace.net.SenviaClusterMeshOverlay.closeIfOpen(activity)
         }
 
         val host = object : LinearLayout(activity) {
@@ -3165,7 +3213,7 @@ object SenviaWavefrontObjCadStudioOverlay {
             isFocusable = true
             isFocusableInTouchMode = true
             val pad = (12 * d).roundToInt()
-            setPadding(pad, (32 * d).roundToInt(), pad, pad)
+            setPadding(pad, (44 * d).roundToInt(), pad, pad)
             this.setOnApplyWindowInsetsListener { v, insets ->
                 val topInset = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).top
@@ -3189,6 +3237,7 @@ object SenviaWavefrontObjCadStudioOverlay {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
         content.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        host.requestApplyInsets()
         host.requestFocus()
         if (Build.VERSION.SDK_INT >= 33) {
             val cb = OnBackInvokedCallback { dismiss() }
