@@ -1377,7 +1377,7 @@ class SimpleShellHomeView(
             dockRow.addView(Button(hostActivity).apply {
                 text = label
                 typeface = tf
-                textSize = 11.4f * fs
+                textSize = 9.9f * fs
                 isAllCaps = false
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -1387,7 +1387,7 @@ class SimpleShellHomeView(
                 minimumWidth = 0
                 setTextColor(SenviaUiChrome.TEXT_ICE)
                 background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, stroke, 14f * d, 2)
-                setPadding((6f * d).roundToInt(), (12f * d).roundToInt(), (6f * d).roundToInt(), (12f * d).roundToInt())
+                setPadding((4f * d).roundToInt(), (11f * d).roundToInt(), (4f * d).roundToInt(), (11f * d).roundToInt())
                 layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                     setMargins((3f * d).roundToInt(), 0, (3f * d).roundToInt(), 0)
                 }
@@ -1396,6 +1396,9 @@ class SimpleShellHomeView(
         }
         addDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
         addDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
+        addDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) {
+            SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf)
+        }
         addDockBtn("All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
         addDockBtn("Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }
         invalidate()

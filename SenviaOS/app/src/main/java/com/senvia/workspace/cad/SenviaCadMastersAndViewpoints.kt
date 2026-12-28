@@ -224,6 +224,19 @@ object SenviaCadMastersAndViewpoints {
         onOpenMasters: () -> Unit,
         onOpenPaintStudio: () -> Unit,
         onModeUpdated: () -> Unit,
+        onOpenCabDesigner: () -> Unit = {
+            SenviaCabGenerativeAssemblyDesigner.showDesignerWalkthroughDialog(activity, tf) { asm ->
+                SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(asm)
+            }
+        },
+        onOpenCircuitLab: () -> Unit = {
+            SenviaCircuitDesignAndCalloutLab.showCircuitLabDialog(activity, tf) { pcbAsm ->
+                SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(pcbAsm)
+            }
+        },
+        onOpenAcademy: () -> Unit = {
+            com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy.showAcademyDialog(activity, tf)
+        },
     ): HorizontalScrollView {
         val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
         val scroll = HorizontalScrollView(activity).apply {
@@ -296,6 +309,9 @@ object SenviaCadMastersAndViewpoints {
         row.addView(chip("🛡 CAB-01", 0xFFF97316.toInt(), active = true) {
             SenviaCadCab01PipelineBridge.showCab01CadAuditDialog(activity, tf, cadCanvas)
         })
+        row.addView(chip("🏗 CAB Designer", 0xFF38BDF8.toInt(), active = true) { onOpenCabDesigner() })
+        row.addView(chip("⚡ Circuit Lab", 0xFFFBBF24.toInt(), active = true) { onOpenCircuitLab() })
+        row.addView(chip("🏛 Arts & Sci", 0xFFC084FC.toInt(), active = true) { onOpenAcademy() })
         row.addView(chip("Iso NE", SenviaUiChrome.PRIMARY_CYAN) { snapView(0.78f, 0.52f) })
         row.addView(chip("Iso SW", SenviaUiChrome.PRIMARY_CYAN) { snapView(-2.36f, 0.52f) })
         row.addView(chip("Front", SenviaUiChrome.BORDER_TEAL) { snapView(0.0f, 0.0f) })

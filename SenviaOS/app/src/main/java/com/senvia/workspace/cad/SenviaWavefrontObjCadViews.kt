@@ -1261,6 +1261,40 @@ class WavefrontObjCadCanvasView(context: Context, private val tf: Typeface) : Vi
 
 object SenviaWavefrontObjCadStudioOverlay {
     const val OVERLAY_TAG = "senvia_wavefront_obj_cad_overlay"
+    @Volatile private var activeCanvasRef: java.lang.ref.WeakReference<WavefrontObjCadCanvasView>? = null
+
+    fun applyCabAssemblyToActiveStudio(asm: SenviaCabGenerativeAssemblyDesigner.CabGeneratedAssembly): Boolean {
+        val canvas = activeCanvasRef?.get() ?: return false
+        canvas.customPaintedFaceColors.clear()
+        canvas.mesh = asm.combinedMesh
+        // Map disjoint vertex islands back to exact component names & SI material IDs
+        val assigned = HashSet<Int>()
+        for (i in asm.componentRanges.indices) {
+            val range = asm.componentRanges[i]
+            val (label, matId) = asm.subcomponentLabels.getOrNull(i) ?: continue
+            val match = canvas.subcomponents.firstOrNull { sub ->
+                sub.id !in assigned && sub.vertexIndices.any { it in range }
+            }
+            if (match != null) {
+                assigned.add(match.id)
+                match.name = label
+                match.materialId = matId
+            }
+        }
+        val fc = IntArray(canvas.mesh.triangleCount)
+        for (sub in canvas.subcomponents) {
+            val mat = com.senvia.workspace.grove.GroveEngineeringAndMaterialsTables.findMaterialSpec(sub.materialId)
+            val tint = if (sub.customColorArgb != 0) sub.customColorArgb else mat.previewArgb
+            for (f in sub.faceIndices) if (f in fc.indices) fc[f] = tint
+        }
+        canvas.faceMaterialArgb = fc
+        canvas.renderMode = CadRenderMode.LIT_PHONG_SOLID
+        canvas.setStandardCameraView(0.78f, 0.50f, 1.05f)
+        canvas.onSelectionChanged?.invoke()
+        canvas.onRequestGlSync?.invoke()
+        canvas.invalidate()
+        return true
+    }
 
     fun closeIfOpen(activity: Activity): Boolean {
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return false
@@ -1285,6 +1319,7 @@ object SenviaWavefrontObjCadStudioOverlay {
         val cadCanvas = WavefrontObjCadCanvasView(activity, tf).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
+        activeCanvasRef = java.lang.ref.WeakReference(cadCanvas)
         if (initialObjFile != null && initialObjFile.isFile) {
             runCatching {
                 val txt = initialObjFile.readText(StandardCharsets.UTF_8)
@@ -2985,6 +3020,25 @@ object SenviaWavefrontObjCadStudioOverlay {
                     }
                 },
                 onModeUpdated = { rebuildModeRow() },
+                onOpenCabDesigner = {
+                    SenviaCabGenerativeAssemblyDesigner.showDesignerWalkthroughDialog(activity, tf) { asm ->
+                        pushUndoSnapshot()
+                        activePreset = null
+                        applyCabAssemblyToActiveStudio(asm)
+                        rebuildModeRow(); rebuildPresetRow()
+                    }
+                },
+                onOpenCircuitLab = {
+                    SenviaCircuitDesignAndCalloutLab.showCircuitLabDialog(activity, tf) { pcbAsm ->
+                        pushUndoSnapshot()
+                        activePreset = null
+                        applyCabAssemblyToActiveStudio(pcbAsm)
+                        rebuildModeRow(); rebuildPresetRow()
+                    }
+                },
+                onOpenAcademy = {
+                    com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy.showAcademyDialog(activity, tf)
+                },
             ),
         )
 

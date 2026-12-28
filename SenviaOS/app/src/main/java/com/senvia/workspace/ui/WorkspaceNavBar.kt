@@ -113,11 +113,36 @@ object WorkspaceNavBar {
             }
         }
 
-        // Row 1: Shell | Phone | Apps | Files | Library | Sentia (6 primary workspace columns)
+        // Row 1: Shell | Phone | Apps | Files | Library | Sentia | Nav (7 primary workspace columns — QuickNav always reachable!)
         for (idx in 0 until 6) {
             val (key, title, cls) = tabs[idx]
             row1.addView(buildActivityTabBtn(key, title, cls))
         }
+        row1.addView(
+            Button(activity).apply {
+                text = "🧭Nav"
+                typeface = tf
+                textSize = 8.8f * fs
+                isAllCaps = false
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
+                setPadding(4, 9, 4, 9)
+                background = SenviaUiChrome.roundedPanel(
+                    fillColor = SenviaUiChrome.CARD_TOP,
+                    strokeColor = SenviaUiChrome.ACCENT_GOLD,
+                    radiusPx = 13f,
+                    strokeWidthPx = 2,
+                )
+                setTextColor(SenviaUiChrome.ACCENT_GOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.96f).apply {
+                    setMargins(2, 0, 2, 0)
+                }
+                setOnClickListener {
+                    com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf)
+                }
+            }
+        )
 
         // Row 2: Ear | Sims | OBD | Term | Guard | Cfg (6 studio & system columns)
         row2.addView(buildActivityTabBtn(tabs[6].first, tabs[6].second, tabs[6].third)) // Ear

@@ -59,6 +59,9 @@ object SenviaQuickNavAndAdbStream {
         "cad_sketch" to "CAD 2D→3D Lathe/Extrude/Sweep",
         "cad_paint" to "Corel/Adobe Paint & Texture Suite",
         "cad_masters" to "Masters of CAD 6-Stage Guide",
+        "cab_designer" to "CAB Multi-Level Generative Assembly Designer",
+        "circuit_lab" to "Circuit Design & Manufacturing Callout Lab",
+        "masters" to "Masters of Arts & Sciences, Eng & Design",
         "audio" to "Engine Ear & MIDI Studio",
         "vdj" to "VDJ Multi-Codec Audio/Video Mixer",
         "midi_walkthrough" to "MIDI Masters 6-Stage Walkthrough",
@@ -70,9 +73,15 @@ object SenviaQuickNavAndAdbStream {
         "cluster" to "Compute Cluster Mesh (:8105)",
         "nas" to "Cluster Topology, NetBIOS & NAS",
         "robot" to "Sub-480p Displays & Cell Phone Robot",
+        "abstain_walkthrough" to "Epistemic Abstain Orientation & Pinouts",
+        "obd" to "OBD-II Cockpit & Live Telemetry",
+        "obd_dtc" to "OBD-II DTC Fault Scanner & Lookup",
         "sentia" to "Sentia AI WebUI & RAG",
         "files" to "Senvia Files Manager",
         "guard" to "Guard Firewall & Audit",
+        "apps" to "Installed Apps Launcher",
+        "term" to "Senvia Local Terminal",
+        "phone" to "Phone Keypad & Dialer",
         "cfg" to "Settings, Credits & Donate",
     )
 
@@ -226,9 +235,10 @@ object SenviaQuickNavAndAdbStream {
                 "vdj_stopped"
             }
             cmd == "dump_state" -> emitAdbTelemetryFrame(context, "dump_state")
-            else -> "unknown_cmd:$cmd"
+            else -> SenviaAllModulesAdbInspector.tryExecuteModuleCommand(context, cmdRaw) ?: "unknown_cmd:$cmd"
         }
-        Log.i(STREAM_TAG, "{\"event\":\"cmd\",\"cmd\":\"$cmd\",\"result\":${JSONObject.quote(result)}}")
+        val renderedVal = if (result.trimStart().startsWith("{")) result else JSONObject.quote(result)
+        Log.i(STREAM_TAG, "{\"event\":\"cmd\",\"cmd\":${JSONObject.quote(cmd)},\"result\":$renderedVal}")
         return result
     }
 
@@ -280,6 +290,33 @@ object SenviaQuickNavAndAdbStream {
                     SenviaCadMastersAndViewpoints.showMastersOfCadDialog(activity, tf) { _, _ -> }
                 }, 180L)
             }
+            "cab_designer" -> {
+                SenviaWavefrontObjCadStudioOverlay.open(activity)
+                mainHandler.postDelayed({
+                    com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.showDesignerWalkthroughDialog(activity, tf) { asm ->
+                        SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(asm)
+                    }
+                }, 180L)
+            }
+            "circuit_lab" -> {
+                SenviaWavefrontObjCadStudioOverlay.open(activity)
+                mainHandler.postDelayed({
+                    com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.showCircuitLabDialog(activity, tf) { pcbAsm ->
+                        SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(pcbAsm)
+                    }
+                }, 180L)
+            }
+            "masters" -> {
+                com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy.showAcademyDialog(activity, tf)
+            }
+            "abstain_walkthrough" -> {
+                com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.showWalkthroughDialog(activity, tf)
+            }
+            "obd" -> com.senvia.workspace.obd.SenviaObdDashboardOverlay.open(activity, com.senvia.workspace.obd.SenviaObdDashboardOverlay.TAB_COCKPIT)
+            "obd_dtc" -> com.senvia.workspace.obd.SenviaObdDashboardOverlay.open(activity, com.senvia.workspace.obd.SenviaObdDashboardOverlay.TAB_DTC)
+            "apps" -> SenviaNavigation.switchToTab(activity, com.senvia.workspace.apps.SenviaAppsActivity::class.java)
+            "term" -> SenviaNavigation.switchToTab(activity, com.senvia.workspace.terminal.SenviaTerminalActivity::class.java)
+            "phone" -> SenviaNavigation.switchToTab(activity, com.senvia.workspace.keypad.SenviaKeypadActivity::class.java)
             "flight" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_FLIGHT)
             "drive" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_TRACK_CAR)
             "space" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_SPACE_ISS)
@@ -335,6 +372,9 @@ object SenviaQuickNavAndAdbStream {
     fun emitAdbTelemetryFrame(context: Context, reason: String = "manual"): String {
         val sim = GroveSimulationHub.simulation
         val diag = EngineEarMidiEngine.latestBusDiagnostics
+        val obd = com.senvia.workspace.obd.SenviaObdEngine.snapshot
+        val cab = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.lastAssembly
+        val cLab = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab
         val obj = JSONObject()
             .put("ts", System.currentTimeMillis())
             .put("reason", reason)
@@ -353,6 +393,21 @@ object SenviaQuickNavAndAdbStream {
             .put("wave_ascii", waveSparkline32(latestMidiScopeWave128))
             .put("cluster_nodes", SenviaClusterMeshEngine.activeRoster().size)
             .put("cluster_worker", SenviaClusterMeshEngine.workerRunning)
+            .put("guard_posture", com.senvia.workspace.firewall.SenviaGuardEngine.activePosture.id)
+            .put("guard_rules", com.senvia.workspace.firewall.SenviaGuardEngine.rememberedRuleCount(context))
+            .put("guard_pending", com.senvia.workspace.firewall.SenviaGuardEngine.listPendingAlerts(context).size)
+            .put("obd_live", com.senvia.workspace.obd.SenviaObdEngine.isTelemetryLive())
+            .put("obd_rpm", obd.rpm)
+            .put("obd_kmh", obd.speedKmh)
+            .put("obd_mil", obd.milIlluminated)
+            .put("obd_dtc_count", obd.storedDtcCount)
+            .put("cab_level", cab?.hierarchyLevel?.code.orEmpty())
+            .put("cab_parts", cab?.components?.size ?: 0)
+            .put("cab_rev", cab?.revisionTag.orEmpty())
+            .put("circuit_board", cLab.activeDesign.id)
+            .put("circuit_erc_ok", cLab.lastSolveReport?.ercPassed ?: true)
+            .put("abstain_boards", com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.BOARD_PROFILES.size)
+            .put("masters_pillars", com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy.PILLARS.size)
         val json = obj.toString()
         Log.i(STREAM_TAG, json)
         runCatching {
@@ -365,7 +420,8 @@ object SenviaQuickNavAndAdbStream {
     fun buildSentiaRagSystemMap(context: Context): String {
         val diag = EngineEarMidiEngine.latestBusDiagnostics
         val routesStr = CANONICAL_ROUTES.joinToString(", ") { it.first }
-        return "QuickNav Routes: $routesStr | Manuals: senvia(1), engine_ear(1), music_masters(7), cad_masters(7), guard(8), credits(7) | Live: route=$lastRoute lantern=${com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled}(${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%) midiPlaying=${EngineEarMidiEngine.seqPlaying} peak=${"%.1f".format(Locale.US, diag.peakDbfs)}dBFS bassLim=${"%.1f".format(Locale.US, latestMbLowGrDb)}dB clusterNodes=${SenviaClusterMeshEngine.activeRoster().size}"
+        val obd = com.senvia.workspace.obd.SenviaObdEngine.snapshot
+        return "QuickNav Routes: $routesStr | Manuals: senvia(1), user_guide(7), engine_ear(1), music_masters(7), cad_masters(7), masters_arts_sciences(7), guard(8), credits(7) | Live: route=$lastRoute lantern=${com.senvia.workspace.grove.StewardLanternLighting.lanternEnabled}(${(com.senvia.workspace.grove.StewardLanternLighting.fuelLevel01 * 100f).roundToInt()}%) midiPlaying=${EngineEarMidiEngine.seqPlaying} peak=${"%.1f".format(Locale.US, diag.peakDbfs)}dBFS bassLim=${"%.1f".format(Locale.US, latestMbLowGrDb)}dB guard=${com.senvia.workspace.firewall.SenviaGuardEngine.activePosture.id}(rules=${com.senvia.workspace.firewall.SenviaGuardEngine.rememberedRuleCount(context)}) obd=${obd.rpm}rpm/${obd.storedDtcCount}dtc clusterNodes=${SenviaClusterMeshEngine.activeRoster().size}"
     }
 
     fun showQuickNavDialog(activity: Activity, tf: Typeface) {
@@ -383,10 +439,11 @@ object SenviaQuickNavAndAdbStream {
                 setTelemetryStreamEnabled(activity, !streamEnabled)
                 Toast.makeText(activity, "ADB Stream (logcat -s $STREAM_TAG): ${if (streamEnabled) "ON" else "OFF"}", Toast.LENGTH_SHORT).show()
             }
-            .setNeutralButton("Emit Frame") { _, _ ->
-                val f = emitAdbTelemetryFrame(activity, "quicknav_btn")
-                AlertDialog.Builder(activity).setTitle("SENVIA_STREAM Frame").setView(ScrollView(activity).apply {
-                    addView(col.apply { addView(TextView(activity).apply { typeface = Typeface.MONOSPACE; textSize = 9.5f; text = f }) })
+            .setNeutralButton("📋 Dump All Modules JSON") { _, _ ->
+                val f = SenviaAllModulesAdbInspector.buildAllModulesReport(activity).toString(2)
+                Log.i(STREAM_TAG, f)
+                AlertDialog.Builder(activity).setTitle("SENVIA All Modules Snapshot").setView(ScrollView(activity).apply {
+                    addView(col.apply { addView(TextView(activity).apply { typeface = Typeface.MONOSPACE; textSize = 8.4f; setTextIsSelectable(true); text = f }) })
                 }).setPositiveButton("OK", null).show()
             }
             .setNegativeButton("Close", null)

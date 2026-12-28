@@ -52,6 +52,10 @@ object SentiaNavigableBackendAndCreativity {
         appendLine("4. Navigation & Commands: Routes = ${SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.joinToString(", ") { it.first }}. Call `system_navigate_or_command(route,cmd)`.")
         appendLine("5. CAD Drawings + CAB-01: Call `cad_sketch_profile_to_3d(title,mode,material_id,scale_meters)` or `cad_audit_active_drawing(scale_meters)` for watertightness, 4-View mm bounds & 7-D SI checks.")
         appendLine("6. Creative Expression (label output CREATIVE_SYNTHESIS): Call `creative_compose_expression(medium,theme,mood,tempo_bpm)` for `midi_motif`, `cad_sculpture`, `ascii_fable`, or `oled_128x64_face`.")
+        appendLine("7. Abstain Orientation & Pinouts: Call `epistemic_propose_and_orient(board_id,domain,topology,attested)` for explicit UNDETERMINED_ABSTAIN checklists and 6 hardware pinout profiles (Uno/Nano, Mega2560, ESP32, RP2040, RPi 40-pin, Bus Ref).")
+        appendLine("8. Multi-Level CAB Assemblies: Call `cab_generative_assembly_walkthrough(archetype,explode01,refine_mode)` to choose L0..L4 hierarchy depth, synthesize disjoint parts, BOM CSV, Op 10..Op N manufacture plan & CAB-01 audit.")
+        appendLine("9. Circuit Design & Callouts: Call `circuit_design_and_callout(template_id,inject_fault)` for DC MNA solve, IPC-2221 trace width, ERC/DFM checks, callouts ①..⑧, BOM/CPL/Netlist & 3D PCB handoff.")
+        appendLine("10. Masters of Arts & Sciences, Engineering & Design: Call `masters_academy_guide(pillar_num)` to browse all 7 discipline pillars linking classics directly to live studios.")
     }.trim()
 
     fun appendNewToolSchemas(arr: JSONArray) {
@@ -100,6 +104,38 @@ object SentiaNavigableBackendAndCreativity {
                     .put("mood", "contemplative|joyful|nocturnal|heroic")
                     .put("tempo_bpm", "integer optional")
                     .put("play_now", "boolean optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "epistemic_propose_and_orient")
+                .put("description", "Guide an UNDETERMINED_ABSTAIN case through explicit orientation steps, common MCU pin assignment profiles, and bench attestation CRC-16.")
+                .put("parameters", JSONObject()
+                    .put("board_id", "arduino_uno_nano_5v|arduino_mega2560_5v|esp32_devkitc_3v3|rp2040_pico_3v3|rpi_40pin_3v3|peripheral_bus_reference")
+                    .put("domain", "MCU_PIN_MAP|ROBOT_POSE|POWER_BUDGET|SENSOR_BUS|ACTUATION_LIMIT optional")
+                    .put("attested", "boolean optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "cab_generative_assembly_walkthrough")
+                .put("description", "Decide generative hierarchy depth (L0..L4), synthesize multi-component disjoint CAD assembly, BOM CSV, Op 10..Op N manufacture plan, and optional Rev B refinement.")
+                .put("parameters", JSONObject()
+                    .put("archetype", "monolithic_gusset_bracket|sealed_sensor_node|stewardship_optical_lantern|cell_phone_robot_rover|micro_hydro_pelton_unit")
+                    .put("explode01", "number optional (0..1)")
+                    .put("refine_mode", "lightweight|reinforce|isolation optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "circuit_design_and_callout")
+                .put("description", "Load a circuit template, solve DC Modified Nodal Analysis (MNA), compute IPC-2221 trace width, audit ERC/DFM faults, and emit numbered manufacturing callouts (1..8).")
+                .put("parameters", JSONObject()
+                    .put("template_id", "cellbot_power_and_estop|solar_lantern_charge_led|engine_ear_preamp_filter|obd_can_kline_interface")
+                    .put("inject_fault", "boolean optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "masters_academy_guide")
+                .put("description", "Return the 7-pillar Masters of Arts and Sciences, Engineering and Design curriculum (or one specific pillar 1..7) linked to live SenviaOS studios.")
+                .put("parameters", JSONObject().put("pillar_num", "integer optional (1..7)")),
         )
     }
 
@@ -401,5 +437,83 @@ object SentiaNavigableBackendAndCreativity {
                     .put("summary", "[CREATIVE_SYNTHESIS • 4-Bar MIDI Motif '$midName' @ $bpm BPM ($mood)] theme='$theme' register-separated V1/V2/V3 + Studio Kit${if (playNow) " • PLAYING" else ""}")
             }
         }
+    }
+
+    fun toolEpistemicProposeAndOrient(args: JSONObject): JSONObject {
+        val boardId = args.optString("board_id", "esp32_devkitc_3v3").trim().ifBlank { "esp32_devkitc_3v3" }
+        val attested = args.optBoolean("attested", false)
+        val bp = com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.findBoardProfile(boardId)
+        val bundle = com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.buildProposition(
+            boardId = bp.id,
+            driverTopology = com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.DRIVER_TOPOLOGIES.first(),
+            checks = List(com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.DEFAULT_CHECKLIST_ITEMS.size) { attested },
+        )
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "epistemic_propose_and_orient")
+            .put("boardId", bp.id)
+            .put("stage", bundle.stage.badge)
+            .put("crc16", bundle.verifiedPinMapCrc16)
+            .put("pinCount", bp.assignments.size)
+            .put("summary", bundle.formatMarkdownSummary())
+    }
+
+    fun toolCabGenerativeAssemblyWalkthrough(context: Context, args: JSONObject): JSONObject {
+        val arch = args.optString("archetype", "cell_phone_robot_rover").trim().ifBlank { "cell_phone_robot_rover" }
+        val explode = args.optDouble("explode01", 0.08).toFloat().coerceIn(0f, 1f)
+        val refine = args.optString("refine_mode", "").trim()
+        val brief = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.defaultBriefForArchetype(arch)
+        var asm = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.synthesizeAssembly(brief, explode01 = explode, context = context)
+        if (refine.isNotEmpty()) {
+            asm = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.refineAssembly(asm, refine, context = context)
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "cab_generative_assembly_walkthrough")
+            .put("level", asm.hierarchyLevel.code)
+            .put("revision", asm.revisionTag)
+            .put("parts", asm.components.size)
+            .put("massKg", asm.estimatedTotalMassKg.toDouble())
+            .put("cab01Passed", asm.cab01Audit.cab01Passed)
+            .put("summary", "${asm.levelRationale}\nRev=${asm.revisionTag} | ${asm.components.size} parts | ${String.format(Locale.US, "%.3f kg", asm.estimatedTotalMassKg)} | CAB-01=${asm.cab01Audit.cab01Passed}\n${asm.manufacturePlanMd.take(900)}")
+    }
+
+    fun toolCircuitDesignAndCallout(args: JSONObject): JSONObject {
+        val tpl = args.optString("template_id", "cellbot_power_and_estop").trim().ifBlank { "cellbot_power_and_estop" }
+        val inject = args.optBoolean("inject_fault", false)
+        var design = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.loadTemplate(tpl)
+        if (inject) design = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.injectDemoFault(design)
+        val rep = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.solveCircuitAndAuditErc(design)
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "circuit_design_and_callout")
+            .put("boardId", design.id)
+            .put("ercPassed", rep.ercPassed)
+            .put("ercViolationCount", rep.ercViolations.size)
+            .put("traceWidthMm", rep.ipc2221TraceWidthMm.toDouble())
+            .put("calloutCount", rep.callouts.size)
+            .put("summary", rep.formatReportText())
+    }
+
+    fun toolMastersAcademyGuide(args: JSONObject): JSONObject {
+        val num = args.optInt("pillar_num", 0)
+        val list = if (num in 1..7) {
+            com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy.PILLARS.filter { it.pillarNum == num }
+        } else {
+            com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy.PILLARS
+        }
+        val txt = buildString {
+            appendLine("🏛 Masters of Arts and Sciences, Engineering and Design (${list.size} pillar${if (list.size == 1) "" else "s"}):")
+            for (p in list) {
+                appendLine("${p.pillarNum}. [${p.disciplineBadge}] ${p.title} — ${p.mastersLineage}")
+                appendLine("   Principle: ${p.corePrinciple}")
+                appendLine("   Capstone → route '${p.targetRoute}': ${p.capstoneExercise}")
+            }
+        }.trim()
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "masters_academy_guide")
+            .put("pillarCount", list.size)
+            .put("summary", txt)
     }
 }

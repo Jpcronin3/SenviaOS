@@ -1138,4 +1138,152 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("CUT switch must mute output samples to zero", killed.all { it == 0.toShort() })
         assertEquals(0f, dsp.latestRms01, 0.0001f)
     }
+
+    @Test
+    fun quickNavWiredInNavbarAndHomeAndExposesAllModuleRoutes() {
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        for (req in listOf(
+            "home", "grove", "cad", "cad_sketch", "cad_paint", "cad_masters",
+            "cab_designer", "circuit_lab", "masters", "audio", "vdj",
+            "abstain_walkthrough", "obd", "obd_dtc", "guard", "apps", "term", "phone", "cfg",
+        )) {
+            assertTrue("Missing QuickNav route: $req", req in routes)
+        }
+        val projectRoot = java.io.File(System.getProperty("user.dir") ?: ".")
+        val srcRoot = listOf(
+            java.io.File(projectRoot, "src/main/java/com/senvia/workspace"),
+            java.io.File(projectRoot, "app/src/main/java/com/senvia/workspace"),
+            java.io.File(projectRoot, "SenviaOS/app/src/main/java/com/senvia/workspace"),
+        ).first { it.isDirectory }
+        val navBar = java.io.File(srcRoot, "ui/WorkspaceNavBar.kt").readText()
+        val docsReg = java.io.File(srcRoot, "docs/SenviaDocsAndRegistry.kt").readText()
+        val homePatch = java.io.File(srcRoot, "shell/SenviaHomeLayoutPatch.kt").readText()
+        val adbInsp = java.io.File(srcRoot, "shell/SenviaAllModulesAdbInspector.kt").readText()
+        assertTrue("WorkspaceNavBar must wire showQuickNavDialog", "showQuickNavDialog" in navBar)
+        assertTrue("Home top header must show QuickNav pill", "QuickNav" in docsReg && "showQuickNavDialog" in docsReg)
+        assertTrue("SimpleShellHomeView dock must wire showQuickNavDialog", "showQuickNavDialog" in homePatch)
+        for (tok in listOf("guard_status", "guard_diagnose:", "obd_status", "obd_sim_cel", "obd_dtc_clear", "all_modules_status")) {
+            assertTrue("AllModulesAdbInspector missing $tok", tok in adbInsp)
+        }
+    }
+
+    @Test
+    fun epistemicAbstainWalkthroughPropositionsAndBoardPinouts() {
+        val w = com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough
+        assertEquals(5, com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.AbstainDomain.values().size)
+        assertEquals(6, w.BOARD_PROFILES.size)
+        val esp = w.findBoardProfile("esp32_devkitc_3v3")
+        assertEquals("esp32_devkitc_3v3", esp.id)
+        val unattested = w.buildProposition(
+            boardId = esp.id,
+            driverTopology = w.DRIVER_TOPOLOGIES.first(),
+            checks = listOf(false, false, false, false),
+        )
+        assertEquals(com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.PropositionStage.PROPOSED_HYPOTHESIS_LOCKED, unattested.stage)
+        assertEquals("", unattested.verifiedPinMapCrc16)
+
+        val partial = w.buildProposition(
+            boardId = esp.id,
+            driverTopology = w.DRIVER_TOPOLOGIES.first(),
+            checks = listOf(true, false, false, false),
+        )
+        assertEquals(com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.PropositionStage.BENCH_CHECKLIST_IN_PROGRESS, partial.stage)
+        assertEquals("", partial.verifiedPinMapCrc16)
+
+        val attested = w.buildProposition(
+            boardId = esp.id,
+            driverTopology = w.DRIVER_TOPOLOGIES.first(),
+            checks = listOf(true, true, true, true),
+        )
+        assertEquals(com.senvia.workspace.hardware.SenviaEpistemicAbstainWalkthrough.PropositionStage.USER_ATTESTED_MANIFEST, attested.stage)
+        assertTrue("CRC-16 should match CRC16-XXXX", attested.verifiedPinMapCrc16.matches(Regex("CRC16-[0-9A-F]{4}")))
+        val crcAgain = w.computePinMapCrc16(
+            esp,
+            com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.EmbeddedDisplayProfile.OLED_128X64_SSD1306,
+            w.DRIVER_TOPOLOGIES.first(),
+        )
+        assertEquals(attested.verifiedPinMapCrc16, crcAgain)
+    }
+
+    @Test
+    fun cabGenerativeAssemblyDesignerChoosesHierarchyLevelsAndRefines() {
+        val d = com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner
+        val monoBrief = d.defaultBriefForArchetype("monolithic_gusset_bracket")
+        val monoAsm = d.synthesizeAssembly(monoBrief)
+        assertEquals(com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.GenerativeHierarchyLevel.L0_MONOLITHIC_PART, monoAsm.hierarchyLevel)
+        assertEquals(1, monoAsm.components.size)
+
+        val roverBrief = d.defaultBriefForArchetype("cell_phone_robot_rover")
+        val roverAsm = d.synthesizeAssembly(roverBrief, explode01 = 0.15f)
+        assertEquals(com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.GenerativeHierarchyLevel.L3_MULTISUBSYSTEM_MACHINE, roverAsm.hierarchyLevel)
+        assertTrue("Rover should have >= 6 discrete parts", roverAsm.components.size >= 6)
+        val discovered = com.senvia.workspace.cad.SenviaWavefrontObjIo.discoverConnectedSubcomponents(roverAsm.combinedMesh, emptyList())
+        assertTrue(
+            "Disjoint islands must survive subcomponent discovery (got ${discovered.size}, expected >= ${roverAsm.components.size})",
+            discovered.size >= roverAsm.components.size,
+        )
+        assertTrue("BOM CSV must list header", roverAsm.bomCsv.startsWith("Level,PartNumber,Name,"))
+        assertTrue("Manufacture plan must include Op 10", "Op 10" in roverAsm.manufacturePlanMd)
+        assertTrue("CAB-01 audit must pass on rover assembly", roverAsm.cab01Audit.cab01Passed)
+
+        val revB = d.refineAssembly(roverAsm, "lightweight")
+        assertTrue("Revision tag should advance to Rev B", revB.revisionTag.startsWith("Rev B"))
+        assertTrue("Lightweight revision should reduce mass", revB.estimatedTotalMassKg < roverAsm.estimatedTotalMassKg)
+    }
+
+    @Test
+    fun circuitDesignLabSolvesMnaChecksErcAndExportsCallouts() {
+        val lab = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab
+        assertEquals(4, lab.TEMPLATE_OPTIONS.size)
+        val clean = lab.loadTemplate("cellbot_power_and_estop")
+        val rep = lab.solveCircuitAndAuditErc(clean)
+        assertTrue("Clean CellBot circuit should pass ERC: ${rep.ercViolations}", rep.ercPassed)
+        val v33 = rep.nodeVoltages["V3V3"] ?: 0f
+        assertTrue("Regulated V3V3 should be near 3.3V (got $v33)", v33 in 3.1f..3.5f)
+        val iLed = rep.branchCurrentsMa["LED1"] ?: 0f
+        assertTrue("PWR LED current should be safe 2..20 mA (got $iLed)", iLed in 2.0f..20.0f)
+        assertTrue("Callouts ①..⑧ must be generated", rep.callouts.any { "①" in it } && rep.callouts.any { "⑧" in it })
+
+        val faulty = lab.injectDemoFault(clean)
+        val faultRep = lab.solveCircuitAndAuditErc(faulty)
+        assertFalse("Injected fault must trigger ERC failure", faultRep.ercPassed)
+        assertTrue("ERC violations should be non-empty", faultRep.ercViolations.isNotEmpty())
+
+        val pcbAsm = lab.build3dPcbAssembly(clean)
+        assertTrue("3D PCB assembly should include FR-4 + mounted parts", pcbAsm.components.size >= 4)
+    }
+
+    @Test
+    fun mastersOfArtsSciencesAcademyAndSentiaToolsRegistered() {
+        val ac = com.senvia.workspace.docs.SenviaMastersOfArtsSciencesAcademy
+        assertEquals(7, ac.PILLARS.size)
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        for (p in ac.PILLARS) {
+            assertTrue("Pillar ${p.pillarNum} route '${p.targetRoute}' missing", p.targetRoute in routes)
+        }
+        val projectRoot = java.io.File(System.getProperty("user.dir") ?: ".")
+        val srcRoot = listOf(
+            java.io.File(projectRoot, "src/main"),
+            java.io.File(projectRoot, "app/src/main"),
+            java.io.File(projectRoot, "SenviaOS/app/src/main"),
+        ).first { it.isDirectory }
+        val manual = java.io.File(srcRoot, "assets/docs/man/masters_arts_sciences.7.txt")
+        assertTrue("masters_arts_sciences.7.txt missing", manual.isFile && manual.length() > 1000L)
+        val docsReg = java.io.File(srcRoot, "java/com/senvia/workspace/docs/SenviaDocsAndRegistry.kt").readText()
+        assertTrue("DOC_TABS missing masters_arts_sciences.7.txt", "masters_arts_sciences.7.txt" in docsReg)
+        val sentiaNav = java.io.File(srcRoot, "java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
+        val sentiaDisp = java.io.File(srcRoot, "java/com/senvia/workspace/webui/SentiaEngineeringToolsAndDispatch.kt").readText()
+        for (tool in listOf(
+            "epistemic_propose_and_orient",
+            "cab_generative_assembly_walkthrough",
+            "circuit_design_and_callout",
+            "masters_academy_guide",
+        )) {
+            assertTrue("Tool $tool missing in backend", tool in sentiaNav)
+            assertTrue("Tool $tool missing in dispatcher", tool in sentiaDisp)
+        }
+        for (slash in listOf("/abstain", "/pinout", "/cab", "/circuit", "/masters", "/guard", "/obd")) {
+            assertTrue("Slash command $slash missing", slash in sentiaDisp)
+        }
+    }
 }

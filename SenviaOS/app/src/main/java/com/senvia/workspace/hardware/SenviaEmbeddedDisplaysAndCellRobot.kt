@@ -595,6 +595,9 @@ object SenviaEmbeddedDisplaysAndCellRobot {
                 val out = exportCellRobotBundle(activity, selectedState, CellPhoneRobotManifest(displayProfile = selectedDisp))
                 Toast.makeText(activity, "Exported ${out.name} + OLED .h → ${out.parent}", Toast.LENGTH_LONG).show()
             }
+            .setNeutralButton("🧭 Abstain & Pinouts") { _, _ ->
+                SenviaEpistemicAbstainWalkthrough.showWalkthroughDialog(activity, tf)
+            }
             .setNegativeButton("Close", null)
             .show()
     }

@@ -259,6 +259,7 @@ object SenviaDocsAndRegistry {
         "MAN(1) EAR/MIDI" to "docs/man/engine_ear.1.txt",
         "MAN(7) MUSIC MASTERS" to "docs/man/music_masters.7.txt",
         "MAN(7) CAD & DESIGN MASTERS" to "docs/man/cad_masters.7.txt",
+        "MAN(7) ARTS, SCIENCES & ENG" to "docs/man/masters_arts_sciences.7.txt",
         "MAN(7) REGISTRY" to "docs/man/senvia_registry.7.txt",
         "LANGUAGES" to "docs/man/languages_reference.txt",
         "LICENSES" to "docs/licenses/THIRD_PARTY_AND_LANG_LICENSES.txt",
@@ -1545,41 +1546,63 @@ object SenviaDocsAndRegistry {
 
         fun populateBar() {
             barHost.removeAllViews()
-            // Clean Home screen: Move, Vault, and + Tile buttons are omitted from Home (managed in Cfg -> Section 0B).
-            // Only show a compact "Done" exit pill if the user actively entered 8-handle resize mode on a custom tile.
-            if (activeResizeTileId == null && !homeTapMoveArmed) {
-                barHost.visibility = View.GONE
-                return
-            }
             barHost.visibility = View.VISIBLE
             val row = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL or Gravity.END
             }
+            if (activeResizeTileId != null || homeTapMoveArmed) {
+                row.addView(Button(activity).apply {
+                    text = "Done"
+                    typeface = tf
+                    textSize = 8.0f
+                    isAllCaps = false
+                    maxLines = 1
+                    minHeight = 0
+                    minimumHeight = 0
+                    minWidth = 0
+                    minimumWidth = 0
+                    setPadding((8 * d).roundToInt(), (2 * d).roundToInt(), (8 * d).roundToInt(), (2 * d).roundToInt())
+                    background = SenviaUiChrome.roundedPanel(
+                        0xEE1A434B.toInt(),
+                        SenviaUiChrome.ACCENT_GOLD,
+                        8f * d,
+                        1,
+                    )
+                    setTextColor(SenviaUiChrome.ACCENT_GOLD)
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ).apply { rightMargin = (5 * d).roundToInt() }
+                    setOnClickListener {
+                        activeResizeTileId = null
+                        homeTapMoveArmed = false
+                        activeMoveSourceTileId = null
+                        populateBar()
+                        onChanged?.invoke()
+                    }
+                })
+            }
             row.addView(Button(activity).apply {
-                text = "Done"
+                text = "🧭 QuickNav"
                 typeface = tf
-                textSize = 8.0f
+                textSize = 8.4f
                 isAllCaps = false
                 maxLines = 1
                 minHeight = 0
                 minimumHeight = 0
                 minWidth = 0
                 minimumWidth = 0
-                setPadding((8 * d).roundToInt(), (2 * d).roundToInt(), (8 * d).roundToInt(), (2 * d).roundToInt())
+                setPadding((8 * d).roundToInt(), (3 * d).roundToInt(), (8 * d).roundToInt(), (3 * d).roundToInt())
                 background = SenviaUiChrome.roundedPanel(
-                    0xEE1A434B.toInt(),
+                    0xEE0D2A33.toInt(),
                     SenviaUiChrome.ACCENT_GOLD,
-                    8f * d,
+                    9f * d,
                     1,
                 )
                 setTextColor(SenviaUiChrome.ACCENT_GOLD)
                 setOnClickListener {
-                    activeResizeTileId = null
-                    homeTapMoveArmed = false
-                    activeMoveSourceTileId = null
-                    populateBar()
-                    onChanged?.invoke()
+                    com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf)
                 }
             })
             barHost.addView(row)

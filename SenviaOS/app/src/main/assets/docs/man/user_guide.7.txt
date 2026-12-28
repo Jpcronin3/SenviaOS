@@ -4,10 +4,13 @@ NAME
   user_guide - Operating Instructions for SenviaOS v1.8.2 (versionCode = 212)
 
 QUICK NAVIGATION
-  Tap QuickNav (compass icon) or launch with `--es senvia_nav <route>`:
-    home | grove | cad | cad_sketch | cad_paint | cad_masters | audio |
-    midi_walkthrough | flight | drive | space | mech | reef | cluster | nas |
-    sentia | files | guard | cfg
+  Tap [QuickNav] (Home top-right pill), [Nav] (Simple Home dock), or
+  [Nav] (WorkspaceNavBar row 1), or launch with `--es senvia_nav <route>`:
+    home | grove | timelines | cad | cad_sketch | cad_paint | cad_masters |
+    cab_designer | circuit_lab | masters | audio | vdj | midi_walkthrough |
+    flight | drive | space | mech | reef | cluster | nas | robot |
+    abstain_walkthrough | obd | obd_dtc | sentia | files | guard |
+    apps | term | phone | cfg
 
 HOME & ECO SUSPEND
   - Tap the center SentiaCore hex (HEX_CORE) to toggle eco suspend ON/OFF.
@@ -65,6 +68,17 @@ CAD CAB-01 & SENTIA CREATIVITY
   - CAD [CAB-01] chip audits watertightness, 4-View mm bounds, 3G FoS & 7-D SI.
   - Sentia tools/slash: /whoami, /timeline, /cab01 cad, /create <midi|cad|fable|oled>.
     Creative artifacts are explicitly tagged CREATIVE_SYNTHESIS.
+
+ABSTAIN ORIENTATION, CAB ASSEMBLIES, CIRCUIT LAB & MASTERS
+  - Abstain & Pinouts (QuickNav: abstain_walkthrough | /abstain): 5-step
+    orientation + 6 board profiles (Uno/Nano, Mega2560, ESP32, RP2040, RPi 40,
+    Bus Ref). Stays UNDETERMINED_ABSTAIN until 4 checks attested (CRC-16).
+  - CAB Designer (QuickNav: cab_designer | /cab): decides L0..L4 depth, 6
+    phases (Idea->Sketch->Materials->Parts->Manufacture Op 10..N->Refine).
+  - Circuit Lab (QuickNav: circuit_lab | /circuit): DC MNA solver, IPC-2221
+    trace width, ERC/DFM faults, callouts (1..8), BOM/CPL/PNG & 3D PCB.
+  - Masters Academy (QuickNav: masters | /masters): 7 pillars +
+    MAN(7) ARTS, SCIENCES & ENG (docs/man/masters_arts_sciences.7.txt).
 
 FULL DOCS
   docs/USER_GUIDE_AND_INSTRUCTIONS.md | docs/ARCHITECTURE_AND_ROADMAP.md

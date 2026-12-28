@@ -1,0 +1,57 @@
+MASTERS_ARTS_SCIENCES(7)  SenviaOS Unified Academy Manual  MASTERS_ARTS_SCIENCES(7)
+
+NAME
+  masters_arts_sciences - Masters of Arts and Sciences, Engineering and Design
+
+OVERVIEW
+  SenviaOS unites visual art, acoustics, natural science, classical mechanics,
+  generative mechanical assembly, circuit design, and epistemic ethics into a
+  single offline hands-on curriculum.
+
+THE SEVEN PILLARS
+  1. Arts, Light & Proportion
+     Lineage : Vitruvius, Leonardo da Vinci, Bauhaus, Dieter Rams
+     Practice: Golden/rule-of-thirds composition, raster/vector layering, and
+               honest enclosure proportion (QuickNav: cad_paint).
+
+  2. Harmonic Acoustics & Composition
+     Lineage : J.S. Bach, Clara Schumann, Miles Davis, Wendy Carlos
+     Practice: Register separation, clean -6 dBFS gain staging, LR2 limiting,
+               and 4-bar cadence building (QuickNav: midi_walkthrough).
+
+  3. Natural Philosophy, Glass & Chemistry
+     Lineage : Alhazen, Robert Boyle, Hendrik Willem van Loon, Rachel Carson
+     Practice: Cross-referenced predicate timelines pairing OpenLibre OER with
+               primary historical witnesses & field notes (QuickNav: timelines).
+
+  4. Descriptive Geometry & Solid Mechanics
+     Lineage : Gaspard Monge, Pierre Bezier, Edwin Catmull
+     Practice: Orthographic 4-View projection, watertight manifolds, and
+               7-D SI homogeneity checks via CAB-01 (QuickNav: cad_masters).
+
+  5. Generative Assemblies & Manufacturing
+     Lineage : Henry Maudslay, Eli Whitney, Toyota Production System
+     Practice: Decide assembly hierarchy depth (L0 monolithic .. L4 + jig),
+               separate parts by function/material, plan Op 10..Op N routing,
+               BOMs, fits, fasteners, and Rev A -> Rev B refinement
+               (QuickNav: cab_designer).
+
+  6. Circuit Design & Manufacturing Callouts
+     Lineage : Ohm, Kirchhoff, Claude Shannon, Robert Widlar
+     Practice: DC Modified Nodal Analysis (MNA), ERC fault checks, IPC-2221
+               trace width sizing, and numbered balloon callouts (1..8) with
+               BOM, Pick-and-Place CPL, and Netlist export
+               (QuickNav: circuit_lab).
+
+  7. Epistemic Humility, Ethics & Responsible Automata
+     Lineage : Aesop, Talos oral tradition, William James, James Gibson
+     Practice: Never guess unverified pins or locations (UNDETERMINED_ABSTAIN).
+               Form falsifiable propositions, verify board pinouts & 4 bench
+               checks, and attest CRC-16 manifests (QuickNav: abstain_walkthrough).
+
+END-TO-END DESIGN WORKFLOW
+  Idea -> Napkin Sketch -> Material Selection -> Component Hierarchy (L0..L4)
+       -> Circuit Schematic + MNA/ERC + Manufacturing Callouts (1..8)
+       -> Plan of Manufacture & BOM/CPL/OBJ Export
+       -> CAB-01 7-D SI Audit & Bench Safety Attestation
+       -> Refine & Iterate (Rev A -> Rev B -> ...)

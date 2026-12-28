@@ -6,7 +6,13 @@ set -euo pipefail
 #   ./tools/senvia_adb_ctl.sh nav <route> [cmd]
 #   ./tools/senvia_adb_ctl.sh cmd <cmd>
 #   ./tools/senvia_adb_ctl.sh stream [seconds]
-#   ./tools/senvia_adb_ctl.sh dump
+#   ./tools/senvia_adb_ctl.sh dump | all | routes
+#   ./tools/senvia_adb_ctl.sh guard {status|posture <id>|diagnose <ep>|eval <pkg:proto:port:ep>|rule <allow|deny:pkg:proto:port>|connections|integrity}
+#   ./tools/senvia_adb_ctl.sh obd {status|sim_start|sim_cel|sim_stop|faults_on|faults_off|dtc_scan|dtc_clear|lookup <code>|elm <cmd>|log_start|log_stop}
+#   ./tools/senvia_adb_ctl.sh abstain {status|propose <boardId>|attest <boardId>}
+#   ./tools/senvia_adb_ctl.sh cab {status|design <archetype[:explode]>|refine <mode>}
+#   ./tools/senvia_adb_ctl.sh circuit {status|load <templateId>|solve|export}
+#   ./tools/senvia_adb_ctl.sh masters {status|pillar <1..7>}
 
 PKG="com.senvia.workspace"
 ACT="${PKG}/.shell.SenviaHomeActivity"
@@ -17,6 +23,15 @@ adb_cmd() {
   else
     "$ADB_BIN" "$@"
   fi
+}
+
+run_json_cmd() {
+  local c="$1"
+  local wait_s="${2:-0.9}"
+  adb_cmd logcat -c
+  adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd "$c" >/dev/null
+  sleep "$wait_s"
+  adb_cmd logcat -d -s SENVIA_STREAM:I
 }
 
 action="${1:-dump}"
@@ -43,12 +58,81 @@ case "$action" in
     adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd stream_off >/dev/null
     ;;
   dump)
-    adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd dump_state >/dev/null
-    sleep 1
-    adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 10
+    run_json_cmd "dump_state" 0.9 | tail -n 10
+    ;;
+  all)
+    adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd "all_modules_status" >/dev/null
+    sleep 1.4
+    adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
+    ;;
+  routes)
+    echo "home grove timelines cad cad_sketch cad_paint cad_masters cab_designer circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone cfg"
+    ;;
+  guard)
+    sub="${2:-status}"
+    arg="${3:-}"
+    case "$sub" in
+      status) run_json_cmd "guard_status" ;;
+      posture) run_json_cmd "guard_posture:${arg:-balanced_shield}" ;;
+      diagnose) run_json_cmd "guard_diagnose:${arg:-127.0.0.1:8080}" ;;
+      eval) run_json_cmd "guard_eval:${arg:-com.senvia.workspace:TCP:443:1.1.1.1:443}" ;;
+      rule) run_json_cmd "guard_rule:${arg}" ;;
+      connections) run_json_cmd "guard_connections" ;;
+      integrity) run_json_cmd "guard_integrity_scan" 2.5 ;;
+      *) echo "Unknown guard subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  obd)
+    sub="${2:-status}"
+    arg="${3:-}"
+    case "$sub" in
+      status|sim_start|sim_cel|sim_stop|disconnect|faults_on|faults_off|dtc_scan|dtc_clear|log_start|log_stop)
+        run_json_cmd "obd_${sub}" 1.0 ;;
+      lookup) run_json_cmd "obd_dtc_lookup:${arg:-P0171}" ;;
+      elm) run_json_cmd "obd_elm:${arg:-ATZ}" 1.2 ;;
+      *) echo "Unknown obd subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  abstain)
+    sub="${2:-status}"
+    arg="${3:-esp32_devkitc_3v3}"
+    case "$sub" in
+      status) run_json_cmd "abstain_status" ;;
+      propose) run_json_cmd "abstain_propose:${arg}" ;;
+      attest) run_json_cmd "abstain_attest:${arg}" ;;
+      *) echo "Unknown abstain subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  cab)
+    sub="${2:-status}"
+    arg="${3:-}"
+    case "$sub" in
+      status) run_json_cmd "cab_status" ;;
+      design) run_json_cmd "cab_design:${arg:-cell_phone_robot_rover}" 1.3 ;;
+      refine) run_json_cmd "cab_refine:${arg:-lightweight}" 1.3 ;;
+      *) echo "Unknown cab subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  circuit)
+    sub="${2:-status}"
+    arg="${3:-}"
+    case "$sub" in
+      status|solve|export) run_json_cmd "circuit_${sub}" 1.1 ;;
+      load) run_json_cmd "circuit_load:${arg:-cellbot_power_and_estop}" 1.1 ;;
+      *) echo "Unknown circuit subcommand: $sub" >&2; exit 1 ;;
+    esac
+    ;;
+  masters)
+    sub="${2:-status}"
+    arg="${3:-1}"
+    case "$sub" in
+      status) run_json_cmd "masters_status" ;;
+      pillar) run_json_cmd "masters_pillar:${arg}" ;;
+      *) echo "Unknown masters subcommand: $sub" >&2; exit 1 ;;
+    esac
     ;;
   *)
-    echo "Usage: $0 {nav <route> [cmd] | cmd <cmd> | stream [secs] | dump}" >&2
+    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|guard|obd|abstain|cab|circuit|masters} ..." >&2
     exit 1
     ;;
 esac

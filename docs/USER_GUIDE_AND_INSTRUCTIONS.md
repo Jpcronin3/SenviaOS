@@ -158,7 +158,33 @@ Key JSON fields on `SENVIA_STREAM`: `midi_underruns`, `midi_pack`, `midi_rms_dbf
 
 ---
 
-## 13. Troubleshooting & Known Limits
+## 13. QuickNav Access, Expanded Zero-Screenshot ADB (Guard, OBD & All Modules)
+- **Where to Find QuickNav (`🧭`):**
+  - Always visible on **Home Canopy Shell** (`🧭 QuickNav` top-right pill), **Simple Home dock** (`🧭 Nav`), and **WorkspaceNavBar** row 1 (`🧭Nav`) across every Activity.
+  - Exposes all 29 canonical routes (including `cab_designer`, `circuit_lab`, `masters`, `abstain_walkthrough`, `obd`, `obd_dtc`, `apps`, `term`, `phone`), live `SENVIA_STREAM` toggle, and a **Dump All Modules JSON** button.
+- **Zero-Screenshot ADB Controller (`tools/senvia_adb_ctl.sh`):**
+  ```bash
+  ./tools/senvia_adb_ctl.sh routes
+  ./tools/senvia_adb_ctl.sh all                              # full JSON snapshot + filesDir report
+  ./tools/senvia_adb_ctl.sh guard {status|posture|diagnose|eval|rule|connections|integrity}
+  ./tools/senvia_adb_ctl.sh obd {status|sim_start|sim_cel|sim_stop|faults_on|faults_off|dtc_scan|dtc_clear|lookup <code>|elm <cmd>|log_start|log_stop}
+  ./tools/senvia_adb_ctl.sh abstain {status|propose <boardId>|attest <boardId>}
+  ./tools/senvia_adb_ctl.sh cab {status|design <archetype[:explode]>|refine <mode>}
+  ./tools/senvia_adb_ctl.sh circuit {status|load <templateId>|solve|export}
+  ./tools/senvia_adb_ctl.sh masters {status|pillar <1..7>}
+  ```
+
+---
+
+## 14. `UNDETERMINED_ABSTAIN` Orientation, CAB Generative Assemblies, Circuit Lab & Masters Academy
+- **Epistemic Abstain Walkthrough & Pinouts (`abstain_walkthrough` / `/abstain`):** 5-step explicit orientation guiding uncertain robot/hardware propositions through **6 common board pinout profiles** (Arduino Uno/Nano 5V, Mega 2560, ESP32 DevKitC 3.3V, RP2040 Pico, Raspberry Pi 40-pin, and Peripheral Bus Reference). Keeps `UNDETERMINED_ABSTAIN` until all 4 bench safety checkboxes are attested, issuing a deterministic **CRC-16** pin-map bundle.
+- **CAB Multi-Level Generative Assembly Designer (`cab_designer` / `🏗 CAB Designer` chip / `/cab`):** Automatically selects hierarchy depth **`L0`..`L4`** by mechanical/electronic/optical/tooling complexity and walks 6 phases: *Idea → Napkin Sketch → Materials → Components & Depth → Plan of Manufacture (`Op 10..Op N`, BOM CSV) → Refine & Iterate (`Rev A → Rev B`)* with disjoint selectable sub-meshes in CAD Studio.
+- **Circuit Design & Manufacturing Callout Lab (`circuit_lab` / `⚡ Circuit Lab` chip / `/circuit`):** 4 templates (`cellbot_power_and_estop`, `solar_lantern_charge_led`, `engine_ear_preamp_filter`, `obd_can_kline_interface`), piecewise-linear DC **Modified Nodal Analysis (MNA)** solver, **IPC-2221** trace width, ERC/DFM fault checks (plus demo fault injection), numbered gold callouts `①..⑧`, BOM/CPL/Netlist/Markdown/PNG export, and direct 3D PCB handoff into CAD Studio.
+- **Masters of Arts and Sciences, Engineering and Design (`masters` / `🏛 Arts & Sci` chip / `/masters`):** 7-pillar unified academy and `MAN(7) ARTS, SCIENCES & ENG` (`docs/man/masters_arts_sciences.7.txt`) linking Vitruvius, Bach, Alhazen, Monge, Maudslay, Kirchhoff, and Aesop/Talos directly to live SenviaOS studios.
+
+---
+
+## 15. Troubleshooting & Known Limits
 - **MIDI crackle after updating:** Verify `pack` / `midi_underruns` via `SENVIA_STREAM`; ensure no background battery-saver app restricts CPU frequency on `senvia-midi-dsp`. Tap **`■ Silence`** or switch to **`Built-in Fast-LUT Synth`**.
 - **Linux ISOs vs. Proven Boot:** ISO-9660 images are checked for size & `CD001` signature; hardware/QEMU boot verification is tracked as a priority roadmap item in [`docs/ARCHITECTURE_AND_ROADMAP.md`](ARCHITECTURE_AND_ROADMAP.md).
 - **SF2 Download Fails Offline:** Use **Bake & Activate Offline Studio Pack** or copy a `.sf2` file into `/sdcard/Download/`.

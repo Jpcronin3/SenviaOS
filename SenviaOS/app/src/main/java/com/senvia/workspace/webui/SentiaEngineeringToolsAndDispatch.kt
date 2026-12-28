@@ -328,7 +328,11 @@ object SentiaEngineeringToolPipeline {
             "library_query_predicate_timeline(query,domain), " +
             "cad_sketch_profile_to_3d(title,mode,preset_profile,material_id,scale_meters), " +
             "cad_audit_active_drawing(scale_meters), " +
-            "creative_compose_expression(medium,theme,mood,tempo_bpm,play_now). " +
+            "creative_compose_expression(medium,theme,mood,tempo_bpm,play_now), " +
+            "epistemic_propose_and_orient(board_id,domain,attested), " +
+            "cab_generative_assembly_walkthrough(archetype,explode01,refine_mode), " +
+            "circuit_design_and_callout(template_id,inject_fault), " +
+            "masters_academy_guide(pillar_num). " +
             "Every equation/load/PID/burn must satisfy 7-D SI dimensional homogeneity (AXIOM_NSB_18800). " +
             "Label creative outputs CREATIVE_SYNTHESIS, never invent unverified hardware facts, and cross-reference OpenLibre OER with primary witnesses. " +
             com.senvia.workspace.audio.SentiaAsciiExpressionProtocol.systemPromptDirective()
@@ -347,6 +351,8 @@ object SentiaEngineeringToolPipeline {
             "who am i", "where am i", "what could i do", "robot", "arduino", "oled", "128x64",
             "sub-480", "timeline", "predicate", "talos", "aesop", "fable", "ethics", "psychology",
             "glass", "chemistry", "backyard", "ranger rick", "compose", "create", "sketch", "lathe",
+            "abstain", "pinout", "cab", "assembly", "manufacture", "circuit", "schematic", "callout",
+            "masters", "guard", "obd",
             "navigate", "open ",
         )
         return triggers.any { it in p }
@@ -484,9 +490,13 @@ object SentiaEngineeringToolPipeline {
             "cad_sketch_profile_to_3d" -> SentiaNavigableBackendAndCreativity.toolCadSketchProfileTo3d(appCtx, args)
             "cad_audit_active_drawing" -> SentiaNavigableBackendAndCreativity.toolCadAuditActiveDrawing(appCtx, args)
             "creative_compose_expression" -> SentiaNavigableBackendAndCreativity.toolCreativeComposeExpression(appCtx, args)
+            "epistemic_propose_and_orient" -> SentiaNavigableBackendAndCreativity.toolEpistemicProposeAndOrient(args)
+            "cab_generative_assembly_walkthrough" -> SentiaNavigableBackendAndCreativity.toolCabGenerativeAssemblyWalkthrough(appCtx, args)
+            "circuit_design_and_callout" -> SentiaNavigableBackendAndCreativity.toolCircuitDesignAndCallout(args)
+            "masters_academy_guide" -> SentiaNavigableBackendAndCreativity.toolMastersAcademyGuide(args)
             else -> JSONObject()
                 .put("ok", false)
-                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression")
+                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide")
         }
     }
 
@@ -1793,6 +1803,43 @@ object SentiaEngineeringToolPipeline {
             low == "/whoami" || low == "/whoami_robot" -> {
                 SentiaNavigableBackendAndCreativity.toolEpistemicSelfDiscover(context, JSONObject()).optString("summary")
             }
+            low == "/abstain" || low.startsWith("/abstain ") || low == "/pinout" || low.startsWith("/pinout ") -> {
+                val b = trimmed.substringAfter(' ', "esp32_devkitc_3v3").trim().ifBlank { "esp32_devkitc_3v3" }
+                SentiaNavigableBackendAndCreativity.toolEpistemicProposeAndOrient(JSONObject().put("board_id", b)).optString("summary")
+            }
+            low == "/cab" || low.startsWith("/cab ") -> {
+                val parts = trimmed.substringAfter(' ', "cell_phone_robot_rover").trim().split(' ')
+                val arch = parts.getOrNull(0).orEmpty().ifBlank { "cell_phone_robot_rover" }
+                val ref = parts.getOrNull(1).orEmpty()
+                SentiaNavigableBackendAndCreativity.toolCabGenerativeAssemblyWalkthrough(
+                    context,
+                    JSONObject().put("archetype", arch).put("refine_mode", ref),
+                ).optString("summary")
+            }
+            low == "/circuit" || low.startsWith("/circuit ") -> {
+                val tpl = trimmed.substringAfter(' ', "cellbot_power_and_estop").trim().ifBlank { "cellbot_power_and_estop" }
+                SentiaNavigableBackendAndCreativity.toolCircuitDesignAndCallout(JSONObject().put("template_id", tpl)).optString("summary")
+            }
+            low == "/masters" || low.startsWith("/masters ") -> {
+                val num = trimmed.substringAfter(' ', "0").trim().toIntOrNull() ?: 0
+                SentiaNavigableBackendAndCreativity.toolMastersAcademyGuide(JSONObject().put("pillar_num", num)).optString("summary")
+            }
+            low == "/guard" || low.startsWith("/guard ") -> {
+                val sub = trimmed.substringAfter(' ', "status").trim()
+                val cmd = if (sub.equals("status", true)) "guard_status" else "guard_diagnose:$sub"
+                com.senvia.workspace.shell.SenviaAllModulesAdbInspector.tryExecuteModuleCommand(context, cmd)
+                    ?: "Guard inspector unavailable"
+            }
+            low == "/obd" || low.startsWith("/obd ") -> {
+                val sub = trimmed.substringAfter(' ', "status").trim().lowercase(Locale.US)
+                val cmd = when {
+                    sub == "status" -> "obd_status"
+                    sub.startsWith("p") && sub.length >= 5 -> "obd_dtc_lookup:$sub"
+                    else -> "obd_$sub"
+                }
+                com.senvia.workspace.shell.SenviaAllModulesAdbInspector.tryExecuteModuleCommand(context, cmd)
+                    ?: "OBD inspector unavailable"
+            }
             low.startsWith("/timeline") -> {
                 val q = trimmed.substringAfter("/timeline", "").trim()
                 SentiaNavigableBackendAndCreativity.toolLibraryQueryPredicateTimeline(JSONObject().put("query", q)).optString("summary")
@@ -2355,6 +2402,13 @@ object SentiaPreDispatchParser {
                 low == "/ascii" || low.startsWith("/ascii ") ||
                 low == "/inspect" || low.startsWith("/inspect ") ||
                 low == "/quadrivium" || low.startsWith("/quadrivium ") ||
+                low == "/abstain" || low.startsWith("/abstain ") ||
+                low == "/pinout" || low.startsWith("/pinout ") ||
+                low == "/cab" || low.startsWith("/cab ") ||
+                low == "/circuit" || low.startsWith("/circuit ") ||
+                low == "/masters" || low.startsWith("/masters ") ||
+                low == "/guard" || low.startsWith("/guard ") ||
+                low == "/obd" || low.startsWith("/obd ") ||
                 low == "/offload" || low == "/status" -> RequestIntent.DIRECT_SLASH_COMMAND
             (("tea" in low && ("hot" in low || "warm" in low || "cold" in low || "temp" in low || "reheat" in low || "cool" in low || "steam" in low)) ||
                 (("hearth" in low || "lantern" in low || "stele" in low || "pond" in low) && ("inspect" in low || "temp" in low || "hot" in low || "mass" in low || "material" in low))) -> RequestIntent.DIRECT_SLASH_COMMAND
