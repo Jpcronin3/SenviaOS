@@ -364,6 +364,8 @@ class GroveViewportCanvasView(
     private var stickKnobX: Float = 0f
     private var stickKnobY: Float = 0f
     private var stickMaxR: Float = 44f
+    private var stickAnchorCamAz: Float = Float.NaN
+    private var lastStickUpdateMs: Long = 0L
 
     private var lookPointerId: Int = -1
     private var downLookX: Float = 0f
@@ -734,25 +736,38 @@ class GroveViewportCanvasView(
         val curvedX = (normX * dirScale).coerceIn(-1f, 1f)
         val curvedY = (normY * dirScale).coerceIn(-1f, 1f)
 
+        val nowMs = System.currentTimeMillis()
+        val dtStick = if (lastStickUpdateMs == 0L) 0.016f else ((nowMs - lastStickUpdateMs) / 1000f).coerceIn(0.008f, 0.060f)
+        lastStickUpdateMs = nowMs
+
         if (cameraMode == GroveCameraMode.TOP_DOWN_ORTHO) {
             // Direct world-space cardinal walking in Top-Down Ortho mode
             sim.steward.headingRad = atan2(-curvedY, curvedX)
             sim.setThumbstickAxes(forward = curvedMag, turn = 0f, strafe = 0f)
         } else {
-            // Camera-relative third-person controls: pushing stick UP walks in the exact direction the camera is looking,
-            // and tilting left/right/diagonal smoothly turns the Steward while walking in that camera-relative direction!
-            val camAz = atan2(sim.thirdPersonRig.fwdZ, sim.thirdPersonRig.fwdX)
-            val stickRelAngle = atan2(curvedX, curvedY) // 0 = forward (up), +pi/2 = right, -pi/2 = left, pi = back
-            val targetHeading = camAz + stickRelAngle
+            // Latch camera heading on stick engagement to break the camera-heading spin-out loop!
+            val liveCamAz = atan2(sim.thirdPersonRig.fwdZ, sim.thirdPersonRig.fwdX)
+            if (stickAnchorCamAz.isNaN()) {
+                stickAnchorCamAz = liveCamAz
+            } else if (curvedY > 0.65f && abs(curvedX) < 0.30f) {
+                var azDelta = liveCamAz - stickAnchorCamAz
+                while (azDelta > PI.toFloat()) azDelta -= (2f * PI.toFloat())
+                while (azDelta < -PI.toFloat()) azDelta += (2f * PI.toFloat())
+                stickAnchorCamAz += azDelta * (2.2f * dtStick).coerceIn(0.02f, 0.14f)
+            }
+            val stickRelAngle = atan2(curvedX, curvedY)
+            val targetHeading = stickAnchorCamAz + stickRelAngle
             var diff = targetHeading - sim.steward.headingRad
             while (diff > PI.toFloat()) diff -= (2f * PI.toFloat())
             while (diff < -PI.toFloat()) diff += (2f * PI.toFloat())
-            // Smoothly steer Steward toward the looked/stick direction & let camera gently realign behind forward stride
-            sim.steward.headingRad += diff.coerceIn(-0.26f, 0.26f)
-            if (curvedY > 0.25f && abs(sim.thirdPersonRig.yawOffsetRad) > 0.02f) {
-                sim.thirdPersonRig.yawOffsetRad *= 0.94f
+            val maxTurnStep = (6.2f * dtStick).coerceIn(0.05f, 0.24f)
+            sim.steward.headingRad += diff.coerceIn(-maxTurnStep, maxTurnStep)
+            if (curvedY > 0.30f && abs(sim.thirdPersonRig.yawOffsetRad) > 0.02f) {
+                sim.thirdPersonRig.yawOffsetRad *= 0.96f
             }
-            sim.setThumbstickAxes(forward = curvedMag, turn = 0f, strafe = 0f)
+            // Modulate forward stride while pivoting sharply so direction changes feel grounded
+            val strideMag = curvedMag * (0.36f + 0.64f * cos(diff).coerceAtLeast(0f))
+            sim.setThumbstickAxes(forward = strideMag, turn = 0f, strafe = 0f)
         }
     }
 
@@ -760,6 +775,8 @@ class GroveViewportCanvasView(
         stickPointerId = -1
         stickKnobX = stickCenterX
         stickKnobY = stickCenterY
+        stickAnchorCamAz = Float.NaN
+        lastStickUpdateMs = 0L
         sim.setThumbstickAxes(0f, 0f, 0f)
     }
 
@@ -2246,6 +2263,52 @@ class GroveViewportCanvasView(
         val hudExtX = sim.fieldRegistry.worldExtentX()
         val hudExtY = sim.fieldRegistry.worldExtentY()
         val hudExtZ = sim.fieldRegistry.worldExtentZ()
+        // Subtle proximity horizon guidance pill when approaching an open-world biome gateway or Salish Pier
+        run {
+            val sx = SenviaNoaaBiomeAndWorldManager.sectorX
+            val sz = SenviaNoaaBiomeAndWorldManager.sectorZ
+            val activeBiome = SenviaNoaaBiomeAndWorldManager.activeBiome
+            var nearestDist = 8.5f
+            var pillText = ""
+            val gXZ = FloatArray(2)
+            val dirArrows = arrayOf("↑ NORTH", "→ EAST", "↓ SOUTH", "← WEST")
+            for (dir in 0 until 4) {
+                if (GroveOpenWorldGatewaysAndBorders.isGatewayActive(activeBiome, dir)) {
+                    GroveOpenWorldGatewaysAndBorders.gatewayCenterXZ(dir, hudExtX, hudExtZ, gXZ)
+                    val dist = hypot(gXZ[0] - sim.steward.x, gXZ[1] - sim.steward.z)
+                    if (dist < nearestDist) {
+                        nearestDist = dist
+                        val nb = SenviaNoaaBiomeAndWorldManager.deterministicSectorBiome(
+                            sx + GroveOpenWorldGatewaysAndBorders.DIR_DX[dir],
+                            sz + GroveOpenWorldGatewaysAndBorders.DIR_DZ[dir],
+                        )
+                        pillText = String.format(Locale.US, "%s GATEWAY • %s (%.1fm)", dirArrows[dir], nb.title, dist)
+                    }
+                }
+            }
+            if (sx == 0 && sz == 1) {
+                val pierDist = hypot(hudExtX * 0.50f - sim.steward.x, (hudExtZ - 0.8f) - sim.steward.z)
+                if (pierDist < nearestDist) {
+                    pillText = String.format(Locale.US, "↓ SALISH PIER • Board RV Salish Skipper (%.1fm)", pierDist)
+                }
+            }
+            if (pillText.isNotEmpty()) {
+                val tw = hudPaint.measureText(pillText)
+                val px0 = (w - tw) * 0.5f - 14f * d
+                val px1 = (w + tw) * 0.5f + 14f * d
+                val py0 = if (zoneBannerRemainingSec > 0.01f && activeZoneName.isNotEmpty()) 72f * d else 44f * d
+                val py1 = py0 + 22f * d
+                fillPaint.shader = null
+                fillPaint.color = 0xC8071920.toInt()
+                frameRect.set(px0, py0, px1, py1)
+                canvas.drawRoundRect(frameRect, 11f * d, 11f * d, fillPaint)
+                linePaint.color = 0xCC38BDF8.toInt()
+                linePaint.strokeWidth = 1.0f * d
+                canvas.drawRoundRect(frameRect, 11f * d, 11f * d, linePaint)
+                hudPaint.color = 0xFFE0F2FE.toInt()
+                canvas.drawText(pillText, (w - tw) * 0.5f, py0 + 14.5f * d, hudPaint)
+            }
+        }
         SanctuaryInteractiveWorldDirector.drawAreaInteractionIndicatorArrow(
             canvas = canvas,
             sim = sim,

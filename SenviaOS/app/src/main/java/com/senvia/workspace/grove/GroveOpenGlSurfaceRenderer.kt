@@ -150,6 +150,7 @@ class GroveOpenGlRenderer(
             uniform float uApplyFog;
             uniform float uFogDensity;
             uniform float uMistBoost;
+            uniform float uGroundWetness;
             uniform float uAirDensityScale;
             uniform float uTimeSec;
 
@@ -236,6 +237,11 @@ class GroveOpenGlRenderer(
                         N_pbr = normalize(N + vec3(rxW, 0.0, rzW) * (0.65 + 0.35 * normalFade));
                     }
                 }
+                // Rain / mist wet-ground darkening & glossy film response for flagstones, soil & boulders
+                if (uApplyFog > 0.5 && matId < 3.5 && uGroundWetness > 0.01) {
+                    albedoBase *= mix(1.0, 0.79, uGroundWetness);
+                    texRoughness = mix(texRoughness, 0.17, uGroundWetness * 0.68);
+                }
                 // Natural soft physical diffuse reflectance (zero harsh oversaturation)
                 float albLuma = dot(albedoBase, vec3(0.2126, 0.7152, 0.0722));
                 albedoBase = mix(vec3(albLuma), albedoBase, 0.82) * 0.94;
@@ -253,9 +259,15 @@ class GroveOpenGlRenderer(
                 float vdoth = max(dot(V, H), 0.0);
                 float wrapDiff = max((dot(N_pbr, L) + 0.25) / 1.25, 0.0);
 
-                // Cool blue atmospheric hemisphere ambient + warm soil bounce
+                // Cool blue atmospheric hemisphere ambient + warm soil bounce + wind-drifting canopy dappled sunbeams
+                float dapple = 1.0;
+                if (uApplyFog > 0.5 && matId < 3.5 && uSunGain > 0.04) {
+                    float dWave = 0.5 + 0.27 * sin(vWorldPos.x * 1.35 + uTimeSec * 0.48 + sin(vWorldPos.z * 0.85))
+                                      + 0.23 * cos(vWorldPos.z * 1.62 - uTimeSec * 0.36);
+                    dapple = 0.80 + 0.34 * smoothstep(0.28, 0.74, dWave);
+                }
                 vec3 canopySoilBounce = mix(vec3(0.24, 0.27, 0.22), vec3(0.46, 0.68, 0.92), 0.5 + 0.5 * clamp(N_pbr.y, -1.0, 1.0));
-                vec3 diffLight = canopySoilBounce * (0.52 * uAmbientGain) + uSunColor * (0.72 * uSunGain * mix(ndotl, wrapDiff, 0.26));
+                vec3 diffLight = canopySoilBounce * (0.52 * uAmbientGain) + uSunColor * (0.72 * uSunGain * dapple * mix(ndotl, wrapDiff, 0.26));
 
                 // Cook-Torrance GGX specular BRDF for sun/moon
                 float denom = ndoth * ndoth * (a2 - 1.0) + 1.0;
@@ -264,6 +276,9 @@ class GroveOpenGlRenderer(
                 kG = (kG * kG) * 0.125;
                 float G = (ndotv / (ndotv * (1.0 - kG) + kG)) * (ndotl / max(ndotl * (1.0 - kG) + kG, 0.0001));
                 float F0 = mix(0.04, 0.12, 1.0 - vBaseColor.a);
+                if (uApplyFog > 0.5 && matId < 3.5 && uGroundWetness > 0.01) {
+                    F0 = mix(F0, 0.088, uGroundWetness);
+                }
                 float F = F0 + (1.0 - F0) * pow(max(1.0 - vdoth, 0.0), 5.0);
                 float specGain = (0.14 * uAmbientGain + 0.86 * uSunGain) * (1.0 - 0.36 * distAa);
                 float spec = clamp((D * G * F) / max(4.0 * ndotv * max(ndotl, 0.05), 0.05), 0.0, 1.65) * specGain * (0.35 + 0.65 * (1.0 - vBaseColor.a));
@@ -3484,6 +3499,7 @@ class GroveOpenGlRenderer(
         }
         val uFogDensLoc = GLES20.glGetUniformLocation(litProgram, "uFogDensity")
         val uMistBoostLoc = GLES20.glGetUniformLocation(litProgram, "uMistBoost")
+        val uGroundWetLoc = GLES20.glGetUniformLocation(litProgram, "uGroundWetness")
         val uAirDensLoc = GLES20.glGetUniformLocation(litProgram, "uAirDensityScale")
         val uTimeLoc = GLES20.glGetUniformLocation(litProgram, "uTimeSec")
         if (uFogDensLoc >= 0) {
@@ -3497,6 +3513,14 @@ class GroveOpenGlRenderer(
         }
         if (uMistBoostLoc >= 0) {
             GLES20.glUniform1f(uMistBoostLoc, if (mistActiveNow) 1.0f else 0.0f)
+        }
+        if (uGroundWetLoc >= 0) {
+            val isSnowNow = sim.skyClouds.isWinterSnowActive()
+            val wet01 = if (isSkyPass) 0f else max(
+                if (sim.skyClouds.isPrecipitating && !isSnowNow) 0.86f else 0f,
+                if (mistActiveNow) 0.54f else 0f,
+            )
+            GLES20.glUniform1f(uGroundWetLoc, wet01)
         }
         if (uAirDensLoc >= 0) GLES20.glUniform1f(uAirDensLoc, (sim.volumetricCycle.meanAirDensityKgM3 / 1.204f).coerceIn(0.85f, 2.2f))
         if (uTimeLoc >= 0) GLES20.glUniform1f(uTimeLoc, sim.solver.simTimeSec)

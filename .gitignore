@@ -22,11 +22,12 @@ kotlin_compile.log
 /.local_unstripped_debug/
 /.senvia_patch_backup_*/
 
-# Large OS image / ISO caches (reproducible via rpi_edition builders)
+# Large OS image / ISO caches (reproducible via linux/ builders)
 /RPI-SenviaOS.zip
-/rpi_edition/dist/
-/rpi_edition/build/
-/rpi_edition/.zip
+/linux/dist/
+/linux/build/
+/linux/*.zip
+/SenviaOS-Linux-*.zip
 
 # Prebuilt staging: track stripped SenviaOS-1.8.1-debug.apk (~42 MB) & tools, ignore >100 MB legacy/dev APKs & local GGUF weights
 /prebuilt/SenviaShell-*.apk

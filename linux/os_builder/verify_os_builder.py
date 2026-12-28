@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Complete 10-Module Mariner + Full-Resolution XFCE4 + Direct SD Card Verifier.
+SenviaOS v1.8.1 — Complete 10-Module Mariner + Full-Resolution XFCE4 + Direct SD Card Verifier.
 Verifies:
   1. Strict C11 compile (-Wall -Wextra -Werror), --self-test & --hil-test of senvia_rpi_motor_pid.c
   2. Self-tests of ALL 10 Python desktop/system modules + display & XFCE controllers
@@ -175,10 +175,10 @@ def main() -> None:
 
     print("=== [5/6] Verify All-In-One SquashFS Codecs & Embedded 4K + 10-Module Payloads ===")
     expected_sfs = [
-        ("SenviaOS-v1.7.8-RPi-Mariner-601-arm64.sfs", "xz"),
-        ("SenviaOS-v1.7.8-L64-601-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs", "xz"),
+        ("SenviaOS-v1.8.1-L64-601-x86_64.sfs", "xz"),
         ("SenviaOS_503_x86.sfs", "gzip"),
-        ("SenviaOS-v1.7.8-MacMini-LTS-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs", "xz"),
     ]
     unsquash = shutil.which("unsquashfs")
     for fname, codec in expected_sfs:

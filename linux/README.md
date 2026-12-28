@@ -1,13 +1,13 @@
-# SenviaOS v1.7.8 — Raspberry Pi & Multi-Arch Lighthouse Mariner OS Suite
+# SenviaOS v1.8.1 (`linux/`) — Multi-Distribution Mariner & LTS OS Suite
 
-Complete modular SquashFS (`.sfs`) OS builder, hardware PID daemon, and Sovereign Desktop shell spanning **three targets** modeled directly on **Lighthouse 64 Mariner 6.01** and **Lighthouse Pup 5.03 Mariner**:
+Complete modular SquashFS (`.sfs`) OS builder, hardware PID daemon, ISO-9660 release generator, and Sovereign Desktop shell spanning **four distinct Linux distributions** (formerly `rpi_edition/`, reorganized under `linux/`):
 
-| Target ID | Hardware / Arch | Base / Blueprint | SquashFS Codec | Output Module |
+| Target ID | Hardware / Arch | Base / Blueprint | SquashFS Codec | ISO Release Image |
 | :--- | :--- | :--- | :--- | :--- |
-| `rpi-arm64` | Raspberry Pi 3/4/5/Zero2W (`aarch64`) | Lighthouse 64 Mariner 6.01 layered-SFS + RAM-boot architecture ported natively to ARM64 (+ optional `box64` hook) | `xz` | `dist/SenviaOS-v1.7.8-RPi-Mariner-601-arm64.sfs` + `dist/rpi_mariner601_boot/` |
-| `macmini-lts-x64` | **Mac mini Late 2014 i5/i7 (`Macmini7,1`) & Intel UEFI Macs/PCs (`x86_64`)** | **Linux 6.6 LTS** (`vmlinuz-lts` + `intel-ucode` + `i915`/`brcm` firmware + Apple EFI GPT GRUB2 `BOOTX64.EFI` + Mariner Layered-SFS) | `xz` | `dist/SenviaOS-v1.7.8-MacMini-LTS-x86_64.sfs` + `dist/sd_root_macmini-lts-x64/` |
-| `x86_64-l64-601` | 64-bit PC / Intel Mac (`x86_64`) | Official **Lighthouse 64 Mariner 6.01** ISO | `xz` | `dist/SenviaOS-v1.7.8-L64-601-x86_64.sfs` |
-| `x86-lhpup-503` | 32-bit Legacy x86 (`i686`) | Official **Lighthouse Pup 5.03 Mariner** ISO (Linux kernel `2.6.33.2`) | `gzip` (`-no-xattrs`) | `dist/SenviaOS_503_x86.sfs` |
+| `rpi-arm64` | Raspberry Pi 3/4/5/Zero2W (`aarch64`) | Lighthouse 64 Mariner 6.01 layered-SFS + RAM-boot architecture ported natively to ARM64 (+ optional `box64` hook) | `xz` | `dist/releases/SenviaOS-v1.8.1-RPi-ARM64.iso` |
+| `macmini-lts-x64` | **Mac mini Late 2014 i5/i7 (`Macmini7,1`) & Intel UEFI Macs/PCs (`x86_64`)** | **Linux 6.6 LTS** (`vmlinuz-lts` + `intel-ucode` + `i915`/`brcm` firmware + Apple EFI GPT GRUB2 `BOOTX64.EFI` + Mariner Layered-SFS) | `xz` | `dist/releases/SenviaOS-v1.8.1-MacMini-LTS-x86_64.iso` |
+| `x86_64-l64-601` | 64-bit PC / Intel Mac (`x86_64`) | Official **Lighthouse 64 Mariner 6.01** ISO | `xz` | `dist/releases/SenviaOS-v1.8.1-Lighthouse64-Mariner-x86_64.iso` |
+| `x86-lhpup-503` | 32-bit Legacy x86 (`i686`) | Official **Lighthouse Pup 5.03 Mariner** ISO (Linux kernel `2.6.33.2`) | `gzip` (`-no-xattrs`) | `dist/releases/SenviaOS-v1.8.1-LighthousePup503-x86.iso` |
 
 > **Why Raspberry Pi uses a Native ARM64 Port of the Mariner 6.01 Architecture:**  
 > Official Lighthouse 64 Mariner 6.01 is built for `x86_64` CPUs, while Raspberry Pi 3/4/5 hardware is `ARM64` (`aarch64`). The `rpi-arm64` target preserves Lighthouse 64 Mariner 6.01's exact RAM-loaded layered SquashFS + `pupsave` + SysV `/etc/init.d` + `/root/Startup` architecture natively on Raspberry Pi firmware (`config.txt`, `cmdline.txt`, OverlayFS `init`), with an optional `box64` user-space helper for x86_64 Mariner tools.
@@ -31,15 +31,23 @@ Complete modular SquashFS (`.sfs`) OS builder, hardware PID daemon, and Sovereig
 - **Multi-Arch OSS Suite + `llama.cpp` + `Ollama` + GGUF Layer (`os_builder/fetch_mariner_oss_suite.sh`)**:
   - Packs GNU Bash 5.2 static, `jq` 1.7.1 static, `ripgrep` 14.1.1, `fd` 10.2.0, `llama.cpp` (`llama-server` / `llama-cli`), `Ollama`, and optional `Qwen2.5` GGUF into `dist/modular_<target>/05_senvia_oss_ai_<target>.sfs`.
 
+## Build All 4 Distribution ISOs & Downloadable Release `.zip`
+```sh
+./linux/build_linux_distros.sh                  # Portable ISOs + linux/dist/releases/SenviaOS-v1.8.1-Linux-Distros.zip
+./linux/build_linux_distros.sh --with-base-iso  # Remaster full cached 636 MB Lighthouse64 base ISO into x86_64-l64-601
+./linux/build_linux_distros.sh --target rpi-arm64
+```
+
 ## Build & Verify Everything
 ```sh
-cd rpi_edition
+cd linux
 make os-verify
+make release-zip
 ```
 
 ## Poll & Build `llama.cpp` + `Ollama` + OSS Suite Mariner SFS (`05_senvia_oss_ai_<target>.sfs`)
 ```sh
-cd rpi_edition
+cd linux
 make oss-poll         # Live HTTP 200 verification for Bash, jq, rg, fd, Ollama, llama.cpp, Qwen2.5 GGUF
 make oss-fetch-rpi    # Build 05_senvia_oss_ai_rpi-arm64.sfs (XZ)
 make oss-fetch-601    # Build 05_senvia_oss_ai_x86_64-l64-601.sfs (XZ)
@@ -49,7 +57,7 @@ make oss-fetch-503    # Build 05_senvia_oss_ai_x86-lhpup-503.sfs (GZIP)
 
 ## Direct SD Card / USB System Build (Auto-Polls Upstream Firmware, Rootfs & Mariner ISOs)
 ```sh
-cd rpi_edition
+cd linux
 
 # 1. Check live upstream availability (RPi firmware, Alpine ARM64 rootfs, Mariner 6.01 & 5.03)
 make sd-poll

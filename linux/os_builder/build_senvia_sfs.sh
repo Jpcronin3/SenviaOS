@@ -1,12 +1,13 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.7.8 — Universal Multi-Arch Mariner SquashFS (.sfs) OS Layer Builder
+# SenviaOS v1.8.1 — Universal Multi-Arch Mariner SquashFS (.sfs) OS Layer Builder
 #
 # Targets:
-#   rpi-arm64      -> SenviaOS-v1.7.8-RPi-Mariner-601-arm64.sfs (XZ SquashFS)
-#   x86_64-l64-601 -> SenviaOS-v1.7.8-L64-601-x86_64.sfs        (XZ SquashFS)
-#   x86-lhpup-503  -> SenviaOS_503_x86.sfs                      (GZIP SquashFS, kernel 2.6.33 safe!)
-#   all            -> Builds all three targets into rpi_edition/dist/
+#   rpi-arm64       -> SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs (XZ SquashFS)
+#   macmini-lts-x64 -> SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs    (XZ SquashFS)
+#   x86_64-l64-601  -> SenviaOS-v1.8.1-L64-601-x86_64.sfs        (XZ SquashFS)
+#   x86-lhpup-503   -> SenviaOS_503_x86.sfs                      (GZIP SquashFS, kernel 2.6.33 safe!)
+#   all             -> Builds all four targets into linux/dist/
 # ==============================================================================
 set -eu
 export PATH="/opt/local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -14,7 +15,7 @@ export PATH="/opt/local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 RPI_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
 DIST_DIR="$RPI_DIR/dist"
-SENVIA_VER="1.7.8"
+SENVIA_VER="1.8.1"
 
 TARGET="${1:-all}"
 if [ "$TARGET" = "--target" ]; then
@@ -218,7 +219,7 @@ case "${1:-start}" in
             start_svc "guard"       "senvia_guard_console.py"       8102
             start_svc "files_cad"    "senvia_files_cad_studio.py"    8103
             start_svc "media_player" "senvia_media_player.py"        8104
-            echo "SenviaOS v1.7.8 Mariner full 11-module suite started (:8095..:8104)."
+            echo "SenviaOS v1.8.1 Mariner full 11-module suite started (:8095..:8104)."
         else
             echo "SenviaOS: python3 not found in PATH; mount Python 3 SFS or DevX." >&2
         fi

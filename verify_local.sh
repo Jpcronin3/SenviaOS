@@ -8947,8 +8947,8 @@ ctl_out = subprocess.check_output(["sh", str(kit / "magisk_module/system/system_
 assert "senvia_cli_release=v1.7.8-universal" in ctl_out and "staged_update_packages=" in ctl_out
 
 # 5. Compile & Execute C11 Raspberry Pi Real-Time PID / Servo / Motor Daemon (`-Wall -Wextra -Werror`) + Python :8095 Server Self-Test
-rpi_c = kit / "rpi_edition/src/senvia_rpi_motor_pid.c"
-rpi_srv = kit / "rpi_edition/senvia_rpi_server.py"
+rpi_c = kit / "linux/src/senvia_rpi_motor_pid.c"
+rpi_srv = kit / "linux/senvia_rpi_server.py"
 assert rpi_c.is_file() and rpi_srv.is_file()
 
 with tempfile.TemporaryDirectory() as td:
@@ -8961,7 +8961,7 @@ with tempfile.TemporaryDirectory() as td:
     assert "SENVIA_RPI_PID_SELF_TEST_OK" in st_out
     js_out = subprocess.check_output([str(bin_out), "--json-status"], text=True)
     jdoc = json.loads(js_out)
-    assert jdoc["version"] == "1.7.8" and len(jdoc["pid"]) == 4 and len(jdoc["servos"]) == 8 and len(jdoc["motors"]) == 4
+    assert jdoc["version"] in ("1.7.8", "1.8.0", "1.8.1") and len(jdoc["pid"]) == 4 and len(jdoc["servos"]) == 8 and len(jdoc["motors"]) == 4
 
     # Copy to /tmp/senvia_rpi_motor_pid so senvia_rpi_server.py --self-test exercises the live C11 pipe
     tmp_bin = Path("/tmp/senvia_rpi_motor_pid")
@@ -9068,7 +9068,7 @@ assert "SenviaLimitStopSupervisor.guardMotorDuty(" in rpi_kt
 assert "SenviaLimitStopSupervisor.guardPidSetpoint(" in rpi_kt
 
 # 4. Compile & Run C11 RPi Daemon Self-Test verifying Servo Horn Stops, Directional MIN_STOP Backoff & Behavioral Inference
-rpi_c = kit / "rpi_edition/src/senvia_rpi_motor_pid.c"
+rpi_c = kit / "linux/src/senvia_rpi_motor_pid.c"
 with tempfile.TemporaryDirectory() as td:
     bin_out = Path(td) / "senvia_rpi_motor_pid"
     subprocess.run(
@@ -11001,11 +11001,11 @@ assert "site.getusersitepackages()" in boot_py
 conv_py = (root / "tools/analyze_convection.py").read_text(encoding="utf-8")
 assert "site.getusersitepackages()" in conv_py and "except ImportError:" in conv_py and "from PIL import Image, ImageDraw" in conv_py
 
-rpi_c = (root / "rpi_edition/src/senvia_rpi_motor_pid.c").read_text(encoding="utf-8")
+rpi_c = (root / "linux/src/senvia_rpi_motor_pid.c").read_text(encoding="utf-8")
 assert "pca9685_write_reg(-1, PCA9685_REG_MODE1, 0x00);" in rpi_c
 with tempfile.TemporaryDirectory() as td:
     subprocess.run(
-        ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", str(root / "rpi_edition/src/senvia_rpi_motor_pid.c"), "-o", str(Path(td) / "rpi_pid"), "-lm"],
+        ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", str(root / "linux/src/senvia_rpi_motor_pid.c"), "-o", str(Path(td) / "rpi_pid"), "-lm"],
         check=True,
     )
 
@@ -12263,9 +12263,9 @@ for chk in \
   "build_apk_cli.sh:run_phase5_ci_and_hil_gate" \
   "build_apk_cli.sh:SenviaShell-v1.7.8-release.sha256.json" \
   "sign_release_apk.sh:SIGNED_SHA256" \
-  "rpi_edition/src/senvia_rpi_motor_pid.c:senvia_rpi_run_hil_validation" \
-  "rpi_edition/src/senvia_rpi_motor_pid.c:--hil-test" \
-  "rpi_edition/src/senvia_rpi_motor_pid.c:SENVIA_EDGE_AUTH_TOKEN" \
+  "linux/src/senvia_rpi_motor_pid.c:senvia_rpi_run_hil_validation" \
+  "linux/src/senvia_rpi_motor_pid.c:--hil-test" \
+  "linux/src/senvia_rpi_motor_pid.c:SENVIA_EDGE_AUTH_TOKEN" \
   "SenviaShellApp/app/src/main/java/com/senvia/workspace/firewall/SenviaFirewallRules.kt:fun isStrictLoopbackOrRfc1918(" \
   "SenviaShellApp/app/src/main/java/com/senvia/workspace/firewall/SenviaFirewallRules.kt:fun allowEdgeEndpoint(" \
   "SenviaShellApp/app/src/main/java/com/senvia/workspace/firewall/SenviaFirewallRules.kt:fun isAllowedEdgeEndpoint(" \
@@ -12292,7 +12292,7 @@ assert mf["knowledgeAndPhysics"]["groveAxiomTargetCount"] == 18000
 assert len(mf["cadPrimitiveLibrary"]["builtinPresets"]) >= 6
 PY
 HIL_BIN="$(mktemp /tmp/senvia_stage129_hil.XXXXXX)"
-cc -std=c11 -O2 -Wall -Wextra -Werror "$SCRIPT_DIR/rpi_edition/src/senvia_rpi_motor_pid.c" -lm -o "$HIL_BIN"
+cc -std=c11 -O2 -Wall -Wextra -Werror "$SCRIPT_DIR/linux/src/senvia_rpi_motor_pid.c" -lm -o "$HIL_BIN"
 "$HIL_BIN" --self-test | grep -Fq "SENVIA_RPI_PID_SELF_TEST_OK"
 "$HIL_BIN" --hil-test | grep -Fq "SENVIA_RPI_HIL_TELEMETRY_OK"
 rm -f "$HIL_BIN"

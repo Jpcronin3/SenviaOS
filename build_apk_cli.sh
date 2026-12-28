@@ -34,7 +34,7 @@ run_phase5_ci_and_hil_gate() {
     local hil_bin
     hil_bin="$(mktemp /tmp/senvia_rpi_hil.XXXXXX)"
     trap 'rm -f "$hil_bin"' RETURN
-    cc -std=c11 -O2 -Wall -Wextra -Werror "$SCRIPT_DIR/rpi_edition/src/senvia_rpi_motor_pid.c" -lm -o "$hil_bin"
+    cc -std=c11 -O2 -Wall -Wextra -Werror "$SCRIPT_DIR/linux/src/senvia_rpi_motor_pid.c" -lm -o "$hil_bin"
     "$hil_bin" --self-test
     "$hil_bin" --hil-test
     if [[ "$RUN_CI_GATE" -eq 1 ]]; then

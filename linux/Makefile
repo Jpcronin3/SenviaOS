@@ -14,7 +14,7 @@ C11_BINS := \
 	$(BUILD_DIR)/senvia_theme_engine \
 	$(BUILD_DIR)/senvia_media_player_dsp
 
-.PHONY: all test os-rpi os-l64-601 os-lhpup-503 os-macmini os-all os-verify sd-list sd-poll sd-stage-rpi sd-stage-601 sd-stage-503 sd-stage-macmini oss-poll oss-fetch-rpi oss-fetch-601 oss-fetch-503 clean
+.PHONY: all test os-rpi os-l64-601 os-lhpup-503 os-macmini os-all os-verify isos release-zip sd-list sd-poll sd-stage-rpi sd-stage-601 sd-stage-503 sd-stage-macmini oss-poll oss-fetch-rpi oss-fetch-601 oss-fetch-503 clean
 
 all: $(C11_BINS)
 
@@ -83,6 +83,12 @@ oss-fetch-503:
 
 os-verify:
 	python3 os_builder/verify_os_builder.py
+
+isos:
+	python3 os_builder/build_all_isos_and_zip.py --target all --no-zip
+
+release-zip:
+	python3 os_builder/build_all_isos_and_zip.py --target all
 
 clean:
 	rm -rf $(BUILD_DIR) dist

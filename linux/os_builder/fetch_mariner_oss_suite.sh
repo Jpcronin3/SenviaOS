@@ -1,11 +1,11 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.7.8 — Multi-Arch Open-Source Suite, llama.cpp, Ollama & GGUF Builder
+# SenviaOS v1.8.1 — Multi-Arch Open-Source Suite, llama.cpp, Ollama & GGUF Builder
 #
 # Fetches pinned static OSS tools (GNU Bash 5.2, jq 1.7.1, ripgrep 14.1.1, fd 10.2.0),
 # llama.cpp (llama-server + llama-cli), Ollama, and optional starter GGUF models, then
 # packs them into a standalone Mariner SquashFS layer:
-#   rpi_edition/dist/modular_<target>/05_senvia_oss_ai_<target>.sfs
+#   linux/dist/modular_<target>/05_senvia_oss_ai_<target>.sfs
 #
 # Usage:
 #   ./fetch_mariner_oss_suite.sh --poll-check --target all

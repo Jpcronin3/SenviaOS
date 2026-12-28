@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Direct SD Card / USB System Builder with Upstream File Polling.
+SenviaOS v1.8.1 — Direct SD Card / USB System Builder with Upstream File Polling.
 
 Polls & downloads (with persistent local cache + offline --local-iso/--local-dir support)
 the required firmware, kernel, and base OS files, builds & overlays the SenviaOS + XFCE4
@@ -44,7 +44,7 @@ BUILDER_DIR = Path(__file__).resolve().parent
 RPI_DIR = BUILDER_DIR.parent
 DIST_DIR = RPI_DIR / "dist"
 CACHE_DIR = DIST_DIR / "cache"
-SENVIA_VER = "1.7.8"
+SENVIA_VER = "1.8.1"
 
 # Authoritative upstream sources polled when --poll / --fetch is enabled
 UPSTREAM_SOURCES = {
@@ -336,15 +336,15 @@ def write_standard_grub_configs(sd_root: Path, target: str) -> None:
             + "search --no-floppy --file --set=root /initrd.senvia.xz\n"
             + "set timeout=6\n"
             + "set default=0\n\n"
-            + "menuentry \"SenviaOS v1.7.8 // Raspberry Pi ARM64 Mariner 6.01 (RAM + SFS)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Raspberry Pi ARM64 Mariner 6.01 (RAM + SFS)\" {\n"
             + "    linux /kernel8.img console=serial0,115200 console=tty1 senvia.ramcopy=1 senvia.pupsave=senviasave.4fs quiet\n"
             + "    initrd /initrd.senvia.xz\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Raspberry Pi 5 (BCM2712) Mariner 6.01\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Raspberry Pi 5 (BCM2712) Mariner 6.01\" {\n"
             + "    linux /kernel_2712.img console=serial0,115200 console=tty1 senvia.ramcopy=1 quiet\n"
             + "    initrd /initrd.senvia.xz\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Clean Live RAM Session (pfix=ram)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Clean Live RAM Session (pfix=ram)\" {\n"
             + "    linux /kernel8.img console=tty1 pfix=ram senvia.ramcopy=1\n"
             + "    initrd /initrd.senvia.xz\n"
             + "}\n"
@@ -354,22 +354,22 @@ def write_standard_grub_configs(sd_root: Path, target: str) -> None:
         initrd_img = "/initrd.xz" if (sd_root / "initrd.xz").is_file() else "/initrd.senvia.xz"
         grub_cfg = (
             grub_hdr
-            + "search --no-floppy --file --set=root /SenviaOS-v1.7.8-L64-601-x86_64.sfs\n"
+            + "search --no-floppy --file --set=root /SenviaOS-v1.8.1-L64-601-x86_64.sfs\n"
             + "set timeout=8\n"
             + "set default=0\n\n"
-            + "menuentry \"SenviaOS v1.7.8 // Intel Mac mini (Late 2014 i5/i7) — Apple EFI + Safe EFIFB\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Intel Mac mini (Late 2014 i5/i7) — Apple EFI + Safe EFIFB\" {\n"
             + "    linux /vmlinuz pmedia=usbflash pfix=copy nomodeset i915.modeset=0 intel_iommu=off libata.force=noncq\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Lighthouse 64 Mariner 6.01 (Standard x86_64 KMS + RAM)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Lighthouse 64 Mariner 6.01 (Standard x86_64 KMS + RAM)\" {\n"
             + "    linux /vmlinuz pmedia=usbflash pfix=copy\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Clean Live RAM Session (Mac mini Safe pfix=ram)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Clean Live RAM Session (Mac mini Safe pfix=ram)\" {\n"
             + "    linux /vmlinuz pmedia=usbflash pfix=ram nomodeset i915.modeset=0 intel_iommu=off\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Headless Console & Hardware PID (pfix=nox)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Headless Console & Hardware PID (pfix=nox)\" {\n"
             + "    linux /vmlinuz pmedia=usbflash pfix=nox nomodeset\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
@@ -379,22 +379,22 @@ def write_standard_grub_configs(sd_root: Path, target: str) -> None:
         ucode_initrd = "/boot/intel-ucode.img /initrd.senvia.xz" if (sd_root / "boot/intel-ucode.img").is_file() else "/initrd.senvia.xz"
         grub_cfg = (
             grub_hdr
-            + "search --no-floppy --file --set=root /senvia/SenviaOS-v1.7.8-MacMini-LTS-x86_64.sfs\n"
+            + "search --no-floppy --file --set=root /senvia/SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs\n"
             + "set timeout=8\n"
             + "set default=0\n\n"
-            + "menuentry \"SenviaOS v1.7.8 // Mac mini (Late 2014 i5/i7) — Linux 6.6 LTS + Intel Iris 5100 KMS\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Mac mini (Late 2014 i5/i7) — Linux 6.6 LTS + Intel Iris 5100 KMS\" {\n"
             + "    linux /vmlinuz-lts senvia.ramcopy=1 senvia.pupsave=senviasave.4fs i915.enable_fbc=1 quiet\n"
             + f"    initrd {ucode_initrd}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Mac mini (Late 2014) — Safe Apple EFIFB (nomodeset)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Mac mini (Late 2014) — Safe Apple EFIFB (nomodeset)\" {\n"
             + "    linux /vmlinuz-lts senvia.ramcopy=1 nomodeset i915.modeset=0 intel_iommu=off\n"
             + f"    initrd {ucode_initrd}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Mac mini — Clean Live RAM Session (pfix=ram)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Mac mini — Clean Live RAM Session (pfix=ram)\" {\n"
             + "    linux /vmlinuz-lts pfix=ram senvia.ramcopy=1 i915.enable_fbc=1\n"
             + f"    initrd {ucode_initrd}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Mac mini — Verbose Early-Boot Debug Console\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Mac mini — Verbose Early-Boot Debug Console\" {\n"
             + "    linux /vmlinuz-lts pfix=ram senvia.ramcopy=0 loglevel=7\n"
             + f"    initrd {ucode_initrd}\n"
             + "}\n"
@@ -407,15 +407,15 @@ def write_standard_grub_configs(sd_root: Path, target: str) -> None:
             + "search --no-floppy --file --set=root /SenviaOS_503_x86.sfs\n"
             + "set timeout=8\n"
             + "set default=0\n\n"
-            + "menuentry \"SenviaOS v1.7.8 // Lighthouse Pup 5.03 Mariner (32-bit x86 + SFS)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Lighthouse Pup 5.03 Mariner (32-bit x86 + SFS)\" {\n"
             + "    linux /vmlinuz pmedia=usbflash\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Clean Live RAM Session (pfix=ram)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Clean Live RAM Session (pfix=ram)\" {\n"
             + "    linux /vmlinuz pmedia=usbflash pfix=ram\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
-            + "menuentry \"SenviaOS v1.7.8 // Console & Hardware PID (pfix=nox)\" {\n"
+            + "menuentry \"SenviaOS v1.8.1 // Console & Hardware PID (pfix=nox)\" {\n"
             + "    linux /vmlinuz pmedia=usbflash pfix=nox\n"
             + f"    initrd {initrd_img}\n"
             + "}\n"
@@ -860,11 +860,11 @@ def run_self_test() -> None:
         cpio_rpi = lzma.decompress(initrd_rpi_raw)
         assert b"bin/busybox" in cpio_rpi and b"bin/sh" in cpio_rpi and b"sbin/switch_root" in cpio_rpi
         assert (sd_rpi / "senvia" / "senvia_base_arm64.sfs").is_file()
-        assert (sd_rpi / "senvia" / "SenviaOS-v1.7.8-RPi-Mariner-601-arm64.sfs").is_file()
+        assert (sd_rpi / "senvia" / "SenviaOS-v1.8.1-RPi-Mariner-601-arm64.sfs").is_file()
         assert (sd_rpi / "SHA256SUMS.txt").is_file()
 
         sd_601 = stage_sd_card_tree("x86_64-l64-601", fetch_upstream=False, local_busybox_bin=mock_bb)
-        assert (sd_601 / "SenviaOS-v1.7.8-L64-601-x86_64.sfs").is_file()
+        assert (sd_601 / "SenviaOS-v1.8.1-L64-601-x86_64.sfs").is_file()
         assert (sd_601 / "initrd.senvia.xz").read_bytes()[:6] == b"\xfd7zXZ\x00"
         assert (sd_601 / "boot/grub/grub.cfg").is_file() and (sd_601 / "EFI/BOOT/grub.cfg").is_file()
         assert (sd_601 / "debian-installer/amd64/grub/grub.cfg").is_file()
@@ -882,7 +882,7 @@ def run_self_test() -> None:
         assert (sd_503 / "syslinux.cfg").is_file() and (sd_503 / "SHA256SUMS.txt").is_file()
 
         sd_mac = stage_sd_card_tree("macmini-lts-x64", fetch_upstream=False, local_rootfs_tar=mock_tar, local_busybox_bin=mock_bb)
-        assert (sd_mac / "senvia" / "SenviaOS-v1.7.8-MacMini-LTS-x86_64.sfs").is_file()
+        assert (sd_mac / "senvia" / "SenviaOS-v1.8.1-MacMini-LTS-x86_64.sfs").is_file()
         assert (sd_mac / "senvia" / "senvia_base_macmini_x64.sfs").is_file()
         assert (sd_mac / "initrd.senvia.xz").read_bytes()[:6] == b"\xfd7zXZ\x00"
         assert (sd_mac / "debian-installer/amd64/grub/grub.cfg").is_file()
@@ -901,7 +901,7 @@ def run_self_test() -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="SenviaOS v1.7.8 Direct SD Card / USB System Builder")
+    ap = argparse.ArgumentParser(description="SenviaOS v1.8.1 Direct SD Card / USB System Builder")
     ap.add_argument("--target", default="rpi-arm64", choices=["rpi-arm64", "x86_64-l64-601", "x86-lhpup-503", "macmini-lts-x64", "all"])
     ap.add_argument("--list-disks", action="store_true", help="List safe external removable SD/USB disks")
     ap.add_argument("--poll-check", action="store_true", help="Poll upstream URLs via HTTP HEAD without downloading")

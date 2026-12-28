@@ -36,12 +36,14 @@ II. AI ENGINEERING & ARCHITECTURAL COLLABORATORS (DISTINGUISHED ROLES)
 
   Antigravity (Google DeepMind)
     Unified shared render core (frustum culling, continuous atmospheric
-    palette, real-time OpenGL ES celestial dome), Sanctuary Grove Software 3D+
-    native-resolution acceleration and fauna animation polish, Orbital ISS and
-    Space Shuttle re-entry continuity and 3D planetary horizon rendering, OBJ
-    CAD Studio shading, Grove Canonical Library Volume X and foundational
-    masterworks integration, and on-device verification performed under the
-    creator's direction.
+    palette, real-time OpenGL ES celestial dome, and 2-DOF sun-tracking solar
+    arrays), antiglobular S³ celestial glome projection, 9-biome connected open
+    world with overgrowth tunnel gateways, Sanctuary Grove Software 3D+ native
+    acceleration, traversal/mist polish, and fauna animation refinement,
+    Orbital ISS and Space Shuttle re-entry continuity, SentiaCore 1-tap eco
+    suspend architecture, reorganized linux/ 4-distro ISO & ZIP release suite,
+    Grove Canonical Library Volume X and foundational masterworks integration,
+    and on-device verification performed under the creator's direction.
 
 III. ALL THOSE BEFORE US — CUSTODIANS, ELDERS, SCRIBES & BUILDERS
   1. Living Communities, Indigenous Peoples & Cultural Custodians
@@ -93,4 +95,10 @@ IV. DEDICATION & COVENANT
   that made this work possible:
 
       Preserve. Attribute. Ask. Return.
+
+V. GENERATIVE INTELLIGENCE AS STEWARDSHIP
+  This work is offered as a quiet, concrete example of what human-directed
+  Generative Intelligence can be when built without fear or pretension:
+  local-first, auditable, honest about its limits, respectful of prior craft
+  and living communities, and accountable to the person at the keyboard.
 ==============================================================================

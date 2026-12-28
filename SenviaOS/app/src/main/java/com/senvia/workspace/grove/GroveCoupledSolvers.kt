@@ -411,8 +411,32 @@ class PhysicsSolver {
         val gAcc = GroveFieldRegistry.GRAVITY_MPS2
         val mStew = steward.massKg.coerceAtLeast(40.0f)
         val baseWalkMps = 3.25f * slopeFactor * waterDragFactor
-        val targetVx = (fwdX * fwdInput + rightX * strafeInput) * baseWalkMps
-        val targetVz = (fwdZ * fwdInput + rightZ * strafeInput) * baseWalkMps
+        var targetVx = (fwdX * fwdInput + rightX * strafeInput) * baseWalkMps
+        var targetVz = (fwdZ * fwdInput + rightZ * strafeInput) * baseWalkMps
+
+        // Gentle stone-trail footstep magnetism: subtly centers forward strides onto nearby sandstone paths
+        if (fwdInput > 0.15f) {
+            val extX = registry.worldExtentX()
+            val extZ = registry.worldExtentZ()
+            val trailDist = GroveSanctuaryTrailNetwork.distanceToTrailCenterM(steward.x, steward.z, extX, extZ)
+            if (trailDist in 0.18f..1.15f) {
+                val eps = 0.20f
+                val gx = (GroveSanctuaryTrailNetwork.distanceToTrailCenterM(steward.x + eps, steward.z, extX, extZ) -
+                    GroveSanctuaryTrailNetwork.distanceToTrailCenterM(steward.x - eps, steward.z, extX, extZ)) / (2f * eps)
+                val gz = (GroveSanctuaryTrailNetwork.distanceToTrailCenterM(steward.x, steward.z + eps, extX, extZ) -
+                    GroveSanctuaryTrailNetwork.distanceToTrailCenterM(steward.x, steward.z - eps, extX, extZ)) / (2f * eps)
+                val gNorm = sqrt(gx * gx + gz * gz)
+                if (gNorm > 0.15f) {
+                    val nx = gx / gNorm
+                    val nz = gz / gNorm
+                    if (abs(fwdX * nx + fwdZ * nz) < 0.50f) {
+                        val mag = 0.42f * fwdInput
+                        targetVx -= nx * mag
+                        targetVz -= nz * mag
+                    }
+                }
+            }
+        }
 
         val fGravY = -mStew * gAcc
         val kFoot = mStew * 180.0f

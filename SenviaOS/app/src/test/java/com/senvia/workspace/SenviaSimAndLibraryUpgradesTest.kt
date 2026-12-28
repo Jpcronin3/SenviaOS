@@ -308,4 +308,21 @@ class SenviaSimAndLibraryUpgradesTest {
             com.senvia.workspace.glyphstream.GlyphstreamBus.livePaused = prevGs
         }
     }
+
+    @Test
+    fun linuxMultiDistroReorgAndUnifiedIsoBuilderPresent() {
+        val cwd = java.io.File(System.getProperty("user.dir") ?: ".")
+        val repoRoot = listOf(cwd, cwd.parentFile, cwd.parentFile?.parentFile)
+            .filterNotNull()
+            .firstOrNull { java.io.File(it, "linux/os_builder/senvia_os_manifest.json").isFile }
+            ?: throw AssertionError("Could not locate linux/os_builder/senvia_os_manifest.json from $cwd")
+        assertFalse("Legacy rpi_edition directory must stay removed after rename to linux/", java.io.File(repoRoot, "rpi_edition").exists())
+        assertTrue("Unified launcher script must exist", java.io.File(repoRoot, "linux/build_linux_distros.sh").isFile)
+        assertTrue("Unified ISO/ZIP builder must exist", java.io.File(repoRoot, "linux/os_builder/build_all_isos_and_zip.py").isFile)
+        val manifest = java.io.File(repoRoot, "linux/os_builder/senvia_os_manifest.json").readText(Charsets.UTF_8)
+        assertTrue("Manifest must target version 1.8.1", manifest.contains("\"version\": \"1.8.1\""))
+        for (tid in listOf("rpi-arm64", "macmini-lts-x64", "x86_64-l64-601", "x86-lhpup-503")) {
+            assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
+        }
+    }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.7.8 — Sovereign Multi-Arch Mariner Desktop Shell & Telemetry Server (:8096).
+SenviaOS v1.8.1 — Sovereign Multi-Arch Mariner Desktop Shell & Telemetry Server (:8096).
 Runs natively with zero third-party dependencies on:
   - Raspberry Pi ARM64 (Lighthouse 64 Mariner 6.01 layered SFS architecture)
   - Lighthouse 64 Puppy Linux Mariner 6.01 (x86_64)
@@ -21,7 +21,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SENVIA_VERSION = "1.7.8"
+SENVIA_VERSION = "1.8.1"
 OS_RELEASE_PATHS = [
     Path("/etc/senvia/os-release.json"),
     Path(__file__).resolve().parent / "os_builder" / "senvia_os_manifest.json",
