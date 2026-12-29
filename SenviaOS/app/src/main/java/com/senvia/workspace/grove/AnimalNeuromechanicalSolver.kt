@@ -1994,7 +1994,12 @@ class AnimalNeuromechanicalSolver {
                 bird.tailFlareFraction = 0.14f
                 bird.headYawOffsetRad = 0.52f * sin(bird.avianStateElapsedSec * 1.9f)
                 bird.headPitchRad = -0.14f
-                val perchDuration = if (isHeron) 4.2f else 3.4f
+                val isOwl = bird.species.speciesId.contains("strix") || bird.species.speciesId.contains("tyto")
+                val perchDuration = when {
+                    isOwl -> 36.0f
+                    isHeron -> 6.2f
+                    else -> 4.8f
+                }
                 if (bird.avianStateElapsedSec >= perchDuration) {
                     bird.avianFlightState = AvianFlightActivityState.TAKEOFF
                     bird.avianStateElapsedSec = 0f
@@ -2105,13 +2110,16 @@ class AnimalNeuromechanicalSolver {
         val wz = registry.worldExtentZ()
         val chooseElevatedPerch = if (isHeron) ((bird.gaitPhaseRad.toInt() and 1) == 1) else ((bird.gaitPhaseRad.toInt() % 3) != 0)
         if (chooseElevatedPerch && trees.isNotEmpty()) {
-            val pickTree = trees[(abs(bird.animalId.hashCode()) + bird.gaitPhaseRad.toInt()) % trees.size]
-            val tGround = registry.terrainHeightAt(pickTree.baseX, pickTree.baseZ)
-            val boughH = pickTree.genome.baseTrunkLengthM * pickTree.maturityScale * (if (isHeron) 0.78f else 0.92f)
-            bird.perchTargetX = (pickTree.baseX + 0.65f).coerceIn(1.8f, wx - 1.8f)
-            bird.perchTargetZ = (pickTree.baseZ + 0.45f).coerceIn(1.8f, wz - 1.8f)
-            bird.perchTargetY = tGround + boughH
-            bird.perchIsElevated = true
+            val isOwl = bird.species.speciesId.contains("strix") || bird.species.speciesId.contains("tyto")
+            if (!GroveWalkableStairsAndPerchedOwl.snapBirdToRealTreeLimb(bird, registry, trees, preferredNearCenter = isOwl)) {
+                val pickTree = trees[(abs(bird.animalId.hashCode()) + bird.gaitPhaseRad.toInt()) % trees.size]
+                val tGround = registry.terrainHeightAt(pickTree.baseX, pickTree.baseZ)
+                val boughH = pickTree.genome.baseTrunkLengthM * pickTree.maturityScale * (if (isHeron) 0.78f else 0.90f)
+                bird.perchTargetX = (pickTree.baseX + 0.35f).coerceIn(1.8f, wx - 1.8f)
+                bird.perchTargetZ = (pickTree.baseZ + 0.25f).coerceIn(1.8f, wz - 1.8f)
+                bird.perchTargetY = tGround + boughH
+                bird.perchIsElevated = true
+            }
         } else {
             // Pond Hollow shallow wading bank for Heron or Windward Basalt Cairn / sunlit meadow for Raven
             bird.perchTargetX = if (isHeron) (wx * 0.27f) else (wx * 0.76f)

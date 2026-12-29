@@ -1060,6 +1060,28 @@ class SanctuaryGroveSimulation(
             )
         )
         animalGraphs.add(
+            GroveWalkableStairsAndPerchedOwl.buildSanctuaryOwl(
+                animalId = "owl_barred_20",
+                displayName = "Barred Owl",
+                speciesId = "strix_varia",
+                primaryCoatArgb = 0xFF6B5B4A.toInt(),
+                accentCoatArgb = 0xFFD8CEBC.toInt(),
+                startX = wx * 0.56f,
+                startZ = wz * 0.40f,
+            )
+        )
+        animalGraphs.add(
+            GroveWalkableStairsAndPerchedOwl.buildSanctuaryOwl(
+                animalId = "owl_barn_21",
+                displayName = "Canyon Barn Owl",
+                speciesId = "tyto_alba",
+                primaryCoatArgb = 0xFFD9C3A3.toInt(),
+                accentCoatArgb = 0xFFF7F2E8.toInt(),
+                startX = wx * 0.54f,
+                startZ = wz * 0.38f,
+            )
+        )
+        animalGraphs.add(
             SanctuaryAnimalFactory.buildCascadeRedFox(
                 animalId = "fox_cascade_05",
                 displayName = "Cascade Fox",
@@ -1402,6 +1424,11 @@ class SanctuaryGroveSimulation(
         ecologySolver.initializeMicroclimateProbes(fieldRegistry)
         resolutionHierarchy.evaluateWorld(fieldRegistry, steward, treeEntities, animalGraphs, dt = 0.04f)
         fractalGrowthSolver.step(fieldRegistry, treeEntities, steward, dt = 0.04f, forceFullRebuild = true, rhpManager = resolutionHierarchy)
+        for (ag in animalGraphs) {
+            if (ag.species.speciesId.contains("strix_varia") || ag.species.speciesId.contains("tyto_alba")) {
+                GroveWalkableStairsAndPerchedOwl.snapBirdToRealTreeLimb(ag, fieldRegistry, treeEntities, preferredNearCenter = true)
+            }
+        }
         volumetricCycle.seedSubstratesBugsAndCycle(fieldRegistry, treeEntities, microEcology, animalGraphs)
         floraAndCollisions.seedBushesAndCloverPatches(fieldRegistry, treeEntities, volumetricCycle.basaltBoulders, sanctuaryArtifacts)
         floraAndCollisions.woodlandBushes.removeAll { b -> sanctuaryArchitecture.isInsideWalkwayOrPlinth(b.x, b.z, marginM = 0.55f) }
@@ -1996,6 +2023,7 @@ class SanctuaryGroveSimulation(
             isRaining = skyClouds.isPrecipitating && !skyClouds.isWinterSnowActive(),
             isSnowing = skyClouds.isWinterSnowActive(),
             ambientTempC = solver.ambientTemperature,
+            hostSim = this,
         )
         floraAndCollisions.applyPredictiveObstacleAvoidance(
             animals = animalGraphs,

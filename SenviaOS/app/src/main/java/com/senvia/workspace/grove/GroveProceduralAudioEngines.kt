@@ -861,6 +861,69 @@ object GroveSoundSynthesizer {
         return pcm
     }
 
+    @Volatile private var lastOwlHootAudioAtMs: Long = 0L
+
+    /** Spatial Barred Owl ("Who cooks for you? Who cooks for you-all?") or Barn Owl screech/hiss tied to live tree perch. */
+    fun triggerBarredOwlHoot(distM: Float, treeX: Float, treeY: Float, treeZ: Float, isBarnOwl: Boolean = false) {
+        if (!enabled || distM > 26.0f) return
+        val now = System.currentTimeMillis()
+        if (now - lastOwlHootAudioAtMs < 36_000L) return
+        lastOwlHootAudioAtMs = now
+        GroveWalkableStairsAndPerchedOwl.lastOwlCallTreeX = treeX
+        GroveWalkableStairsAndPerchedOwl.lastOwlCallTreeY = treeY
+        GroveWalkableStairsAndPerchedOwl.lastOwlCallTreeZ = treeZ
+        GroveWalkableStairsAndPerchedOwl.lastOwlHootAtMs = now
+        val atten = (1.0f / (1.0f + distM * 0.12f)).coerceIn(0.14f, 0.62f)
+        audioExec.execute {
+            val pcm = synthesizeBarredOwlHootPcm(isBarnOwl, atten)
+            GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.ECOLOGY, true, pcm.size)
+            playBuffer(pcm)
+        }
+    }
+
+    private fun synthesizeBarredOwlHootPcm(isBarnOwl: Boolean, atten: Float): ShortArray {
+        val sr = 22050
+        val durSec = if (isBarnOwl) 0.72f else 2.25f
+        val samples = (sr * durSec).toInt()
+        val pcm = ShortArray(samples)
+        var phase = 0.0
+        if (isBarnOwl) {
+            var rng = 41923
+            for (i in 0 until samples) {
+                val t = i.toFloat() / sr
+                rng = rng * 1103515245 + 12345
+                val n = ((rng shr 16) and 0x7FFF) / 16384.0 - 1.0
+                val env = sin((t / durSec) * PI).coerceIn(0.0, 1.0)
+                phase += 2.0 * PI * (2450.0 - 420.0 * t) / sr
+                val v = (0.45 * sin(phase) + 0.55 * n) * env * atten * 0.28 * SimProceduralSoundEngine.sanctuaryMasterVolumeScale
+                pcm[i] = (v.coerceIn(-0.75, 0.75) * Short.MAX_VALUE).toInt().toShort()
+            }
+            return pcm
+        }
+        // Classic 8-hoot Barred Owl phrase: "Who-cooks-for-you, who-cooks-for-you-all?"
+        val onset = floatArrayOf(0.05f, 0.26f, 0.44f, 0.64f, 1.02f, 1.24f, 1.42f, 1.62f)
+        val dur = floatArrayOf(0.16f, 0.14f, 0.14f, 0.24f, 0.16f, 0.14f, 0.14f, 0.44f)
+        val f0 = doubleArrayOf(530.0, 560.0, 540.0, 480.0, 520.0, 550.0, 530.0, 465.0)
+        for (i in 0 until samples) {
+            val t = i.toFloat() / sr
+            var env = 0.0
+            var hz = 490.0
+            for (k in onset.indices) {
+                val dt = t - onset[k]
+                if (dt in 0f..dur[k]) {
+                    val u = dt / dur[k]
+                    env = sin(u * PI).coerceIn(0.0, 1.0) * (if (k == 7) (1.0 - 0.35 * u) else 1.0)
+                    hz = f0[k] * (if (k == 3 || k == 7) (1.0 - 0.24 * u) else (1.0 - 0.05 * u))
+                }
+            }
+            phase += (2.0 * PI * hz) / sr
+            val wave = sin(phase) + 0.14 * sin(phase * 2.0)
+            val v = (wave * env * atten * 0.34 * SimProceduralSoundEngine.sanctuaryMasterVolumeScale).coerceIn(-0.80, 0.80)
+            pcm[i] = (v * Short.MAX_VALUE).toInt().toShort()
+        }
+        return pcm
+    }
+
     private fun playBuffer(pcm: ShortArray) {
         if (!isAudibleInForeground() || pcm.isEmpty()) return
         // Enqueue into persistent polyphonic mixer — zero 310ms mid-note cutoffs and zero AudioTrack handle churn!

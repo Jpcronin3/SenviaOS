@@ -157,75 +157,7 @@ object SenviaAdaptiveFormFactorAndEcoGovernor {
         tf: Typeface,
         onExitWatch: () -> Unit,
     ) {
-        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
-        val coreOn = SenviaPreferences.sentiaCoreActiveCached
-        targetCol.removeAllViews()
-        targetCol.gravity = Gravity.CENTER_HORIZONTAL
-        targetCol.addView(TextView(activity).apply {
-            text = clockText
-            typeface = Typeface.create(tf, Typeface.BOLD)
-            textSize = 30f
-            setTextColor(SenviaUiChrome.ACCENT_GOLD)
-            gravity = Gravity.CENTER
-            setPadding(0, (4 * d).roundToInt(), 0, (4 * d).roundToInt())
-        })
-        targetCol.addView(Button(activity).apply {
-            text = if (coreOn) "● Sentia ON" else "○ Eco Sleep"
-            typeface = tf; textSize = 10.5f; isAllCaps = false
-            minHeight = 0; minimumHeight = 0
-            setPadding((14 * d).roundToInt(), (6 * d).roundToInt(), (14 * d).roundToInt(), (6 * d).roundToInt())
-            background = SenviaUiChrome.roundedPanel(if (coreOn) 0xFF12362C.toInt() else 0xFF281A12.toInt(), if (coreOn) 0xFF34D399.toInt() else SenviaUiChrome.ACCENT_GOLD, 16f * d, 2)
-            setTextColor(if (coreOn) 0xFF6EE7B7.toInt() else SenviaUiChrome.ACCENT_GOLD)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (10 * d).roundToInt() }
-            setOnClickListener {
-                val next = toggleSentiaCoreEverywhere(activity)
-                Toast.makeText(activity, if (next) "SentiaCore active" else "Eco Pause: background halted", Toast.LENGTH_SHORT).show()
-                populateWatchCompactHome(activity, targetCol, clockText, tf, onExitWatch)
-            }
-        })
-        val tiles = listOf(
-            "🌿 Grove" to "grove",
-            "📐 CAD" to "cad",
-            "🎹 Audio" to "audio",
-            "🧭 Nav" to "quicknav",
-        )
-        for (r in 0..1) {
-            val row = LinearLayout(activity).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                    bottomMargin = (8 * d).roundToInt()
-                }
-            }
-            for (c in 0..1) {
-                val (lbl, route) = tiles[r * 2 + c]
-                row.addView(Button(activity).apply {
-                    text = lbl; typeface = tf; textSize = 13f; isAllCaps = false
-                    minHeight = (62 * d).roundToInt()
-                    background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, SenviaUiChrome.PRIMARY_CYAN, 16f * d, 2)
-                    setTextColor(SenviaUiChrome.TEXT_ICE)
-                    layoutParams = LinearLayout.LayoutParams(0, (62 * d).roundToInt(), 1f).apply {
-                        setMargins((4 * d).roundToInt(), 0, (4 * d).roundToInt(), 0)
-                    }
-                    setOnClickListener {
-                        if (route == "quicknav") SenviaQuickNavAndAdbStream.showQuickNavDialog(activity, tf, this)
-                        else SenviaQuickNavAndAdbStream.dispatchRoute(activity, route)
-                    }
-                })
-            }
-            targetCol.addView(row)
-        }
-        targetCol.addView(Button(activity).apply {
-            text = "↺ Auto Form Factor"
-            typeface = tf; textSize = 10f; isAllCaps = false
-            minHeight = 0; minimumHeight = 0
-            setPadding((10 * d).roundToInt(), (6 * d).roundToInt(), (10 * d).roundToInt(), (6 * d).roundToInt())
-            background = SenviaUiChrome.roundedPanel(0xFF0A1D24.toInt(), SenviaUiChrome.BORDER_TEAL, 10f * d, 1)
-            setTextColor(SenviaUiChrome.MUTED_SLATE)
-            setOnClickListener {
-                setConfiguredMode(activity, HomeFormFactorMode.AUTO)
-                onExitWatch()
-            }
-        })
+        SenviaWatchFaceAndHomeLayouts.populateWatchSuite(activity, targetCol, tf, onExitWatch)
     }
 
     /**

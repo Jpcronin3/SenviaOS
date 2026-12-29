@@ -1866,14 +1866,20 @@ class GroveCollisionAndEffectsEngine {
             totalSolidCollisionsResolved += 1L
         }
 
-        // 3) Mesoamerican Stepped Temple Pyramid (`TROPICAL_JUNGLE_PYRAMID`)
+        // 3) Mesoamerican Stepped Temple Pyramid (`TROPICAL_JUNGLE_PYRAMID`) — split solid flanks so +Z 12-step staircase is walkable!
         val isJunglePyramid = (activeBiome == GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID)
         val pyrCx = extX * 0.68f
         val pyrCz = extZ * 0.34f
         if (isJunglePyramid) {
             sweepRefX = steward.x; sweepRefZ = steward.z
-            applyStewardAabb(pyrCx - 4.22f, pyrCx + 4.22f, pyrCz - 4.22f, pyrCz + 4.22f)
-            applyStewardAabb(pyrCx - 0.92f, pyrCx + 0.92f, pyrCz + 4.22f, pyrCz + 4.56f)
+            // Left, right & rear solid temple tiers leaving the +Z stair corridor [pyrCx - 1.05..+1.05, pyrCz + 1.05..+5.0] open!
+            applyStewardAabb(pyrCx - 4.22f, pyrCx - 1.08f, pyrCz - 4.22f, pyrCz + 4.22f)
+            applyStewardAabb(pyrCx + 1.08f, pyrCx + 4.22f, pyrCz - 4.22f, pyrCz + 4.22f)
+            applyStewardAabb(pyrCx - 1.08f, pyrCx + 1.08f, pyrCz - 4.22f, pyrCz - 1.25f)
+        }
+        if (GroveWalkableStairsAndPerchedOwl.resolveStairAndBalconyParapets(sim, stR)) {
+            stewardHitAnyWall = true
+            totalSolidCollisionsResolved += 1L
         }
 
         // 4) Open-World Corner Timber Framing (wide open N/S/E/W landscape passes for seamless biome traversal!)
@@ -2021,9 +2027,16 @@ class GroveCollisionAndEffectsEngine {
             applyAnimAabb(extX - wallDepth, extX, midZ + gateHalfW, extZ)
         }
 
-        // 8) Keep Steward vertically grounded on Pavilion, Stone Library, or Kyoto Teahouse floors
+        // 8) Keep Steward vertically grounded on Pavilion, Library, Teahouse, Buildings, Modeled Stairs & Elevated Decks
         if (!steward.isSittingForTea) {
-            steward.y = computeWalkableStructureFloorY(sim, steward.x, steward.z)
+            val baseStructY = computeWalkableStructureFloorY(sim, steward.x, steward.z)
+            steward.y = GroveWalkableStairsAndPerchedOwl.resolveUnifiedWalkableElevationAt(
+                sim = sim,
+                wx = steward.x,
+                wz = steward.z,
+                currentY = steward.y,
+                baseStructY = baseStructY,
+            )
         }
     }
 
@@ -2423,6 +2436,7 @@ class GroveWildlifeBehaviorAndPostureController {
         isRaining: Boolean = false,
         isSnowing: Boolean = false,
         ambientTempC: Float = 16.0f,
+        hostSim: SanctuaryGroveSimulation? = null,
     ) {
         SanctuaryPondFrogSystem.publishPredators(animals)
         val stSpeed = sqrt(steward.vx * steward.vx + steward.vz * steward.vz)
@@ -2449,6 +2463,15 @@ class GroveWildlifeBehaviorAndPostureController {
                 it.maturityAge >= 0.85f &&
                 GroveSanctuaryFaunaUpgrades.isAnimalActiveInBiome(it, activeBiomeBehav)
         }
+        val liveFawn = animals.firstOrNull {
+            (it.species.speciesId.contains("odocoileus") || it.species.speciesId.contains("cervus") || it.species.speciesId.contains("lama")) &&
+                it.maturityAge < 0.80f &&
+                GroveSanctuaryFaunaUpgrades.isAnimalActiveInBiome(it, activeBiomeBehav)
+        }
+        val activeSimLos = hostSim ?: if (GroveSimulationHub.simulationInitialized) GroveSimulationHub.simulation else null
+        val losBoulders = activeSimLos?.volumetricCycle?.basaltBoulders ?: emptyList()
+        val losLib = activeSimLos?.stoneGroveLibrary
+        val losTea = activeSimLos?.kyotoTeahouse
         val liveAnaconda = animals.firstOrNull {
             it.species.speciesId.contains("eunectes") && GroveSanctuaryFaunaUpgrades.isAnimalActiveInBiome(it, activeBiomeBehav)
         }
@@ -2648,6 +2671,27 @@ class GroveWildlifeBehaviorAndPostureController {
             if (distS in 2.4f..6.2f && stSpeed < 0.72f && st.mode != AnimalPostureMode.HIDE_IN_BUSH && st.mode != AnimalPostureMode.HIDE_SHELL_TUCK) {
                 SanctuaryStewardshipQuestEngine.recordCalmWildlifeObservation(sp, ag.displayName, activeBiomeBehav.title, false)
             }
+            if ((sp.contains("strix_varia") || sp.contains("tyto_alba")) && (isNight || ag.avianFlightState == AvianFlightActivityState.PERCHED)) {
+                GroveSoundSynthesizer.triggerBarredOwlHoot(
+                    distM = distS,
+                    treeX = ag.rootX,
+                    treeY = ag.rootY,
+                    treeZ = ag.rootZ,
+                    isBarnOwl = sp.contains("tyto_alba"),
+                )
+            }
+            GroveFaunaLineOfSightAndEthology.stepInterspeciesLosCue(
+                ag = ag,
+                st = st,
+                steward = steward,
+                stSpeed = stSpeed,
+                prey = liveBunny,
+                predator = liveFox ?: livePuma,
+                fawn = liveFawn,
+                reg = reg,
+                flora = flora,
+                dt = dt,
+            )
 
             // 0A) DOUGLAS SQUIRREL & WHITE-NOSED COATI: Predator proximity pause/chatter, real 3D tree-trunk climbing, & calm foraging!
             if (isSquirrel || isCoati) {
@@ -2675,7 +2719,7 @@ class GroveWildlifeBehaviorAndPostureController {
                 }
                 // Tree-escape & alarm chatter when Fox/Predator approaches!
                 if (isSquirrel && nearestPred != null && (nearestPredDist < 4.5f || (ag.airborneAltitudeM > 0.35f && nearestPredDist < 6.8f))) {
-                    val trees = GroveSimulationHub.simulation.treeEntities
+                    val trees = activeSimLos?.treeEntities ?: emptyList()
                     var bestTreeX = ag.rootX
                     var bestTreeZ = ag.rootZ
                     var bestTreeD = 999f
@@ -3003,6 +3047,28 @@ class GroveWildlifeBehaviorAndPostureController {
                         ag.activeTargetX = ag.rootX
                         ag.activeTargetZ = ag.rootZ
                     }
+                    continue
+                }
+                if (GroveFaunaLineOfSightAndEthology.stepRefinedRabbitBehavior(
+                        ag = ag,
+                        st = st,
+                        steward = steward,
+                        stSpeed = stSpeed,
+                        livePred = liveFox ?: livePuma,
+                        burrow = burrow,
+                        flora = flora,
+                        reg = reg,
+                        simTimeSec = simTimeSec,
+                        dt = dt,
+                        libPresent = losLib?.presentInSector == true,
+                        libCx = losLib?.centerX ?: 0f,
+                        libCz = losLib?.centerZ ?: 0f,
+                        teaPresent = losTea?.presentInSector == true,
+                        teaCx = losTea?.centerX ?: 0f,
+                        teaCz = losTea?.centerZ ?: 0f,
+                        boulders = losBoulders,
+                    )
+                ) {
                     continue
                 }
                 val foxDist = if (liveFox != null) hypot(liveFox.rootX - ag.rootX, liveFox.rootZ - ag.rootZ) else 99f

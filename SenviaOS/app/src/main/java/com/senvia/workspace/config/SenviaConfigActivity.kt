@@ -385,17 +385,38 @@ class SenviaConfigActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { setMargins(0, 8, 0, 8) }
         }
-        homeModeBox.addView(subLabel("Shell Homescreen Mode: ${if (curHomeMode == SenviaPreferences.HOME_MODE_SIMPLE) "Simple Homescreen (+ Add Apps)" else "Canopy Cockpit (3D Core)"}", tf))
+        homeModeBox.addView(subLabel("Shell Homescreen Mode: ${com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.homeLayoutMode(this).label}", tf))
         val homeModeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         homeModeRow.addView(choicePill("Canopy Cockpit (3D Core)", curHomeMode == SenviaPreferences.HOME_MODE_CANOPY, tf) {
-            SenviaPreferences.setShellHomeMode(this, SenviaPreferences.HOME_MODE_CANOPY)
+            com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(this, com.senvia.workspace.shell.AlternateHomeLayoutMode.LIVING_CANOPY)
             renderUi()
         })
-        homeModeRow.addView(choicePill("Simple Homescreen (+ Apps)", curHomeMode == SenviaPreferences.HOME_MODE_SIMPLE, tf) {
-            SenviaPreferences.setShellHomeMode(this, SenviaPreferences.HOME_MODE_SIMPLE)
+        homeModeRow.addView(choicePill("Simple Tile Grid (+ Apps)", curHomeMode == SenviaPreferences.HOME_MODE_SIMPLE && com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.homeLayoutMode(this) == com.senvia.workspace.shell.AlternateHomeLayoutMode.SIMPLE_TILE_GRID, tf) {
+            com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(this, com.senvia.workspace.shell.AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
             renderUi()
         })
         homeModeBox.addView(homeModeRow)
+        val altHomeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 6, 0, 2) }
+        val activeAlt = com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.homeLayoutMode(this)
+        altHomeRow.addView(choicePill("⬡ Cognitive Hex Cockpit", activeAlt == com.senvia.workspace.shell.AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT, tf) {
+            com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(this, com.senvia.workspace.shell.AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT)
+            renderUi()
+        })
+        altHomeRow.addView(choicePill("✦ Steward Console Altar", activeAlt == com.senvia.workspace.shell.AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR, tf) {
+            com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(this, com.senvia.workspace.shell.AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR)
+            renderUi()
+        })
+        homeModeBox.addView(altHomeRow)
+        val activeWatch = com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.watchFaceStyle(this)
+        homeModeBox.addView(subLabel("Watch Face Style (Compact / Wearable): ${activeWatch.label}", tf))
+        val watchFaceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 2, 0, 6) }
+        for (wf in com.senvia.workspace.shell.WatchFaceStyle.values()) {
+            watchFaceRow.addView(choicePill(wf.label.substringBefore(" "), activeWatch == wf, tf) {
+                com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.setWatchFaceStyle(this, wf)
+                renderUi()
+            })
+        }
+        homeModeBox.addView(watchFaceRow)
         homeModeBox.addView(actionBtn("+ Add / Manage Simple Homescreen Apps...", SenviaUiChrome.PRIMARY_CYAN, tf) {
             com.senvia.workspace.shell.SimpleShellHomeView.showAddAppsDialog(this) { renderUi() }
         })

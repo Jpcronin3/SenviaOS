@@ -1729,6 +1729,9 @@ object GroveSanctuaryFaunaUpgrades {
                 biome == GroveBiomeEnvironment.AEGEAN_OLIVE_MARBLE_HEADLAND ||
                 biome == GroveBiomeEnvironment.JIANGNAN_MULBERRY_PRINT_VALLEY ||
                 biome == GroveBiomeEnvironment.NILE_GIZA_LIMESTONE_PLATEAU
+            // Barred Owl (Strix varia) & Canyon Barn Owl (Tyto alba)
+            spId.contains("strix_varia") || spId.contains("tyto_alba") ->
+                GroveWalkableStairsAndPerchedOwl.isOwlActiveInBiome(spId, biome)
             // Great Blue Heron (wetlands, rivers, estuaries, bayou, jungle — never arid desert, mesa, or dry steppe)
             spId.contains("ardea") -> biome != GroveBiomeEnvironment.SONORAN_ARID_DESERT &&
                 biome != GroveBiomeEnvironment.RED_ROCK_CANYON_MESA &&

@@ -3021,6 +3021,13 @@ object SenviaNoaaBiomeAndWorldManager {
         sim.activeSprites.seedSprites(reg, sim.treeEntities)
         sim.resolutionHierarchy.evaluateWorld(reg, sim.steward, sim.treeEntities, sim.animalGraphs, dt = 0.05f)
         sim.fractalGrowthSolver.step(reg, sim.treeEntities, sim.steward, dt = 0.08f, forceFullRebuild = true, rhpManager = sim.resolutionHierarchy)
+        for (ag in sim.animalGraphs) {
+            if (ag.species.speciesId.contains("strix_varia") || ag.species.speciesId.contains("tyto_alba")) {
+                ag.avianFlightState = AvianFlightActivityState.PERCHED
+                ag.avianStateElapsedSec = 0f
+                GroveWalkableStairsAndPerchedOwl.snapBirdToRealTreeLimb(ag, reg, sim.treeEntities, preferredNearCenter = true)
+            }
+        }
         SenviaWorldHeritageAndSiteGrading.gradeAllSanctuaryStructurePadsAndSyncObjects(sim)
         applyAtmosphericStateToSim(sim)
     }

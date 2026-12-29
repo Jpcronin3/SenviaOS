@@ -2766,6 +2766,7 @@ class GroveViewportCanvasView(
 
         val mipEnabled = sim.resolutionHierarchy.mipFilteringEnabled
         val flicker = 0.88f + 0.12f * sin(sim.solver.simTimeSec * 9.5f)
+        GroveWalkableStairsAndPerchedOwl.drawStairsAndTerracesSw(canvas, sim, activeProjector, fillPaint, linePaint)
         val leafSprQueue = GroveTexturePack.sprite(GroveSpriteSheetId.FALLING_MAPLE_LEAVES)
         val moteSprQueue = GroveTexturePack.sprite(GroveSpriteSheetId.POLLEN_FIREFLIES)
         for (k in 0 until slotCount) {

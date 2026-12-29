@@ -2746,4 +2746,66 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Docs must register braille_comms.7.txt", docsSrc.contains("docs/man/braille_comms.7.txt"))
         assertTrue("braille_comms.7.txt must exist", java.io.File("src/main/assets/docs/man/braille_comms.7.txt").isFile)
     }
+
+    @Test
+    fun watchThemesWalkableStairsPineLayersPerchedOwlAndLosEthologyTest() {
+        // 1. Themes: 11 presets including 4 recovered reference themes + JSON files
+        val presets = com.senvia.workspace.ui.SenviaThemePreset.values()
+        assertTrue("Expected >= 11 theme presets, got ${presets.size}", presets.size >= 11)
+        val repoRoot = java.io.File("..").let { if (java.io.File(it, "config").isDirectory) it else java.io.File("../..") }
+        for (id in listOf("cognitive_hex_gold", "biolum_emerald", "parchment_amber", "alpheu_indigo")) {
+            val found = com.senvia.workspace.ui.SenviaThemePreset.fromId(id)
+            assertEquals("Theme lookup mismatch for $id", id, found.id)
+            assertTrue("Missing theme JSON for $id", java.io.File(repoRoot, "config/themes/$id.json").isFile)
+        }
+
+        // 2. Watch faces: somatic 4-4-6 breath, ephemeris angles, Unicode Braille time
+        assertEquals("INHALE", com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.somaticBreathState(2_000L).first)
+        assertEquals("HOLD", com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.somaticBreathState(6_000L).first)
+        assertEquals("EXHALE", com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.somaticBreathState(10_500L).first)
+        val skyAngles = com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.celestialDialAngles(1_767_225_600_000L)
+        assertEquals(5, skyAngles.size)
+        assertTrue("Sun az must be finite", skyAngles[0].isFinite() && skyAngles[4] in 0.0..1.0)
+        val brTime = com.senvia.workspace.shell.SenviaWatchFaceAndHomeLayouts.formatBrailleTime(14, 30)
+        assertTrue("Braille time should contain U+2800..28FF cells: $brTime", brTime.any { it.code in 0x2800..0x28FF })
+
+        // 3. Walkable modeled 3D stairs elevation monotonicity
+        val fl = com.senvia.workspace.grove.WalkableStairFlight(
+            id = "test_overlook", centerX = 10f, centerZ = 15f, axisIsZ = true,
+            startCoord = 18f, endCoord = 15f, startY = 0f, endY = 1.65f, halfWidthM = 0.88f, stepCount = 10,
+        )
+        val yStart = com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.stairElevationAt(fl, 10f, 18f)!!
+        val yMid = com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.stairElevationAt(fl, 10f, 16.5f)!!
+        val yTop = com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.stairElevationAt(fl, 10f, 15f)!!
+        assertTrue("Stair elevation must climb monotonically: $yStart -> $yMid -> $yTop", yStart < yMid && yMid < yTop && yTop >= 1.60f)
+        assertEquals(null, com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.stairElevationAt(fl, 14f, 16.5f))
+
+        // 4. Pine multi-layer retention & Owl anatomy/habitats
+        assertTrue(com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.shouldKeepTreeSegmentGl(1, 300, true, 0.0f, 0.0f))
+        assertTrue(com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.shouldKeepTreeSegmentGl(2, 420, true, 0.0f, 0.0f))
+        val barredOwl = com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.buildSanctuaryOwl(
+            "owl_barred_test", "Barred Owl", "strix_varia", 0xFF6B5B4A.toInt(), 0xFFD8CEBC.toInt(), 12f, 12f,
+        )
+        assertEquals(com.senvia.workspace.grove.AvianFlightActivityState.PERCHED, barredOwl.avianFlightState)
+        assertEquals(9, barredOwl.bones.size)
+        assertTrue(com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.isOwlActiveInBiome("strix_varia", com.senvia.workspace.grove.GroveBiomeEnvironment.PNW_SANCTUARY_FOREST))
+        assertFalse(com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.isOwlActiveInBiome("strix_varia", com.senvia.workspace.grove.GroveBiomeEnvironment.SONORAN_ARID_DESERT))
+        assertTrue(com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.isOwlActiveInBiome("tyto_alba", com.senvia.workspace.grove.GroveBiomeEnvironment.SONORAN_ARID_DESERT))
+
+        // 5. 3D Line-of-Sight ray occlusion & species FOV cones
+        val reg = com.senvia.workspace.grove.GroveFieldRegistry()
+        val clearLos = com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.hasClearLineOfSight(
+            reg, null, 4f, 0.8f, 4f, 9f, 0.8f, 4f, libPresent = true, libCx = 20f, libCz = 20f,
+        )
+        assertTrue("Open clearing ray must be clear", clearLos.first)
+        val wallLos = com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.hasClearLineOfSight(
+            reg, null, 15f, 0.8f, 20f, 25f, 0.8f, 20f, libPresent = true, libCx = 20f, libCz = 20f,
+        )
+        assertFalse("Ray passing through Stone Library must be blocked", wallLos.first)
+        assertEquals("stone_library_wall", wallLos.second)
+        assertTrue(
+            com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.speciesFovHalfAngleRad("sylvilagus_bachmani") >
+                com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.speciesFovHalfAngleRad("strix_varia"),
+        )
+    }
 }

@@ -30,6 +30,20 @@ import potos_biometric_hub as potos_hub
 USER_STATES = ("ACTIVE", "FOCUSED", "RESTING", "MEDIA", "FIELD_OPS")
 _HUD_OSCILLATOR = potos_hub.PotosKuramotoOscillator(system_bpm=72.0, target_user_bpm=potos_hub.HONEST_BASELINE_BPM)
 
+THEMES = {
+    "canopy_cyan": {"bg": "#041016", "card": "#081C24", "btn": "#092029", "border": "#14B8A6", "primary": "#22D3EE", "accent": "#FEF08A", "text": "#E2F8FB"},
+    "hot_pink": {"bg": "#0D030A", "card": "#180612", "btn": "#2B0B20", "border": "#8A1450", "primary": "#FF2E93", "accent": "#FF9CEE", "text": "#FFF0F7"},
+    "dark_red_duo": {"bg": "#0B0204", "card": "#170508", "btn": "#2A080E", "border": "#5C0A16", "primary": "#C41E3A", "accent": "#E35368", "text": "#FAE8EB"},
+    "natural_greens": {"bg": "#040B06", "card": "#09160D", "btn": "#102617", "border": "#265336", "primary": "#68B684", "accent": "#B7D39C", "text": "#ECF6EE"},
+    "after_dusk": {"bg": "#1B1F24", "card": "#242A30", "btn": "#2E353D", "border": "#434E58", "primary": "#94B4AC", "accent": "#E8CA78", "text": "#E6ECEF"},
+    "retro_amber_crt": {"bg": "#030200", "card": "#0D0700", "btn": "#1A0E02", "border": "#7A3E00", "primary": "#FF8C00", "accent": "#FFB000", "text": "#FFE0A3"},
+    "retro_green_crt": {"bg": "#010401", "card": "#031004", "btn": "#071F0A", "border": "#116618", "primary": "#33FF33", "accent": "#66FF66", "text": "#CCFFCC"},
+    "cognitive_hex_gold": {"bg": "#050C12", "card": "#0A1620", "btn": "#0D2230", "border": "#1B4D5C", "primary": "#29E3F5", "accent": "#F0B849", "text": "#E6F8FC"},
+    "biolum_emerald": {"bg": "#02130D", "card": "#052117", "btn": "#0A2E21", "border": "#0F5138", "primary": "#1ED796", "accent": "#6EE7B7", "text": "#E6FFF5"},
+    "parchment_amber": {"bg": "#140D05", "card": "#211609", "btn": "#2E1F0D", "border": "#6B4E1B", "primary": "#E5B54F", "accent": "#F59E0B", "text": "#FAF0D7"},
+    "alpheu_indigo": {"bg": "#060D1A", "card": "#0C182E", "btn": "#11223E", "border": "#1E3A5F", "primary": "#38BDF8", "accent": "#F59E0B", "text": "#F0F9FF"},
+}
+
 
 def calendar_sanctuary_season(day_of_year: int | None = None) -> str:
     doy = day_of_year if day_of_year is not None else datetime.datetime.now().timetuple().tm_yday
@@ -143,12 +157,13 @@ def run_tk_lock_screen() -> None:
     root.mainloop()
 
 
-def run_tk_hud() -> None:
+def run_tk_hud(theme_id: str = "canopy_cyan") -> None:
     import tkinter as tk
 
+    pal = THEMES.get(theme_id, THEMES["canopy_cyan"])
     root = tk.Tk()
-    root.title("SenviaOS v1.8.4 // Sovereign Canopy HUD")
-    root.configure(bg="#041016")
+    root.title(f"SenviaOS v1.8.4 // Sovereign Canopy HUD [{theme_id}]")
+    root.configure(bg=pal["bg"])
     root.geometry("460x600")
 
     state_idx = [0]
@@ -157,19 +172,19 @@ def run_tk_hud() -> None:
     hdr = tk.Label(
         root,
         text="✦ SENVIA OS v1.8.4 // MARINER XFCE HUD",
-        fg="#22D3EE",
-        bg="#041016",
+        fg=pal["primary"],
+        bg=pal["bg"],
         font=("DejaVu Sans Mono", 12, "bold"),
     )
     hdr.pack(pady=(12, 6))
 
-    tile = tk.Frame(root, bg="#081C24", highlightbackground="#14B8A6", highlightthickness=1, padx=12, pady=10)
+    tile = tk.Frame(root, bg=pal["card"], highlightbackground=pal["border"], highlightthickness=1, padx=12, pady=10)
     tile.pack(fill="x", padx=14, pady=6)
 
-    heart_lbl = tk.Label(tile, text="", fg="#34D399", bg="#081C24", font=("DejaVu Sans Mono", 9), justify="center")
+    heart_lbl = tk.Label(tile, text="", fg=pal["primary"], bg=pal["card"], font=("DejaVu Sans Mono", 9), justify="center")
     heart_lbl.pack()
 
-    env_lbl = tk.Label(tile, text="", fg="#E2F8FB", bg="#081C24", font=("DejaVu Sans Mono", 9), justify="left")
+    env_lbl = tk.Label(tile, text="", fg=pal["text"], bg=pal["card"], font=("DejaVu Sans Mono", 9), justify="left")
     env_lbl.pack(fill="x", pady=(6, 4))
 
     def cycle_user_state() -> None:
@@ -180,15 +195,15 @@ def run_tk_hud() -> None:
         tile,
         text="User State: ACTIVE (Tap to Cycle)",
         command=cycle_user_state,
-        bg="#10333B",
-        fg="#FEF08A",
+        bg=pal["btn"],
+        fg=pal["accent"],
         relief="flat",
         font=("DejaVu Sans Mono", 9, "bold"),
         pady=5,
     )
     state_btn.pack(fill="x", pady=(4, 0))
 
-    grid = tk.Frame(root, bg="#041016")
+    grid = tk.Frame(root, bg=pal["bg"])
     grid.pack(fill="both", expand=True, padx=14, pady=10)
 
     apps = [
@@ -258,6 +273,7 @@ def main() -> None:
     ap.add_argument("--lock", action="store_true", help="Launch fullscreen SenviaOS Lock Screen overlay")
     ap.add_argument("--self-test", action="store_true", help="Run headless HUD & season verification")
     ap.add_argument("--cli", action="store_true", help="Print ANSI terminal HUD snapshot")
+    ap.add_argument("--theme", default="canopy_cyan", choices=sorted(THEMES.keys()), help="Select desktop HUD theme preset")
     args = ap.parse_args()
 
     if args.self_test:
@@ -272,13 +288,15 @@ def main() -> None:
         assert "Autumn" in calendar_sanctuary_season(300)
         assert hud["potos_provenance"] == potos_hub.PROVENANCE_SIMULATED_OR_PREDEFINED
         assert 2200 <= hud["potos_kelvin"] <= 6500
-        print("SENVIA_XFCE_HUD_SELF_TEST_OK", json.dumps({"target": hud["target_id"], "season": hud["season"], "kelvin": hud["potos_kelvin"]}))
+        for tk_id in ("cognitive_hex_gold", "biolum_emerald", "parchment_amber", "alpheu_indigo"):
+            assert tk_id in THEMES and THEMES[tk_id]["primary"].startswith("#")
+        print("SENVIA_XFCE_HUD_SELF_TEST_OK", json.dumps({"target": hud["target_id"], "season": hud["season"], "kelvin": hud["potos_kelvin"], "theme": args.theme, "theme_count": len(THEMES)}))
         return
 
     if args.cli or not os.environ.get("DISPLAY"):
         hud = build_hud_state("ACTIVE")
         print(hud["heart_braille"])
-        print(f"SenviaOS v{hud['version']} [{hud['target_id']}] • {hud['date_str']} {hud['time_str']} • {hud['season']}")
+        print(f"SenviaOS v{hud['version']} [{hud['target_id']}] • {hud['date_str']} {hud['time_str']} • {hud['season']} • theme={args.theme}")
         print(f"Cores: {hud['cpu_core_count']} | RAM: {hud['memory']['used_mb']}/{hud['memory']['total_mb']} MB | SFS Layers: {hud['sfs_count']}")
         return
 
@@ -286,7 +304,7 @@ def main() -> None:
         if args.lock:
             run_tk_lock_screen()
         else:
-            run_tk_hud()
+            run_tk_hud(args.theme)
     except Exception as exc:
         print(f"[SenviaHUD] GUI fallback ({exc}):", file=sys.stderr)
         hud = build_hud_state("ACTIVE")

@@ -1335,6 +1335,32 @@ class SimpleShellHomeView(
             invalidate()
             return
         }
+        val activeAltLayout = SenviaWatchFaceAndHomeLayouts.homeLayoutMode(hostActivity)
+        if (activeAltLayout == AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT || activeAltLayout == AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR) {
+            if (activeAltLayout == AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT) {
+                SenviaWatchFaceAndHomeLayouts.buildCognitiveHexCockpit(hostActivity, gridCol, tf) { refreshHomeGrid() }
+            } else {
+                SenviaWatchFaceAndHomeLayouts.buildStewardConsoleAltar(hostActivity, gridCol, tf) { refreshHomeGrid() }
+            }
+            dockRow.removeAllViews()
+            fun addAltDockBtn(label: String, stroke: Int, onClick: () -> Unit) {
+                dockRow.addView(Button(hostActivity).apply {
+                    text = label; typeface = tf; textSize = 9.8f * fs; isAllCaps = false; maxLines = 1
+                    minHeight = 0; minimumHeight = 0; setTextColor(SenviaUiChrome.TEXT_ICE)
+                    background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, stroke, 14f * d, 2)
+                    setPadding((4f * d).roundToInt(), (10f * d).roundToInt(), (4f * d).roundToInt(), (10f * d).roundToInt())
+                    layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((3f * d).roundToInt(), 0, (3f * d).roundToInt(), 0) }
+                    setOnClickListener { onClick() }
+                })
+            }
+            addAltDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
+            addAltDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
+            addAltDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) { SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, dockRow) }
+            addAltDockBtn("All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
+            addAltDockBtn("Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }
+            invalidate()
+            return
+        }
         if (entries.isEmpty()) {
             gridCol.addView(TextView(hostActivity).apply {
                 typeface = tf
@@ -1553,35 +1579,64 @@ class SimpleShellHomeView(
         val ws = SenviaWorkspaceRoot.get(hostActivity)
         val presets = SenviaThemePreset.values()
         val curPreset = SenviaPreferences.themePreset(hostActivity)
-        val labels = ArrayList<String>(presets.size + 2)
+        val labels = ArrayList<String>(presets.size + 6)
         for (p in presets) {
             val mark = if (p == curPreset) "● " else "○ "
             labels.add("$mark${p.label}")
         }
         labels.add("Toggle Digital Font (${SenviaPreferences.fontPreset(hostActivity).label.substringBefore(" (")})")
-        labels.add("⊞ Switch to Canopy Cockpit Home")
+        labels.add("⊞ Layout: Living Canopy (3D Core)")
+        labels.add("⬡ Layout: Cognitive Hex Cockpit")
+        labels.add("✦ Layout: Steward Console Altar")
+        labels.add("▦ Layout: Simple Tile Grid")
+        labels.add("⌚ Layout: Watch Chrono Face")
         AlertDialog.Builder(hostActivity)
             .setTitle("Quick Theme & Shell Home")
             .setItems(labels.toTypedArray()) { _, which ->
-                if (which < presets.size) {
-                    val chosen = presets[which]
-                    SenviaPreferences.setThemePreset(hostActivity, chosen, ws.shellConfig.configFile)
-                    ws.shellConfig.reloadNow()
-                    ws.shellRenderer.invalidateAll(ws.shellConfig.current)
-                    refreshHomeGrid()
-                } else if (which == presets.size) {
-                    val curF = SenviaPreferences.fontPreset(hostActivity)
-                    val nxtF = if (curF == SenviaPreferences.FontPreset.RETRO_DIGITAL) {
-                        SenviaPreferences.FontPreset.MONOSPACE
-                    } else {
-                        SenviaPreferences.FontPreset.RETRO_DIGITAL
+                when (which) {
+                    in 0 until presets.size -> {
+                        val chosen = presets[which]
+                        SenviaPreferences.setThemePreset(hostActivity, chosen, ws.shellConfig.configFile)
+                        ws.shellConfig.reloadNow()
+                        ws.shellRenderer.invalidateAll(ws.shellConfig.current)
+                        refreshHomeGrid()
                     }
-                    SenviaPreferences.setFontPreset(hostActivity, nxtF)
-                    ws.shellRenderer.invalidateAll(ws.shellConfig.current)
-                    refreshHomeGrid()
-                } else {
-                    SenviaPreferences.setShellHomeMode(hostActivity, SenviaPreferences.HOME_MODE_CANOPY)
-                    onSwitchToCanopy?.invoke()
+                    presets.size -> {
+                        val curF = SenviaPreferences.fontPreset(hostActivity)
+                        val nxtF = if (curF == SenviaPreferences.FontPreset.RETRO_DIGITAL) {
+                            SenviaPreferences.FontPreset.MONOSPACE
+                        } else {
+                            SenviaPreferences.FontPreset.RETRO_DIGITAL
+                        }
+                        SenviaPreferences.setFontPreset(hostActivity, nxtF)
+                        ws.shellRenderer.invalidateAll(ws.shellConfig.current)
+                        refreshHomeGrid()
+                    }
+                    presets.size + 1 -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.LIVING_CANOPY)
+                        onSwitchToCanopy?.invoke()
+                    }
+                    presets.size + 2 -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT)
+                        refreshHomeGrid()
+                    }
+                    presets.size + 3 -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR)
+                        refreshHomeGrid()
+                    }
+                    presets.size + 4 -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
+                        refreshHomeGrid()
+                    }
+                    else -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.WATCH_COMPACT)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
+                        refreshHomeGrid()
+                    }
                 }
             }
             .setNegativeButton("Close", null)

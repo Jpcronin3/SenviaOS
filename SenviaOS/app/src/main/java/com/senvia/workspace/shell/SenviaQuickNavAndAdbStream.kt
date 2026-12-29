@@ -359,6 +359,23 @@ object SenviaQuickNavAndAdbStream {
                 )
                 "form_factor=${mode.id}"
             }
+            cmd.startsWith("home_layout:") -> {
+                val id = cmdRaw.trim().substringAfter(':').trim()
+                val mode = AlternateHomeLayoutMode.fromId(id)
+                SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(context, mode)
+                "home_layout=${mode.id}"
+            }
+            cmd.startsWith("watch_face:") -> {
+                val id = cmdRaw.trim().substringAfter(':').trim()
+                val wf = WatchFaceStyle.fromId(id)
+                SenviaWatchFaceAndHomeLayouts.setWatchFaceStyle(context, wf)
+                "watch_face=${wf.id}"
+            }
+            cmd.startsWith("theme:") -> {
+                val id = cmdRaw.trim().substringAfter(':').trim()
+                val preset = SenviaWatchFaceAndHomeLayouts.applyThemePresetById(context, id)
+                "theme=${preset.id} label=${preset.label}"
+            }
             cmd.startsWith("grove_sw_mist:") -> {
                 val arg = cmdRaw.trim().substringAfter(':').trim()
                 val pitch = arg.toFloatOrNull() ?: 0.24f
@@ -999,6 +1016,16 @@ object SenviaQuickNavAndAdbStream {
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📱 Home: Standard / Auto" }, closeOnSelect = true) { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.AUTO); dispatchRoute(activity, "home") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "📖 Home: Foldable Dual-Pane" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { dispatchRoute(activity, "foldable_mode") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⌚ Home: Watch Compact" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) { dispatchRoute(activity, "watch_mode") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⬡ Home: Cognitive Hex Cockpit" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.AUTO)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(activity, AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT)
+                        dispatchRoute(activity, "home")
+                    },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "✦ Home: Steward Console Altar" }, accentArgb = com.senvia.workspace.ui.SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.AUTO)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(activity, AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR)
+                        dispatchRoute(activity, "home")
+                    },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🧠 Sentia AI WebUI & RAG" }, closeOnSelect = true) { dispatchRoute(activity, "sentia") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🛡 Guard Firewall & Audit" }, closeOnSelect = true) { dispatchRoute(activity, "guard") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🚗 OBD-II Cockpit & DTC" }, closeOnSelect = true) { dispatchRoute(activity, "obd") },

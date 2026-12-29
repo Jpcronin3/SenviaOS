@@ -1361,6 +1361,12 @@ class GroveOpenGlRenderer(
         }
         // 2C. Sierra-Style Stewardship World Objects (Woodshed + Stacked Firewood, Fallen Cedar, Flagstone Tiles, Tools, Quarry, Bridge)
         buildStewardshipWorldObjectsGl(reg, sim.solver.simTimeSec)
+        // 2D. Modeled 3D Walkable Stairs, Canopy Overlook Balcony & Porch Steps
+        GroveWalkableStairsAndPerchedOwl.emitStairsAndTerracesGl(
+            sim = sim,
+            emitBox = { op, cx, cy, cz, hx, hy, hz, col -> pushBox3D(op, cx, cy, cz, hx, hy, hz, col) },
+            emitPrism = { op, x0, y0, z0, x1, y1, z1, r0, r1, col -> pushTaperedPrism3D(op, x0, y0, z0, x1, y1, z1, r0, r1, col) },
+        )
 
         // All Sanctuary Artifacts (Candle Lantern, Harvest Gourd & Maple Litter, Basalt Cairn & Biome Shrines!)
         for (art in sim.sanctuaryArtifacts) {
@@ -1711,13 +1717,14 @@ class GroveOpenGlRenderer(
 
             // Basal trunk cylinder is pushed FIRST, then trunk-bound collar skirt & 3-segment tangent roots are seated over it
             val lodSegCap = (48 + (120f * treeLod.nearHero01 + 52f * treeLod.midDetail01).toInt()).coerceIn(48, 220)
-            val maxSegs = min(segs.size, lodSegCap)
+            val maxSegs = if (isPineGl) segs.size else min(segs.size, lodSegCap)
             val tSecGl = sim.solver.simTimeSec
             val isMapleGl = spIdGl.startsWith("acer_")
             val isWinterBareGl = (tree.genome.isDeciduous && season == GroveSeason.WINTER_DORMANCY)
             for (s in 0 until maxSegs) {
                 val seg = segs[s]
-                val segTaper = (1.0f - (s.toFloat() / maxSegs.toFloat()) * 0.28f).coerceIn(0.65f, 1.0f)
+                if (isPineGl && !GroveWalkableStairsAndPerchedOwl.shouldKeepTreeSegmentGl(seg.depth, s, true, treeLod.nearHero01, treeLod.midDetail01)) continue
+                val segTaper = (1.0f - (s.toFloat() / maxSegs.coerceAtLeast(1).toFloat()) * 0.28f).coerceIn(0.65f, 1.0f)
                 setMaterialPbr(1.0f, 0.86f, 0.0f, 0.95f)
                 pushTaperedPrism3D(
                     opaque = true,
@@ -1792,7 +1799,7 @@ class GroveOpenGlRenderer(
                 val hasLeavesGl = !isCactusGl && !isWinterBareGl && (seg.leafClusterRadius > 0.02f)
 
                 // Visible forked secondary woody twiglets along intermediate & outer limbs (smooth LOD)
-                if (nearTreeLodGl && !isCactusGl && seg.depth in 2..4 && ((s + tree.entityIndex) and 1) == 0) {
+                if (nearTreeLodGl && !isCactusGl && !isPineGl && seg.depth in 2..4 && ((s + tree.entityIndex) and 1) == 0) {
                     val fAng = (s * 2.39996f) + tree.entityIndex * 0.7f
                     val brLen = sqrt((seg.x1 - seg.x0) * (seg.x1 - seg.x0) + (seg.y1 - seg.y0) * (seg.y1 - seg.y0) + (seg.z1 - seg.z0) * (seg.z1 - seg.z0)).coerceAtLeast(0.18f)
                     val twLen = brLen * 0.55f * (0.4f + 0.6f * treeLod.nearHero01)
@@ -1821,7 +1828,7 @@ class GroveOpenGlRenderer(
                 }
 
                 val segLeafCol = if (seg.leafClusterRadius > 0.02f && seg.tintArgb != 0xFF6D5442.toInt()) seg.tintArgb else leafCol
-                if ((hasLeavesGl && seg.depth >= 2) || (!isCactusGl && !isWinterBareGl && pineInteriorBough && seg.depth >= 3)) {
+                if ((hasLeavesGl && seg.depth >= 2) || (!isCactusGl && !isWinterBareGl && pineInteriorBough)) {
                     setMaterialPbr(2.0f, 0.62f, 0.0f, 0.65f)
                     val baseR = if (seg.leafClusterRadius > 0.02f) seg.leafClusterRadius else (0.19f + 0.10f * ageFullGl)
                     val rawCrownR = baseR * (0.76f + 0.30f * ageFullGl)
@@ -1830,7 +1837,24 @@ class GroveOpenGlRenderer(
                     val windAmp = 0.014f * heightRel.coerceIn(0f, 3.5f) * (0.55f + 0.45f * sim.skyClouds.cloudCoverageFraction)
                     val swayX = sin(tSecGl * 1.45f + seg.x1 * 0.65f + seg.z1 * 0.45f) * windAmp
                     val swayZ = cos(tSecGl * 1.18f + seg.z1 * 0.60f - seg.x1 * 0.35f) * (windAmp * 0.75f)
-                    pushDispersedLeafSprigGl(seg.x1 + swayX, seg.y1, seg.z1 + swayZ, crownR, s * 2.39996f, segLeafCol)
+                    if (isPineGl) {
+                        if (opaqueVertCount < EXPANDED_LIT_VERTS - 2400) {
+                            GroveWalkableStairsAndPerchedOwl.emitPineSubBranchesAndNeedlesGl(
+                                seg = seg,
+                                segIdx = s,
+                                barkCol = barkCol,
+                                leafCol = segLeafCol,
+                                tSec = tSecGl,
+                                treeBaseGy = treeBaseGy,
+                                cloudFrac = sim.skyClouds.cloudCoverageFraction,
+                                nearHero01 = treeLod.nearHero01,
+                                emitPrism = { op, x0, y0, z0, x1, y1, z1, r0, r1, col -> pushTaperedPrism3D(op, x0, y0, z0, x1, y1, z1, r0, r1, col) },
+                                emitTri = { op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc -> pushTriAutoNormal(op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc) },
+                            )
+                        }
+                    } else {
+                        pushDispersedLeafSprigGl(seg.x1 + swayX, seg.y1, seg.z1 + swayZ, crownR, s * 2.39996f, segLeafCol)
+                    }
                     if (spIdGl == "vachellia_tortilis" && seg.depth >= 2) {
                         // Characteristic flat umbrella-thorn acacia canopy shelf
                         pushEllipsoid3DGl(true, seg.x1 + swayX, seg.y1 + 0.08f, seg.z1 + swayZ, crownR * 1.95f, crownR * 0.30f, crownR * 1.75f, segLeafCol, 6, 2)
@@ -1838,12 +1862,6 @@ class GroveOpenGlRenderer(
                         // Aerial prop roots dropping from rubber-fig / banyan lower limbs down into soil
                         val rGy = reg.terrainHeightAt(seg.x1, seg.z1) - 0.12f
                         pushTaperedPrism3D(true, seg.x1, seg.y1, seg.z1, seg.x1 + 0.04f, rGy, seg.z1 - 0.03f, 0.048f, 0.030f, barkCol)
-                    }
-                    if (isPineGl && (s and 1) == 0) {
-                        val mx = 0.5f * (seg.x0 + seg.x1) + swayX * 0.65f
-                        val my = 0.5f * (seg.y0 + seg.y1) + 0.04f
-                        val mz = 0.5f * (seg.z0 + seg.z1) + swayZ * 0.65f
-                        pushDispersedLeafSprigGl(mx, my, mz, crownR * 0.80f, s * 1.7f + 0.9f, segLeafCol)
                     }
                 }
             }
@@ -2625,6 +2643,19 @@ class GroveOpenGlRenderer(
 
         when (mode) {
             AnimalAnatomyDisplayMode.COAT_FUR_FEATHERS -> {
+                val spOwlChk = ag.species.speciesId.lowercase(java.util.Locale.US)
+                if (spOwlChk.contains("strix_varia") || spOwlChk.contains("tyto_alba")) {
+                    GroveWalkableStairsAndPerchedOwl.emitOwl3DGl(
+                        ag = ag,
+                        simTimeSec = sim.solver.simTimeSec,
+                        stewardX = sim.steward.x,
+                        stewardZ = sim.steward.z,
+                        emitPrism = { op, x0, y0, z0, x1, y1, z1, r0, r1, col -> pushTaperedPrism3D(op, x0, y0, z0, x1, y1, z1, r0, r1, col) },
+                        emitEllipsoid = { op, cx, cy, cz, rx, ry, rz, col, lon, lat -> pushEllipsoid3DGl(op, cx, cy, cz, rx, ry, rz, col, lon, lat) },
+                        emitTri = { op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc -> pushTriAutoNormal(op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc) },
+                    )
+                    return
+                }
                 // Smooth-normal upgrade over emitArticulatedCc0AnimalWorldTriangles + dorsal/ventral countershading in OpenGL ES 2.0!
                 val emittedCc0 = GroveCc0ArticulatedFaunaMeshes.emitArticulatedCc0AnimalSmoothWorldTriangles(ag) { vBuf, cBuf ->
                     pushSmoothCc0TriangleGl(vBuf, cBuf)
@@ -4006,10 +4037,18 @@ class GroveOpenGlRenderer(
                     val bRump = bones[0]
                     val puffR = (0.044f * (0.45f + 0.55f * ag.maturityAge)).coerceAtLeast(0.026f)
                     pushEllipsoid3DGl(true, bRump.startX - fx * puffR * 0.48f, bRump.startY + puffR * 0.15f, bRump.startZ - fz * puffR * 0.48f, puffR, puffR, puffR, 0xFFFAF7F0.toInt(), 5, 2)
-                    // Upright inner-pink rabbit ears matching Software 3D+
+                    // Upright swiveling ears with soft pink inner ear channel + periscope alert angle
+                    val periscopeLift = if (ag.activeTaskStage == "RABBIT_PERISCOPE_SCAN" || ag.activeTaskStage == "RABBIT_THUMP_WARNING") 0.065f else 0f
+                    val earSwivel = ag.headYawOffsetRad.coerceIn(-0.45f, 0.45f) * 0.045f
+                    val earOuterCol = (ag.species.primaryCoatArgb and 0x00FFFFFF) or (0xFF shl 24)
                     for (sEar in intArrayOf(-1, 1)) {
                         val ex0 = bHead.startX + rx * sEar * 0.028f; val ez0 = bHead.startZ + rz * sEar * 0.028f
-                        pushTaperedPrism3D(true, ex0, bHead.startY + 0.025f, ez0, ex0 + rx * sEar * 0.018f - fx * 0.055f, bHead.startY + 0.18f, ez0 + rz * sEar * 0.018f - fz * 0.055f, 0.020f, 0.011f, (ag.species.primaryCoatArgb and 0x00FFFFFF) or (0xFF shl 24))
+                        val ex1 = ex0 + rx * (sEar * 0.020f + earSwivel) - fx * (0.052f - periscopeLift * 0.4f)
+                        val ey1 = bHead.startY + 0.19f + periscopeLift
+                        val ez1 = ez0 + rz * (sEar * 0.020f + earSwivel) - fz * (0.052f - periscopeLift * 0.4f)
+                        pushTaperedPrism3D(true, ex0, bHead.startY + 0.025f, ez0, ex1, ey1, ez1, 0.021f, 0.011f, earOuterCol)
+                        // Soft pink inner auricle inset along forward-facing ear channel
+                        pushTaperedPrism3D(true, ex0 + fx * 0.012f, bHead.startY + 0.042f, ez0 + fz * 0.012f, ex1 + fx * 0.008f, ey1 - 0.022f, ez1 + fz * 0.008f, 0.010f, 0.006f, 0xFFE9A8B4.toInt())
                     }
                 }
             }
@@ -4264,11 +4303,7 @@ class GroveOpenGlRenderer(
                     }
                 }
                 val topY = baseY + tiers.size * 0.56f
-                // Grand Central Stone Pyramid Staircase ascending the +Z face + mossy summit temple
-                for (st in 0 until 8) {
-                    val sf = st / 8.0f
-                    pushBox3D(true, pyrCx, baseY + sf * (topY - baseY) + 0.14f, pyrCz + 4.25f - sf * 3.05f, 0.92f - sf * 0.22f, 0.14f, 0.34f, 0xFFA8A294.toInt())
-                }
+                // Climbable 12-step staircase & summit terrace emitted by GroveWalkableStairsAndPerchedOwl; mossy temple crest here:
                 pushBox3D(true, pyrCx, topY + 0.22f, pyrCz, 0.52f, 0.22f, 0.52f, 0xFF566B58.toInt())
                 pushRegularPrismVerticalGl(true, pyrCx, topY + 0.44f, topY + 0.56f, pyrCz, 0.16f, 0.24f, 6, 0xFF334155.toInt(), capTop = true)
                 pushTaperedPrism3D(false, pyrCx, topY + 0.56f, pyrCz, pyrCx, topY + 0.72f, pyrCz, 0.08f, 0.01f, 0xEE34D399.toInt())
