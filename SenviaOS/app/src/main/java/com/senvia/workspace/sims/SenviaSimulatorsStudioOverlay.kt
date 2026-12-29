@@ -1102,6 +1102,10 @@ object SenviaSimulatorsStudioOverlay {
                 landTabsScroll.addView(landTabsRow)
                 topBar.addView(landTabsScroll)
 
+                topBar.addView(pill(if (SenviaSimulatorConfig.simulationsPaused) "▶" else "⏸", if (SenviaSimulatorConfig.simulationsPaused) 0xFF34D399.toInt() else SenviaUiChrome.ACCENT_GOLD, selected = SenviaSimulatorConfig.simulationsPaused, compact = true) {
+                    SenviaSimulatorConfig.toggleSimulationsPaused()
+                    rebuildStudio()
+                })
                 topBar.addView(pill("⛶ Port", SenviaUiChrome.PRIMARY_CYAN, compact = true) {
                     toggleForcedFullScreenLandscape()
                 })
@@ -1123,6 +1127,15 @@ object SenviaSimulatorsStudioOverlay {
                 }
                 toolsBtnPort.setOnClickListener { v -> showStudioQuickToolbox(v) }
                 hdrRowPort.addView(toolsBtnPort)
+                val simsPausedNow = SenviaSimulatorConfig.simulationsPaused
+                hdrRowPort.addView(pill(if (simsPausedNow) "▶ Resume" else "⏸ Pause", if (simsPausedNow) 0xFF34D399.toInt() else SenviaUiChrome.PRIMARY_CYAN, selected = simsPausedNow, compact = true) {
+                    SenviaSimulatorConfig.toggleSimulationsPaused()
+                    rebuildStudio()
+                }.apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        setMargins((2 * d).roundToInt(), 0, (2 * d).roundToInt(), 0)
+                    }
+                })
                 hdrRowPort.addView(pill("⛶ Rotate", SenviaUiChrome.ACCENT_GOLD, compact = true) {
                     toggleForcedFullScreenLandscape()
                 }.apply {

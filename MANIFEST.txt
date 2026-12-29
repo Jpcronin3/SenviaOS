@@ -613,8 +613,8 @@
 ./prebuilt/SenviaOS-1.8.2-debug.sha256.json
 ./prebuilt/SenviaOS-1.8.3-debug.apk
 ./prebuilt/SenviaOS-1.8.3-debug.sha256.json
-./prebuilt/SenviaOS-1.8.4-debug.apk
-./prebuilt/SenviaOS-1.8.4-debug.sha256.json
+./prebuilt/SenviaOS-1.8.5-debug.apk
+./prebuilt/SenviaOS-1.8.5-debug.sha256.json
 ./prebuilt/SenviaShell-v1.7.8-release.sha256.json
 ./prebuilt/llama-android-arm64/ARCH_STAMP
 ./prebuilt/llama-android-arm64/bin/llama-cli.bin

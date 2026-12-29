@@ -804,9 +804,14 @@ object PotosBiometricVisorOverlay {
                     String.format(Locale.US, "PROV: %s  •  SQI %d%%%s", PotosBiometricEngine.activeProvenance.label, (PotosBiometricEngine.activeSqi01 * 100f).roundToInt(), hrvTxt),
                     cx, cy + maxR + 51f * d, txtP,
                 )
+                val cpuDetail = runCatching {
+                    com.senvia.workspace.core.SenviaWorkspaceRoot.get(context).telemetry.formatCpuFreqDetailedLine()
+                }.getOrDefault("CPU clock awaiting sample")
+                txtP.textSize = 8.9f * d; txtP.color = 0xFF7DD3FC.toInt()
+                canvas.drawText("⚡ $cpuDetail", cx, cy + maxR + 64f * d, txtP)
 
                 // Shimmering 6-component glyph arc below the heart
-                val glyphRowY = cy + maxR + 86f * d
+                val glyphRowY = cy + maxR + 98f * d
                 val gxPad = 14f * d
                 val gw = ((w - gxPad * 2f) / PotosBiometricEngine.VISOR_GLYPHS.size).coerceAtLeast(38f * d)
                 for ((idx, g) in PotosBiometricEngine.VISOR_GLYPHS.withIndex()) {

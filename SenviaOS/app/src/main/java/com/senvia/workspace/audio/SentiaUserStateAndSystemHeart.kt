@@ -1618,6 +1618,15 @@ object SentiaPanoramicSystemHeart {
                     canvas.drawLine(prevX, prevY, cx, cy, lineP)
                     prevX = cx; prevY = cy
                 }
+                val cpuHzTag = runCatching {
+                    com.senvia.workspace.core.SenviaWorkspaceRoot.get(ctx).telemetry.formatCpuFreqHeartbeatTag()
+                }.getOrDefault("--")
+                val hzAlpha = (190 + (pulse * 65f).toInt()).coerceIn(170, 255)
+                txtP.textAlign = Paint.Align.CENTER
+                txtP.textSize = 6.9f * d
+                txtP.color = android.graphics.Color.argb(hzAlpha, 125, 211, 252)
+                canvas.drawText("⚡ $cpuHzTag", hCx, ecgY - 7.8f * d, txtP)
+                txtP.textAlign = Paint.Align.LEFT
                 val bpm = syncBpm.toInt()
                 val sysBadge = when (hMode) {
                     PotosBiometricEngine.HeartDisplayMode.SYNTHETIC_SYSTEM_HEALTH -> "${sys.state.badge} ${bpm}c"
@@ -1628,7 +1637,7 @@ object SentiaPanoramicSystemHeart {
                     canvas, xSys, paneTop, xSys + paneW, paneBot,
                     header = hMode.paneHeader,
                     badge = sysBadge,
-                    footer = "${sys.batteryPct}%${if (sys.isCharging) "⚡" else ""} • ${sys.availRamMb}M • ${sys.ctxK}K",
+                    footer = "${sys.batteryPct}%${if (sys.isCharging) "⚡" else ""} • $cpuHzTag • ${sys.availRamMb}M",
                     accent = sAcc,
                 )
 

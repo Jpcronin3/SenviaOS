@@ -90,6 +90,8 @@ object SenviaQuickNavAndAdbStream {
         "sentia" to "Sentia AI WebUI & RAG",
         "files" to "Senvia Files Manager",
         "guard" to "Guard Firewall & Audit",
+        "net_sql" to "Guard SQL Network DB, Types & WHOIS",
+        "vision_poll" to "Alpheu Camera/Screenshot Poller & Inner Peace",
         "apps" to "Installed Apps Launcher",
         "term" to "Senvia Local Terminal",
         "phone" to "Phone Keypad & Dialer",
@@ -811,6 +813,12 @@ object SenviaQuickNavAndAdbStream {
             com.senvia.workspace.obd.SenviaObdDashboardOverlay.closeOverlayIfOpen(activity)
             SenviaClusterMeshOverlay.closeIfOpen(activity)
         }
+        if (route !in setOf("ram_map", "treemap", "disk_io")) {
+            com.senvia.workspace.files.SenviaDiskIoAndTreemapStudioOverlay.closeIfOpen(activity)
+        }
+        if (route != "rom_forge") {
+            com.senvia.workspace.core.SenviaCustomRomForgeOverlay.closeIfOpen(activity)
+        }
         when (route) {
             "home" -> SenviaNavigation.switchToTab(activity, SenviaHomeActivity::class.java)
             "grove", "sanctuary", "grove3d" -> SenviaSimulatorsStudioOverlay.open(activity, SenviaSimulatorsStudioOverlay.TAB_SANCTUARY)
@@ -941,6 +949,12 @@ object SenviaQuickNavAndAdbStream {
             "sentia" -> SenviaNavigation.switchToTab(activity, SenviaWebUiActivity::class.java)
             "files" -> SenviaNavigation.switchToTab(activity, SenviaFilesActivity::class.java)
             "guard" -> SenviaNavigation.switchToTab(activity, SenviaFirewallActivity::class.java)
+            "net_sql" -> com.senvia.workspace.firewall.SenviaNetworkSqlConsoleOverlay.open(activity)
+            "vision_poll" -> com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller.showVisionPollerAndPeaceDialog(activity)
+            "ram_map" -> com.senvia.workspace.files.SenviaDiskIoAndTreemapStudioOverlay.open(activity, "RAM_MIND")
+            "treemap" -> com.senvia.workspace.files.SenviaDiskIoAndTreemapStudioOverlay.open(activity, "FILES")
+            "disk_io" -> com.senvia.workspace.files.SenviaDiskIoAndTreemapStudioOverlay.open(activity, "DISK_IO")
+            "rom_forge" -> com.senvia.workspace.core.SenviaCustomRomForgeOverlay.open(activity)
             "potos_visor" -> com.senvia.workspace.audio.PotosBiometricVisorOverlay.openInteractiveVisor(activity)
             "potos_boot" -> com.senvia.workspace.audio.PotosBiometricVisorOverlay.replayBootCeremony(activity)
             "cfg", "config" -> SenviaNavigation.switchToTab(activity, SenviaConfigActivity::class.java)

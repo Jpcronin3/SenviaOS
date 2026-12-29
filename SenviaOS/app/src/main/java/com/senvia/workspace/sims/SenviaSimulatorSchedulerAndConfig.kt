@@ -475,6 +475,34 @@ object SenviaSimulatorConfig {
             else -> SimLodPreset.LOD_LOW
         }
     }
+    /** Global 0-Hz simulation pause flag & listener registry (Inner Peace discipline). */
+    @Volatile var simulationsPaused: Boolean = false
+        private set
+    private val simPauseListeners = java.util.concurrent.CopyOnWriteArrayList<(Boolean) -> Unit>()
+
+    fun registerSimPauseListener(listener: (Boolean) -> Unit) {
+        simPauseListeners.addIfAbsent(listener)
+    }
+
+    fun unregisterSimPauseListener(listener: (Boolean) -> Unit) {
+        simPauseListeners.remove(listener)
+    }
+
+    fun setSimulationsPaused(paused: Boolean) {
+        if (simulationsPaused == paused) return
+        simulationsPaused = paused
+        if (paused) {
+            runCatching { com.senvia.workspace.grove.GroveSoundSynthesizer.onSanctuaryPanelVisibilityChanged(false) }
+        }
+        for (l in simPauseListeners) runCatching { l(paused) }
+        notifyChanged()
+    }
+
+    fun toggleSimulationsPaused(): Boolean {
+        val next = !simulationsPaused
+        setSimulationsPaused(next)
+        return next
+    }
 }
 
 /**

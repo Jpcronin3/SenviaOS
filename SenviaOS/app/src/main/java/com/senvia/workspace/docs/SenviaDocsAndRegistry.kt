@@ -252,7 +252,7 @@ object SenviaDocsAndRegistry {
 
     private val DOC_TABS = listOf(
         "MAN(1) SENVIA" to "docs/man/senvia.1.txt",
-        "USER GUIDE (v1.8.4)" to "docs/man/user_guide.7.txt",
+        "USER GUIDE (v1.8.5)" to "docs/man/user_guide.7.txt",
         "MAN(7) WORLD ATLAS & NAV" to DOC_MAN_WORLD_ATLAS,
         "HERITAGE COVENANT" to DOC_ASSET_HERITAGE_COVENANT,
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,

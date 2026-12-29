@@ -1486,7 +1486,7 @@ class SenviaHomeActivity : Activity() {
                     Toast.makeText(this, "SentiaCore ON — Simulation & Glyphstream active", Toast.LENGTH_SHORT).show()
                 } else {
                     mainHandler.removeCallbacks(natureTickRunnable)
-                    Toast.makeText(this, "SentiaCore OFF — Simulation, Glyphstream & sensors suspended", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "SentiaCore OFF (Inner Peace) — AI & sims paused; calm homepage stats active", Toast.LENGTH_SHORT).show()
                 }
                 invalidateSurface(SenviaReason.AI or SenviaReason.TRIADIC or SenviaReason.FORCE_REDRAW)
             }

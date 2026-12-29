@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.4 — Desktop VDJ, Multi-Codec Audio/Video Mixer, 16-Bar Sampler & Synth Studio (:8098).
+SenviaOS v1.8.5 — Desktop VDJ, Multi-Codec Audio/Video Mixer, 16-Bar Sampler & Synth Studio (:8098).
 Zero third-party Python dependencies; runs natively on Raspberry Pi ARM64, Mac mini x86_64,
 Lighthouse 64 6.01 & 5.03!
 
@@ -268,7 +268,7 @@ VDJ_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.8.4 // Desktop VDJ Multi-Codec &amp; Synth Studio</title>
+<title>SenviaOS v1.8.5 // Desktop VDJ Multi-Codec &amp; Synth Studio</title>
 <style>
   body { background:#040c12; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:14px; }
   h1 { color:#e879f9; font-size:15px; margin:0 0 8px 0; }
@@ -292,7 +292,7 @@ VDJ_HTML = """<!doctype html>
 </style>
 </head>
 <body>
-  <h1>🎛 SENVIA OS v1.8.4 // DESKTOP VDJ MULTI-CODEC, 16-BAR SAMPLER &amp; SYNTH STUDIO (:8098)</h1>
+  <h1>🎛 SENVIA OS v1.8.5 // DESKTOP VDJ MULTI-CODEC, 16-BAR SAMPLER &amp; SYNTH STUDIO (:8098)</h1>
   <div class="sub">Direct + Range Seek: MP3, OGG/Opus, FLAC, WAV, M4A, MP4, WebM, MOV, OGV • ffmpeg Fallback: MPG, MPEG, AVI, MKV, FLV, TS, WMV, AIFF, AU, AC3</div>
   <div class="decks">
     <div class="card">
@@ -731,7 +731,7 @@ def run_self_test() -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="SenviaOS v1.8.4 Desktop VDJ Multi-Codec & Synth Studio")
+    ap = argparse.ArgumentParser(description="SenviaOS v1.8.5 Desktop VDJ Multi-Codec & Synth Studio")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8098)
     ap.add_argument("--media-dir", action="append", default=[], help="Extra directory to expose to /api/media_list")
@@ -744,7 +744,7 @@ def main() -> None:
 
     VdjStudioHandler.allowed_roots = build_default_media_roots(args.media_dir)
     srv = ThreadingHTTPServer((args.host, args.port), VdjStudioHandler)
-    print(f"SenviaOS v1.8.4 Desktop VDJ Multi-Codec Studio listening on http://{args.host}:{args.port}")
+    print(f"SenviaOS v1.8.5 Desktop VDJ Multi-Codec Studio listening on http://{args.host}:{args.port}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

@@ -12,7 +12,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * SenviaOS v1.8.4 Integrated Core Packages (Pure-Kotlin Core + Optional Android NDK JNI Probe).
+ * SenviaOS v1.8.5 Integrated Core Packages (Pure-Kotlin Core + Optional Android NDK JNI Probe).
  *
  * Zero `org.json` dependency in core logic, parsers, or verifiers so host JVM unit tests run
  * identically to Android runtime. Integrates:
@@ -24,7 +24,7 @@ import kotlin.math.sqrt
  *   6. `SenviaKeepAndDrivePackageIngestor` offline applicability classifier & Keep note ingestor
  */
 object SenviaIntegratedCorePackages {
-    const val VERSION = "1.8.4"
+    const val VERSION = "1.8.5"
     const val SNV_SFS_MAGIC: Long = 0x534E56AAL
     const val SNV_SFS_SEED: Long = 0xA3F1C9B7L
     const val SNV_SFS_BLOCKS = 2048
@@ -603,7 +603,7 @@ object SenviaIntegratedCorePackages {
             val lowText = textSnippet.lowercase(Locale.US)
             val combined = "$lowName $lowText"
             return when {
-                (lowName.endsWith(".apk") && !lowName.contains("1.8.4")) ||
+                (lowName.endsWith(".apk") && !lowName.contains("1.8.5")) ||
                     lowName.contains(".apkold") || lowName.contains(".apk(") ||
                     lowName.endsWith(".tar.gz") || lowName.endsWith(".tgz") ||
                     lowName.endsWith(".zip") || lowName.endsWith(".7z") || lowName.endsWith(".rar") ||

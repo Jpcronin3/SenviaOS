@@ -7,10 +7,10 @@ DESCRIPTION
   Open Cfg -> [+ Add Static Tile / Page] or edit Senvia/Config/senvia_custom_pages.json
   to create pixel-locked static tiles backed by SHELL_OUTPUT_PAGE, MARKDOWN_PAGE,
   or WEB_ENDPOINT_PAGE views without rebuilding the APK.
-  SenviaOS v1.8.4 includes full in-place Edit, Remove, Rearrange (Move Left/Right & Up/Down),
+  SenviaOS v1.8.5 includes full in-place Edit, Remove, Rearrange (Move Left/Right & Up/Down),
   live SHELL_OUTPUT_PAGE Re-Run, and a 6-tile NUU X7 diagnostic starter pack.
 
-  WEBCAM_TILE (v1.8.4 Live In-Tile Camera Pipe):
+  WEBCAM_TILE (v1.8.5 Live In-Tile Camera Pipe):
     - Pipes live HTTP/HTTPS JPEG snapshots OR single-frame MJPEG (`FFD8..FFD9`)
       streams (`/video`, `:81/stream`) directly into the `132dp x 76dp` Home
       Canopy tile face on the cadence set in `subtitle` (e.g. `6s`).

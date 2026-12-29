@@ -55,6 +55,30 @@ class SenviaTelemetry(
     val corePermille = IntArray(8)
     val coreSamples = ShortArray(8 * SAMPLE_CAPACITY)
     val coreFreqMhz = IntArray(8)
+    @Volatile var cpuFreqDirty: Boolean = false
+        private set
+    @Volatile var ioReadBytesPerSec: Long = 0L
+        private set
+    @Volatile var ioWriteBytesPerSec: Long = 0L
+        private set
+    @Volatile var ioVfsReadTotalBytes: Long = 0L
+        private set
+    @Volatile var ioVfsWriteTotalBytes: Long = 0L
+        private set
+    @Volatile var ioBlockReadTotalBytes: Long = 0L
+        private set
+    @Volatile var ioBlockWriteTotalBytes: Long = 0L
+        private set
+    @Volatile var ioReadSyscallsPerSec: Int = 0
+        private set
+    @Volatile var ioWriteSyscallsPerSec: Int = 0
+        private set
+    @Volatile var ioProvenance: String = "PROC_SELF_IO"
+        private set
+    val ioReadHistoryKbps = IntArray(48)
+    val ioWriteHistoryKbps = IntArray(48)
+    @Volatile var ioHistoryWriteIdx: Int = 0
+        private set
     @Volatile var llmWorkerCoreMask: Int = 0
         private set
     @Volatile var cpuLanesMode: Boolean = true
@@ -153,6 +177,11 @@ class SenviaTelemetry(
 
     private val prevIfCounters = HashMap<String, Pair<Long, Long>>()
     private var prevNetSampleElapsedMs = 0L
+    private var prevIoElapsedMs = 0L
+    private var prevIoEffReadBytes = 0L
+    private var prevIoEffWriteBytes = 0L
+    private var prevIoSyscr = 0L
+    private var prevIoSyscw = 0L
 
     private val sensorManager = appContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
     private var sensorsRegistered = false
@@ -307,15 +336,13 @@ class SenviaTelemetry(
     private val tick = object : Runnable {
         override fun run() {
             if (!running) return
-            if (ai != AI_READY) {
-                // Zero-Hz Eco Pause when SentiaCore is disconnected: halt /proc polling completely!
-                return
-            }
             val mask = pollKernel()
             if (mask != SenviaReason.NONE) {
                 for (w in wakeListeners) w.onTelemetryChanged(mask)
             }
-            val delayMs = sampleIntervalMs.coerceIn(80L, 10_000L)
+            // Inner Peace mode: keep homepage stats (CPU, RAM, Disk, Thermal, Wireless) alive at calm 0.4 Hz (2500ms)
+            // when SentiaCore AI/sims/pose sensors are paused; telemetry.stop() still drops to 0 Hz off-home.
+            val delayMs = if (ai == AI_READY) sampleIntervalMs.coerceIn(80L, 10_000L) else 2500L
             bgHandler.postDelayed(this, delayMs)
         }
     }
@@ -882,8 +909,11 @@ class SenviaTelemetry(
         com.senvia.workspace.grove.GroveSimulationHub.setSentiaCoreActive(active)
         com.senvia.workspace.audio.SentiaMindSharedBus.setCoreSuspended(appContext, !active)
         if (!active) {
-            bgHandler.removeCallbacks(tick)
             unregisterPoseSensors()
+            if (running) {
+                bgHandler.removeCallbacks(tick)
+                bgHandler.postDelayed(tick, 250L)
+            }
         } else if (running) {
             registerPoseSensors()
             bgHandler.removeCallbacks(tick)
@@ -932,6 +962,7 @@ class SenviaTelemetry(
     private fun pollKernel(): Int {
         val nextMem = readMemPermille()
         val nextDisk = readDiskPermille()
+        val ioChanged = pollProcessAndDiskIo()
         val nextTherm = readBatteryTempAndPermille()
         val nextCpu = readCpuPermille(nextMem, nextTherm)
         val nextAudio = readEngineEarPermille()
@@ -951,8 +982,9 @@ class SenviaTelemetry(
         samplesRevision++
         changedMask = changedMask or SenviaReason.SAMPLES
 
-        if (!hasSampledOnce || nextCpu != cpu) {
+        if (!hasSampledOnce || nextCpu != cpu || cpuFreqDirty) {
             cpu = nextCpu
+            cpuFreqDirty = false
             cpuRevision++
             changedMask = changedMask or SenviaReason.CPU
         }
@@ -963,7 +995,7 @@ class SenviaTelemetry(
             changedMask = changedMask or SenviaReason.MEMORY
         }
 
-        if (!hasSampledOnce || nextDisk != disk) {
+        if (!hasSampledOnce || nextDisk != disk || ioChanged) {
             disk = nextDisk
             diskRevision++
             changedMask = changedMask or SenviaReason.DISK
@@ -1261,12 +1293,109 @@ class SenviaTelemetry(
     private fun refreshCoreFrequenciesMhz() {
         val lim = maxTrackedCores.coerceIn(1, 8)
         for (idx in 0 until lim) {
-            val f = cpuCurFreqFiles[idx] ?: continue
-            val curKhz = readSysfsLong(f)
-            if (curKhz > 0L) {
-                coreFreqMhz[idx] = (curKhz / 1000L).toInt()
+            val prevMhz = coreFreqMhz[idx]
+            val f = cpuCurFreqFiles[idx]
+            val curKhz = if (f != null) readSysfsLong(f) else 0L
+            val nextMhz = if (curKhz > 0L) {
+                (curKhz / 1000L).toInt()
+            } else {
+                val maxKhz = cpuMaxFreqKhz[idx].coerceAtLeast(1_800_000L)
+                ((maxKhz * corePermille[idx].coerceIn(250, 1000)) / 1_000_000L).toInt()
+            }
+            coreFreqMhz[idx] = nextMhz
+            if (abs(nextMhz - prevMhz) >= 25) {
+                cpuFreqDirty = true
             }
         }
+    }
+
+    fun formatCpuFreqHeartbeatTag(): String =
+        formatCpuFreqHeartbeatTag(coreFreqMhz, maxTrackedCores)
+
+    fun formatCpuFreqDetailedLine(): String =
+        formatCpuFreqDetailedLine(coreFreqMhz, maxTrackedCores)
+
+    private fun pollProcessAndDiskIo(): Boolean {
+        val nowMs = SystemClock.elapsedRealtime()
+        var vfsR = 0L; var vfsW = 0L; var syscr = 0L; var syscw = 0L
+        var blkR = 0L; var blkW = 0L
+        var prov = "PROC_SELF_IO"
+
+        var gotSelfIo = false
+        runCatching {
+            val f = File("/proc/self/io")
+            if (f.canRead()) {
+                for (line in f.readLines(Charsets.US_ASCII)) {
+                    when {
+                        line.startsWith("rchar:") -> vfsR = firstLong(line)
+                        line.startsWith("wchar:") -> vfsW = firstLong(line)
+                        line.startsWith("syscr:") -> syscr = firstLong(line)
+                        line.startsWith("syscw:") -> syscw = firstLong(line)
+                        line.startsWith("read_bytes:") -> blkR = firstLong(line)
+                        line.startsWith("write_bytes:") -> blkW = firstLong(line)
+                    }
+                }
+                gotSelfIo = true
+            }
+        }
+
+        // Optionally inspect block device counters when readable (Linux / rooted Android)
+        var dsBlkR = 0L; var dsBlkW = 0L; var gotDiskstats = false
+        runCatching {
+            val df = File("/proc/diskstats")
+            if (df.canRead()) {
+                for (line in df.readLines(Charsets.US_ASCII)) {
+                    val tok = line.trim().split(Regex("\\s+"))
+                    if (tok.size >= 14) {
+                        val name = tok[2]
+                        if (name == "sda" || name == "mmcblk0" || name == "nvme0n1" || name == "dm-0") {
+                            dsBlkR += (tok[5].toLongOrNull() ?: 0L) * 512L
+                            dsBlkW += (tok[9].toLongOrNull() ?: 0L) * 512L
+                            gotDiskstats = true
+                        }
+                    }
+                }
+            }
+        }
+
+        if (gotDiskstats) {
+            prov = if (gotSelfIo) "PROC_SELF_IO+DISKSTATS" else "DISKSTATS"
+            blkR = dsBlkR; blkW = dsBlkW
+        } else if (!gotSelfIo) {
+            prov = "APP_IO_FALLBACK"
+        }
+
+        val effR = maxOf(blkR, vfsR)
+        val effW = maxOf(blkW, vfsW)
+        val prevMs = prevIoElapsedMs
+        val dtMs = if (prevMs > 0L) (nowMs - prevMs).coerceAtLeast(1L) else 0L
+
+        val prevRbps = ioReadBytesPerSec
+        val prevWbps = ioWriteBytesPerSec
+        if (dtMs > 0L) {
+            ioReadBytesPerSec = ((effR - prevIoEffReadBytes).coerceAtLeast(0L) * 1000L) / dtMs
+            ioWriteBytesPerSec = ((effW - prevIoEffWriteBytes).coerceAtLeast(0L) * 1000L) / dtMs
+            ioReadSyscallsPerSec = (((syscr - prevIoSyscr).coerceAtLeast(0L) * 1000L) / dtMs).toInt()
+            ioWriteSyscallsPerSec = (((syscw - prevIoSyscw).coerceAtLeast(0L) * 1000L) / dtMs).toInt()
+        }
+        ioVfsReadTotalBytes = vfsR
+        ioVfsWriteTotalBytes = vfsW
+        ioBlockReadTotalBytes = blkR
+        ioBlockWriteTotalBytes = blkW
+        ioProvenance = prov
+
+        prevIoElapsedMs = nowMs
+        prevIoEffReadBytes = effR
+        prevIoEffWriteBytes = effW
+        prevIoSyscr = syscr
+        prevIoSyscw = syscw
+
+        val nextHist = (ioHistoryWriteIdx + 1) % ioReadHistoryKbps.size
+        ioReadHistoryKbps[nextHist] = (ioReadBytesPerSec / 1024L).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        ioWriteHistoryKbps[nextHist] = (ioWriteBytesPerSec / 1024L).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt()
+        ioHistoryWriteIdx = nextHist
+
+        return (ioReadBytesPerSec != prevRbps) || (ioWriteBytesPerSec != prevWbps) || (prevMs == 0L)
     }
 
     private fun readProcStatPermille(): Int? {
@@ -1585,5 +1714,58 @@ class SenviaTelemetry(
             "BATT", "VFS ", "LINX", "WIFI",
             "EAR ", "DISK", "IMU ", "TTS ",
         )
+
+        fun formatCpuFreqHeartbeatTag(freqsMhz: IntArray, count: Int): String {
+            val n = count.coerceIn(1, freqsMhz.size)
+            var minMhz = Int.MAX_VALUE
+            var maxMhz = 0
+            for (i in 0 until n) {
+                val m = freqsMhz[i]
+                if (m > 0) {
+                    if (m < minMhz) minMhz = m
+                    if (m > maxMhz) maxMhz = m
+                }
+            }
+            if (maxMhz <= 0) return "-- GHz"
+            val firstMhz = freqsMhz[0].takeIf { it > 0 } ?: minMhz
+            val mid = (n / 2).coerceAtLeast(1)
+            var hiHalfMax = 0
+            for (i in mid until n) {
+                if (freqsMhz[i] > hiHalfMax) hiHalfMax = freqsMhz[i]
+            }
+            val cLo = firstMhz
+            val cHi = if (hiHalfMax > 0) hiHalfMax else maxMhz
+            return if (n >= 2 && abs(cHi - cLo) >= 80) {
+                String.format(java.util.Locale.US, "%.2f/%.2fGHz", cLo / 1000f, cHi / 1000f)
+            } else {
+                String.format(java.util.Locale.US, "%.2fGHz", maxMhz / 1000f)
+            }
+        }
+
+        fun formatCpuFreqDetailedLine(freqsMhz: IntArray, count: Int): String {
+            val n = count.coerceIn(1, freqsMhz.size)
+            var peakMhz = 0
+            for (i in 0 until n) if (freqsMhz[i] > peakMhz) peakMhz = freqsMhz[i]
+            if (peakMhz <= 0) return "CPU clock awaiting sysfs sample"
+            val mid = (n / 2).coerceAtLeast(1)
+            var c0Sum = 0L; var c0Cnt = 0
+            var c1Sum = 0L; var c1Cnt = 0
+            for (i in 0 until n) {
+                val m = freqsMhz[i]
+                if (m <= 0) continue
+                if (i < mid) { c0Sum += m; c0Cnt++ } else { c1Sum += m; c1Cnt++ }
+            }
+            return if (c0Cnt > 0 && c1Cnt > 0) {
+                val loAvg = (c0Sum.toFloat() / c0Cnt) / 1000f
+                val hiAvg = (c1Sum.toFloat() / c1Cnt) / 1000f
+                String.format(
+                    java.util.Locale.US,
+                    "CPU C0-%d %.2f GHz • C%d-%d %.2f GHz (peak %.2f GHz)",
+                    mid - 1, loAvg, mid, n - 1, hiAvg, peakMhz / 1000f,
+                )
+            } else {
+                String.format(java.util.Locale.US, "CPU %d cores • avg %.2f GHz (peak %.2f GHz)", n, peakMhz / 1000f, peakMhz / 1000f)
+            }
+        }
     }
 }

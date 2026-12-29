@@ -503,9 +503,16 @@ object SentiaEngineeringToolPipeline {
             "integrated_core_verify_or_ingest" -> SentiaNavigableBackendAndCreativity.toolIntegratedCoreVerifyOrIngest(appCtx, args)
             "world_atlas_and_statespace_inspect" -> SentiaNavigableBackendAndCreativity.toolWorldAtlasAndStateSpaceInspect(appCtx, args)
             "braille_and_advisement_bridge" -> SentiaNavigableBackendAndCreativity.toolBrailleAndAdvisementBridge(appCtx, args)
+            "terminal_pty_and_ssh" -> SentiaNavigableBackendAndCreativity.toolTerminalPtyAndSsh(appCtx, args)
+            "system_process_and_netstat_inspect" -> SentiaNavigableBackendAndCreativity.toolSystemProcessAndNetstatInspect(appCtx, args)
+            "homescreen_and_tiles_control" -> SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(appCtx, args)
+            "apps_discover_and_launch" -> SentiaNavigableBackendAndCreativity.toolAppsDiscoverAndLaunch(appCtx, args)
+            "network_sql_and_whois_inspect" -> SentiaNavigableBackendAndCreativity.toolNetworkSqlAndWhoisInspect(appCtx, args)
+            "vision_poller_and_inner_peace_control" -> SentiaNavigableBackendAndCreativity.toolVisionPollerAndInnerPeaceControl(appCtx, args)
+            "inspect_ram_disk_and_rom_forge" -> SentiaNavigableBackendAndCreativity.toolInspectRamDiskAndRomForge(appCtx, args)
             else -> JSONObject()
                 .put("ok", false)
-                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide, composite_image_to_cab_cad_workflow, stylus_studio_compose_document, integrated_core_verify_or_ingest, world_atlas_and_statespace_inspect, braille_and_advisement_bridge")
+                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide, composite_image_to_cab_cad_workflow, stylus_studio_compose_document, integrated_core_verify_or_ingest, world_atlas_and_statespace_inspect, braille_and_advisement_bridge, terminal_pty_and_ssh, system_process_and_netstat_inspect, homescreen_and_tiles_control, apps_discover_and_launch, network_sql_and_whois_inspect, vision_poller_and_inner_peace_control, inspect_ram_disk_and_rom_forge")
         }
     }
 
@@ -1839,6 +1846,145 @@ object SentiaEngineeringToolPipeline {
                 com.senvia.workspace.shell.SenviaAllModulesAdbInspector.tryExecuteModuleCommand(context, cmd)
                     ?: "Guard inspector unavailable"
             }
+            low == "/ps" || low.startsWith("/ps ") -> {
+                val arg = trimmed.substringAfter("/ps", "").trim()
+                val inclThreads = arg.contains("-t", true) || arg.contains("threads", true)
+                val filt = arg.replace(Regex("-[a-zA-Z]+"), "").replace("threads", "", true).trim()
+                SentiaNavigableBackendAndCreativity.toolSystemProcessAndNetstatInspect(
+                    context,
+                    JSONObject().put("domain", "ps").put("filter", filt).put("include_threads", inclThreads),
+                ).optString("summary")
+            }
+            low == "/netstat" || low.startsWith("/netstat ") || low == "/firewall" || low.startsWith("/firewall ") -> {
+                val rest = trimmed.substringAfter(' ', "").trim()
+                val toks = rest.split(' ', limit = 2)
+                val act = if (rest.isEmpty()) "status" else toks[0].lowercase(Locale.US)
+                val known = setOf("status", "posture", "diagnose", "eval", "allow", "deny")
+                val (effAct, effParam) = if (act in known) act to toks.getOrElse(1) { "" } else "status" to rest
+                SentiaNavigableBackendAndCreativity.toolSystemProcessAndNetstatInspect(
+                    context,
+                    JSONObject().put("domain", "netstat").put("action", effAct).put("filter", effParam),
+                ).optString("summary")
+            }
+            low == "/term" || low.startsWith("/term ") || low == "/pty" || low.startsWith("/pty ") -> {
+                val rest = trimmed.substringAfter(' ', "").trim()
+                val (mode, cmd, sid) = when {
+                    rest.isEmpty() || rest.equals("list", true) -> Triple("pty_list", "", "")
+                    rest.startsWith("open", true) -> Triple("pty_open", rest.substringAfter(' ', "/system/bin/sh"), "")
+                    rest.startsWith("send ", true) -> {
+                        val parts = rest.removePrefix("send ").split(' ', limit = 2)
+                        Triple("pty_send", parts.getOrElse(1) { "" }, parts.getOrElse(0) { "" })
+                    }
+                    rest.startsWith("read ", true) -> Triple("pty_read", "", rest.substringAfter(' ').trim())
+                    rest.startsWith("close ", true) -> Triple("pty_close", "", rest.substringAfter(' ').trim())
+                    rest.startsWith("signal ", true) -> {
+                        val parts = rest.removePrefix("signal ").split(' ', limit = 2)
+                        Triple("pty_signal", parts.getOrElse(1) { "SIGINT" }, parts.getOrElse(0) { "" })
+                    }
+                    else -> Triple("pty_exec", rest, "")
+                }
+                SentiaNavigableBackendAndCreativity.toolTerminalPtyAndSsh(
+                    context,
+                    JSONObject().put("mode", mode).put("command", cmd).put("session_id", sid),
+                ).optString("summary")
+            }
+            low == "/ssh" || low.startsWith("/ssh ") -> {
+                val rest = trimmed.substringAfter(' ', "").trim()
+                val payload = when {
+                    rest.isEmpty() || rest.equals("bookmarks", true) -> JSONObject().put("mode", "ssh_bookmarks")
+                    rest.startsWith("probe ", true) -> JSONObject().put("mode", "ssh_probe").put("target", rest.substringAfter(' ').trim())
+                    else -> {
+                        val parts = rest.split(' ', limit = 2)
+                        JSONObject().put("mode", "ssh_exec").put("target", parts[0]).put("command", parts.getOrElse(1) { "" })
+                    }
+                }
+                SentiaNavigableBackendAndCreativity.toolTerminalPtyAndSsh(context, payload).optString("summary")
+            }
+            low == "/tiles" || low.startsWith("/tiles ") -> {
+                val rest = trimmed.substringAfter(' ', "").trim()
+                val parts = rest.split(' ', limit = 2)
+                SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(
+                    context,
+                    JSONObject().put("domain", "tiles").put("action", parts.getOrElse(0) { "list" }.ifBlank { "list" }).put("target", parts.getOrElse(1) { "" }),
+                ).optString("summary")
+            }
+            low == "/home" || low.startsWith("/home ") -> {
+                val rest = trimmed.substringAfter(' ', "").trim()
+                val parts = rest.split(' ', limit = 2)
+                SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(
+                    context,
+                    JSONObject().put("domain", "home").put("action", parts.getOrElse(0) { "status" }.ifBlank { "status" }).put("target", parts.getOrElse(1) { "" }),
+                ).optString("summary")
+            }
+            low == "/apps" || low.startsWith("/apps ") -> {
+                val q = trimmed.substringAfter("/apps", "").trim()
+                SentiaNavigableBackendAndCreativity.toolAppsDiscoverAndLaunch(
+                    context,
+                    JSONObject().put("action", "discover").put("query", q),
+                ).optString("summary")
+            }
+            low.startsWith("/open ") -> {
+                val q = trimmed.substring(6).trim()
+                SentiaNavigableBackendAndCreativity.toolAppsDiscoverAndLaunch(
+                    context,
+                    JSONObject().put("action", "open").put("query", q),
+                ).optString("summary")
+            }
+            low == "/netdb" || low.startsWith("/netdb ") -> {
+                val rest = trimmed.substringAfter("/netdb", "").trim()
+                val parts = rest.split(' ', limit = 2)
+                SentiaNavigableBackendAndCreativity.toolNetworkSqlAndWhoisInspect(
+                    context,
+                    JSONObject().put("action", parts.getOrElse(0) { "status" }.ifBlank { "status" }).put("param", parts.getOrElse(1) { "" }),
+                ).optString("summary")
+            }
+            low.startsWith("/whois ") -> {
+                SentiaNavigableBackendAndCreativity.toolNetworkSqlAndWhoisInspect(
+                    context,
+                    JSONObject().put("action", "whois").put("param", trimmed.substring(7).trim()),
+                ).optString("summary")
+            }
+            low == "/peace" -> {
+                SentiaNavigableBackendAndCreativity.toolVisionPollerAndInnerPeaceControl(
+                    context,
+                    JSONObject().put("action", "peace"),
+                ).optString("summary")
+            }
+            low == "/rammap" || low == "/treemap" || low == "/diskio" -> {
+                val dom = if (low == "/treemap") "treemap" else if (low == "/diskio") "disk_io" else "ram"
+                SentiaNavigableBackendAndCreativity.toolInspectRamDiskAndRomForge(
+                    context,
+                    JSONObject().put("domain", dom),
+                ).optString("summary")
+            }
+            low == "/romforge" -> {
+                SentiaNavigableBackendAndCreativity.toolInspectRamDiskAndRomForge(
+                    context,
+                    JSONObject().put("domain", "rom_forge"),
+                ).optString("summary")
+            }
+            low == "/sim_pause" || low.startsWith("/sim_pause ") -> {
+                SentiaNavigableBackendAndCreativity.toolVisionPollerAndInnerPeaceControl(
+                    context,
+                    JSONObject().put("action", "sim_pause").put("param", trimmed.substringAfter("/sim_pause", "toggle").trim()),
+                ).optString("summary")
+            }
+            low == "/screen_poll" || low.startsWith("/screen_poll ") -> {
+                val arg = trimmed.substringAfter("/screen_poll", "shot").trim().ifBlank { "shot" }
+                val isAuto = arg.toIntOrNull() != null
+                SentiaNavigableBackendAndCreativity.toolVisionPollerAndInnerPeaceControl(
+                    context,
+                    JSONObject().put("action", if (isAuto) "screen_auto" else "screen_shot").put("param", arg),
+                ).optString("summary")
+            }
+            low == "/cam_poll" || low.startsWith("/cam_poll ") -> {
+                val arg = trimmed.substringAfter("/cam_poll", "shot").trim().ifBlank { "shot" }
+                val isAuto = arg.toIntOrNull() != null
+                SentiaNavigableBackendAndCreativity.toolVisionPollerAndInnerPeaceControl(
+                    context,
+                    JSONObject().put("action", if (isAuto) "cam_auto" else "cam_shot").put("param", arg),
+                ).optString("summary")
+            }
             low == "/obd" || low.startsWith("/obd ") -> {
                 val sub = trimmed.substringAfter(' ', "status").trim().lowercase(Locale.US)
                 val cmd = when {
@@ -2375,6 +2521,9 @@ object SentiaPreDispatchParser {
         WEATHER_SYNOPTIC_CONTROL("WEATHER•NOAA"),
         SIM_TELEMETRY_OR_CORRIDOR("SIM•TEL"),
         GROVE_KNOWLEDGE_QUERY("GROVE•K"),
+        SYSTEM_DIAGNOSTICS_OR_SHELL("SYS•PTY"),
+        HOMESCREEN_OR_TILES_CONTROL("HOME•TILES"),
+        APP_DISCOVERY_OR_LAUNCH("APP•LAUNCH"),
         COMPLEX_ENGINEERING_SYNTHESIS("ENG•OFFLOAD"),
         GENERAL_CHAT("CHAT"),
     }
@@ -2418,6 +2567,23 @@ object SentiaPreDispatchParser {
                 low == "/masters" || low.startsWith("/masters ") ||
                 low == "/guard" || low.startsWith("/guard ") ||
                 low == "/obd" || low.startsWith("/obd ") ||
+                low == "/ps" || low.startsWith("/ps ") ||
+                low == "/netstat" || low.startsWith("/netstat ") ||
+                low == "/firewall" || low.startsWith("/firewall ") ||
+                low == "/term" || low.startsWith("/term ") ||
+                low == "/pty" || low.startsWith("/pty ") ||
+                low == "/ssh" || low.startsWith("/ssh ") ||
+                low == "/tiles" || low.startsWith("/tiles ") ||
+                low == "/home" || low.startsWith("/home ") ||
+                low == "/apps" || low.startsWith("/apps ") ||
+                low.startsWith("/open ") ||
+                low == "/netdb" || low.startsWith("/netdb ") ||
+                low.startsWith("/whois ") ||
+                low == "/peace" ||
+                low == "/rammap" || low == "/treemap" || low == "/diskio" || low == "/romforge" ||
+                low == "/sim_pause" || low.startsWith("/sim_pause ") ||
+                low == "/screen_poll" || low.startsWith("/screen_poll ") ||
+                low == "/cam_poll" || low.startsWith("/cam_poll ") ||
                 low == "/offload" || low == "/status" -> RequestIntent.DIRECT_SLASH_COMMAND
             (("tea" in low && ("hot" in low || "warm" in low || "cold" in low || "temp" in low || "reheat" in low || "cool" in low || "steam" in low)) ||
                 (("hearth" in low || "lantern" in low || "stele" in low || "pond" in low) && ("inspect" in low || "temp" in low || "hot" in low || "mass" in low || "material" in low))) -> RequestIntent.DIRECT_SLASH_COMMAND
@@ -2426,6 +2592,12 @@ object SentiaPreDispatchParser {
                 "cab01" in low || "cab-01" in low || "verify" in low || "check" in low ||
                     "dimension" in low || "si " in low || low.startsWith("check ")
                 ) -> RequestIntent.CAB01_DIMENSIONAL_AUDIT
+            Regex("\\b(ps\\s+-[ae]|running processes|list processes|netstat|open sockets|listening ports|firewall status|guard posture|ssh probe)\\b").containsMatchIn(low) ->
+                RequestIntent.SYSTEM_DIAGNOSTICS_OR_SHELL
+            Regex("\\b(switch|change|set)\\s+(the\\s+)?(home|homescreen|layout|theme|watch\\s*face|form\\s*factor)\\b|\\b(list|show|toggle|tare|zero)\\s+(the\\s+)?(active\\s+)?(tiles|glyphstream|imu|cpu\\s*graph)\\b|\\b(pin|unpin)\\b.*\\b(home|homescreen)\\b").containsMatchIn(low) ->
+                RequestIntent.HOMESCREEN_OR_TILES_CONTROL
+            Regex("^(open|launch|start)\\s+(the\\s+)?(?!world|source|door|file|tab\\b)[a-z0-9_.\\s-]{2,36}$|\\b(list|show|discover)\\s+(installed\\s+)?apps\\b").containsMatchIn(low) ->
+                RequestIntent.APP_DISCOVERY_OR_LAUNCH
             ("weather" in low || "storm" in low || "blizzard" in low || "snow" in low || "noaa" in low) &&
                 Regex("\\b(?:set|switch|change|trigger|enable|simulate|make|replay)\\b").containsMatchIn(low) -> RequestIntent.WEATHER_SYNOPTIC_CONTROL
             ("telemetry" in low || "corridor" in low || "transition" in low) &&
@@ -2445,6 +2617,9 @@ object SentiaPreDispatchParser {
             RequestIntent.CAB01_DIMENSIONAL_AUDIT,
             RequestIntent.WEATHER_SYNOPTIC_CONTROL,
             RequestIntent.SIM_TELEMETRY_OR_CORRIDOR,
+            RequestIntent.SYSTEM_DIAGNOSTICS_OR_SHELL,
+            RequestIntent.HOMESCREEN_OR_TILES_CONTROL,
+            RequestIntent.APP_DISCOVERY_OR_LAUNCH,
             -> true
             else -> false
         }
@@ -2564,6 +2739,71 @@ object SentiaPreDispatchParser {
                 immediateDeterministicReply = if (!offloadAvailable) "📡 $note" else null,
                 enrichedSystemNote = note,
                 executedToolsSummary = "Telemetry snapshot captured (${snap.length} chars)",
+            )
+        }
+
+        // 5b. System diagnostics (`ps -a`, `netstat`, Guard firewall, SSH probe)
+        if (intent == RequestIntent.SYSTEM_DIAGNOSTICS_OR_SHELL) {
+            val isNet = "netstat" in low || "socket" in low || "port" in low || "firewall" in low || "guard" in low
+            val summary = if (isNet) {
+                SentiaNavigableBackendAndCreativity.toolSystemProcessAndNetstatInspect(context, JSONObject().put("domain", "netstat")).optString("summary")
+            } else if ("ssh" in low) {
+                val target = Regex("[A-Za-z0-9_.-]+@[A-Za-z0-9_.:-]+").find(clean)?.value ?: "127.0.0.1:22"
+                SentiaNavigableBackendAndCreativity.toolTerminalPtyAndSsh(context, JSONObject().put("mode", "ssh_probe").put("target", target)).optString("summary")
+            } else {
+                SentiaNavigableBackendAndCreativity.toolSystemProcessAndNetstatInspect(context, JSONObject().put("domain", "ps")).optString("summary")
+            }
+            return PreDispatchDecision(
+                originalPrompt = clean,
+                normalizedPrompt = clean,
+                intent = intent,
+                routeBadge = intent.badge,
+                preferredOffloadTier = "DETERMINISTIC",
+                immediateDeterministicReply = if (!offloadAvailable) summary else null,
+                enrichedSystemNote = summary.take(1500),
+                executedToolsSummary = summary.take(260),
+            )
+        }
+
+        // 5c. Active Canopy tiles & Homescreen controls
+        if (intent == RequestIntent.HOMESCREEN_OR_TILES_CONTROL) {
+            val summary = when {
+                "glyphstream" in low -> SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(context, JSONObject().put("domain", "tiles").put("action", "glyphstream")).optString("summary")
+                "imu" in low || "tare" in low -> SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(context, JSONObject().put("domain", "tiles").put("action", "zero_imu")).optString("summary")
+                "cpu" in low && "graph" in low -> SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(context, JSONObject().put("domain", "tiles").put("action", "cpu_mode")).optString("summary")
+                "tile" in low -> SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(context, JSONObject().put("domain", "tiles").put("action", "list")).optString("summary")
+                else -> SentiaNavigableBackendAndCreativity.toolHomescreenAndTilesControl(context, JSONObject().put("domain", "home").put("action", "status")).optString("summary")
+            }
+            return PreDispatchDecision(
+                originalPrompt = clean,
+                normalizedPrompt = clean,
+                intent = intent,
+                routeBadge = intent.badge,
+                preferredOffloadTier = "DETERMINISTIC",
+                immediateDeterministicReply = if (!offloadAvailable) summary else null,
+                enrichedSystemNote = summary.take(1200),
+                executedToolsSummary = summary.take(260),
+            )
+        }
+
+        // 5d. App & Studio discovery / launch
+        if (intent == RequestIntent.APP_DISCOVERY_OR_LAUNCH) {
+            val isList = Regex("\\b(list|show|discover)\\b").containsMatchIn(low)
+            val summary = if (isList) {
+                SentiaNavigableBackendAndCreativity.toolAppsDiscoverAndLaunch(context, JSONObject().put("action", "discover")).optString("summary")
+            } else {
+                val target = clean.replace(Regex("^(open|launch|start)\\s+(the\\s+)?(app\\s+|studio\\s+)?", RegexOption.IGNORE_CASE), "").trim()
+                SentiaNavigableBackendAndCreativity.toolAppsDiscoverAndLaunch(context, JSONObject().put("action", "open").put("query", target)).optString("summary")
+            }
+            return PreDispatchDecision(
+                originalPrompt = clean,
+                normalizedPrompt = clean,
+                intent = intent,
+                routeBadge = intent.badge,
+                preferredOffloadTier = "DETERMINISTIC",
+                immediateDeterministicReply = summary,
+                enrichedSystemNote = summary,
+                executedToolsSummary = summary.take(260),
             )
         }
 

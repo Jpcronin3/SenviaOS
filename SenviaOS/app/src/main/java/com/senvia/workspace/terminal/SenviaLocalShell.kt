@@ -30,7 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Zero-Cryptography Local Loopback Shell Server & Client (`127.0.0.1:8022`, `v1.8.4`).
+ * Zero-Cryptography Local Loopback Shell Server & Client (`127.0.0.1:8022`, `v1.8.5`).
  *
  * Strictly binds `127.0.0.1` loopback with an in-memory per-boot session token,
  * framed binary/UTF-8 channels (`STDOUT`, `CWD`, `SIGINT`, `STDIN`), zero cryptographic
@@ -583,6 +583,194 @@ object SenviaLocalShellServer {
         if (trimmed == "senvia-core" || trimmed.startsWith("senvia-core ")) {
             val parts = trimmed.split(Regex("\\s+")).drop(1)
             onOut(com.senvia.workspace.core.SenviaIntegratedCorePackages.runCliCommand(context, parts) + "\n")
+            return 0
+        }
+        if (trimmed == "sentia" || trimmed.startsWith("sentia ")) {
+            val arg = trimmed.removePrefix("sentia").trim()
+            if (arg.isEmpty()) {
+                onOut("Usage: sentia </ps|/netstat|/pty ...|/ssh ...|/tiles ...|/home ...|/apps|/open <app>|prompt>\n")
+                return 0
+            }
+            val dec = com.senvia.workspace.webui.SentiaPreDispatchParser.parseAndManageRequest(context, arg, allowSideEffects = true)
+            val reply = dec.immediateDeterministicReply
+                ?: com.senvia.workspace.webui.SentiaEngineeringToolPipeline.tryHandleDirectSlashCommand(context, arg)
+                ?: dec.enrichedSystemNote.ifBlank { "[${dec.routeBadge}] Sentia core offline or LLM required for open-ended prompt. Use /ps, /netstat, /pty, /ssh, /tiles, /home, /apps, /open." }
+            onOut(reply + "\n")
+            return 0
+        }
+        if (trimmed == "ps" || trimmed.startsWith("ps ")) {
+            val arg = trimmed.removePrefix("ps").trim()
+            val inclThreads = arg.contains("-t", true) || arg.contains("threads", true)
+            val filt = arg.replace(Regex("-[a-zA-Z]+"), "").replace("threads", "", true).trim()
+            onOut(SentiaTerminalPtyAndSshBridge.inspectProcessesPsAll(context, filt, inclThreads) + "\n")
+            return 0
+        }
+        if (trimmed == "netstat" || trimmed.startsWith("netstat ") || trimmed == "ss" || trimmed.startsWith("ss ") || trimmed == "firewall" || trimmed.startsWith("firewall ")) {
+            val rest = trimmed.substringAfter(' ', "").trim()
+            val toks = rest.split(' ', limit = 2)
+            val act = if (rest.isEmpty()) "status" else toks[0].lowercase()
+            val known = setOf("status", "posture", "diagnose", "eval", "allow", "deny")
+            val (effAct, effParam) = if (act in known) act to toks.getOrElse(1) { "" } else "status" to rest
+            onOut(SentiaTerminalPtyAndSshBridge.inspectAndControlFirewallNetstat(context, effAct, effParam) + "\n")
+            return 0
+        }
+        if (trimmed == "pty" || trimmed.startsWith("pty ")) {
+            val rest = trimmed.removePrefix("pty").trim()
+            val out = when {
+                rest.isEmpty() || rest.equals("list", true) -> SentiaTerminalPtyAndSshBridge.ptySessionListSummary()
+                rest.startsWith("open", true) -> SentiaTerminalPtyAndSshBridge.ptySessionOpen(context, rest.substringAfter(' ', "/system/bin/sh"))
+                rest.startsWith("send ", true) -> {
+                    val p = rest.removePrefix("send ").split(' ', limit = 2)
+                    SentiaTerminalPtyAndSshBridge.ptySessionSend(p.getOrElse(0) { "" }, p.getOrElse(1) { "" })
+                }
+                rest.startsWith("read ", true) -> SentiaTerminalPtyAndSshBridge.ptySessionRead(rest.substringAfter(' ').trim())
+                rest.startsWith("close ", true) -> SentiaTerminalPtyAndSshBridge.ptySessionClose(rest.substringAfter(' ').trim())
+                rest.startsWith("signal ", true) -> {
+                    val p = rest.removePrefix("signal ").split(' ', limit = 2)
+                    SentiaTerminalPtyAndSshBridge.ptySessionSignal(p.getOrElse(0) { "" }, p.getOrElse(1) { "SIGINT" })
+                }
+                else -> {
+                    val r = SentiaTerminalPtyAndSshBridge.execInNativePty(context, rest, cwdPath = cwd.absolutePath)
+                    "[${r.backend} exit=${r.exitCode} ${r.durationMs}ms ${r.safetyNote}]\n${r.output}"
+                }
+            }
+            onOut(out + "\n")
+            return 0
+        }
+        if (trimmed == "ssh" || trimmed.startsWith("ssh ")) {
+            val rest = trimmed.removePrefix("ssh").trim()
+            val out = when {
+                rest.isEmpty() || rest.equals("bookmarks", true) -> {
+                    val bms = SentiaTerminalPtyAndSshBridge.listSshBookmarks(context)
+                    if (bms.isEmpty()) "No saved SSH bookmarks. Usage: ssh probe <user@host[:port]> | ssh <user@host[:port]> [cmd]"
+                    else "Saved SSH bookmarks (no passwords):\n" + bms.joinToString("\n") { "• $it" }
+                }
+                rest.startsWith("probe ", true) -> SentiaTerminalPtyAndSshBridge.probeSshServer(context, rest.substringAfter(' ').trim())
+                else -> {
+                    val p = rest.split(' ', limit = 2)
+                    SentiaTerminalPtyAndSshBridge.sshExecuteOrBridge(context, p[0], p.getOrElse(1) { "" })
+                }
+            }
+            onOut(out + "\n")
+            return 0
+        }
+        if (trimmed == "tiles" || trimmed.startsWith("tiles ")) {
+            val rest = trimmed.removePrefix("tiles").trim()
+            val p = rest.split(' ', limit = 2)
+            onOut(com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController.controlActiveTile(context, p.getOrElse(0) { "list" }.ifBlank { "list" }, p.getOrElse(1) { "" }) + "\n")
+            return 0
+        }
+        if (trimmed == "home-ctl" || trimmed.startsWith("home-ctl ")) {
+            val rest = trimmed.removePrefix("home-ctl").trim()
+            val p = rest.split(' ', limit = 2)
+            onOut(com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController.controlHomescreen(context, p.getOrElse(0) { "status" }.ifBlank { "status" }, p.getOrElse(1) { "" }) + "\n")
+            return 0
+        }
+        if (trimmed == "apps" || trimmed.startsWith("apps ")) {
+            val q = trimmed.removePrefix("apps").trim()
+            val list = com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController.discoverAppsAndStudios(context, q)
+            onOut(buildString {
+                appendLine("Apps & Studios (${list.size}):")
+                for (c in list.take(40)) appendLine("  [${c.kind}] ${c.label} -> ${c.routeOrPackage}")
+            })
+            return 0
+        }
+        if (trimmed.startsWith("open-app ")) {
+            val q = trimmed.removePrefix("open-app ").trim()
+            onOut(com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController.openAppOrStudio(context, q) + "\n")
+            return 0
+        }
+        if (trimmed == "netdb" || trimmed.startsWith("netdb ")) {
+            val rest = trimmed.removePrefix("netdb").trim()
+            val parts = rest.split(Regex("\\s+"))
+            val sub = parts.getOrNull(0).orEmpty().lowercase().ifBlank { "status" }
+            val eng = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine
+            val out = when (sub) {
+                "poll" -> eng.pollNetworkSnapshotOnce(context, runOccasionalDeepInspect = false)
+                "inspect" -> eng.pollNetworkSnapshotOnce(context, runOccasionalDeepInspect = true)
+                "types", "status" -> eng.queryTypeBreakdownSummary(context)
+                "list", "flows" -> {
+                    val tf = parts.getOrNull(1).orEmpty()
+                    val sort = parts.getOrNull(2).orEmpty().ifBlank { "type" }
+                    val flows = eng.queryTrackedFlows(context, tf, sort, 40)
+                    if (flows.isEmpty()) "No tracked flows in SQLite yet. Run 'netdb poll'."
+                    else flows.joinToString("\n") { "${it.trafficType.badge} ${it.appLabel} ${it.protocol} ${it.remoteIp}:${it.remotePort} [R${it.riskScore}] org='${it.whoisOrg}' | ${it.purpose}" }
+                }
+                "packets" -> {
+                    val pkts = eng.queryRecentPacketInspections(context, 15)
+                    if (pkts.isEmpty()) "No occasional packet inspections recorded yet."
+                    else pkts.joinToString("\n") { "${it.protocol} ${it.dstEp} (${it.pktLen}B) ${it.flagsOrHint} | ${it.payloadHint}" }
+                }
+                "whois" -> {
+                    val ip = parts.getOrNull(1).orEmpty().ifBlank { "1.1.1.1" }
+                    val w = eng.resolveWhois(context, ip, allowNetworkPort43 = true)
+                    "WHOIS ${w.ipKey}: org=${w.orgName} asn=${w.asn} cidr=${w.cidr} cc=${w.country} src=${w.source}\n${w.rawExcerpt}"
+                }
+                "auto" -> {
+                    val s = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                    eng.setAutoPollIntervalSec(context, s)
+                    "SQLite network auto-poll set to ${eng.autoPollIntervalSec(context)}s"
+                }
+                "prune" -> "Pruned ${eng.pruneDatabase(context)} stale row(s)."
+                "export" -> eng.exportSqlLedgerJson(context).toString(2)
+                else -> "Usage: netdb [poll|inspect|types|list [type] [type|risk|traffic|recent]|packets|whois <ip>|auto <0|20|60>|prune|export]"
+            }
+            onOut(out + "\n")
+            return 0
+        }
+        if (trimmed.startsWith("whois ")) {
+            val ip = trimmed.removePrefix("whois ").trim()
+            val w = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine.resolveWhois(context, ip, allowNetworkPort43 = true)
+            onOut("WHOIS ${w.ipKey}: org=${w.orgName} asn=${w.asn} cidr=${w.cidr} net=${w.netName} cc=${w.country} src=${w.source}\n${w.rawExcerpt}\n")
+            return 0
+        }
+        if (trimmed == "sim-pause" || trimmed.startsWith("sim-pause ")) {
+            val sub = trimmed.removePrefix("sim-pause").trim().lowercase()
+            val cfg = com.senvia.workspace.sims.SenviaSimulatorConfig
+            when (sub) {
+                "on", "1", "true", "pause" -> cfg.setSimulationsPaused(true)
+                "off", "0", "false", "resume" -> cfg.setSimulationsPaused(false)
+                "toggle" -> cfg.toggleSimulationsPaused()
+            }
+            onOut("Simulations paused (0 Hz Choreographer halt): ${cfg.simulationsPaused}\n")
+            return 0
+        }
+        if (trimmed == "screen-poll" || trimmed.startsWith("screen-poll ")) {
+            val parts = trimmed.removePrefix("screen-poll").trim().split(Regex("\\s+"))
+            val sub = parts.getOrNull(0).orEmpty().lowercase().ifBlank { "status" }
+            val pol = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller
+            val out = when (sub) {
+                "shot", "once", "now" -> pol.pollScreenshotOnce(context)
+                "start" -> { val s = parts.getOrNull(1)?.toIntOrNull() ?: 15; pol.setScreenshotPollIntervalSec(context, s); "Screen auto-poll -> ${pol.screenshotPollIntervalSec(context)}s" }
+                "stop", "off" -> { pol.setScreenshotPollIntervalSec(context, 0); "Screen auto-poll -> OFF (0 Hz)" }
+                else -> "ScreenPoller: ${pol.lastScreenStatus} auto=${pol.screenshotPollIntervalSec(context)}s delta=${pol.lastScreenDeltaPct}%"
+            }
+            onOut(out + "\n")
+            return 0
+        }
+        if (trimmed == "cam-poll" || trimmed.startsWith("cam-poll ")) {
+            val parts = trimmed.removePrefix("cam-poll").trim().split(Regex("\\s+"))
+            val sub = parts.getOrNull(0).orEmpty().lowercase().ifBlank { "status" }
+            val pol = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller
+            val out = when (sub) {
+                "shot", "once", "now" -> pol.pollCameraOnce(context)
+                "start" -> { val s = parts.getOrNull(1)?.toIntOrNull() ?: 30; pol.setCameraPollIntervalSec(context, s); "Camera auto-poll -> ${pol.cameraPollIntervalSec(context)}s" }
+                "stop", "off" -> { pol.setCameraPollIntervalSec(context, 0); "Camera auto-poll -> OFF (0 Hz)" }
+                else -> "CamPoller: ${pol.lastCamStatus} auto=${pol.cameraPollIntervalSec(context)}s perm=${pol.hasCameraPermission(context)}"
+            }
+            onOut(out + "\n")
+            return 0
+        }
+        if (trimmed == "peace") {
+            onOut(com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller.buildInnerPeaceAwarenessReport(context) + "\n")
+            return 0
+        }
+        if (trimmed == "rammap" || trimmed == "treemap" || trimmed == "iostat") {
+            onOut(com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.statusJson(context) + "\n")
+            return 0
+        }
+        if (trimmed == "rom-forge") {
+            onOut(com.senvia.workspace.core.SenviaCustomRomForge.statusJson() + "\n")
             return 0
         }
         if (trimmed == "cd" || trimmed.startsWith("cd ")) {

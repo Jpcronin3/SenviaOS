@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SenviaOS v1.8.4 Magisk / KernelSU + UI Installer
+# SenviaOS v1.8.5 Magisk / KernelSU + UI Installer
 # Auto-discovers prebuilt Magisk / KernelSU / APatch APKs & bootanimation*.zip in `prebuilt/`,
 # stages llama.cpp + GNU Bash 5.2 + OSS Suite + Grove, grants WRITE_SECURE_SETTINGS, and suppresses
 # pickup / lift-to-wake lock-screen popups unless `--keep-pickup-wake` is passed.
@@ -10,7 +10,9 @@ SKIP_LLAMA=0
 INSTALL_BOOTANIM="auto"
 KEEP_PICKUP_WAKE=0
 APK_PATH=""
-if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.4-debug.apk" ]]; then
+if [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.5-debug.apk" ]]; then
+    APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.5-debug.apk"
+elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.4-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.4-debug.apk"
 elif [[ -f "$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk" ]]; then
     APK_PATH="$SCRIPT_DIR/prebuilt/SenviaOS-1.8.3-debug.apk"

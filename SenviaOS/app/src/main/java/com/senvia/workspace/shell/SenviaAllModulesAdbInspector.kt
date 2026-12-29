@@ -535,6 +535,134 @@ object SenviaAllModulesAdbInspector {
             low == "cluster_status" -> buildAllModulesReport(context).getJSONObject("cluster").toString()
             low == "files_status" -> buildAllModulesReport(context).getJSONObject("files").toString()
             low == "sentia_status" -> buildAllModulesReport(context).getJSONObject("sentia").toString()
+            low == "ps_list" || low.startsWith("ps_list:") -> {
+                val filt = if (low.contains(':')) raw.substringAfter(':').trim() else ""
+                val inclT = filt.contains("-t", true) || filt.contains("threads", true)
+                val cleanFilt = filt.replace(Regex("-[a-zA-Z]+"), "").replace("threads", "", true).trim()
+                val text = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge.inspectProcessesPsAll(context, cleanFilt, inclT)
+                JSONObject().put("ok", true).put("module", "ps").put("report", text).toString()
+            }
+            low == "netstat_list" || low.startsWith("netstat_list:") -> {
+                val rest = if (low.contains(':')) raw.substringAfter(':').trim() else ""
+                val p = rest.split(':', limit = 2)
+                val known = setOf("status", "posture", "diagnose", "eval", "allow", "deny")
+                val (act, param) = if (p[0].lowercase(Locale.US) in known) p[0] to p.getOrElse(1) { "" } else "status" to rest
+                val text = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge.inspectAndControlFirewallNetstat(context, act, param)
+                JSONObject().put("ok", true).put("module", "netstat").put("report", text).toString()
+            }
+            low.startsWith("pty_exec:") -> {
+                val cmd = raw.substringAfter(':').trim()
+                val r = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge.execInNativePty(context, cmd)
+                JSONObject()
+                    .put("ok", r.ok)
+                    .put("backend", r.backend)
+                    .put("exitCode", r.exitCode)
+                    .put("durationMs", r.durationMs)
+                    .put("safetyNote", r.safetyNote)
+                    .put("output", r.output)
+                    .toString()
+            }
+            low == "ssh_probe" || low.startsWith("ssh_probe:") -> {
+                val target = if (low.contains(':')) raw.substringAfter(':').trim() else "127.0.0.1:22"
+                val text = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge.probeSshServer(context, target)
+                JSONObject().put("ok", true).put("module", "ssh").put("report", text).toString()
+            }
+            low == "tiles_status" -> {
+                val text = SentiaSystemTilesHomeAndAppsController.inspectActiveTiles(context)
+                JSONObject().put("ok", true).put("module", "tiles").put("report", text).toString()
+            }
+            low.startsWith("tile_ctl:") -> {
+                val rest = raw.substringAfter(':').trim()
+                val p = rest.split(':', limit = 2)
+                val text = SentiaSystemTilesHomeAndAppsController.controlActiveTile(context, p[0], p.getOrElse(1) { "" })
+                JSONObject().put("ok", true).put("module", "tile_ctl").put("report", text).toString()
+            }
+            low == "home_ctl" || low.startsWith("home_ctl:") -> {
+                val rest = if (low.contains(':')) raw.substringAfter(':').trim() else "status"
+                val p = rest.split(':', limit = 2)
+                val text = SentiaSystemTilesHomeAndAppsController.controlHomescreen(context, p[0], p.getOrElse(1) { "" })
+                JSONObject().put("ok", true).put("module", "home_ctl").put("report", text).toString()
+            }
+            low == "apps_list" || low.startsWith("apps_list:") -> {
+                val q = if (low.contains(':')) raw.substringAfter(':').trim() else ""
+                val list = SentiaSystemTilesHomeAndAppsController.discoverAppsAndStudios(context, q)
+                JSONObject().put("ok", true).put("count", list.size).put("apps", JSONArray().apply {
+                    for (c in list.take(60)) put(JSONObject().put("id", c.id).put("kind", c.kind).put("label", c.label).put("target", c.routeOrPackage))
+                }).toString()
+            }
+            low.startsWith("app_open:") -> {
+                val q = raw.substringAfter(':').trim()
+                val text = SentiaSystemTilesHomeAndAppsController.openAppOrStudio(context, q)
+                JSONObject().put("ok", text.startsWith("OPENED_") || text.startsWith("LAUNCHED_")).put("report", text).toString()
+            }
+            low.startsWith("sentia_cmd:") -> {
+                val prompt = raw.substringAfter(':').trim()
+                val dec = com.senvia.workspace.webui.SentiaPreDispatchParser.parseAndManageRequest(context, prompt, allowSideEffects = true)
+                val text = dec.immediateDeterministicReply ?: dec.enrichedSystemNote
+                JSONObject().put("ok", true).put("intent", dec.intent.name).put("badge", dec.routeBadge).put("report", text).toString()
+            }
+            low == "netdb_status" || low == "netdb_types" -> {
+                val text = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine.queryTypeBreakdownSummary(context)
+                JSONObject().put("ok", true).put("module", "netdb").put("report", text).toString()
+            }
+            low == "netdb_poll" -> {
+                val text = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine.pollNetworkSnapshotOnce(context, runOccasionalDeepInspect = false)
+                JSONObject().put("ok", true).put("module", "netdb_poll").put("report", text).toString()
+            }
+            low == "netdb_inspect" -> {
+                val text = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine.pollNetworkSnapshotOnce(context, runOccasionalDeepInspect = true)
+                val flows = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine.queryTrackedFlows(context, "", "type", 12)
+                JSONObject().put("ok", true).put("module", "netdb_inspect").put("report", text).put("topFlows", JSONArray().apply {
+                    for (f in flows) put(JSONObject().put("type", f.trafficType.id).put("app", f.appLabel).put("remote", "${f.remoteIp}:${f.remotePort}").put("whoisOrg", f.whoisOrg).put("risk", f.riskScore).put("purpose", f.purpose))
+                }).toString()
+            }
+            low.startsWith("whois:") -> {
+                val ip = raw.substringAfter(':').trim()
+                val w = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine.resolveWhois(context, ip, allowNetworkPort43 = true)
+                JSONObject().put("ok", true).put("ip", w.ipKey).put("org", w.orgName).put("asn", w.asn).put("cidr", w.cidr).put("country", w.country).put("source", w.source).put("excerpt", w.rawExcerpt).toString()
+            }
+            low == "sim_pause" || low.startsWith("sim_pause:") -> {
+                val mode = if (low.contains(':')) raw.substringAfter(':').trim().lowercase(Locale.US) else "status"
+                val cfg = com.senvia.workspace.sims.SenviaSimulatorConfig
+                when (mode) {
+                    "on", "true", "1", "pause" -> cfg.setSimulationsPaused(true)
+                    "off", "false", "0", "resume" -> cfg.setSimulationsPaused(false)
+                    "toggle" -> cfg.toggleSimulationsPaused()
+                }
+                JSONObject().put("ok", true).put("simulationsPaused", cfg.simulationsPaused).toString()
+            }
+            low == "screen_poll" || low.startsWith("screen_poll:") -> {
+                val arg = if (low.contains(':')) raw.substringAfter(':').trim().lowercase(Locale.US) else "status"
+                val pol = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller
+                val res = when {
+                    arg == "shot" || arg == "once" -> pol.pollScreenshotOnce(context)
+                    arg == "stop" || arg == "off" -> { pol.setScreenshotPollIntervalSec(context, 0); "OFF (0 Hz)" }
+                    arg.startsWith("start:") -> { val s = arg.removePrefix("start:").toIntOrNull() ?: 15; pol.setScreenshotPollIntervalSec(context, s); "auto=${pol.screenshotPollIntervalSec(context)}s" }
+                    else -> pol.lastScreenStatus
+                }
+                JSONObject().put("ok", true).put("module", "screen_poll").put("status", res).put("deltaPct", pol.lastScreenDeltaPct).toString()
+            }
+            low == "cam_poll" || low.startsWith("cam_poll:") -> {
+                val arg = if (low.contains(':')) raw.substringAfter(':').trim().lowercase(Locale.US) else "status"
+                val pol = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller
+                val res = when {
+                    arg == "shot" || arg == "once" -> pol.pollCameraOnce(context)
+                    arg == "stop" || arg == "off" -> { pol.setCameraPollIntervalSec(context, 0); "OFF (0 Hz)" }
+                    arg.startsWith("start:") -> { val s = arg.removePrefix("start:").toIntOrNull() ?: 30; pol.setCameraPollIntervalSec(context, s); "auto=${pol.cameraPollIntervalSec(context)}s" }
+                    else -> pol.lastCamStatus
+                }
+                JSONObject().put("ok", true).put("module", "cam_poll").put("status", res).put("perm", pol.hasCameraPermission(context)).put("deltaPct", pol.lastCamDeltaPct).toString()
+            }
+            low == "peace_status" -> {
+                val text = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller.buildInnerPeaceAwarenessReport(context)
+                JSONObject().put("ok", true).put("module", "peace").put("report", text).toString()
+            }
+            low == "ram_map" || low == "treemap" || low == "disk_io" -> {
+                com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.statusJson(context)
+            }
+            low == "rom_forge" -> {
+                com.senvia.workspace.core.SenviaCustomRomForge.statusJson()
+            }
             low == "all_modules_status" -> buildAllModulesReport(context).toString()
             else -> null
         }

@@ -23,6 +23,9 @@ object TerminalAutocomplete {
         "llama-cli",
         "llama-server",
         "ssh", "ssh-info", "ollama", "senvia-pack-installer", "senvia-uninstall", "whisper-cli",
+        "sentia", "netstat", "ss", "firewall", "pty", "tiles", "home-ctl", "apps", "open-app",
+        "netdb", "whois", "sim-pause", "screen-poll", "cam-poll", "peace",
+        "rammap", "treemap", "iostat", "rom-forge",
         "ls", "cd", "pwd", "cat", "grep", "find", "cp", "mv", "rm", "mkdir",
         "chmod", "ps", "top", "df", "du", "free", "ip", "ping", "curl", "wget", "clear", "exit",
     )

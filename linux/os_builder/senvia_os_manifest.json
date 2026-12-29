@@ -1,6 +1,6 @@
 {
   "os_name": "SenviaOS",
-  "version": "1.8.4",
+  "version": "1.8.5",
   "architecture_family": "Puppy Linux Mariner Layered SquashFS + RAM-First Overlay",
   "desktop_overlay": {
     "environment": "XFCE4 (startxfce4)",

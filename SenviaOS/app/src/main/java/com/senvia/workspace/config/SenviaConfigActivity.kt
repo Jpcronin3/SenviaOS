@@ -243,6 +243,16 @@ class SenviaConfigActivity : Activity() {
                                 accentArgb = SenviaUiChrome.BORDER_TEAL,
                                 closeOnSelect = true,
                             ) { SenviaHardwareCatalogOverlay.open(this) },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🧠 Mind/RAM Treemap & Disk I/O" },
+                                accentArgb = 0xFF2DD4BF.toInt(),
+                                closeOnSelect = true,
+                            ) { com.senvia.workspace.files.SenviaDiskIoAndTreemapStudioOverlay.open(this, "RAM_MIND") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "💿 Custom ROM & Treble GSI Forge" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { com.senvia.workspace.core.SenviaCustomRomForgeOverlay.open(this) },
                         ),
                     ),
                 ),

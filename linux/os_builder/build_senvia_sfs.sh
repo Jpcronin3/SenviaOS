@@ -1,11 +1,11 @@
 #!/bin/sh
 # ==============================================================================
-# SenviaOS v1.8.4 — Universal Multi-Arch Mariner SquashFS (.sfs) OS Layer Builder
+# SenviaOS v1.8.5 — Universal Multi-Arch Mariner SquashFS (.sfs) OS Layer Builder
 #
 # Targets:
-#   rpi-arm64       -> SenviaOS-v1.8.4-RPi-Mariner-601-arm64.sfs (XZ SquashFS)
-#   macmini-lts-x64 -> SenviaOS-v1.8.4-MacMini-LTS-x86_64.sfs    (XZ SquashFS)
-#   x86_64-l64-601  -> SenviaOS-v1.8.4-L64-601-x86_64.sfs        (XZ SquashFS)
+#   rpi-arm64       -> SenviaOS-v1.8.5-RPi-Mariner-601-arm64.sfs (XZ SquashFS)
+#   macmini-lts-x64 -> SenviaOS-v1.8.5-MacMini-LTS-x86_64.sfs    (XZ SquashFS)
+#   x86_64-l64-601  -> SenviaOS-v1.8.5-L64-601-x86_64.sfs        (XZ SquashFS)
 #   x86-lhpup-503   -> SenviaOS_503_x86.sfs                      (GZIP SquashFS, kernel 2.6.33 safe!)
 #   all             -> Builds all four targets into linux/dist/
 # ==============================================================================
@@ -15,7 +15,7 @@ export PATH="/opt/local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 RPI_DIR="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
 DIST_DIR="$RPI_DIR/dist"
-SENVIA_VER="1.8.4"
+SENVIA_VER="1.8.5"
 
 TARGET="${1:-all}"
 if [ "$TARGET" = "--target" ]; then

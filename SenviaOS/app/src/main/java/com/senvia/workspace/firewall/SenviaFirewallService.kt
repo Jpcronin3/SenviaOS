@@ -387,6 +387,15 @@ class SenviaFirewallService : VpnService() {
                 val pkg = packageManager.getPackagesForUid(ownerUid)?.firstOrNull() ?: return
                 val dstStr = "${dstAddr.hostAddress}:$dstPort"
                 rules.recordBlockedAttempt(pkg, dstStr, protoName)
+                SenviaNetworkSqlAndWhoisEngine.recordBlockedPacketSample(
+                    applicationContext,
+                    pkg,
+                    dstAddr.hostAddress.orEmpty(),
+                    dstPort,
+                    protoName,
+                    pkt,
+                    len,
+                )
                 maybePostAccessRequestNotification(pkg, dstStr, protoName)
             }
         }

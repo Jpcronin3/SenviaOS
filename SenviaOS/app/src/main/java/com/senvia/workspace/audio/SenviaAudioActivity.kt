@@ -71,7 +71,7 @@ class SenviaAudioActivity : Activity() {
         override fun run() {
             if (isUiReadyForUpdates() && openModules.contains(EngineEarActiveBus.MOD_PLAYER)) {
                 activeMediaDeck?.refreshHud(SenviaAudioPlayer.state)
-                uiHandler.postDelayed(this, if (SenviaAudioPlayer.state.playing) 240L else 550L)
+                uiHandler.postDelayed(this, if (SenviaAudioPlayer.state.playing) 240L else 2500L)
             }
         }
     }

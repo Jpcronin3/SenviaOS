@@ -4245,10 +4245,21 @@ class GroveSimulationPanel(
     private val entityReadout = TextView(context)
     private val controlsContainer = LinearLayout(context).apply { orientation = VERTICAL }
 
+    private val globalPauseListener: (Boolean) -> Unit = { isPaused ->
+        if (isPaused) {
+            stopVsyncLoop()
+            updateForegroundAudioRegistration(false)
+        } else if (running && attached && panelWindowVisible) {
+            updateForegroundAudioRegistration(true)
+            startVsyncLoop()
+        }
+    }
+
     private val vsyncFrameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (!attached || !panelWindowVisible) {
+            if (!attached || !panelWindowVisible || !running || SenviaSimulatorConfig.simulationsPaused) {
                 vsyncPosted = false
+                if (SenviaSimulatorConfig.simulationsPaused) updateForegroundAudioRegistration(false)
                 return
             }
             val dtSec = if (lastVsyncFrameNs == 0L) {
@@ -4464,8 +4475,9 @@ class GroveSimulationPanel(
             glSurfaceResumed = (openGlSurfaceView != null)
         }
         SenviaSimulatorConfig.addListener(cfgListener)
+        SenviaSimulatorConfig.registerSimPauseListener(globalPauseListener)
         stopVsyncLoop()
-        startVsyncLoop()
+        if (running && !SenviaSimulatorConfig.simulationsPaused) startVsyncLoop()
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -4498,6 +4510,7 @@ class GroveSimulationPanel(
             glSurfaceResumed = false
         }
         SenviaSimulatorConfig.removeListener(cfgListener)
+        SenviaSimulatorConfig.unregisterSimPauseListener(globalPauseListener)
         sim.setThumbstickAxes(0f, 0f, 0f)
         super.onDetachedFromWindow()
     }
@@ -4822,6 +4835,7 @@ class GroveSimulationPanel(
         })
         topVisRow1.addView(flexChip(if (running) "❚❚ Hold" else "▶ Play", running, SenviaUiChrome.PRIMARY_CYAN) {
             running = !running
+            if (running && !SenviaSimulatorConfig.simulationsPaused) startVsyncLoop() else stopVsyncLoop()
             rebuildControlRows()
         })
 

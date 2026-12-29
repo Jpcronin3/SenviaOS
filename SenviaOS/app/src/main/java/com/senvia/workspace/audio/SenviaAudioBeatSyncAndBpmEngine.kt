@@ -132,7 +132,7 @@ object SenviaMasterBeatClock {
         val sb = EngineEarVdjController.deckSessionB
         val bands = EngineEarBridge.latest.bands16.joinToString(",")
         return buildString {
-            appendLine("AUDIO_STATUS v1.8.4")
+            appendLine("AUDIO_STATUS v1.8.5")
             appendLine(
                 String.format(
                     Locale.US,

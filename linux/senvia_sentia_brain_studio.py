@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.4 — Sentia Situational Mind, User State, Artifact Pinning & ASCII Expression Studio (:8099).
+SenviaOS v1.8.5 — Sentia Situational Mind, User State, Artifact Pinning & ASCII Expression Studio (:8099).
 Ports SentiaSituationalMindAndUserState, SentiaAsciiSpatialEngine (SENVIA_ASCII_EXPRESSION_V1),
 SenviaPhysicalObjectSchema ("Is the Tea hot?"), and Grove Artifact Pinning / Domain Filtering
 natively to Raspberry Pi ARM64 & Lighthouse Mariner XFCE4 with zero external dependencies!
@@ -144,7 +144,7 @@ HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.8.4 // Sentia Situational Mind &amp; Brain</title>
+<title>SenviaOS v1.8.5 // Sentia Situational Mind &amp; Brain</title>
 <style>
   body { background:#030d12; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:16px; }
   h1 { color:#38bdf8; font-size:16px; margin:0 0 12px 0; }

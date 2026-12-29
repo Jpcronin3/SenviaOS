@@ -349,6 +349,16 @@ class SenviaFirewallActivity : Activity() {
                                 closeOnSelect = true,
                             ) { showZeroTrustAuditAndPortMatrixDialog() },
                             SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🗄 SQL Network DB, Types & WHOIS" },
+                                accentArgb = 0xFF34D399.toInt(),
+                                closeOnSelect = true,
+                            ) { SenviaNetworkSqlConsoleOverlay.open(this) },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "📷 Camera/Screen Poller & Inner Peace" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller.showVisionPollerAndPeaceDialog(this) },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
                                 labelProvider = { "🔒 Component Integrity & Seal Audit" },
                                 accentArgb = Color.parseColor("#22C55E"),
                                 closeOnSelect = true,

@@ -4094,9 +4094,19 @@ class SenviaFlightSimulatorPanel(
     private var vsyncRunning = false
     private var lastSimStepNs = 0L
 
+    private val globalPauseListener: (Boolean) -> Unit = { isPaused ->
+        if (isPaused) {
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+        } else if (attached && vsyncRunning && !paused) {
+            lastSimStepNs = 0L
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+            choreographer.postFrameCallback(vsyncFrameCallback)
+        }
+    }
+
     private val vsyncFrameCallback = object : android.view.Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (!attached || !vsyncRunning) return
+            if (!attached || !vsyncRunning || paused || SenviaSimulatorConfig.simulationsPaused) return
             val minStepNs = SenviaSimulatorConfig.computeEffectiveFrameDelayMs(engine.scheduler.emaFrameCpuMs) * 1_000_000L
             val shouldStep = lastSimStepNs == 0L || (frameTimeNanos - lastSimStepNs) >= minStepNs
             if (shouldStep) {
@@ -4179,9 +4189,10 @@ class SenviaFlightSimulatorPanel(
         vsyncRunning = true
         syncFlightRenderBackend()
         SenviaSimulatorConfig.addListener(cfgListener)
+        SenviaSimulatorConfig.registerSimPauseListener(globalPauseListener)
         uiHandler.removeCallbacksAndMessages(null)
         choreographer.removeFrameCallback(vsyncFrameCallback)
-        choreographer.postFrameCallback(vsyncFrameCallback)
+        if (!paused && !SenviaSimulatorConfig.simulationsPaused) choreographer.postFrameCallback(vsyncFrameCallback)
     }
 
     override fun onDetachedFromWindow() {
@@ -4190,6 +4201,7 @@ class SenviaFlightSimulatorPanel(
         SimProceduralSoundEngine.notifySimDetached(SimProceduralSoundEngine.SimEnvKind.FLIGHT)
         flightGlView?.onPause()
         SenviaSimulatorConfig.removeListener(cfgListener)
+        SenviaSimulatorConfig.unregisterSimPauseListener(globalPauseListener)
         choreographer.removeFrameCallback(vsyncFrameCallback)
         uiHandler.removeCallbacksAndMessages(null)
         super.onDetachedFromWindow()
@@ -4291,6 +4303,11 @@ class SenviaFlightSimulatorPanel(
         })
         r1.addView(flexChip(if (paused) "▶ Play" else "❚❚ Hold", paused, SenviaUiChrome.BORDER_TEAL) {
             paused = !paused
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+            if (!paused && !SenviaSimulatorConfig.simulationsPaused && attached && vsyncRunning) {
+                lastSimStepNs = 0L
+                choreographer.postFrameCallback(vsyncFrameCallback)
+            }
             rebuildControlStrip()
         })
 

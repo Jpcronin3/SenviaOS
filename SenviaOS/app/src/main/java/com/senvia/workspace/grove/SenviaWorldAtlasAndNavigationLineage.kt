@@ -328,7 +328,7 @@ object SenviaWorldAtlasAndNavigationLineage {
             "Naming feedback, synthesis, and non-assuming reasoning keeps powerful tools intelligible, honest, and creative rather than opaque magic.",
             "Six simple machines plus counted ratios, energy transducers, and bits bloom into 3D worlds, music studios, and grounded companions.",
             listOf("dag:logic_bit_automata"), D_AUTO, listOf(D_AUTO, D_ETH, D_PSY),
-            listOf(w("wiener_note", "James, Principles of Psychology (1890, PD — Habit & Attention)", "PRIMARY_PD", "Gutenberg #57628"), w("senvia_field", "SenviaOS Engine Ear, CAD & Grove Audits (Field Obs.)", "FIELD_OBSERVATION", "v1.8.4 Verified Suite")),
+            listOf(w("wiener_note", "James, Principles of Psychology (1890, PD — Habit & Attention)", "PRIMARY_PD", "Gutenberg #57628"), w("senvia_field", "SenviaOS Engine Ear, CAD & Grove Audits (Field Obs.)", "FIELD_OBSERVATION", "v1.8.5 Verified Suite")),
         ),
         // 2. Maps, Global Navigation & Communications Lineage
         PrerequisiteLexicalNode(

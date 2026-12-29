@@ -25,7 +25,7 @@ class RpiDaemonBridge:
         self._lock = threading.Lock()
         self._proc = None
         self._latest = {
-            "version": "1.8.4",
+            "version": "1.8.5",
             "hw_backend": "python-fallback-twin",
             "estop": False,
             "steps": 0,

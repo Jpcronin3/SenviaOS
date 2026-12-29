@@ -1,6 +1,6 @@
 # POTOS Biometric Architecture Specification & SenviaOS Lineage Audit
 
-> **Status:** Active Architectural Specification (`v1.8.4`, `versionCode = 214`)  
+> **Status:** Active Architectural Specification (`v1.8.5`, `versionCode = 215`)  
 > **Lineage:** POTOS (October 2025 – March 2026) → SenviaOS (`com.senvia.workspace`)  
 > **Primary Governance:** Local-first consent, epistemic honesty (`UNKNOWN != OPEN`), zero fabricated sensor data (`UNDETERMINED_ABSTAIN`).
 
@@ -61,7 +61,7 @@ The following storage paths were inspected locally on the development workstatio
 
 ## 4. Three-Column Engineering Audit Matrix
 
-| Subsystem | Originally Designed in POTOS (Oct 2025 – Mar 2026) | Previously Implemented in SenviaOS (≤ v1.8.4 audio) | Newly Implemented Now / Remaining Hardware Hooks |
+| Subsystem | Originally Designed in POTOS (Oct 2025 – Mar 2026) | Previously Implemented in SenviaOS (≤ v1.8.5 audio) | Newly Implemented Now / Remaining Hardware Hooks |
 | --- | --- | --- | --- |
 | **Physiological Input** | Continuous biometric sensors & user-state signals | Accelerometer variance & touch cadence in `SentiaUserStateModel`; no cardiac/pulse entrainment input | **Added:** `PotosSignalSource` supporting `HARDWARE_HEART_SENSOR` (`Sensor.TYPE_HEART_RATE` opt-in), `ACCEL_MICRO_BCG` (stationary micro-vibration estimator), `TACTILE_PULSE_TAP` (3+ tap BPM lock), and honestly labeled `RESTING_COHERENCE_CADENCE` (`64 BPM` baseline when abstaining). *Remaining:* Camera finger-PPG red-channel analyzer & BLE chest-strap/wearable GATT adapter. |
 | **Consent & Epistemic Layer** | Consent, personalization, state estimation without false certainty | `PotosHeritageGovernance` 8-state consent (`UNKNOWN != OPEN`); `UNDETERMINED_ABSTAIN` hardware walkthrough | **Added:** `PotosConsentMode` (`CONSENTED_LOCAL_SENSORS`, `TACTILE_CADENCE_ONLY`, `ABSTAIN_BASELINE_ONLY`) persisted locally in `senvia_potos_prefs`. Never fabricates live BPM when no sensor is active. |

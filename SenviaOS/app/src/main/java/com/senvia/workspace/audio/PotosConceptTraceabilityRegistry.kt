@@ -214,7 +214,7 @@ object PotosConceptTraceabilityRegistry {
             androidSymbol = "SentiaTriadStateSpaceEngine",
             linuxFile = "linux/os_builder/build_senvia_sfs.sh",
             testMethodName = "sentiaTriadStateSpaceVectorsScenariosAndLegendAudit",
-            boundaryRule = "Linux SFS builder now stages potos_biometric_hub.py, senvia_stylus_studio.py, senvia_tvm_shinbashira.c (v1.8.4); ISO boot tests require HW.",
+            boundaryRule = "Linux SFS builder now stages potos_biometric_hub.py, senvia_stylus_studio.py, senvia_tvm_shinbashira.c (v1.8.5); ISO boot tests require HW.",
         ),
         DomainTraceRecord(
             id = "D18",

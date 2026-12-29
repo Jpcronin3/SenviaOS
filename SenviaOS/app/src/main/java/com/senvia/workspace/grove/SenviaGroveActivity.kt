@@ -458,6 +458,13 @@ class SenviaGroveActivity : Activity() {
                                 Toast.makeText(this, "Grove: ${st.state}", Toast.LENGTH_SHORT).show()
                                 refreshContent()
                             },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🧘 Inner Peace, SQL Net & Vision Poller" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) {
+                                com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller.showVisionPollerAndPeaceDialog(this)
+                            },
                         ),
                     ),
                 ),

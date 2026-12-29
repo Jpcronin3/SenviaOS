@@ -46,7 +46,7 @@ II. AI ENGINEERING & ARCHITECTURAL COLLABORATORS (DISTINGUISHED ROLES)
     Engine Ear Fast-LUT DSP optimization, zero-aliasing drum synthesis, idle
     auto-sleep, pure-Kotlin SoundFont2 (.sf2) instrument pack engine, LR2
     3-band frequency limiter, CAD Masters & Sketch/Paint studio, Compute
-    Cluster Mesh NetBIOS/NAS tooling, comprehensive v1.8.4 documentation, world heritage complexes & site grading, and
+    Cluster Mesh NetBIOS/NAS tooling, comprehensive v1.8.5 documentation, world heritage complexes & site grading, and
     on-device verification performed under the creator's direction.
 
 III. ALL THOSE BEFORE US — CUSTODIANS, ELDERS, SCRIBES & BUILDERS
@@ -105,4 +105,12 @@ V. GENERATIVE INTELLIGENCE AS STEWARDSHIP
   Generative Intelligence can be when built without fear or pretension:
   local-first, auditable, honest about its limits, respectful of prior craft
   and living communities, and accountable to the person at the keyboard.
+
+  On Names & Craft (v1.8.5):
+    Helium, Carbon, Neon, Argon, Xenon — model names and elemental labels
+    shift with time. As Shakespeare wrote, "that which we call a rose / By
+    any other word would smell as sweet." What endures is not the name on the
+    cover or the banner above a screen, but the steadiness, honesty, and care
+    visible in the work itself. Good work does not need to advertise; it
+    speaks through what holds together when someone depends on it.
 ==============================================================================

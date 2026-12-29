@@ -336,7 +336,7 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Unified launcher script must exist", java.io.File(repoRoot, "linux/build_linux_distros.sh").isFile)
         assertTrue("Unified ISO/ZIP builder must exist", java.io.File(repoRoot, "linux/os_builder/build_all_isos_and_zip.py").isFile)
         val manifest = java.io.File(repoRoot, "linux/os_builder/senvia_os_manifest.json").readText(Charsets.UTF_8)
-        assertTrue("Manifest must target version 1.8.4", manifest.contains("\"version\": \"1.8.4\""))
+        assertTrue("Manifest must target version 1.8.5", manifest.contains("\"version\": \"1.8.5\""))
         for (tid in listOf("rpi-arm64", "macmini-lts-x64", "x86_64-l64-601", "x86-lhpup-503")) {
             assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
         }
@@ -1490,7 +1490,10 @@ class SenviaSimAndLibraryUpgradesTest {
             gov.evaluateEcoTier(12000L, 8, powerSaveMode = false, sentiaCoreConnected = false),
         )
         val telSrc = java.io.File(srcMain, "java/com/senvia/workspace/shell/SenviaTelemetry.kt").readText()
-        assertTrue("SenviaTelemetry tick must halt completely when ai != AI_READY", telSrc.contains("if (ai != AI_READY)"))
+        assertTrue(
+            "Inner Peace mode: SenviaTelemetry must slow homepage stats to calm 2500ms (0.4 Hz) and unregister pose sensors when Core is OFF",
+            telSrc.contains("else 2500L") && telSrc.contains("unregisterPoseSensors()"),
+        )
     }
 
     @Test
@@ -1618,15 +1621,15 @@ class SenviaSimAndLibraryUpgradesTest {
                 it != null && java.io.File(it, "SenviaOS/app/build.gradle.kts").isFile
             } ?: throw AssertionError("Could not locate repo root from $cwd")
             val staleTargets = listOf(
-                "SenviaOS/app/src/main/assets/webui/index.html" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/assets/config/sentia_intro_script.md" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/assets/bin/engine-ear-ctl" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/assets/bin/senvia-ctl" to listOf("1.1.4", "1.7.8-universal", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/hardware/SenviaEmbeddedDisplaysAndCellRobot.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/audio/SenviaInstrumentPackManager.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
-                "SenviaOS/app/src/main/java/com/senvia/workspace/log/SenviaActivityLog.kt" to listOf("1.0.8", "1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3"),
+                "SenviaOS/app/src/main/assets/webui/index.html" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/assets/config/sentia_intro_script.md" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/assets/bin/engine-ear-ctl" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/assets/bin/senvia-ctl" to listOf("1.1.4", "1.7.8-universal", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/assets/docs/man/user_guide.7.txt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/hardware/SenviaEmbeddedDisplaysAndCellRobot.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/audio/SenviaInstrumentPackManager.kt" to listOf("1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
+                "SenviaOS/app/src/main/java/com/senvia/workspace/log/SenviaActivityLog.kt" to listOf("1.0.8", "1.2.2", "1.2.9", "1.7.8", "1.8.2", "1.8.3", "1.8.4"),
             )
             for ((rel, badList) in staleTargets) {
                 val content = java.io.File(repoRoot, rel).readText(Charsets.UTF_8)
@@ -1718,6 +1721,10 @@ class SenviaSimAndLibraryUpgradesTest {
             "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaIntegratedCorePackages.kt",
             "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaCorePackagesOverlay.kt",
             "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaRamSfsWorkspaceEngine.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/core/SenviaCustomRomForge.kt",
+            "SenviaOS/app/src/main/java/com/senvia/workspace/files/SenviaDiskIoAndTreemapStudio.kt",
+            "rom_builder/build_senvia_rom.py",
+            "rom_builder/README.md",
             "SenviaOS/app/src/main/java/com/senvia/workspace/grove/SanctuaryTraversalDropdownMenu.kt",
             "SenviaOS/app/src/main/assets/docs/man/shinbashira_core.7.txt",
         )) {
@@ -2005,7 +2012,7 @@ class SenviaSimAndLibraryUpgradesTest {
         val sentiaSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
         assertTrue("Sentia must expose integrated_core_verify_or_ingest", sentiaSrc.contains(".put(\"name\", \"integrated_core_verify_or_ingest\")"))
         val cfgJson = java.io.File("../linux/core_packages/senvia_config.json").let { if (it.isFile) it else java.io.File("../../linux/core_packages/senvia_config.json") }.readText()
-        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.4", cfgJson.contains("\"version\": \"1.8.4\""))
+        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.5", cfgJson.contains("\"version\": \"1.8.5\""))
     }
 
     @Test
@@ -2807,5 +2814,287 @@ class SenviaSimAndLibraryUpgradesTest {
             com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.speciesFovHalfAngleRad("sylvilagus_bachmani") >
                 com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.speciesFovHalfAngleRad("strix_varia"),
         )
+    }
+
+    @Test
+    fun sentiaPtySshPsNetstatActiveTilesHomeAndAppLauncherTest() {
+        val bridge = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge
+        // 1. Command safety gate
+        assertFalse(bridge.auditCommandSafety("rm -rf /").allowed)
+        assertFalse(bridge.auditCommandSafety("mkfs.ext4 /dev/sda1").allowed)
+        assertFalse(bridge.auditCommandSafety("dd if=/dev/zero of=/dev/block/sda").allowed)
+        assertFalse(bridge.auditCommandSafety("reboot").allowed)
+        assertFalse(bridge.auditCommandSafety("chmod -R 777 /").allowed)
+        val okLow = bridge.auditCommandSafety("ps -a && uname -a")
+        assertTrue(okLow.allowed && okLow.risk == "LOW")
+        val okMed = bridge.auditCommandSafety("curl https://example.com")
+        assertTrue(okMed.allowed && okMed.risk == "MEDIUM")
+
+        // 2. SSH target parser
+        val s1 = bridge.parseSshTarget("alice@192.168.1.10:2222")!!
+        assertEquals("alice", s1.user); assertEquals("192.168.1.10", s1.host); assertEquals(2222, s1.port)
+        val s2 = bridge.parseSshTarget("ssh://pi@senvia-pi.local:2200")!!
+        assertEquals("pi", s2.user); assertEquals("senvia-pi.local", s2.host); assertEquals(2200, s2.port)
+        val s3 = bridge.parseSshTarget("[::1]:2022 uname -a")!!
+        assertEquals("::1", s3.host); assertEquals(2022, s3.port); assertEquals("uname -a", s3.remoteCommand)
+        val s4 = bridge.parseSshTarget("127.0.0.1")!!
+        assertEquals("root", s4.user); assertEquals("127.0.0.1", s4.host); assertEquals(22, s4.port)
+        assertTrue(bridge.parseSshTarget("root@bad;host") == null)
+        assertTrue(bridge.parseSshTarget("root@host:99999") == null)
+        assertTrue(bridge.parseSshTarget("") == null)
+
+        // 3. ANSI stripping
+        assertEquals("hello\nworld", bridge.stripAnsiCodes("\u001B[32mhello\u001B[0m\r\nworld"))
+
+        // 4. Canopy tile action & app/studio resolvers
+        val ctrl = com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController
+        assertEquals(com.senvia.workspace.shell.SenviaActionId.TOGGLE_AI, ctrl.resolveCanopyTileAction("ai"))
+        assertEquals(com.senvia.workspace.shell.SenviaActionId.OPEN_TERMINAL, ctrl.resolveCanopyTileAction("terminal"))
+        assertEquals(com.senvia.workspace.shell.SenviaActionId.OPEN_FIREWALL, ctrl.resolveCanopyTileAction("open_firewall"))
+        assertEquals(com.senvia.workspace.shell.SenviaActionId.OPEN_CONFIG, ctrl.resolveCanopyTileAction("cfg"))
+        assertTrue(ctrl.resolveCanopyTileAction("nonexistent_xyz_tile") == null)
+
+        val cands = listOf(
+            com.senvia.workspace.shell.AppOrStudioCandidate("studio:grove", "Sanctuary Grove", "studio", "grove"),
+            com.senvia.workspace.shell.AppOrStudioCandidate("studio:term", "Terminal", "studio", "term"),
+            com.senvia.workspace.shell.AppOrStudioCandidate("app:com.example.calc", "Calculator", "app", "com.example.calc"),
+            com.senvia.workspace.shell.AppOrStudioCandidate("app:com.example.grovehelper", "Grove Helper", "app", "com.example.grovehelper"),
+        )
+        assertEquals("studio:grove", ctrl.resolveBestAppOrStudio("grove", cands)?.id)
+        assertEquals("app:com.example.calc", ctrl.resolveBestAppOrStudio("calculator", cands)?.id)
+        assertEquals("studio:term", ctrl.resolveBestAppOrStudio("term", cands)?.id)
+        assertTrue(ctrl.resolveBestAppOrStudio("zzzz_missing", cands) == null)
+
+        // 5. Pre-dispatch intent classification
+        val parser = com.senvia.workspace.webui.SentiaPreDispatchParser
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/ps -t"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/netstat"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/pty uname -a"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/ssh probe 127.0.0.1:22"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/tiles list"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/home status"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/apps"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.DIRECT_SLASH_COMMAND, parser.classifyIntent("/open term"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.SYSTEM_DIAGNOSTICS_OR_SHELL, parser.classifyIntent("show running processes"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.SYSTEM_DIAGNOSTICS_OR_SHELL, parser.classifyIntent("check netstat open sockets"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.HOMESCREEN_OR_TILES_CONTROL, parser.classifyIntent("switch theme to canopy"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.HOMESCREEN_OR_TILES_CONTROL, parser.classifyIntent("zero the imu"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.APP_DISCOVERY_OR_LAUNCH, parser.classifyIntent("open calculator"))
+        assertEquals(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.APP_DISCOVERY_OR_LAUNCH, parser.classifyIntent("list installed apps"))
+        assertTrue(com.senvia.workspace.webui.SentiaPreDispatchParser.RequestIntent.APP_DISCOVERY_OR_LAUNCH != parser.classifyIntent("open world architecture notes"))
+
+        // 6. Source-level wiring verification
+        val newTools = listOf(
+            "terminal_pty_and_ssh",
+            "system_process_and_netstat_inspect",
+            "homescreen_and_tiles_control",
+            "apps_discover_and_launch",
+        )
+        val dispatchSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaEngineeringToolsAndDispatch.kt").readText()
+        val creativeSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
+        val shellSrc = java.io.File("src/main/java/com/senvia/workspace/terminal/SenviaLocalShell.kt").readText()
+        val adbSrc = java.io.File("src/main/java/com/senvia/workspace/shell/SenviaAllModulesAdbInspector.kt").readText()
+        val autoSrc = java.io.File("src/main/java/com/senvia/workspace/terminal/TerminalAutocomplete.kt").readText()
+        val ctlSrc = java.io.File("../tools/senvia_adb_ctl.sh").let { if (it.isFile) it else java.io.File("../../tools/senvia_adb_ctl.sh") }.readText()
+        for (t in newTools) {
+            assertTrue("dispatch missing $t", dispatchSrc.contains("\"$t\" ->"))
+            assertTrue("schema missing $t", creativeSrc.contains(".put(\"name\", \"$t\")"))
+        }
+        assertTrue(shellSrc.contains("trimmed == \"pty\"") && shellSrc.contains("trimmed == \"home-ctl\"") && shellSrc.contains("trimmed == \"sentia\""))
+        assertTrue(adbSrc.contains("ps_list") && adbSrc.contains("netstat_list") && adbSrc.contains("pty_exec") && adbSrc.contains("sentia_cmd:"))
+        assertTrue(autoSrc.contains("\"home-ctl\"") && autoSrc.contains("\"netstat\"") && autoSrc.contains("\"sentia\""))
+        assertTrue(ctlSrc.contains("ps_list") && ctlSrc.contains("netstat_list") && ctlSrc.contains("sentia_cmd:"))
+    }
+
+    @Test
+    fun sqlNetworkClassifierWhoisPacketInspectDHashSimPauseAndPeaceTest() {
+        val net = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine
+        // 1. Deterministic type sorting & LLM-independent purpose rationale
+        val haz = net.classifyTrafficAndInquirePurpose("com.bad.app", false, "TCP", "10.0.0.2:44000", "1.2.3.4", 4444, "ESTABLISHED", "LIVE_ACTIVE")
+        val loop = net.classifyTrafficAndInquirePurpose("com.senvia.workspace", true, "TCP", "127.0.0.1:8022", "127.0.0.1", 8022, "LISTEN", "APPROVED")
+        val lan = net.classifyTrafficAndInquirePurpose("com.senvia.workspace", true, "TCP", "192.168.1.5:8105", "192.168.1.20", 8105, "ESTABLISHED", "APPROVED")
+        val dns = net.classifyTrafficAndInquirePurpose("com.example.dns", false, "UDP", "10.0.0.2:50000", "1.1.1.1", 53, "ACTIVE", "APPROVED", "Cloudflare Inc.")
+        val tls = net.classifyTrafficAndInquirePurpose("com.example.web", false, "TCP", "10.0.0.2:50001", "140.82.114.4", 443, "ESTABLISHED", "APPROVED", "GitHub Inc.")
+        val quic = net.classifyTrafficAndInquirePurpose("com.example.media", false, "UDP", "10.0.0.2:50002", "142.250.190.4", 443, "ACTIVE", "APPROVED", "Google LLC")
+        val http = net.classifyTrafficAndInquirePurpose("com.example.old", false, "TCP", "10.0.0.2:50003", "93.184.216.34", 80, "ESTABLISHED", "PENDING")
+
+        assertTrue(haz.trafficType.sortRank < loop.trafficType.sortRank)
+        assertTrue(loop.trafficType.sortRank < lan.trafficType.sortRank)
+        assertTrue(lan.trafficType.sortRank < dns.trafficType.sortRank)
+        assertTrue(dns.trafficType.sortRank < tls.trafficType.sortRank)
+        assertTrue(tls.trafficType.sortRank < quic.trafficType.sortRank)
+        assertTrue(quic.trafficType.sortRank < http.trafficType.sortRank)
+        for (inq in listOf(haz, loop, lan, dns, tls, quic, http)) {
+            assertTrue(inq.inferredPurpose.isNotBlank() && inq.softwareRationale.isNotBlank())
+        }
+        assertTrue(haz.riskScore0to100 >= 80 && loop.riskScore0to100 <= 10)
+        assertTrue(dns.inferredPurpose.contains("Cloudflare"))
+
+        // 2. Packet header & occasional payload inspector (IPv4+TCP SYN, TLS ClientHello SNI, HTTP, DNS :53)
+        fun ipv4Tcp(flags: Int, payload: ByteArray): ByteArray {
+            val pkt = ByteArray(40 + payload.size)
+            pkt[0] = 0x45
+            pkt[9] = 6
+            pkt[20] = 0xC0.toByte(); pkt[21] = 0x00 // src 49152
+            pkt[22] = 0x01; pkt[23] = 0xBB.toByte() // dst 443
+            pkt[32] = 0x50 // data offset 20
+            pkt[33] = flags.toByte()
+            payload.copyInto(pkt, 40)
+            return pkt
+        }
+        val synHint = net.inspectPacketHeaderAndOccasionalPayload(ipv4Tcp(0x02, ByteArray(0)), 40)!!
+        assertEquals("TCP", synHint.protocol); assertEquals(443, synHint.dstPort); assertTrue(synHint.tcpFlags.contains("SYN"))
+
+        val sniHost = "senvia.local".toByteArray(Charsets.US_ASCII)
+        val sniExt = byteArrayOf(0x00, 0x00, ((sniHost.size + 5) ushr 8).toByte(), (sniHost.size + 5).toByte(), ((sniHost.size + 3) ushr 8).toByte(), (sniHost.size + 3).toByte(), 0x00, (sniHost.size ushr 8).toByte(), sniHost.size.toByte()) + sniHost
+        val chBody = byteArrayOf(0x03, 0x03) + ByteArray(32) + byteArrayOf(0x00, 0x00, 0x02, 0x13, 0x01, 0x01, 0x00, (sniExt.size ushr 8).toByte(), sniExt.size.toByte()) + sniExt
+        val tlsRec = byteArrayOf(0x16, 0x03, 0x01, ((chBody.size + 4) ushr 8).toByte(), (chBody.size + 4).toByte(), 0x01, 0x00, (chBody.size ushr 8).toByte(), chBody.size.toByte()) + chBody
+        val tlsHint = net.inspectPacketHeaderAndOccasionalPayload(ipv4Tcp(0x18, tlsRec), 40 + tlsRec.size)!!
+        assertTrue("Expected SNI in '${tlsHint.payloadHint}'", tlsHint.payloadHint.contains("senvia.local"))
+
+        val httpPayload = "GET /status HTTP/1.1\r\nHost: example.org\r\n\r\n".toByteArray(Charsets.US_ASCII)
+        val httpHint = net.inspectPacketHeaderAndOccasionalPayload(ipv4Tcp(0x18, httpPayload), 40 + httpPayload.size)!!
+        assertTrue(httpHint.payloadHint.contains("GET /status") && httpHint.payloadHint.contains("example.org"))
+
+        val dnsPayload = ByteArray(12) + byteArrayOf(6) + "senvia".toByteArray(Charsets.US_ASCII) + byteArrayOf(3) + "org".toByteArray(Charsets.US_ASCII) + byteArrayOf(0, 0, 1, 0, 1)
+        val dnsPkt = ByteArray(28 + dnsPayload.size).also { b ->
+            b[0] = 0x45; b[9] = 17
+            b[20] = 0xD0.toByte(); b[21] = 0x00
+            b[22] = 0x00; b[23] = 53
+            val uLen = 8 + dnsPayload.size
+            b[24] = (uLen ushr 8).toByte(); b[25] = uLen.toByte()
+            dnsPayload.copyInto(b, 28)
+        }
+        val dnsHint = net.inspectPacketHeaderAndOccasionalPayload(dnsPkt, dnsPkt.size)!!
+        assertEquals("UDP", dnsHint.protocol); assertTrue("Expected QNAME in '${dnsHint.payloadHint}'", dnsHint.payloadHint.contains("senvia.org"))
+
+        // 3. Offline CIDR seed + WHOIS text parser
+        assertEquals("Loopback / Host IPC", net.lookupOfflineWhoisSeed("127.0.0.1")?.orgName)
+        assertEquals("Private LAN RFC-1918", net.lookupOfflineWhoisSeed("192.168.1.10")?.orgName)
+        assertEquals("AS13335", net.lookupOfflineWhoisSeed("1.1.1.1")?.asn)
+        assertEquals("AS15169", net.lookupOfflineWhoisSeed("8.8.8.8")?.asn)
+        assertEquals("AS36459", net.lookupOfflineWhoisSeed("140.82.114.4")?.asn)
+        val parsed = net.parseWhoisResponseText(
+            "CIDR: 198.51.100.0/24\nNetName: TEST-NET-2\nOrgName: Sanctuary Research Org\nOriginAS: AS64512\nCountry: US\n",
+            "198.51.100.5",
+            "whois.arin.net",
+        )
+        assertEquals("Sanctuary Research Org", parsed.orgName)
+        assertEquals("AS64512", parsed.asn)
+        assertEquals("198.51.100.0/24", parsed.cidr)
+        assertEquals("US", parsed.country)
+
+        // 4. Perceptual dHash64 & Hamming distance
+        val pol = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller
+        val w = 36; val h = 24
+        val gradA = IntArray(w * h) { idx ->
+            val x = idx % w
+            val v = (x * 255) / (w - 1)
+            (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        val gradB = IntArray(w * h) { idx ->
+            val x = idx % w
+            val v = ((w - 1 - x) * 255) / (w - 1)
+            (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        val hA = pol.computePerceptualDHash64(gradA, w, h)
+        val hB = pol.computePerceptualDHash64(gradB, w, h)
+        assertEquals(0, pol.hammingDistance64(hA, hA))
+        assertTrue("Distinct images should differ strongly (dist=${pol.hammingDistance64(hA, hB)})", pol.hammingDistance64(hA, hB) > 16)
+
+        // 5. Global 0-Hz simulation pause toggle & listener notification
+        val cfg = com.senvia.workspace.sims.SenviaSimulatorConfig
+        var seenState: Boolean? = null
+        val listener: (Boolean) -> Unit = { p -> seenState = p }
+        cfg.registerSimPauseListener(listener)
+        try {
+            cfg.setSimulationsPaused(true)
+            assertTrue(cfg.simulationsPaused && seenState == true)
+            cfg.toggleSimulationsPaused()
+            assertFalse(cfg.simulationsPaused)
+            assertTrue(seenState == false)
+        } finally {
+            cfg.unregisterSimPauseListener(listener)
+            cfg.setSimulationsPaused(false)
+        }
+
+        // 6. Calm homepage stats & CLI/ADB wiring source audit
+        val telSrc = java.io.File("src/main/java/com/senvia/workspace/shell/SenviaTelemetry.kt").readText()
+        val shellSrc = java.io.File("src/main/java/com/senvia/workspace/terminal/SenviaLocalShell.kt").readText()
+        val adbSrc = java.io.File("src/main/java/com/senvia/workspace/shell/SenviaAllModulesAdbInspector.kt").readText()
+        val ctlSrc = java.io.File("../tools/senvia_adb_ctl.sh").let { if (it.isFile) it else java.io.File("../../tools/senvia_adb_ctl.sh") }.readText()
+        assertTrue("SenviaTelemetry must poll homepage stats at 2500L when Core is OFF", telSrc.contains("else 2500L"))
+        assertTrue(shellSrc.contains("trimmed == \"netdb\"") && shellSrc.contains("trimmed == \"peace\"") && shellSrc.contains("trimmed == \"cam-poll\""))
+        assertTrue(adbSrc.contains("netdb_poll") && adbSrc.contains("sim_pause") && adbSrc.contains("screen_poll") && adbSrc.contains("cam_poll") && adbSrc.contains("peace_status"))
+        assertTrue(ctlSrc.contains("netdb_poll") && ctlSrc.contains("cam_poll") && ctlSrc.contains("peace_status"))
+    }
+
+    @Test
+    fun v185CpuHeartbeatDiskIoSquarifiedCushionTreemapAndRomForgeTest() {
+        // 1. CPU cluster frequency formatting (dual-cluster + uniform)
+        val dualCluster = intArrayOf(1804, 1804, 1804, 1804, 691, 691, 691, 691)
+        val tagDual = com.senvia.workspace.shell.SenviaTelemetry.formatCpuFreqHeartbeatTag(dualCluster, 8)
+        assertEquals("1.80/0.69GHz", tagDual)
+        val detailDual = com.senvia.workspace.shell.SenviaTelemetry.formatCpuFreqDetailedLine(dualCluster, 8)
+        assertTrue("Unexpected detail: $detailDual", detailDual.contains("C0-3") && detailDual.contains("C4-7") && detailDual.contains("1.80 GHz"))
+
+        val uniform = intArrayOf(2200, 2200, 2200, 2200)
+        assertEquals("2.20GHz", com.senvia.workspace.shell.SenviaTelemetry.formatCpuFreqHeartbeatTag(uniform, 4))
+
+        // 2. Squarified cushion treemap conservation of area & non-overlap
+        val nodes = listOf(
+            com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.TreemapNode("a", "GPU", "Visual", 600, 0xFF0284C7.toInt(), "Framebuffers"),
+            com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.TreemapNode("b", "Code", "Code", 300, 0xFF4F46E5.toInt(), "DEX"),
+            com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.TreemapNode("c", "Grove", "Mind", 200, 0xFF15803D.toInt(), "Biomes"),
+            com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.TreemapNode("d", "SQL", "Guard", 100, 0xFFEA580C.toInt(), "Flows"),
+            com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.TreemapNode("e", "SFS", "SFS", 50, 0xFF0891B2.toInt(), "Arenas"),
+        )
+        val tiles = com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.layoutSquarified(nodes, 0f, 0f, 400f, 300f)
+        assertEquals(nodes.size, tiles.size)
+        val sumArea = tiles.sumOf { it.area().toDouble() }
+        assertTrue("Area mismatch: $sumArea", kotlin.math.abs(sumArea - 120000.0) < 1.0)
+        for (i in tiles.indices) {
+            assertTrue("Inverted tile $i", tiles[i].right > tiles[i].left && tiles[i].bottom > tiles[i].top)
+            for (j in i + 1 until tiles.size) {
+                val overlapX = kotlin.math.min(tiles[i].right, tiles[j].right) - kotlin.math.max(tiles[i].left, tiles[j].left)
+                val overlapY = kotlin.math.min(tiles[i].bottom, tiles[j].bottom) - kotlin.math.max(tiles[i].top, tiles[j].top)
+                assertTrue("Overlapping tiles $i and $j", overlapX <= 1e-2f || overlapY <= 1e-2f)
+            }
+        }
+
+        // 3. Mind/RAM descriptions & nested filespace scan
+        val mindNodes = com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.sampleMindAndRamNodes(null, deviceWideMode = false)
+        assertTrue("Mind nodes should be populated", mindNodes.size >= 8)
+        assertTrue(mindNodes.all { it.bytes > 0L && it.mindValueNote.isNotBlank() })
+
+        val tmp = java.nio.file.Files.createTempDirectory("senvia_tm_test").toFile()
+        try {
+            val sub = java.io.File(tmp, "cad").apply { mkdirs() }
+            java.io.File(sub, "lamp.obj").writeBytes(ByteArray(2048))
+            java.io.File(tmp, "notes.md").writeBytes(ByteArray(512))
+            val fNodes = com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.sampleFilespaceNodes(tmp)
+            assertEquals(2560L, fNodes.sumOf { it.bytes })
+            assertTrue(fNodes.any { it.isDir && it.label == "cad/" && it.bytes == 2048L })
+        } finally {
+            tmp.deleteRecursively()
+        }
+
+        // 4. Custom ROM Forge classification (locked Treble vs rooted Magisk)
+        val locked = com.senvia.workspace.core.SenviaCustomRomForge.classifyTopology(
+            model = "moto g stylus - 2025", abi = "arm64-v8a", androidRelease = "15",
+            trebleEnabled = true, vndkVersion = "", dynamicPartitions = true, slotSuffix = "_b",
+            bootloaderLocked = true, verifiedBootState = "green", hasRootSu = false,
+        )
+        assertEquals("LOCKED_BOOTLOADER_DEBUG_APK_OR_UNLOCK_GSI", locked.recommendedPath)
+        val rooted = com.senvia.workspace.core.SenviaCustomRomForge.classifyTopology(
+            model = "NUU X7", abi = "arm64-v8a", androidRelease = "13",
+            trebleEnabled = true, vndkVersion = "33", dynamicPartitions = true, slotSuffix = "_a",
+            bootloaderLocked = true, verifiedBootState = "green", hasRootSu = true,
+        )
+        assertEquals("MAGISK_SYSTEMLESS_ROM", rooted.recommendedPath)
+
+        // 5. rom_builder script presence
+        val romScript = java.io.File("../rom_builder/build_senvia_rom.py").let { if (it.isFile) it else java.io.File("../../rom_builder/build_senvia_rom.py") }
+        assertTrue("Missing rom_builder/build_senvia_rom.py", romScript.isFile)
     }
 }

@@ -39,7 +39,7 @@ DESCRIPTION
        natural multi-language pronunciation for Senvia and Sentia.
 
 CLOUD ARTIFACT NOTE
-    OneDrive and Google Drive were not mounted locally during the v1.8.4
+    OneDrive and Google Drive were not mounted locally during the v1.8.5
     reconstruction, so "Deployment of Full-Field Invocation Visor.pdf"
     (Oct 25, 2025) was not cached offline. Drop exported files into
     docs/archive/potos/ or /sdcard/Senvia/Grove/Heritage/Sources/ to index

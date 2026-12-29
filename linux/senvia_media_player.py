@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.4 — Standalone Media Player (Audio/Video + DSP Equation Visualizer) & 7-Theme Studio (:8104).
+SenviaOS v1.8.5 — Standalone Media Player (Audio/Video + DSP Equation Visualizer) & 7-Theme Studio (:8104).
 Zero third-party Python dependencies; runs natively on Raspberry Pi ARM64, Lighthouse 64 6.01 & 5.03!
 
 Features (full parity with SenviaAudioPlayer.kt & SenviaUiChrome.kt):
@@ -26,7 +26,7 @@ import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-SENVIA_VERSION = "1.8.4"
+SENVIA_VERSION = "1.8.5"
 
 SENVIA_THEMES = (
     {
@@ -276,7 +276,7 @@ MEDIA_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.8.4 // Media Player &amp; 7-Theme Studio</title>
+<title>SenviaOS v1.8.5 // Media Player &amp; 7-Theme Studio</title>
 <style>
   :root {
     --sv-bg:#030B0E; --sv-deep:#071417; --sv-card-top:#0D2227; --sv-card-bottom:#061215;
@@ -329,7 +329,7 @@ MEDIA_HTML = """<!doctype html>
 </head>
 <body>
   <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-    <h1>🎵 SENVIA OS v1.8.4 // MEDIA PLAYER, DSP VISUALIZER &amp; 7-THEME STUDIO (:8104)</h1>
+    <h1>🎵 SENVIA OS v1.8.5 // MEDIA PLAYER, DSP VISUALIZER &amp; 7-THEME STUDIO (:8104)</h1>
     <div id="activeThemePill" style="font-size:12px;color:var(--sv-accent);">Theme: Canopy Cyan</div>
   </div>
 

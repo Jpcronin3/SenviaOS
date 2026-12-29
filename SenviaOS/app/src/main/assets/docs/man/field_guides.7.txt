@@ -1,4 +1,4 @@
-FIELD_GUIDES(7)                SenviaOS v1.8.4 Manuals                FIELD_GUIDES(7)
+FIELD_GUIDES(7)                SenviaOS v1.8.5 Manuals                FIELD_GUIDES(7)
 
 NAME
     field_guides — Integrated Flora, Fauna, Vernacular Craft & World Heritage Handbooks

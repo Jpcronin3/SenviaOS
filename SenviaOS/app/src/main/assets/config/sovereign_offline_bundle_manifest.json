@@ -1,6 +1,6 @@
 {
   "schemaVersion": "senvia.phase5.sovereign_offline_bundle.v1",
-  "releaseTag": "v1.8.4",
+  "releaseTag": "v1.8.5",
   "offlineCapable": true,
   "integrityPolicy": {
     "sealAlgorithm": "SHA-256",

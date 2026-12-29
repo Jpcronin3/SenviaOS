@@ -184,10 +184,10 @@ def main() -> None:
 
     print("=== [5/6] Verify All-In-One SquashFS Codecs & Embedded 4K + 10-Module Payloads ===")
     expected_sfs = [
-        ("SenviaOS-v1.8.4-RPi-Mariner-601-arm64.sfs", "xz"),
-        ("SenviaOS-v1.8.4-L64-601-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.5-RPi-Mariner-601-arm64.sfs", "xz"),
+        ("SenviaOS-v1.8.5-L64-601-x86_64.sfs", "xz"),
         ("SenviaOS_503_x86.sfs", "gzip"),
-        ("SenviaOS-v1.8.4-MacMini-LTS-x86_64.sfs", "xz"),
+        ("SenviaOS-v1.8.5-MacMini-LTS-x86_64.sfs", "xz"),
     ]
     unsquash = shutil.which("unsquashfs")
     for fname, codec in expected_sfs:

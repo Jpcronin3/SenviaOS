@@ -3408,9 +3408,19 @@ class GroveTrackLoopCarSimPanel(
     private var vsyncRunning = false
     private var lastSimStepNs = 0L
 
+    private val globalPauseListener: (Boolean) -> Unit = { isPaused ->
+        if (isPaused) {
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+        } else if (attached && vsyncRunning && running) {
+            lastSimStepNs = 0L
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+            choreographer.postFrameCallback(vsyncFrameCallback)
+        }
+    }
+
     private val vsyncFrameCallback = object : android.view.Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (!attached || !vsyncRunning) return
+            if (!attached || !vsyncRunning || !running || SenviaSimulatorConfig.simulationsPaused) return
             val minStepNs = SenviaSimulatorConfig.computeEffectiveFrameDelayMs(carSim.scheduler.emaFrameCpuMs) * 1_000_000L
             if (lastSimStepNs == 0L || (frameTimeNanos - lastSimStepNs) >= minStepNs) {
                 lastSimStepNs = frameTimeNanos
@@ -3496,9 +3506,10 @@ class GroveTrackLoopCarSimPanel(
         trackGlView?.onResume()
         syncTrackRenderBackend()
         SenviaSimulatorConfig.addListener(cfgListener)
+        SenviaSimulatorConfig.registerSimPauseListener(globalPauseListener)
         uiHandler.removeCallbacksAndMessages(null)
         choreographer.removeFrameCallback(vsyncFrameCallback)
-        choreographer.postFrameCallback(vsyncFrameCallback)
+        if (running && !SenviaSimulatorConfig.simulationsPaused) choreographer.postFrameCallback(vsyncFrameCallback)
     }
 
     override fun onDetachedFromWindow() {
@@ -3507,6 +3518,7 @@ class GroveTrackLoopCarSimPanel(
         SimProceduralSoundEngine.notifySimDetached(SimProceduralSoundEngine.SimEnvKind.DRIVING)
         trackGlView?.onPause()
         SenviaSimulatorConfig.removeListener(cfgListener)
+        SenviaSimulatorConfig.unregisterSimPauseListener(globalPauseListener)
         choreographer.removeFrameCallback(vsyncFrameCallback)
         uiHandler.removeCallbacksAndMessages(null)
         super.onDetachedFromWindow()

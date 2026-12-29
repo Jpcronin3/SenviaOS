@@ -140,7 +140,24 @@ class SenviaGuardMobileConsoleV4(context: Context) : ScrollView(context) {
         )
         shieldBtnRow.addView(
             autoBlockBtn,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(6) },
+        )
+        shieldBtnRow.addView(
+            Button(context).apply {
+                text = "🗄 SQL & WHOIS"
+                typeface = tf
+                isAllCaps = false
+                textSize = 9.8f
+                minHeight = dp(38)
+                minimumHeight = dp(38)
+                setPadding(dp(8), dp(6), dp(8), dp(6))
+                setTextColor(SenviaUiChrome.ACCENT_GOLD)
+                background = SenviaUiChrome.roundedPanel(0xFF0E2A33.toInt(), SenviaUiChrome.ACCENT_GOLD, 11f * density, 1)
+                setOnClickListener {
+                    (context as? Activity)?.let { SenviaNetworkSqlConsoleOverlay.open(it) }
+                }
+            },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT),
         )
         shieldBannerCard.addView(shieldTitleTv)
         shieldBannerCard.addView(shieldSubTv)

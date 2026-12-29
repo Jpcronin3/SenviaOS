@@ -675,9 +675,23 @@ class MechWarriorCanvasView(
     private var lastFrameNs: Long = 0L
     private var lastStepNs: Long = 0L
 
+    private val globalPauseListener: (Boolean) -> Unit = { isPaused ->
+        if (isPaused) {
+            Choreographer.getInstance().removeFrameCallback(vsyncFrameCallback)
+        } else if (isAttachedToWindow) {
+            lastFrameNs = 0L; lastStepNs = 0L
+            Choreographer.getInstance().removeFrameCallback(vsyncFrameCallback)
+            Choreographer.getInstance().postFrameCallback(vsyncFrameCallback)
+        }
+    }
+
     private val vsyncFrameCallback = object : Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (!isAttachedToWindow) return
+            if (!isAttachedToWindow || SenviaSimulatorConfig.simulationsPaused) {
+                lastFrameNs = 0L
+                lastStepNs = 0L
+                return
+            }
             Choreographer.getInstance().postFrameCallback(this)
             val fps = SenviaSimulatorConfig.targetFpsCached.nominalFps.coerceIn(24, 120)
             val minIntervalNs = (1_000_000_000L / fps) - 1_500_000L
@@ -704,11 +718,13 @@ class MechWarriorCanvasView(
         super.onAttachedToWindow()
         lastFrameNs = 0L
         lastStepNs = 0L
+        SenviaSimulatorConfig.registerSimPauseListener(globalPauseListener)
         Choreographer.getInstance().removeFrameCallback(vsyncFrameCallback)
-        Choreographer.getInstance().postFrameCallback(vsyncFrameCallback)
+        if (!SenviaSimulatorConfig.simulationsPaused) Choreographer.getInstance().postFrameCallback(vsyncFrameCallback)
     }
 
     override fun onDetachedFromWindow() {
+        SenviaSimulatorConfig.unregisterSimPauseListener(globalPauseListener)
         Choreographer.getInstance().removeFrameCallback(vsyncFrameCallback)
         super.onDetachedFromWindow()
     }

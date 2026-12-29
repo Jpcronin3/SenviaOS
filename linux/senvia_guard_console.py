@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.4 — SenviaGuard Fail-Closed Network Policy & Socket Audit Console (:8102).
+SenviaOS v1.8.5 — SenviaGuard Fail-Closed Network Policy & Socket Audit Console (:8102).
 Mirrors SenviaGuardPolicyV3 invariants:
   - Fail-closed canonical port validation (rejects <= 0 or > 65535)
   - Destination containment check before saved ALLOW bypass
@@ -48,7 +48,7 @@ GUARD_HTML = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>SenviaOS v1.8.4 // SenviaGuard Firewall &amp; Audit</title>
+<title>SenviaOS v1.8.5 // SenviaGuard Firewall &amp; Audit</title>
 <style>
   body { background:#040d11; color:#e2f8fb; font-family:ui-monospace,monospace; margin:0; padding:16px; }
   h1 { color:#f87171; font-size:16px; margin:0 0 10px 0; }

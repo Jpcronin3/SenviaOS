@@ -339,6 +339,9 @@ class SenviaFilesActivity : Activity() {
             paneMode = FilesPaneMode.EDITOR_ONLY; renderUi()
         })
         modeRow.addView(filesActionChip("OCR Scan", false, true, tf) { showOcrHubDialog() })
+        modeRow.addView(filesActionChip("🧠 Treemap", false, true, tf) {
+            SenviaDiskIoAndTreemapStudioOverlay.open(this, initialTab = "RAM_MIND", initialDir = browseDir)
+        })
         val ocrCode = SenviaLocaleManager.preferredOcrTesseractCode(this)
         val filesToolboxBtn = filesActionChip("🧰 Tools ▾", true, true, tf) {}
         filesToolboxBtn.setOnClickListener { anchorView ->
@@ -374,6 +377,27 @@ class SenviaFilesActivity : Activity() {
                             ) {
                                 val initObj = editingFile?.takeIf { it.name.endsWith(".obj", ignoreCase = true) }
                                 SenviaWavefrontObjCadStudioOverlay.open(this, initObj)
+                            },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🧠 Mind & RAM Treemap (WinDirStat)" },
+                                accentArgb = 0xFF2DD4BF.toInt(),
+                                closeOnSelect = true,
+                            ) {
+                                SenviaDiskIoAndTreemapStudioOverlay.open(this, initialTab = "RAM_MIND", initialDir = browseDir)
+                            },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🗂 Filespace Cushion Treemap" },
+                                accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                                closeOnSelect = true,
+                            ) {
+                                SenviaDiskIoAndTreemapStudioOverlay.open(this, initialTab = "FILES", initialDir = browseDir)
+                            },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "💿 Disk Read/Write I/O (iostat)" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) {
+                                SenviaDiskIoAndTreemapStudioOverlay.open(this, initialTab = "DISK_IO", initialDir = browseDir)
                             },
                             SenviaTwoLayerToolboxPopup.ToolboxItem(
                                 labelProvider = { "🛡 ARK-64 Sticker / Scan" },

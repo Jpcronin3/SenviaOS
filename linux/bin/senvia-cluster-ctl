@@ -1,5 +1,5 @@
 #!/bin/sh
-# SenviaOS v1.8.4 — Sovereign Compute Cluster Mesh CLI Controller (:8105)
+# SenviaOS v1.8.5 — Sovereign Compute Cluster Mesh CLI Controller (:8105)
 set -eu
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 PORT="${SENVIA_CLUSTER_PORT:-8105}"

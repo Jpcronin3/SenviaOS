@@ -524,7 +524,7 @@ object SenviaWatchFaceAndHomeLayouts {
                 setPadding(0, (2 * d).roundToInt(), 0, 0)
             })
             addView(TextView(activity).apply {
-                text = "HEART: ${PotosBiometricEngine.currentHeartDisplayMode().paneHeader} (no silent fabrication)"
+                text = "HEART: ${PotosBiometricEngine.currentHeartDisplayMode().paneHeader} • ${tel.formatCpuFreqHeartbeatTag()}"
                 typeface = Typeface.MONOSPACE; textSize = 7.9f; setTextColor(SenviaUiChrome.MUTED_SLATE)
                 setPadding(0, (2 * d).roundToInt(), 0, 0)
             })
@@ -625,9 +625,7 @@ object SenviaWatchFaceAndHomeLayouts {
             override fun run() {
                 if (isAttachedToWindow && visibility == VISIBLE) {
                     invalidate()
-                    if (SenviaPreferences.sentiaCoreActiveCached) {
-                        handler.postDelayed(this, 1000L)
-                    }
+                    handler.postDelayed(this, if (SenviaPreferences.sentiaCoreActiveCached) 1000L else 5000L)
                 }
             }
         }
@@ -635,7 +633,7 @@ object SenviaWatchFaceAndHomeLayouts {
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
             handler.removeCallbacks(ticker)
-            if (SenviaPreferences.sentiaCoreActiveCached) handler.postDelayed(ticker, 1000L)
+            handler.postDelayed(ticker, if (SenviaPreferences.sentiaCoreActiveCached) 1000L else 5000L)
         }
 
         override fun onDetachedFromWindow() {
@@ -692,7 +690,9 @@ object SenviaWatchFaceAndHomeLayouts {
             val mn = cal.get(Calendar.MINUTE)
             val sc = cal.get(Calendar.SECOND)
             val heartMode = PotosBiometricEngine.currentHeartDisplayMode().paneHeader
-            val batPct = runCatching { SenviaWorkspaceRoot.get(context).telemetry.batteryPercent }.getOrDefault(100)
+            val telSnap = runCatching { SenviaWorkspaceRoot.get(context).telemetry }.getOrNull()
+            val batPct = telSnap?.batteryPercent ?: 100
+            val cpuFreqTag = telSnap?.formatCpuFreqHeartbeatTag() ?: "--"
 
             when (style) {
                 WatchFaceStyle.CHRONO_HEX_RESONANCE -> {
@@ -722,8 +722,8 @@ object SenviaWatchFaceAndHomeLayouts {
                     p.typeface = Typeface.create(tf, Typeface.BOLD)
                     p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.22f
                     canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.04f, p)
-                    p.color = gold; p.textSize = r * 0.095f
-                    canvas.drawText("$heartMode • $batPct%", cx, cy + r * 0.19f, p)
+                    p.color = gold; p.textSize = r * 0.082f
+                    canvas.drawText("$heartMode • $batPct% • $cpuFreqTag", cx, cy + r * 0.19f, p)
                 }
                 WatchFaceStyle.SANCTUARY_CELESTIAL_DIAL -> {
                     val sky = celestialDialAngles(nowMs)
@@ -776,7 +776,7 @@ object SenviaWatchFaceAndHomeLayouts {
             override fun run() {
                 if (isAttachedToWindow && visibility == VISIBLE) {
                     invalidate()
-                    if (SenviaPreferences.sentiaCoreActiveCached) handler.postDelayed(this, 600L)
+                    handler.postDelayed(this, if (SenviaPreferences.sentiaCoreActiveCached) 600L else 2500L)
                 }
             }
         }
@@ -784,7 +784,7 @@ object SenviaWatchFaceAndHomeLayouts {
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
             handler.removeCallbacks(ticker)
-            if (SenviaPreferences.sentiaCoreActiveCached) handler.postDelayed(ticker, 600L)
+            handler.postDelayed(ticker, if (SenviaPreferences.sentiaCoreActiveCached) 600L else 2500L)
         }
 
         override fun onDetachedFromWindow() {

@@ -1226,7 +1226,7 @@ object GroveCanonicalLibraryExpansion {
             ),
         ),
         // =====================================================================
-        // V1.8.4: WORLD ATLAS, CARTOGRAPHY, NAVIGATION, COMMS & SIMPLE MACHINES
+        // V1.8.5: WORLD ATLAS, CARTOGRAPHY, NAVIGATION, COMMS & SIMPLE MACHINES
         // =====================================================================
         ExpandedWorkSeed(
             workId = "cartography.history_of_maps",
@@ -1605,7 +1605,7 @@ object GrovePublicDomainFullWorkCatalog {
                     connectTimeout = 15000
                     readTimeout = 30000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "SenviaOS-GroveLibrary/1.8.4")
+                    setRequestProperty("User-Agent", "SenviaOS-GroveLibrary/1.8.5")
                 }
                 val code = conn.responseCode
                 if (code !in 200..299) error("HTTP $code")

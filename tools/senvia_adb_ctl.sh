@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# SenviaOS v1.8.4 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
+# SenviaOS v1.8.5 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
 # Usage:
 #   ./tools/senvia_adb_ctl.sh nav <route> [cmd]
 #   ./tools/senvia_adb_ctl.sh cmd <cmd>
@@ -18,6 +18,21 @@ set -euo pipefail
 #   ./tools/senvia_adb_ctl.sh core {verify|keep_scan}
 #   ./tools/senvia_adb_ctl.sh sfs {status|bench|trim}
 #   ./tools/senvia_adb_ctl.sh traverse <BIOME_ID_or_sx:sz>
+#   ./tools/senvia_adb_ctl.sh ps [filter]
+#   ./tools/senvia_adb_ctl.sh netstat [status|posture:ID|diagnose:EP|eval:...|allow:...|deny:...]
+#   ./tools/senvia_adb_ctl.sh pty <shell_cmd>
+#   ./tools/senvia_adb_ctl.sh ssh [user@host[:port]]
+#   ./tools/senvia_adb_ctl.sh tiles [list|trigger:ID|glyphstream:on/off/toggle|cpu_mode|zero_imu|core:on/off/toggle]
+#   ./tools/senvia_adb_ctl.sh home [status|layout:ID|theme:ID|form_factor:ID|watch_face:ID|pin:ID|unpin:ID|altar_note:TEXT]
+#   ./tools/senvia_adb_ctl.sh apps [query]
+#   ./tools/senvia_adb_ctl.sh open <app_or_route>
+#   ./tools/senvia_adb_ctl.sh sentia <slash_cmd_or_prompt>
+#   ./tools/senvia_adb_ctl.sh netdb [status|poll|inspect|types]
+#   ./tools/senvia_adb_ctl.sh whois <ip_or_host>
+#   ./tools/senvia_adb_ctl.sh sim_pause [status|on|off|toggle]
+#   ./tools/senvia_adb_ctl.sh screen_poll [status|shot|start:<sec>|stop]
+#   ./tools/senvia_adb_ctl.sh cam_poll [status|shot|start:<sec>|stop]
+#   ./tools/senvia_adb_ctl.sh peace
 
 PKG="com.senvia.workspace"
 ACT="${PKG}/.shell.SenviaHomeActivity"
@@ -33,8 +48,9 @@ adb_cmd() {
 run_json_cmd() {
   local c="$1"
   local wait_s="${2:-0.9}"
+  local esc="${c//\'/\'\\\'\'}"
   adb_cmd logcat -c
-  adb_cmd shell am start -n "$ACT" --activity-clear-top --activity-single-top --es senvia_cmd "$c" >/dev/null
+  adb_cmd shell "am start -n '$ACT' --activity-clear-top --activity-single-top --es senvia_cmd '$esc'" >/dev/null
   sleep "$wait_s"
   adb_cmd logcat -d -s SENVIA_STREAM:I
 }
@@ -246,8 +262,86 @@ case "$action" in
       *) echo "Unknown masters subcommand: $sub" >&2; exit 1 ;;
     esac
     ;;
+  ps)
+    filt="${2:-}"
+    if [[ -n "$filt" ]]; then run_json_cmd "ps_list:${filt}" 1.4
+    else run_json_cmd "ps_list" 1.4; fi
+    ;;
+  netstat)
+    arg="${2:-}"
+    if [[ -n "$arg" ]]; then run_json_cmd "netstat_list:${arg}" 1.2
+    else run_json_cmd "netstat_list" 1.2; fi
+    ;;
+  pty)
+    shift
+    pty_cmd="${*:-uname -a && id}"
+    run_json_cmd "pty_exec:${pty_cmd}" 1.6
+    ;;
+  ssh)
+    target="${2:-127.0.0.1:22}"
+    run_json_cmd "ssh_probe:${target}" 2.4
+    ;;
+  tiles)
+    arg="${2:-}"
+    if [[ -n "$arg" ]]; then run_json_cmd "tile_ctl:${arg}" 1.2
+    else run_json_cmd "tiles_status" 1.1; fi
+    ;;
+  home)
+    arg="${2:-status}"
+    run_json_cmd "home_ctl:${arg}" 1.2
+    ;;
+  apps)
+    q="${2:-}"
+    if [[ -n "$q" ]]; then run_json_cmd "apps_list:${q}" 1.2
+    else run_json_cmd "apps_list" 1.2; fi
+    ;;
+  open)
+    target="${2:-}"
+    run_json_cmd "app_open:${target}" 1.2
+    ;;
+  sentia)
+    shift
+    prompt="${*:-/ps}"
+    run_json_cmd "sentia_cmd:${prompt}" 1.6
+    ;;
+  netdb)
+    sub="${2:-status}"
+    case "$sub" in
+      status|types) run_json_cmd "netdb_types" 1.2 ;;
+      poll) run_json_cmd "netdb_poll" 1.6 ;;
+      inspect) run_json_cmd "netdb_inspect" 2.4 ;;
+      *) echo "Usage: $0 netdb {status|types|poll|inspect}" >&2; exit 1 ;;
+    esac
+    ;;
+  whois)
+    run_json_cmd "whois:${2:-1.1.1.1}" 2.8
+    ;;
+  sim_pause)
+    run_json_cmd "sim_pause:${2:-status}" 1.0
+    ;;
+  screen_poll)
+    run_json_cmd "screen_poll:${2:-status}" 1.8
+    ;;
+  cam_poll)
+    run_json_cmd "cam_poll:${2:-status}" 4.6
+    ;;
+  peace)
+    run_json_cmd "peace_status" 1.2
+    ;;
+  ram_map)
+    run_json_cmd "ram_map" 1.6
+    ;;
+  treemap)
+    run_json_cmd "treemap" 1.6
+    ;;
+  disk_io)
+    run_json_cmd "disk_io" 1.4
+    ;;
+  rom_forge)
+    run_json_cmd "rom_forge" 1.6
+    ;;
   *)
-    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters} ..." >&2
+    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters|ps|netstat|pty|ssh|tiles|home|apps|open|sentia|netdb|whois|sim_pause|screen_poll|cam_poll|peace|ram_map|treemap|disk_io|rom_forge} ..." >&2
     exit 1
     ;;
 esac

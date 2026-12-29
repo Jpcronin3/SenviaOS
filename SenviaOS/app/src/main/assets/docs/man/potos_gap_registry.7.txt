@@ -1,7 +1,7 @@
 POTOS_GAP_REGISTRY(7)      SenviaOS System Reference      POTOS_GAP_REGISTRY(7)
 
 NAME
-    potos_gap_registry — 18-Domain POTOS-to-SenviaOS Registry (v1.8.4)
+    potos_gap_registry — 18-Domain POTOS-to-SenviaOS Registry (v1.8.5)
 
 SUMMARY
     Permanent concept-to-code-to-test registry covering all 18 POTOS domains
@@ -28,7 +28,7 @@ P0 HARDENING STATUS (VERIFIED)
 
     [P1/P2] Cross-Platform, Provenance & Regression Guard:
          - Linux glyphstream bus adds verify_ledger_chain() tamper detection
-         - Linux SFS builder v1.8.4 stages potos_biometric_hub.py,
+         - Linux SFS builder v1.8.5 stages potos_biometric_hub.py,
            senvia_stylus_studio.py, and senvia_tvm_shinbashira.c
          - Personality-informed dialogue bounded strictly to opt-in style
            preferences + classical psychology library (no covert profiling)

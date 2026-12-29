@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.4 — Linux Peripheral Bus (USB-Serial, HID, Parallel IEEE-1284, BT),
+SenviaOS v1.8.5 — Linux Peripheral Bus (USB-Serial, HID, Parallel IEEE-1284, BT),
 Bidirectional Braille Translation (UEB Grade 1/2, 8-dot .BRF), Blind TTS Bridge,
 and "Worth Saying" Salience & Advisement Gate (Python 3 stdlib only).
 """

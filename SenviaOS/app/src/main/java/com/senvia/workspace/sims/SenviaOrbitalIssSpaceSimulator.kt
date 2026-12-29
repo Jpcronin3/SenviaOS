@@ -2346,9 +2346,23 @@ class OrbitalIssCanvasView(
     private var vsyncRunning: Boolean = false
     private var lastVsyncNs: Long = 0L
 
+    private val globalPauseListener: (Boolean) -> Unit = { isPaused ->
+        if (isPaused) {
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+        } else if (vsyncRunning && isAttachedToWindow) {
+            lastTickMs = SystemClock.uptimeMillis()
+            lastVsyncNs = 0L
+            choreographer.removeFrameCallback(vsyncFrameCallback)
+            choreographer.postFrameCallback(vsyncFrameCallback)
+        }
+    }
+
     private val vsyncFrameCallback = object : android.view.Choreographer.FrameCallback {
         override fun doFrame(frameTimeNanos: Long) {
-            if (!vsyncRunning || !isAttachedToWindow) return
+            if (!vsyncRunning || !isAttachedToWindow || SenviaSimulatorConfig.simulationsPaused) {
+                lastTickMs = SystemClock.uptimeMillis()
+                return
+            }
             val targetFps = SenviaSimulatorConfig.targetFpsCached.nominalFps.coerceAtLeast(24)
             val minIntervalNs = (1000L / targetFps).coerceAtLeast(8L) * 1_000_000L
             if (lastVsyncNs == 0L || (frameTimeNanos - lastVsyncNs) >= minIntervalNs) {
@@ -2364,12 +2378,14 @@ class OrbitalIssCanvasView(
         lastTickMs = SystemClock.uptimeMillis()
         lastVsyncNs = 0L
         vsyncRunning = true
+        SenviaSimulatorConfig.registerSimPauseListener(globalPauseListener)
         choreographer.removeFrameCallback(vsyncFrameCallback)
-        choreographer.postFrameCallback(vsyncFrameCallback)
+        if (!SenviaSimulatorConfig.simulationsPaused) choreographer.postFrameCallback(vsyncFrameCallback)
     }
 
     override fun onDetachedFromWindow() {
         vsyncRunning = false
+        SenviaSimulatorConfig.unregisterSimPauseListener(globalPauseListener)
         choreographer.removeFrameCallback(vsyncFrameCallback)
         super.onDetachedFromWindow()
     }

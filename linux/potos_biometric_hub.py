@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SenviaOS v1.8.4 — Cross-Platform Linux POTOS Biometric & Human-Coordination Hub.
+SenviaOS v1.8.5 — Cross-Platform Linux POTOS Biometric & Human-Coordination Hub.
 
 Provides parity with Android `PotosBiometricBootAndVisor`, `PotosSensorValidationAndPrivacy`,
 and `PotosHumanCoordinationHub` using Python 3 stdlib only:

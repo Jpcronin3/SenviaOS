@@ -15,7 +15,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.abs
 
 /**
- * SenviaOS v1.8.4 CAB-01 Non-Compensatory Claim-Audit Gate, 7-D SI Base Vector Engine
+ * SenviaOS v1.8.5 CAB-01 Non-Compensatory Claim-Audit Gate, 7-D SI Base Vector Engine
  * (`[M, L, T, I, Theta, N, J]`, `AXIOM_NSB_18800`), ContradictionObject Imaginary Surface (I),
  * Bidirectional Pruning (S -> N) Witnesses, and `.jan/LEDGER.csv` + `PROVENANCE.md` Transmutation.
  */

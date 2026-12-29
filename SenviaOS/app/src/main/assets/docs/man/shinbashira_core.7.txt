@@ -1,4 +1,4 @@
-SHINBASHIRA_CORE(7)       SenviaOS v1.8.4 Reference       SHINBASHIRA_CORE(7)
+SHINBASHIRA_CORE(7)       SenviaOS v1.8.5 Reference       SHINBASHIRA_CORE(7)
 
 NAME
     shinbashira_core - Integrated TVM/VISA sandbox, Shinbashira damper,
@@ -15,7 +15,7 @@ SYNOPSIS
 
 DESCRIPTION
     Consolidates verified, clean-text subsystems audited from the local
-    SenviaOS v2.5.0 integrated core archive into SenviaOS v1.8.4 without
+    SenviaOS v2.5.0 integrated core archive into SenviaOS v1.8.5 without
     importing legacy APKs, Mach-O binaries, nested archives, or foreign
     game-engine scripts.
 

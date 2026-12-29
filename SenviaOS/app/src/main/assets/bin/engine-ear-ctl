@@ -10,10 +10,10 @@ fi
 cmd="${1:-status}"
 case "$cmd" in
     status|--status)
-        printf 'mode=%s\noptical_flow=q15_16_lucas_kanade\nacoustic_learning=engram_v2_habituation\nmidi_arp=circle_of_fifths_cutoff_cc74\nbranch=android-magisk\nversion=1.8.4\n' "$MODE"
+        printf 'mode=%s\noptical_flow=q15_16_lucas_kanade\nacoustic_learning=engram_v2_habituation\nmidi_arp=circle_of_fifths_cutoff_cc74\nbranch=android-magisk\nversion=1.8.5\n' "$MODE"
         ;;
     --json|json)
-        printf '{"version":"1.8.4","mode":"%s","primary":"aural","confirmation":"optical","optical_flow":"q15_16_lucas_kanade","acoustic_learning":"engram_v2_habituation","midi_arp":"circle_of_fifths_cutoff_cc74"}\n' "$MODE"
+        printf '{"version":"1.8.5","mode":"%s","primary":"aural","confirmation":"optical","optical_flow":"q15_16_lucas_kanade","acoustic_learning":"engram_v2_habituation","midi_arp":"circle_of_fifths_cutoff_cc74"}\n' "$MODE"
         ;;
     set-mode)
         next="${2:-aural_primary_optical_confirm}"

@@ -278,6 +278,67 @@ class SenviaTerminalActivity : Activity() {
                             },
                         ),
                     ),
+                    SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                        title = "🖥 System, PTY/SSH & Sentia",
+                        accentArgb = 0xFF38BDF8.toInt(),
+                        items = listOf(
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "📊 ps -a (Processes & RAM)" },
+                                accentArgb = 0xFF38BDF8.toInt(),
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("ps -a") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🛡 netstat (Sockets & Guard)" },
+                                accentArgb = 0xFF34D399.toInt(),
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("netstat") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "⌨ pty uname -a && id" },
+                                accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("pty uname -a && id") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🔐 ssh bookmarks" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("ssh bookmarks") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "⬡ tiles list" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("tiles list") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🏠 home-ctl status" },
+                                accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("home-ctl status") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🚀 apps (List Apps & Studios)" },
+                                accentArgb = 0xFF34D399.toInt(),
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("apps") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🗄 netdb (SQL Flows & WHOIS)" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("netdb poll") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "📸 screen-poll shot" },
+                                accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("screen-poll shot") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "⏸ sim-pause toggle" },
+                                accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("sim-pause toggle") },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem(
+                                labelProvider = { "🧘 peace (Inner Peace Report)" },
+                                accentArgb = 0xFF34D399.toInt(),
+                                closeOnSelect = true,
+                            ) { executeTerminalProcess("peace") },
+                        ),
+                    ),
                 ),
             )
         }

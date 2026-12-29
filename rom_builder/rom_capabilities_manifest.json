@@ -1,0 +1,15 @@
+{
+  "schema": "senviaos.rom_capabilities.v1",
+  "version": "1.8.5",
+  "versionCode": 215,
+  "supportedTargets": [
+    "magisk-systemless-rom",
+    "recovery-sideload-ota-arm64",
+    "treble-gsi-overlay-arm64-ab",
+    "aosp-external-ssd-case-sensitive-apfs-bootstrap"
+  ],
+  "hostFreeGiBAtLastAudit": 130.1,
+  "fullAospRequiredGiB": 380.0,
+  "fullAospFitsOnInternalDisk": false,
+  "stagingOutDir": "prebuilt/rom_staging (gitignored)"
+}

@@ -1,8 +1,17 @@
-# SenviaOS (`v1.8.4`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
+# SenviaOS (`v1.8.5`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
 
 Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -Wextra -Werror -O2`) + modular Magisk/KernelSU systemless runtime & on-demand multi-resolution boot-animation suite supporting **Motorola Moto G Stylus (2025) (`1220x2712` Super HD 1.5K pOLED)**, **NUU X7 (`720x1612` HD+)**, foldable dual-pane displays, and compact watch/wearable layouts.
 
-> **Documentation:** [`docs/USER_GUIDE_AND_INSTRUCTIONS.md`](docs/USER_GUIDE_AND_INSTRUCTIONS.md) • [`docs/ARCHITECTURE_AND_ROADMAP.md`](docs/ARCHITECTURE_AND_ROADMAP.md) • In-app `MAN(7) WORLD ATLAS & NAV` (`docs/man/world_atlas_navigation.7.txt`) • `MAN(7) FIELD GUIDES & HERITAGE` (`docs/man/field_guides.7.txt`)
+> **Documentation:** [`docs/USER_GUIDE_AND_INSTRUCTIONS.md`](docs/USER_GUIDE_AND_INSTRUCTIONS.md) • [`docs/ARCHITECTURE_AND_ROADMAP.md`](docs/ARCHITECTURE_AND_ROADMAP.md) • [`rom_builder/README.md`](rom_builder/README.md) • In-app `MAN(7) WORLD ATLAS & NAV` (`docs/man/world_atlas_navigation.7.txt`) • `MAN(7) FIELD GUIDES & HERITAGE` (`docs/man/field_guides.7.txt`)
+
+## What's New in `v1.8.5` (`versionCode = 215`)
+
+- **Live CPU Cluster Frequencies on Heartbeat & Disk Read/Write I/O (`SenviaTelemetry.kt`, `SentiaUserStateAndSystemHeart.kt`, `PotosBiometricBootAndVisor.kt`, `SenviaWatchFaceAndHomeLayouts.kt`):** Reads live per-core `/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq` cluster clocks (e.g. `1.80/0.69GHz`) directly onto the Homepage Panel 3 System Heart, the POTOS Heartbeat Visor, and Watchface dial. Adds live `/proc/self/io` (+ optional `/proc/diskstats`) read/write rates, syscall counts, provenance labeling, and 48-sample sparkline ring buffers.
+- **WinDirStat-Style Squarified Cushion Treemap for Mind/RAM & Filespace (`SenviaDiskIoAndTreemapStudio.kt`):** Pure-Kotlin Bruls–Huizing–van Wijk squarified treemap with 3D parabolic cushion shading across three tabs: **Mind & RAM** (*"the value of what is on our minds"*, combining live `Debug.MemoryInfo` PSS + RAM SFS arenas + Grove/Library/SQL/DSP/Vision attribution, plus toggleable device `/proc/meminfo`), **Filespace** (drill-down color-coded directory treemap), and **Disk Reads/Writes** (`iostat` sparkline + 256 KB measured R/W pulse). Reachable from Files (`🧠 Treemap` + toolbox), Core Packages, Config, QuickNav (`ram_map`, `treemap`, `disk_io`), Terminal (`rammap`, `treemap`, `iostat`), Sentia (`/rammap`, `/treemap`, `/diskio`), and ADB (`./tools/senvia_adb_ctl.sh`).
+- **Custom ROM, Project Treble GSI Overlay, Recovery OTA & Systemless Forge (`rom_builder/build_senvia_rom.py`, `rom_builder/bootstrap_aosp_apfs.sh`, `SenviaCustomRomForge.kt`):** Stages SHA-256-verified `Magisk-Systemless-ROM.zip`, `Recovery-OTA-arm64.zip`, and `Treble-GSI-Overlay.tar.gz` in gitignored `prebuilt/rom_staging/` (`< 250 MiB`), paired with an honest host-disk audit (`~131 GiB` free vs `~380–450 GiB` required for full from-scratch AOSP on case-sensitive APFS), live in-app Treble/VNDK/A-B/bootloader/root inspection, and an external-SSD AOSP bootstrapper.
+- **SQLite Network Intelligence & WHOIS, Inner-Peace Calm Stats, 0-Hz Sim Pause & Camera2/Screenshot Poller (`SenviaNetworkSqlAndWhoisEngine.kt`, `SenviaNetworkSqlConsoleOverlay.kt`, `SenviaCameraAndScreenshotPoller.kt`):** Offline-first SQLite flow classifier, packet inspection log, and cached/port-43 WHOIS explorer without LLM dependencies; keeps homepage stats live at `0.4 Hz` even when the Cognitive Core is paused; halts all 6 simulations cleanly at `0 Hz` on demand; adds opt-in Camera2 burst and screenshot polling with dHash delta gating.
+- **Sentia Native POSIX PTY, Multi-Tier SSH, `ps`/`netstat`, Active Tiles & App Launcher (`SentiaTerminalPtyAndSshBridge.kt`, `SentiaSystemTilesHomeAndAppsController.kt`):** Bridges Sentia, Terminal, and ADB to `libsenviapty.so`, multi-tier SSH probing, `ps -a`, `netstat`/Guard posture, Living Canopy tile control, homescreen layout/theme switching, and installed app launching.
+- **Quiet Craftsmanship Reflection (`credits.7.txt`):** Notes elemental model names and Shakespeare's rose metaphor — identity rests in the steadiness and care of the work itself rather than advertising labels.
 
 ## What's New in `v1.8.4` (`versionCode = 214`)
 
@@ -86,18 +95,18 @@ Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -W
 - **Sanctuary Grove 4D SI Physics, Curved 3D `drawBitmapMesh` Surface Texturing & Biomechanical Fauna (`com.senvia.workspace.grove`):** True-to-scale `36.0 m x 20.0 m x 36.0 m` (`1.0 m == 32.0f * density * out[2]`) Bellingham (`48.75°N`) ecosystem with explicit Earth gravity (`g = 9.80665 m/s²`), Newtonian `F = m*a`, world-planted 2-bone/3-bone limb IK, 4-leg Cottontail Bunny bounce force partitioning, spatial-context Cascade Red Fox gaits (`CAREFUL_WALK` / `DIAGONAL_TROT` / `ROTARY_RUN`), 5-state Avian Flight FSM (`PERCHED` / `STANDING` / `TAKEOFF` / `IN_FLIGHT` / `LANDING`), curved cylindrical/dome mesh texturing, non-wrapping unit-cell terrain + shoreline-clipped pond water, 2-level BVH ray tracer, and 8 WGSL/GLSL/HLSL shaders.
 - **Full Sovereign Workspace Suite:** Clean stationary-vine Canopy Home (`PLAYER` & `SYS STATUS`), Bluetooth OBD-II ECU Cockpit, Multi-Voice Deep House MIDI Studio & Engine Ear Q15.16 optical confirm, File Browser Multi-Codec Audio/Video Player with `f(x)` DSP Equation Visualizer, 3D Wavefront `.OBJ` CAD & CAM G-Code Modeler, Dual-Surface Guard CIDR firewall, **49-work (`57`-volume with First-Principles Encyclopedia) Grove Canonical Library** / Dictionary / Offline Translate Hub, and 23 unabridged POTOS Heritage documents.
 
-## Verify, Build & Install (`v1.8.3` Primary Suite & Preserved `v1.7.8` Fallback)
+## Verify, Build & Install (`v1.8.5` Primary Suite & Preserved `v1.7.8` Fallback)
 
-### Primary `SenviaOS/` Android Suite (`v1.8.3`, `versionCode = 213`)
+### Primary `SenviaOS/` Android Suite (`v1.8.5`, `versionCode = 215`)
 ```bash
 # 1. Run JVM unit tests (includes README-to-source integrity audit, <100-decl guard,
-#    enterable building wall/doorway collisions, 23-language suite, heritage/CAB-01 & DSP checks)
+#    squarified cushion treemap, CPU freq heartbeat, ROM forge, building collisions & DSP checks)
 ./build_senviaos_debug.sh testDebugUnitTest
 
 # 2. Build debug APK (signed with persistent local key) & install directly over ADB
 ./build_senviaos_debug.sh --install
 
-# 3. Or install prebuilt/SenviaOS-1.8.3-debug.apk directly
+# 3. Or install prebuilt/SenviaOS-1.8.5-debug.apk directly
 ./install_any_android_adb.sh
 ```
 

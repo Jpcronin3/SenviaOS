@@ -1,11 +1,11 @@
-WORLD_ATLAS_NAVIGATION(7)     SenviaOS v1.8.4 Manual     WORLD_ATLAS_NAVIGATION(7)
+WORLD_ATLAS_NAVIGATION(7)     SenviaOS v1.8.5 Manual     WORLD_ATLAS_NAVIGATION(7)
 
 NAME
     world_atlas_navigation - Interactive World Atlas, History of Maps,
     Global Navigation, Communications Lineage & Simple Machines DAG
 
 DESCRIPTION
-    Offline encyclopedic and interactive companion inside SenviaOS v1.8.4
+    Offline encyclopedic and interactive companion inside SenviaOS v1.8.5
     (`SenviaWorldAtlasAndNavigationLineage.kt`) connecting all 18 Sanctuary
     biomes and 9 World Heritage sites on a live dual-projection globe/map
     (Robinson & Orthographic 3D) with the human lineage that turned six simple

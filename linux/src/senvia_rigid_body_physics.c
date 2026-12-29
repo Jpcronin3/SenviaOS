@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.4 — Native C11 SI Rigid-Body Physics, Statics/Dynamics,
+ * SenviaOS v1.8.5 — Native C11 SI Rigid-Body Physics, Statics/Dynamics,
  * Vehicle Rig, Orbital Gravity, MechWarrior Economy & Thermal Tea Schema Engine.
  * Port of SenviaRigidBodyPhysicsEngine.kt, SenviaPhysicalObjectSchema.kt & SenviaMechWarriorCombatSim.kt.
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_rigid_body_physics.c -lm
@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SENVIA_VER "1.8.4"
+#define SENVIA_VER "1.8.5"
 #define GRAVITY_EARTH 9.80665
 
 typedef struct {

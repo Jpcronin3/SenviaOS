@@ -62,7 +62,7 @@ import org.json.JSONObject
 import com.senvia.workspace.config.SenviaAppVersion
 
 /**
- * Low-RAM Native Sentia Cognitive Console (`v1.8.4`) with Structured Runtime-State HUD UI.
+ * Low-RAM Native Sentia Cognitive Console (`v1.8.5`) with Structured Runtime-State HUD UI.
  * Converts all setup, provisioning, model-loading, and recovery conditions into clean
  * interactive Runtime-State Cards instead of raw error strings in chat history.
  */
@@ -1839,6 +1839,111 @@ class SenviaWebUiActivity : Activity() {
                             val snap = SentiaEngineeringToolPipeline.toolSimReadTelemetrySnapshot().toString(2).take(1200)
                             promptInput.setText("Analyze live SenviaOS simulator telemetry & propose engineering refinements:\n$snap")
                         },
+                    ),
+                ),
+                SenviaTwoLayerToolboxPopup.ToolboxCategory(
+                    title = "🖥 System, PTY/SSH, Tiles & Apps",
+                    accentArgb = Color.parseColor("#38BDF8"),
+                    items = listOf(
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "📊 ps -a Process Inspection" },
+                            accentArgb = Color.parseColor("#38BDF8"),
+                            closeOnSelect = true,
+                        ) {
+                            promptInput.setText("/ps -t")
+                            submitPrompt()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🛡 netstat & Firewall Audit" },
+                            accentArgb = Color.parseColor("#34D399"),
+                            closeOnSelect = true,
+                        ) {
+                            promptInput.setText("/netstat")
+                            submitPrompt()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "⌨ PTY / SSH Command" },
+                            accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                            closeOnSelect = true,
+                        ) {
+                            val input = android.widget.EditText(this).apply {
+                                hint = "uname -a && id  OR  ssh user@host"
+                                setText("uname -a && id")
+                            }
+                            AlertDialog.Builder(this)
+                                .setTitle("Sentia Native PTY / SSH")
+                                .setView(input)
+                                .setPositiveButton("Run in PTY") { _, _ ->
+                                    val c = input.text?.toString()?.trim().orEmpty()
+                                    if (c.isNotEmpty()) {
+                                        promptInput.setText(if (c.startsWith("ssh ", true)) "/$c" else "/pty $c")
+                                        submitPrompt()
+                                    }
+                                }
+                                .setNeutralButton("SSH Probe") { _, _ ->
+                                    val t = input.text?.toString()?.trim().orEmpty().removePrefix("ssh ").ifBlank { "127.0.0.1:22" }
+                                    promptInput.setText("/ssh probe $t")
+                                    submitPrompt()
+                                }
+                                .setNegativeButton("Cancel", null)
+                                .show()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "⬡ Active Tiles & Homescreen" },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                            closeOnSelect = true,
+                        ) {
+                            val actions = arrayOf(
+                                "Inspect Active Canopy Tiles" to "/tiles list",
+                                "Toggle Glyphstream System View" to "/tiles glyphstream toggle",
+                                "Cycle CPU Graph Mode" to "/tiles cpu_mode",
+                                "Tare / Zero IMU Horizon" to "/tiles zero_imu",
+                                "Homescreen Status" to "/home status",
+                                "Layout: Cognitive Hex Cockpit" to "/home layout cognitive_hex_cockpit",
+                                "Layout: Steward Console Altar" to "/home layout steward_console_altar",
+                                "Layout: Living Canopy (3D)" to "/home layout living_canopy",
+                                "Theme: Cognitive Hex Gold" to "/home theme cognitive_hex_gold",
+                                "Theme: Canopy Cyan" to "/home theme canopy_cyan",
+                            )
+                            AlertDialog.Builder(this)
+                                .setTitle("Active Tiles & Homescreen")
+                                .setItems(actions.map { it.first }.toTypedArray()) { _, idx ->
+                                    promptInput.setText(actions[idx].second)
+                                    submitPrompt()
+                                }
+                                .setNegativeButton("Close", null)
+                                .show()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🚀 App & Studio Launcher" },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                            closeOnSelect = true,
+                        ) {
+                            val cands = com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController.discoverAppsAndStudios(this, "").take(40)
+                            val labels = cands.map { "[${it.kind}] ${it.label}" }.toTypedArray()
+                            AlertDialog.Builder(this)
+                                .setTitle("Open App or Studio (${cands.size})")
+                                .setItems(labels) { _, idx ->
+                                    promptInput.setText("/open ${cands[idx].routeOrPackage}")
+                                    submitPrompt()
+                                }
+                                .setNeutralButton("List All") { _, _ ->
+                                    promptInput.setText("/apps")
+                                    submitPrompt()
+                                }
+                                .setNegativeButton("Close", null)
+                                .show()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🗄 SQL Network DB & WHOIS" },
+                            accentArgb = 0xFF34D399.toInt(),
+                            closeOnSelect = true,
+                        ) { com.senvia.workspace.firewall.SenviaNetworkSqlConsoleOverlay.open(this) },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "📷 Vision Poller & Inner Peace" },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                            closeOnSelect = true,
+                        ) { com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller.showVisionPollerAndPeaceDialog(this) },
                     ),
                 ),
                 SenviaTwoLayerToolboxPopup.ToolboxCategory(

@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.4 — Native C11 Systemwide Theme & Palette Engine.
+ * SenviaOS v1.8.5 — Native C11 Systemwide Theme & Palette Engine.
  * Direct C11 port of SenviaUiChrome.kt (SenviaThemePreset — all 7 official themes).
  * Emits JSON metadata, CSS custom properties (including Retro CRT scanline flag),
  * and XFCE4 terminalrc palettes with zero external dependencies.
@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SENVIA_VER "1.8.4"
+#define SENVIA_VER "1.8.5"
 #define THEME_COUNT 7
 
 typedef struct {

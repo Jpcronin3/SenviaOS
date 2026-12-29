@@ -28,7 +28,7 @@ import java.util.Locale
 import com.senvia.workspace.config.SenviaAppVersion
 
 /**
- * Instructable Backend Instruction Layer & Grounded Creative Expression Engine for Sentia (`v1.8.4`).
+ * Instructable Backend Instruction Layer & Grounded Creative Expression Engine for Sentia (`v1.8.5`).
  *
  * Teaches the local LLM:
  *   1. Epistemic non-assumption rules ("Who Am I / Where Am I / What Could I Do").
@@ -62,6 +62,12 @@ object SentiaNavigableBackendAndCreativity {
         appendLine("13. Integrated Core Packages & Keep/Drive Classifier: Call `integrated_core_verify_or_ingest(action,target_dir)` (`verify` or `keep_scan`) to audit TVM/VISA, Shinbashira Kuramoto damper, TLA+ allocator, SNV_SFS extents, SpectralALU, and offline Keep/Drive exports (refusing superseded binaries and UNDETERMINED_ABSTAIN notes).")
         appendLine("14. Sentia Triad State Space & World Atlas Lineage: Call `world_atlas_and_statespace_inspect(action,param)` (`mind_status`, `mind_scenario`, `atlas_status`, or `atlas_lineage`) to inspect the formal 3-component ENV[6D]/USER[10D]/SYS[6D] state space, run self-test scenarios, or query the 18-biome World Atlas and 16-node Simple-Machines-to-One-World lexical DAG.")
         appendLine("15. Braille, USB/HID/Parallel/BT Peripherals & Worth-Saying Gate: Call `braille_and_advisement_bridge(action,text,mode,posture,topic,tier,confidence)` (`status`, `translate`, `eval`) to translate UEB Grade 1/2, 8-dot .BRF, or Intl Braille, inspect attached peripherals, and evaluate whether proactive advice/TTS is worth speaking.")
+        appendLine("16. Terminal, Native POSIX PTY & SSH Bridge: Call `terminal_pty_and_ssh(mode,command,target,session_id,rows,cols,timeout_ms)` (`pty_exec`, `pty_open`, `pty_send`, `pty_read`, `pty_resize`, `pty_signal`, `pty_close`, `pty_list`, `ssh_probe`, `ssh_exec`, `ssh_bookmarks`). All commands pass safety audit; SSH honestly reports `[NO_LOCAL_SSH_BINARY]` or `[CLUSTER_MESH_8105_BRIDGE]` when OpenSSH is absent.")
+        appendLine("17. Process (`ps -a`) & Netstat/Firewall Diagnostics: Call `system_process_and_netstat_inspect(domain,action,filter,include_threads)` (`ps` or `netstat`/`firewall`; actions `status`, `posture`, `diagnose`, `eval`, `allow`, `deny`). Note Android SELinux UID-scoped `ps` bounds.")
+        appendLine("18. Active Canopy Tiles & Homescreen Control: Call `homescreen_and_tiles_control(domain,action,target)` (`tiles`: `list`, `trigger`, `glyphstream`, `cpu_mode`, `zero_imu`, `core`, `reload`; `home`: `status`, `layout`, `theme`, `form_factor`, `watch_face`, `nature`, `soft_specs`, `pin`, `unpin`, `move_pinned`, `reset_pinned`, `altar_note`).")
+        appendLine("19. Installed Apps & Studio Launcher: Call `apps_discover_and_launch(action,query)` (`discover` or `open`) across all SenviaOS canonical routes and launchable Android apps.")
+        appendLine("20. SQLite Network DB & WHOIS (LLM-Independent): Call `network_sql_and_whois_inspect(action,param)` (`status`, `poll`, `inspect`, `types`, `list`, `packets`, `whois`, `auto`, `prune`).")
+        appendLine("21. Alpheu Vision Poller, Sim Pause & Inner Peace: Call `vision_poller_and_inner_peace_control(action,param)` (`peace`, `screen_shot`, `screen_auto`, `cam_shot`, `cam_auto`, `sim_pause`).")
     }.trim()
 
     fun appendNewToolSchemas(arr: JSONArray) {
@@ -192,6 +198,69 @@ object SentiaNavigableBackendAndCreativity {
                     .put("topic", "string optional")
                     .put("tier", "SAFETY_CRITICAL|USER_INVITED|NAVIGATION_ORIENTATION|PROACTIVE_ADVICE_OFFER|AMBIENT_TRIVIA optional")
                     .put("confidence", "number optional (0..1)")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "terminal_pty_and_ssh")
+                .put("description", "Run audited shell commands in native POSIX PTY (`libsenviapty.so`), manage interactive PTY sessions, or probe/bridge SSH hosts (Tier 1 OpenSSH PTY, Tier 2 LAN Cluster :8105, Tier 3 RFC-4253 probe).")
+                .put("parameters", JSONObject()
+                    .put("mode", "pty_exec|pty_open|pty_send|pty_read|pty_resize|pty_signal|pty_close|pty_list|ssh_probe|ssh_exec|ssh_bookmarks")
+                    .put("command", "string optional")
+                    .put("target", "string optional user@host[:port]")
+                    .put("session_id", "string optional")
+                    .put("rows", "integer optional")
+                    .put("cols", "integer optional")
+                    .put("timeout_ms", "integer optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "system_process_and_netstat_inspect")
+                .put("description", "Inspect `ps -a` / `/proc` processes and threads, inspect `netstat` sockets/listeners/interfaces, or query/update Guard Firewall posture and canonical port rules.")
+                .put("parameters", JSONObject()
+                    .put("domain", "ps|netstat|firewall")
+                    .put("action", "status|posture|diagnose|eval|allow|deny optional")
+                    .put("filter", "string optional filter or parameter")
+                    .put("include_threads", "boolean optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "homescreen_and_tiles_control")
+                .put("description", "Inspect or control active Living Canopy tiles (glyphstream, cpu_mode, zero_imu, core, trigger, reload) and homescreen layout, theme, form factor, watch face, nature modifier, pinned apps, and Steward Altar notes.")
+                .put("parameters", JSONObject()
+                    .put("domain", "tiles|home")
+                    .put("action", "status|list|trigger|glyphstream|cpu_mode|zero_imu|core|reload|layout|theme|form_factor|watch_face|nature|soft_specs|pin|unpin|move_pinned|reset_pinned|altar_note")
+                    .put("target", "string optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "apps_discover_and_launch")
+                .put("description", "Discover installed launchable Android apps and SenviaOS studios, or open/launch the best matching app or canonical studio route.")
+                .put("parameters", JSONObject()
+                    .put("action", "discover|open")
+                    .put("query", "string optional")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "network_sql_and_whois_inspect")
+                .put("description", "Poll, classify, sort, inspect packets, and query offline/port-43 WHOIS in SenviaOS's SQLite network intelligence database (`senvia_network_intel.db`, zero LLM dependency).")
+                .put("parameters", JSONObject()
+                    .put("action", "status|poll|inspect|types|list|packets|whois|auto|prune")
+                    .put("param", "string optional ip/type/seconds")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "vision_poller_and_inner_peace_control")
+                .put("description", "Run deterministic Inner Peace awareness report, toggle global 0-Hz simulation pause, or trigger/schedule compact screenshot or Camera2 burst polling into Alpheu Vision.")
+                .put("parameters", JSONObject()
+                    .put("action", "peace|screen_shot|screen_auto|cam_shot|cam_auto|sim_pause")
+                    .put("param", "string optional on|off|toggle|seconds")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "inspect_ram_disk_and_rom_forge")
+                .put("description", "Inspect live CPU cluster clocks, Disk Read/Write I/O (/proc/self/io), WinDirStat Mind/RAM & Filespace treemap breakdown, or Project Treble / Custom ROM Forge topology.")
+                .put("parameters", JSONObject()
+                    .put("domain", "ram|treemap|disk_io|rom_forge")),
         )
     }
 
@@ -714,5 +783,181 @@ object SentiaNavigableBackendAndCreativity {
                 .put("tool", "braille_and_advisement_bridge")
                 .put("report", com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.statusJsonString(context))
         }
+    }
+
+    fun toolTerminalPtyAndSsh(context: Context, args: JSONObject): JSONObject {
+        val mode = args.optString("mode", "pty_exec").trim().lowercase(Locale.US)
+        val cmd = args.optString("command", "").trim()
+        val target = args.optString("target", "").trim()
+        val sid = args.optString("session_id", "").trim()
+        val rows = args.optInt("rows", 24)
+        val cols = args.optInt("cols", 80)
+        val timeoutMs = args.optLong("timeout_ms", 8_000L)
+        val bridge = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge
+        val summary = when (mode) {
+            "pty_open" -> bridge.ptySessionOpen(context, cmd.ifBlank { "/system/bin/sh" }, rows, cols)
+            "pty_send" -> bridge.ptySessionSend(sid, cmd, appendNewline = true)
+            "pty_read" -> bridge.ptySessionRead(sid, clear = false)
+            "pty_resize" -> bridge.ptySessionResize(sid, rows, cols)
+            "pty_signal" -> bridge.ptySessionSignal(sid, cmd.ifBlank { "SIGINT" })
+            "pty_close" -> bridge.ptySessionClose(sid)
+            "pty_list" -> bridge.ptySessionListSummary()
+            "ssh_probe" -> bridge.probeSshServer(context, target.ifBlank { cmd })
+            "ssh_exec" -> bridge.sshExecuteOrBridge(context, target, cmd, timeoutMs)
+            "ssh_bookmarks" -> {
+                val bms = bridge.listSshBookmarks(context)
+                if (bms.isEmpty()) "No saved SSH host bookmarks." else "Saved SSH hosts (no passwords):\n" + bms.joinToString("\n") { "• $it" }
+            }
+            else -> {
+                val res = bridge.execInNativePty(context, cmd.ifBlank { "uname -a && id" }, rows = rows, cols = cols, timeoutMs = timeoutMs)
+                "[${res.backend} exit=${res.exitCode} ${res.durationMs}ms ${res.safetyNote}]\n${res.output}"
+            }
+        }
+        return JSONObject()
+            .put("ok", !summary.startsWith("[COMMAND_BLOCKED]") && !summary.startsWith("[INVALID_"))
+            .put("tool", "terminal_pty_and_ssh")
+            .put("mode", mode)
+            .put("summary", summary)
+    }
+
+    fun toolSystemProcessAndNetstatInspect(context: Context, args: JSONObject): JSONObject {
+        val domain = args.optString("domain", "ps").trim().lowercase(Locale.US)
+        val action = args.optString("action", "status").trim().lowercase(Locale.US)
+        val filter = args.optString("filter", "").trim()
+        val threads = args.optBoolean("include_threads", false)
+        val bridge = com.senvia.workspace.terminal.SentiaTerminalPtyAndSshBridge
+        val summary = if (domain == "netstat" || domain == "firewall" || domain == "guard" || domain == "ss") {
+            bridge.inspectAndControlFirewallNetstat(context, action, filter)
+        } else {
+            bridge.inspectProcessesPsAll(context, filter, threads)
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "system_process_and_netstat_inspect")
+            .put("domain", domain)
+            .put("summary", summary)
+    }
+
+    fun toolHomescreenAndTilesControl(context: Context, args: JSONObject): JSONObject {
+        val domain = args.optString("domain", "home").trim().lowercase(Locale.US)
+        val action = args.optString("action", "status").trim().lowercase(Locale.US)
+        val target = args.optString("target", "").trim()
+        val ctrl = com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController
+        val summary = if (domain == "tiles" || domain == "tile") {
+            ctrl.controlActiveTile(context, action, target)
+        } else {
+            ctrl.controlHomescreen(context, action, target)
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "homescreen_and_tiles_control")
+            .put("domain", domain)
+            .put("action", action)
+            .put("summary", summary)
+    }
+
+    fun toolAppsDiscoverAndLaunch(context: Context, args: JSONObject): JSONObject {
+        val action = args.optString("action", "discover").trim().lowercase(Locale.US)
+        val query = args.optString("query", "").trim()
+        val ctrl = com.senvia.workspace.shell.SentiaSystemTilesHomeAndAppsController
+        return if (action == "open" || action == "launch") {
+            val res = ctrl.openAppOrStudio(context, query)
+            JSONObject()
+                .put("ok", res.startsWith("OPENED_") || res.startsWith("LAUNCHED_"))
+                .put("tool", "apps_discover_and_launch")
+                .put("action", "open")
+                .put("summary", res)
+        } else {
+            val list = ctrl.discoverAppsAndStudios(context, query)
+            val txt = buildString {
+                appendLine("Found ${list.size} app/studio candidate(s)${if (query.isNotBlank()) " matching '$query'" else ""}:")
+                for (c in list.take(35)) {
+                    appendLine("• [${c.kind}] ${c.label} -> ${c.routeOrPackage}")
+                }
+                if (list.size > 35) appendLine("... (+${list.size - 35} more)")
+            }.trimEnd()
+            JSONObject()
+                .put("ok", true)
+                .put("tool", "apps_discover_and_launch")
+                .put("action", "discover")
+                .put("count", list.size)
+                .put("summary", txt)
+        }
+    }
+
+    fun toolNetworkSqlAndWhoisInspect(context: Context, args: JSONObject): JSONObject {
+        val act = args.optString("action", "status").trim().lowercase(Locale.US)
+        val param = args.optString("param", "").trim()
+        val eng = com.senvia.workspace.firewall.SenviaNetworkSqlAndWhoisEngine
+        val summary = when (act) {
+            "poll" -> eng.pollNetworkSnapshotOnce(context, runOccasionalDeepInspect = false)
+            "inspect" -> eng.pollNetworkSnapshotOnce(context, runOccasionalDeepInspect = true)
+            "list" -> {
+                val flows = eng.queryTrackedFlows(context, param, "type", 40)
+                if (flows.isEmpty()) "No tracked flows yet. Run action='poll'."
+                else flows.joinToString("\n") { "${it.trafficType.badge} ${it.appLabel} ${it.protocol}:${it.remotePort} [R${it.riskScore}] ${it.whoisOrg} | ${it.purpose}" }
+            }
+            "packets" -> {
+                val pkts = eng.queryRecentPacketInspections(context, 15)
+                if (pkts.isEmpty()) "No occasional packet inspections logged yet."
+                else pkts.joinToString("\n") { "${it.protocol} ${it.dstEp} (${it.pktLen}B) ${it.flagsOrHint} | ${it.payloadHint}" }
+            }
+            "whois" -> {
+                val w = eng.resolveWhois(context, param.ifBlank { "1.1.1.1" }, allowNetworkPort43 = true)
+                "WHOIS ${w.ipKey}: org=${w.orgName} asn=${w.asn} cidr=${w.cidr} cc=${w.country} src=${w.source}\n${w.rawExcerpt}"
+            }
+            "auto" -> {
+                eng.setAutoPollIntervalSec(context, param.toIntOrNull() ?: 0)
+                "SQLite network auto-poll set to ${eng.autoPollIntervalSec(context)}s"
+            }
+            "prune" -> "Pruned ${eng.pruneDatabase(context)} stale row(s)."
+            else -> eng.queryTypeBreakdownSummary(context)
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "network_sql_and_whois_inspect")
+            .put("action", act)
+            .put("summary", summary)
+    }
+
+    fun toolVisionPollerAndInnerPeaceControl(context: Context, args: JSONObject): JSONObject {
+        val act = args.optString("action", "peace").trim().lowercase(Locale.US)
+        val param = args.optString("param", "").trim().lowercase(Locale.US)
+        val pol = com.senvia.workspace.vision.SenviaCameraAndScreenshotPoller
+        val cfg = com.senvia.workspace.sims.SenviaSimulatorConfig
+        val summary = when (act) {
+            "screen_shot" -> pol.pollScreenshotOnce(context)
+            "screen_auto" -> { pol.setScreenshotPollIntervalSec(context, param.toIntOrNull() ?: 0); "Screen auto-poll -> ${pol.screenshotPollIntervalSec(context)}s" }
+            "cam_shot" -> pol.pollCameraOnce(context)
+            "cam_auto" -> { pol.setCameraPollIntervalSec(context, param.toIntOrNull() ?: 0); "Camera auto-poll -> ${pol.cameraPollIntervalSec(context)}s" }
+            "sim_pause" -> {
+                when (param) {
+                    "on", "true", "1", "pause" -> cfg.setSimulationsPaused(true)
+                    "off", "false", "0", "resume" -> cfg.setSimulationsPaused(false)
+                    "toggle", "" -> cfg.toggleSimulationsPaused()
+                }
+                "Simulations paused (0 Hz): ${cfg.simulationsPaused}"
+            }
+            else -> pol.buildInnerPeaceAwarenessReport(context)
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "vision_poller_and_inner_peace_control")
+            .put("action", act)
+            .put("summary", summary)
+    }
+
+    fun toolInspectRamDiskAndRomForge(context: Context, args: JSONObject): JSONObject {
+        val domain = args.optString("domain", "ram").trim().lowercase(Locale.US)
+        val raw = if (domain == "rom_forge" || domain == "rom") {
+            com.senvia.workspace.core.SenviaCustomRomForge.statusJson()
+        } else {
+            com.senvia.workspace.files.SenviaSquarifiedTreemapEngine.statusJson(context)
+        }
+        return JSONObject()
+            .put("ok", true)
+            .put("tool", "inspect_ram_disk_and_rom_forge")
+            .put("domain", domain)
+            .put("summary", raw)
     }
 }

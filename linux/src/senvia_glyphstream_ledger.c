@@ -1,5 +1,5 @@
 /*
- * SenviaOS v1.8.4 — Native C11 RFC-6234 SHA-256 Glyphstream Ledger & Multi-Core Telemetry Probe.
+ * SenviaOS v1.8.5 — Native C11 RFC-6234 SHA-256 Glyphstream Ledger & Multi-Core Telemetry Probe.
  * Port of GlyphstreamBus.kt & SenviaTelemetry.kt (zero OpenSSL / zero external deps!).
  * Compiles strictly with: cc -std=c11 -O2 -Wall -Wextra -Werror senvia_glyphstream_ledger.c -lm
  */
@@ -14,7 +14,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define SENVIA_VER "1.8.4"
+#define SENVIA_VER "1.8.5"
 
 typedef struct {
     uint32_t state[8];

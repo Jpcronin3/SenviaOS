@@ -35,3 +35,5 @@ kotlin_compile.log
 /prebuilt/SenviaOS-1.8.1-*.apk
 /prebuilt/*-dev-*.apk
 /prebuilt/models/*.gguf
+/prebuilt/rom_staging/
+/rom_builder/out/
