@@ -1273,6 +1273,35 @@ class SimpleShellHomeView(
         }
         topBar.visibility = View.VISIBLE
         dockRow.visibility = View.VISIBLE
+        val activeAltLayout = SenviaWatchFaceAndHomeLayouts.homeLayoutMode(hostActivity)
+        val explicitForm = SenviaAdaptiveFormFactorAndEcoGovernor.configuredMode(hostActivity)
+        if (explicitForm != HomeFormFactorMode.FOLDABLE_DUAL_PANE &&
+            (activeAltLayout == AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT || activeAltLayout == AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR)
+        ) {
+            if (activeAltLayout == AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT) {
+                SenviaWatchFaceAndHomeLayouts.buildCognitiveHexCockpit(hostActivity, gridCol, tf) { refreshHomeGrid() }
+            } else {
+                SenviaWatchFaceAndHomeLayouts.buildStewardConsoleAltar(hostActivity, gridCol, tf) { refreshHomeGrid() }
+            }
+            dockRow.removeAllViews()
+            fun addAltDockBtn(label: String, stroke: Int, onClick: () -> Unit) {
+                dockRow.addView(Button(hostActivity).apply {
+                    text = label; typeface = tf; textSize = 9.8f * fs; isAllCaps = false; maxLines = 1
+                    minHeight = 0; minimumHeight = 0; setTextColor(SenviaUiChrome.TEXT_ICE)
+                    background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, stroke, 14f * d, 2)
+                    setPadding((4f * d).roundToInt(), (10f * d).roundToInt(), (4f * d).roundToInt(), (10f * d).roundToInt())
+                    layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((3f * d).roundToInt(), 0, (3f * d).roundToInt(), 0) }
+                    setOnClickListener { onClick() }
+                })
+            }
+            addAltDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
+            addAltDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
+            addAltDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) { SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, dockRow) }
+            addAltDockBtn("All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
+            addAltDockBtn("Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }
+            invalidate()
+            return
+        }
         if (formFactor == HomeFormFactorMode.FOLDABLE_DUAL_PANE) {
             val splitRow = LinearLayout(hostActivity).apply {
                 orientation = HORIZONTAL
@@ -1332,32 +1361,6 @@ class SimpleShellHomeView(
             addFoldDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
             addFoldDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) { btn -> SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, btn) }
             addFoldDockBtn("Auto Mode", SenviaUiChrome.BORDER_TEAL) { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO); refreshHomeGrid() }
-            invalidate()
-            return
-        }
-        val activeAltLayout = SenviaWatchFaceAndHomeLayouts.homeLayoutMode(hostActivity)
-        if (activeAltLayout == AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT || activeAltLayout == AlternateHomeLayoutMode.STEWARD_CONSOLE_ALTAR) {
-            if (activeAltLayout == AlternateHomeLayoutMode.COGNITIVE_HEX_COCKPIT) {
-                SenviaWatchFaceAndHomeLayouts.buildCognitiveHexCockpit(hostActivity, gridCol, tf) { refreshHomeGrid() }
-            } else {
-                SenviaWatchFaceAndHomeLayouts.buildStewardConsoleAltar(hostActivity, gridCol, tf) { refreshHomeGrid() }
-            }
-            dockRow.removeAllViews()
-            fun addAltDockBtn(label: String, stroke: Int, onClick: () -> Unit) {
-                dockRow.addView(Button(hostActivity).apply {
-                    text = label; typeface = tf; textSize = 9.8f * fs; isAllCaps = false; maxLines = 1
-                    minHeight = 0; minimumHeight = 0; setTextColor(SenviaUiChrome.TEXT_ICE)
-                    background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, stroke, 14f * d, 2)
-                    setPadding((4f * d).roundToInt(), (10f * d).roundToInt(), (4f * d).roundToInt(), (10f * d).roundToInt())
-                    layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins((3f * d).roundToInt(), 0, (3f * d).roundToInt(), 0) }
-                    setOnClickListener { onClick() }
-                })
-            }
-            addAltDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
-            addAltDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
-            addAltDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) { SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, dockRow) }
-            addAltDockBtn("All Apps", SenviaUiChrome.ACCENT_GOLD) { onOpenAllApps?.invoke() }
-            addAltDockBtn("Theme", SenviaUiChrome.BORDER_TEAL) { showQuickThemeAndHomeDialog() }
             invalidate()
             return
         }

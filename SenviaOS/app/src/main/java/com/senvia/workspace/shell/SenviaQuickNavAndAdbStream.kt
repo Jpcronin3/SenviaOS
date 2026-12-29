@@ -515,6 +515,76 @@ object SenviaQuickNavAndAdbStream {
                     .put("banner", com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.lastTransitionBanner)
                     .toString()
             }
+            cmd.startsWith("grove_showcase:") -> {
+                val mode = cmdRaw.trim().substringAfter(':', "").trim().lowercase(Locale.US)
+                when (mode) {
+                    "stairs" -> {
+                        sim.solarTracker.chronometer.manualHourOffset = -5.0f
+                        sim.solarTracker.updateFromDiurnalAndSeason(sim.diurnalPhase, sim.microEcology.currentSeason)
+                        val stairs = com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.collectActiveStairsAndTerraces(sim).first
+                        val fl = stairs.firstOrNull { it.id == "canopy_overlook_stairs" }
+                            ?: stairs.firstOrNull { it.id == "pavilion_south" }
+                            ?: stairs.first()
+                        val groundY = sim.fieldRegistry.terrainHeightAt(fl.centerX, 0.5f * (fl.startCoord + fl.endCoord))
+                        sim.steward.x = fl.centerX
+                        sim.steward.z = 0.5f * (fl.startCoord + fl.endCoord)
+                        sim.steward.hasTapTarget = false
+                        sim.steward.vx = 0f
+                        sim.steward.vz = 0f
+                        sim.steward.y = com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.resolveUnifiedWalkableElevationAt(
+                            sim, sim.steward.x, sim.steward.z, fl.startY + 0.8f, groundY,
+                        )
+                        sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.5f
+                        sim.thirdPersonRig.yawOffsetRad = 0f
+                        sim.thirdPersonRig.pitchRad = 0.14f
+                        sim.thirdPersonRig.snapBehindSteward(sim.steward, sim.fieldRegistry, sim.volumetricCycle, 1.0f)
+                        JSONObject()
+                            .put("mode", "stairs")
+                            .put("stairId", fl.id)
+                            .put("stewardY", sim.steward.y.toDouble())
+                            .put("groundY", groundY.toDouble())
+                            .put("riseM", (sim.steward.y - groundY).toDouble())
+                            .toString()
+                    }
+                    "owl" -> {
+                        sim.solarTracker.chronometer.manualHourOffset = -5.0f
+                        sim.solarTracker.updateFromDiurnalAndSeason(sim.diurnalPhase, sim.microEcology.currentSeason)
+                        val owl = sim.animalGraphs.firstOrNull {
+                            it.species.speciesId.contains("strix_varia") &&
+                                com.senvia.workspace.grove.GroveSanctuaryFaunaUpgrades.isAnimalActiveInBiome(it, com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.activeBiome)
+                        }
+                        if (owl != null) {
+                            owl.avianFlightState = com.senvia.workspace.grove.AvianFlightActivityState.PERCHED
+                            owl.avianStateElapsedSec = 0f
+                            com.senvia.workspace.grove.GroveWalkableStairsAndPerchedOwl.snapBirdToRealTreeLimb(owl, sim.fieldRegistry, sim.treeEntities, preferredNearCenter = true)
+                            sim.steward.x = (owl.rootX - 0.6f).coerceIn(1.5f, sim.solver.worldExtentX() - 1.5f)
+                            sim.steward.z = (owl.rootZ + 3.5f).coerceAtMost(sim.solver.worldExtentZ() - 1.5f)
+                            sim.steward.y = sim.fieldRegistry.terrainHeightAt(sim.steward.x, sim.steward.z)
+                            sim.steward.hasTapTarget = false
+                            sim.steward.vx = 0f
+                            sim.steward.vz = 0f
+                            sim.steward.headingRad = kotlin.math.atan2(owl.rootZ - sim.steward.z, owl.rootX - sim.steward.x)
+                            sim.thirdPersonRig.yawOffsetRad = 0f
+                            sim.thirdPersonRig.pitchRad = -0.16f
+                            sim.thirdPersonRig.snapBehindSteward(sim.steward, sim.fieldRegistry, sim.volumetricCycle, 1.0f)
+                        }
+                        JSONObject()
+                            .put("mode", "owl")
+                            .put("owlId", owl?.animalId.orEmpty())
+                            .put("owlState", owl?.avianFlightState?.name.orEmpty())
+                            .put("owlX", (owl?.rootX ?: 0f).toDouble())
+                            .put("owlY", (owl?.rootY ?: 0f).toDouble())
+                            .put("owlZ", (owl?.rootZ ?: 0f).toDouble())
+                            .put("rabbitStage", com.senvia.workspace.grove.GroveFaunaLineOfSightAndEthology.lastRabbitAlertStage)
+                            .toString()
+                    }
+                    else -> {
+                        sim.solarTracker.chronometer.manualHourOffset = 0.0f
+                        sim.solarTracker.updateFromDiurnalAndSeason(sim.diurnalPhase, sim.microEcology.currentSeason)
+                        "grove_showcase=reset"
+                    }
+                }
+            }
             cmd == "craft_status" -> {
                 val c = com.senvia.workspace.grove.SenviaStewardshipCraftAndScriptorium
                 JSONObject()

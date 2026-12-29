@@ -704,42 +704,50 @@ object SenviaWatchFaceAndHomeLayouts {
                     p.color = gold
                     drawHex(canvas, cx, cy, r * 0.45f, p)
 
-                    // Analog hands
+                    // Analog hands drawn behind the central digital readout pill
                     val hrAng = (((hr % 12) + mn / 60f) * 30f - 90f) * (PI / 180.0)
                     val mnAng = ((mn + sc / 60f) * 6f - 90f) * (PI / 180.0)
-                    p.strokeWidth = r * 0.038f; p.color = SenviaUiChrome.TEXT_ICE
+                    p.strokeWidth = r * 0.036f; p.color = (SenviaUiChrome.TEXT_ICE and 0x00FFFFFF) or 0xB8000000.toInt()
                     canvas.drawLine(cx, cy, cx + cos(hrAng).toFloat() * r * 0.36f, cy + sin(hrAng).toFloat() * r * 0.36f, p)
-                    p.strokeWidth = r * 0.022f; p.color = primary
+                    p.strokeWidth = r * 0.022f; p.color = (primary and 0x00FFFFFF) or 0xCC000000.toInt()
                     canvas.drawLine(cx, cy, cx + cos(mnAng).toFloat() * r * 0.58f, cy + sin(mnAng).toFloat() * r * 0.58f, p)
 
-                    p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER
+                    // Dark translucent pill keeps digital readout & SYS tag strictly inside the gold hex (inradius 0.389r)
+                    p.style = Paint.Style.FILL
+                    p.color = (SenviaUiChrome.BG_ABYSS and 0x00FFFFFF) or 0xCC000000.toInt()
+                    val pillRect = RectF(cx - r * 0.29f, cy - r * 0.18f, cx + r * 0.29f, cy + r * 0.24f)
+                    canvas.drawRoundRect(pillRect, r * 0.08f, r * 0.08f, p)
+
+                    p.textAlign = Paint.Align.CENTER
                     p.typeface = Typeface.create(tf, Typeface.BOLD)
-                    p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.25f
-                    canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.26f, p)
-                    p.color = gold; p.textSize = r * 0.11f
-                    canvas.drawText("$heartMode • $batPct%", cx, cy + r * 0.42f, p)
+                    p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.22f
+                    canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.04f, p)
+                    p.color = gold; p.textSize = r * 0.095f
+                    canvas.drawText("$heartMode • $batPct%", cx, cy + r * 0.19f, p)
                 }
                 WatchFaceStyle.SANCTUARY_CELESTIAL_DIAL -> {
                     val sky = celestialDialAngles(nowMs)
                     val sunAzRad = (sky[0] - 90.0) * PI / 180.0
-                    val sunFrac = (0.35 + (sky[1].coerceIn(-30.0, 90.0) + 30.0) / 120.0 * 0.38).toFloat()
+                    val sunFrac = (0.56 + (sky[1].coerceIn(-30.0, 90.0) + 30.0) / 120.0 * 0.11).toFloat()
                     val moonAzRad = (sky[2] - 90.0) * PI / 180.0
-                    val moonFrac = (0.35 + (sky[3].coerceIn(-30.0, 90.0) + 30.0) / 120.0 * 0.38).toFloat()
+                    val moonFrac = (0.56 + (sky[3].coerceIn(-30.0, 90.0) + 30.0) / 120.0 * 0.11).toFloat()
+                    // Inner text separator ring keeps all centered labels strictly inside 0.47r
                     p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.015f; p.color = border
-                    canvas.drawCircle(cx, cy, r * 0.56f, p)
-                    // Sun marker
+                    canvas.drawCircle(cx, cy, r * 0.47f, p)
+                    // Outer Sun & Moon orbital track strictly in 0.56r..0.67r annular band (zero label overlap)
+                    p.color = (border and 0x00FFFFFF) or 0x66000000
+                    canvas.drawCircle(cx, cy, r * 0.615f, p)
                     p.style = Paint.Style.FILL; p.color = 0xFFFCD34D.toInt()
-                    canvas.drawCircle(cx + cos(sunAzRad).toFloat() * r * sunFrac, cy + sin(sunAzRad).toFloat() * r * sunFrac, r * 0.085f, p)
-                    // Moon marker
+                    canvas.drawCircle(cx + cos(sunAzRad).toFloat() * r * sunFrac, cy + sin(sunAzRad).toFloat() * r * sunFrac, r * 0.058f, p)
                     p.color = 0xFFE2E8F0.toInt()
-                    canvas.drawCircle(cx + cos(moonAzRad).toFloat() * r * moonFrac, cy + sin(moonAzRad).toFloat() * r * moonFrac, r * 0.068f, p)
+                    canvas.drawCircle(cx + cos(moonAzRad).toFloat() * r * moonFrac, cy + sin(moonAzRad).toFloat() * r * moonFrac, r * 0.046f, p)
                     p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.create(tf, Typeface.BOLD)
-                    p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.28f
-                    canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.09f, p)
-                    p.color = primary; p.textSize = r * 0.11f
-                    canvas.drawText("SUN ${sky[1].roundToInt()}° • PH ${(sky[4] * 100).roundToInt()}%", cx, cy + r * 0.29f, p)
-                    p.color = 0xFF6EE7B7.toInt(); p.textSize = r * 0.10f
-                    canvas.drawText(breathLabel, cx, cy - r * 0.25f, p)
+                    p.color = 0xFF6EE7B7.toInt(); p.textSize = r * 0.095f
+                    canvas.drawText(breathLabel, cx, cy - r * 0.19f, p)
+                    p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.25f
+                    canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.06f, p)
+                    p.color = primary; p.textSize = r * 0.095f
+                    canvas.drawText("SUN ${sky[1].roundToInt()}° • PH ${(sky[4] * 100).roundToInt()}%", cx, cy + r * 0.23f, p)
                 }
                 WatchFaceStyle.FIELD_TACTICAL_BRAILLE -> {
                     val braille = formatBrailleTime(hr, mn)
