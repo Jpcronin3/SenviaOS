@@ -663,6 +663,14 @@ object SenviaAllModulesAdbInspector {
             low == "rom_forge" -> {
                 com.senvia.workspace.core.SenviaCustomRomForge.statusJson()
             }
+            low == "midi_tracks" -> {
+                com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+            }
+            low.startsWith("midi_masters:") -> {
+                val st = raw.substringAfter(':').trim().toIntOrNull()?.coerceIn(0, 6) ?: 6
+                com.senvia.workspace.audio.EngineEarMastersWalkthrough.applyWalkthroughStage(st, context, startPlayback = (st > 0))
+                com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+            }
             low == "all_modules_status" -> buildAllModulesReport(context).toString()
             else -> null
         }

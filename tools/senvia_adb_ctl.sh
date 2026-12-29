@@ -340,8 +340,14 @@ case "$action" in
   rom_forge)
     run_json_cmd "rom_forge" 1.6
     ;;
+  midi_tracks)
+    run_json_cmd "midi_tracks" 1.2
+    ;;
+  midi_masters)
+    run_json_cmd "midi_masters:${2:-6}" 1.8
+    ;;
   *)
-    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters|ps|netstat|pty|ssh|tiles|home|apps|open|sentia|netdb|whois|sim_pause|screen_poll|cam_poll|peace|ram_map|treemap|disk_io|rom_forge} ..." >&2
+    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters|ps|netstat|pty|ssh|tiles|home|apps|open|sentia|netdb|whois|sim_pause|screen_poll|cam_poll|peace|ram_map|treemap|disk_io|rom_forge|midi_tracks|midi_masters} ..." >&2
     exit 1
     ;;
 esac

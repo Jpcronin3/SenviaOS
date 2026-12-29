@@ -236,6 +236,9 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             layoutParams = LayoutParams(0, 1, 1f)
         }
         topTransportRow.addView(spacer)
+        topTransportRow.addView(miniBtn("🎚 Tracks", tf) {
+            EngineEarMidiTrackEditorOverlay.open(context) { syncAllUiFromEngine() }
+        })
         topTransportRow.addView(miniBtn("Clr Track", tf) {
             EngineEarMidiEngine.clearTrackAllPages(selectedVoice)
             val clearedName = if (selectedVoice == EngineEarMidiEngine.TRACK_SYNTH_MELODY) {
@@ -1034,7 +1037,7 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             setOnClickListener {
                 EngineEarMidiEngine.keyboardArpEnabled = !EngineEarMidiEngine.keyboardArpEnabled
                 if (EngineEarMidiEngine.keyboardArpEnabled && EngineEarMidiEngine.arpMode == EngineEarMidiEngine.ArpMode.OFF) {
-                    EngineEarMidiEngine.arpMode = EngineEarMidiEngine.ArpMode.KEY_UP_TRIAD
+                    EngineEarMidiEngine.arpMode = EngineEarMidiEngine.DEFAULT_ARP_MODE
                     EngineEarMidiEngine.publishPatternSnapshot()
                     if (::arpModeBtn.isInitialized) arpModeBtn.text = "${EngineEarMidiEngine.arpMode.shortLabel} ▾"
                 }
@@ -1512,6 +1515,9 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
                                 accentArgb = SenviaUiChrome.ACCENT_GOLD,
                             ) {
                                 EngineEarMidiEngine.cycleSwingPercent()
+                            },
+                            SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎚 Track & Ensemble Editor" }, accentArgb = SenviaUiChrome.ACCENT_GOLD, closeOnSelect = true) {
+                                EngineEarMidiTrackEditorOverlay.open(context) { syncAllUiFromEngine() }
                             },
                             SenviaTwoLayerToolboxPopup.ToolboxItem({ "Save .MID" }, accentArgb = SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { showSaveMidDialog() },
                             SenviaTwoLayerToolboxPopup.ToolboxItem({ "Load / Play .MID" }, accentArgb = SenviaUiChrome.PRIMARY_CYAN, closeOnSelect = true) { showLoadPlayMidDialog() },

@@ -155,7 +155,7 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
 
     fun rootKeyLabel(): String = NOTE_LABELS[((rootKeySemitone % 12) + 12) % 12]
 
-    var scaleQuantizer: TouchScaleQuantizer = TouchScaleQuantizer.CIRCLE_OF_FIFTHS
+    var scaleQuantizer: TouchScaleQuantizer = TouchScaleQuantizer.MAJOR_IONIAN
         set(value) {
             field = value
             EngineEarMidiEngine.avScaleIntervals = value.pitchClasses
@@ -1514,7 +1514,10 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
                                     EngineEarMidiEngine.arpMode = EngineEarMidiEngine.ArpMode.MAJ_PENT_CHORD
                                     EngineEarMidiEngine.publishPatternSnapshot()
                                 } else if (sc == GenerativeAvInterferenceCanvasView.TouchScaleQuantizer.MAJOR_PENTATONIC) {
-                                    EngineEarMidiEngine.arpMode = EngineEarMidiEngine.ArpMode.FIFTHS_MAJ_PENT
+                                    EngineEarMidiEngine.arpMode = EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP
+                                    EngineEarMidiEngine.publishPatternSnapshot()
+                                } else if (sc == GenerativeAvInterferenceCanvasView.TouchScaleQuantizer.MAJOR_IONIAN) {
+                                    EngineEarMidiEngine.arpMode = EngineEarMidiEngine.ArpMode.CMAJ_ARP
                                     EngineEarMidiEngine.publishPatternSnapshot()
                                 }
                             }

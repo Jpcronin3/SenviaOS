@@ -27,19 +27,28 @@ PART I — STUDY THE MASTERS FIRST
      Pair smooth rounded lows (Deep Sub) with warm bell mids (Tine E-Piano),
      articulate upper transients (Grand Piano), and tight Studio Kit percussion.
 
-PART II — 6-STEP BASIC SONG WALKTHROUGH (ENGINE EAR MIDI STUDIO)
-  Step 0/5 — Clean Slate (-6 dBFS, 100 BPM, Dry FX)
+  6. Duke Ellington, Herbie Hancock & Ensemble Tradition — Working With Others
+     Share one groove by passing phrases across distinct instruments. The C Major
+     Pentatonic scale (C–D–E–G–A, [0, 2, 4, 7, 9]) weaves over every chord of
+     I–vi–IV–V without avoid-note tension.
+
+PART II — 7-STEP SONG WALKTHROUGH (ENGINE EAR MIDI STUDIO)
+  Step 0/6 — Clean Slate (-6 dBFS, 100 BPM, Dry FX, Default Arp: C Maj)
     Clear all 8 banks and verify silence with zero background crackle or drift.
-  Step 1/5 — Pulse & Pocket (Studio Kit, 1P LOOP)
+  Step 1/6 — Pulse & Pocket (Studio Kit, 1P LOOP)
     Kick on 0, 8; Rim/Snare backbeat on 4, 12; shaded hats on 0..14; open hat 14.
-  Step 2/5 — Root-Fifth Bass (V1 BASS, C2, MONO)
+  Step 2/6 — Root-Fifth Bass (V1 BASS, C2, MONO)
     Anchor downbeat C2 (hold 4), rest across the snare, answer with G2 & G1 pickup.
-  Step 3/5 — Open Fifth Harmony (V2 KEYS, C4, 5th+8v)
+  Step 3/6 — Open Fifth Harmony (V2 KEYS, C4, 5th+8v)
     Add warm Tine E-Piano two octaves above the bass on steps 0 and 8 (hold 6).
-  Step 4/5 — Off-Beat Melody (V3 LEAD, C5, MONO)
+  Step 4/6 — Off-Beat Melody (V3 LEAD, C5, MONO)
     Add E5 (2), G5 (6), A5 (10), G5 (14) answering cleanly between downbeat chords.
-  Step 5/5 — Full 4-Bar Cadence (I–vi–IV–V, Saved as 00_masters_basic_song_etude.mid)
+  Step 5/6 — Full 4-Bar Cadence (I–vi–IV–V, Saved as 00_masters_basic_song_etude.mid)
     Expand Page 1 into P1 (C Maj), P2 (A Min), P3 (F Maj), P4 (G Dominant + fill).
+  Step 6/6 — Working With Others (16-Bar Ensemble, Maj Pent Arp, All 18 Voices)
+    Saved as 00_masters_working_with_others_pentatonic.mid. Rotates all 18 synth
+    and acoustic voices across 4 banks x 4 bars while V3 weaves C Major Pentatonic
+    arpeggio lines; inspect/edit per-bar voices in the MIDI Track Editor (🎚 Tracks).
 
 ENGINE HYGIENE (v1.8.5)
   - Fast-LUT trig/pitch/tanh DSP & hoisted loop invariants prevent CPU-starvation

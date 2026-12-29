@@ -768,16 +768,20 @@ internal fun EngineEarMidiEngine.triggerCircleOfFifthsStep(globalStep: Int, snap
     val mode = activeSnap.arpMode
     val curLayer = activeSynthLayer.coerceIn(0, SYNTH_VOICE_COUNT - 1)
     if (mode == ArpMode.OFF || mode.intervals.isEmpty()) return activeSnap.synthLayerNotes[curLayer][globalStep]
-    if (arpStepCounter > 0 && arpStepCounter % STEPS_PER_PAGE == 0) {
-        arpFifthsIndex = (arpFifthsIndex + 1) % CIRCLE_OF_FIFTHS.size
-    } else if (arpStepCounter == 0) {
-        arpFifthsIndex = ((globalStep / STEPS_PER_PAGE) + arpFifthsOffset).mod(CIRCLE_OF_FIFTHS.size)
-    }
     val base = baseMidiNoteForOctave()
-    val root = if (avScaleLockEnabled && avScaleIntervals.isNotEmpty() && avScaleIntervals.size < 12) {
-        base + avRootKeySemitone + CIRCLE_OF_FIFTHS[arpFifthsIndex]
+    val root = if (mode.walksCircleOfFifths) {
+        if (arpStepCounter > 0 && arpStepCounter % STEPS_PER_PAGE == 0) {
+            arpFifthsIndex = (arpFifthsIndex + 1) % CIRCLE_OF_FIFTHS.size
+        } else if (arpStepCounter == 0) {
+            arpFifthsIndex = ((globalStep / STEPS_PER_PAGE) + arpFifthsOffset).mod(CIRCLE_OF_FIFTHS.size)
+        }
+        if (avScaleLockEnabled && avScaleIntervals.isNotEmpty() && avScaleIntervals.size < 12) {
+            base + avRootKeySemitone + CIRCLE_OF_FIFTHS[arpFifthsIndex]
+        } else {
+            base + CIRCLE_OF_FIFTHS[arpFifthsIndex]
+        }
     } else {
-        base + CIRCLE_OF_FIFTHS[arpFifthsIndex]
+        base + avRootKeySemitone
     }
     val semi = resolveDirectionalArpInterval(mode.intervals, arpChordCursor, arpDirection)
     val rawNote = (root + semi).coerceIn(24, 102)
@@ -2867,9 +2871,11 @@ private fun EngineEarMidiEngine.advanceSequencerStepOnBoundary(
             continue
         }
         val rawNote = snap.synthLayerNotes[l][globalStep]
-        val layerHasGate = rawNote in 12..108 ||
-            (l == editLayer && snap.arpMode != ArpMode.OFF && DEFAULT_ARP_GATE_ROW[globalStep % STEPS_PER_PAGE] != 0)
-        val melNote = if (l == editLayer && snap.arpMode != ArpMode.OFF && layerHasGate) {
+        val pageOff = (globalStep / STEPS_PER_PAGE) * STEPS_PER_PAGE
+        val editLayerPageEmpty = (l == editLayer) && (0 until STEPS_PER_PAGE).none {
+            snap.synthLayerNotes[l][pageOff + it] in 12..108
+        }
+        val melNote = if (editLayerPageEmpty && snap.arpMode != ArpMode.OFF && DEFAULT_ARP_GATE_ROW[globalStep % STEPS_PER_PAGE] != 0) {
             triggerCircleOfFifthsStep(globalStep, snap)
         } else {
             rawNote

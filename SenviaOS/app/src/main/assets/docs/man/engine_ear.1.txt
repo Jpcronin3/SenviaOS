@@ -7,9 +7,11 @@ DESCRIPTION
   Every module on the Ear page is collapsible, and active playback surfaces
   live transport controls inside Cognitive Core on the Home screen:
     - MIDI Workstation: 18 synth presets, 4 drum kits (808/909/Studio/Chip),
-      18-key piano keyboard, 4-page (64-step) sequencer, Circle-of-Fifths
-      arpeggiator, per-step SVF cutoff lane (CC74), 2D (X,Y) Formant pad,
-      and 6-stage Masters of Music walkthrough.
+      18-key piano keyboard, 4-page (64-step) sequencer, default C Maj
+      arpeggiator (with C Maj Pentatonic & Circle-of-Fifths modes), per-step
+      SVF cutoff lane (CC74), 2D (X,Y) Formant pad, interactive 4-Track
+      Ensemble Editor (🎚 Tracks), and 7-stage Masters of Music walkthrough
+      (incl. Stage 6: Working With Others across all 18 voices).
     - v1.8.5 Fast-LUT DSP & Zero-Aliasing Fix: Lookup-table sine/pitch/tanh
       eliminates CPU-starvation underruns, fixes 413 kHz rimshot aliasing with
       continuous phase accumulators, smooths handclap bursts, and pauses the

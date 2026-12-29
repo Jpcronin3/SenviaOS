@@ -1,6 +1,7 @@
 package com.senvia.workspace
 
 import com.senvia.workspace.audio.EngineEarMastersWalkthrough
+import com.senvia.workspace.audio.triggerCircleOfFifthsStep
 import com.senvia.workspace.audio.EngineEarMidiEngine
 import com.senvia.workspace.audio.SenviaMidiCodec
 import com.senvia.workspace.audio.SynthVoiceDspState
@@ -371,10 +372,10 @@ class SenviaSimAndLibraryUpgradesTest {
 
     @Test
     fun midiDspCleanHeadroomWalkthroughAndMultiTrackRegisterSplit() {
-        // 1) Masters of Music & 6-stage basic song walkthrough invariants
-        assertEquals(5, EngineEarMastersWalkthrough.MASTERS_OF_MUSIC_STUDY.size)
-        assertEquals(6, EngineEarMastersWalkthrough.WALKTHROUGH_STEPS.size)
-        for (st in 0..5) {
+        // 1) Masters of Music & 7-stage song walkthrough invariants (incl. Stage 6 Working With Others)
+        assertEquals(6, EngineEarMastersWalkthrough.MASTERS_OF_MUSIC_STUDY.size)
+        assertEquals(7, EngineEarMastersWalkthrough.WALKTHROUGH_STEPS.size)
+        for (st in 0..6) {
             val msg = EngineEarMastersWalkthrough.applyWalkthroughStage(st, context = null, startPlayback = false)
             assertTrue("Walkthrough stage $st message should be non-blank", msg.isNotBlank())
         }
@@ -3096,5 +3097,60 @@ class SenviaSimAndLibraryUpgradesTest {
         // 5. rom_builder script presence
         val romScript = java.io.File("../rom_builder/build_senvia_rom.py").let { if (it.isFile) it else java.io.File("../../rom_builder/build_senvia_rom.py") }
         assertTrue("Missing rom_builder/build_senvia_rom.py", romScript.isFile)
+    }
+
+    @Test
+    fun midiDefaultCMajArpSixthMastersEnsembleAndTrackEditorTest() {
+        val eng = EngineEarMidiEngine
+        // 1. Default arp is C Maj & key-anchored modes do not walk Circle of Fifths
+        assertEquals(EngineEarMidiEngine.ArpMode.CMAJ_ARP, eng.DEFAULT_ARP_MODE)
+        assertEquals("C Maj", eng.DEFAULT_ARP_MODE.shortLabel)
+        assertTrue(intArrayOf(0, 4, 7, 12).contentEquals(eng.DEFAULT_ARP_MODE.intervals))
+        assertFalse(EngineEarMidiEngine.ArpMode.CMAJ_ARP.walksCircleOfFifths)
+        assertFalse(EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP.walksCircleOfFifths)
+        assertTrue(EngineEarMidiEngine.ArpMode.FIFTHS_MIN7.walksCircleOfFifths)
+
+        // Check C Maj triad stays strictly in {C, E, G} = {0, 4, 7} across all 64 steps
+        eng.arpMode = EngineEarMidiEngine.ArpMode.CMAJ_ARP
+        eng.avRootKeySemitone = 0
+        eng.avScaleIntervals = intArrayOf(0, 2, 4, 5, 7, 9, 11)
+        eng.avScaleLockEnabled = true
+        eng.arpDirection = EngineEarMidiEngine.ArpDirection.UP
+        eng.arpChordCursor = 0
+        eng.arpStepCounter = 0
+        eng.keyboardOctave = 4
+        eng.publishPatternSnapshot()
+        for (st in 0 until EngineEarMidiEngine.TOTAL_STEPS) {
+            val n = eng.triggerCircleOfFifthsStep(st)
+            assertTrue("Step $st note $n must be C/E/G (got pc=${n % 12})", (n % 12) in setOf(0, 4, 7))
+        }
+
+        // 2. Stage 6 ("Working With Others") ensemble showcase & C Major Pentatonic arpeggio
+        val msg = EngineEarMastersWalkthrough.applyWalkthroughStage(6, context = null, startPlayback = false)
+        assertTrue(msg.contains("Working With Others"))
+        assertEquals(EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP, eng.arpMode)
+        assertEquals(16, eng.songLengthBars)
+        val cPentPcs = setOf(0, 2, 4, 7, 9)
+        val leadNotes = eng.synthLayerNotes[2].filter { it >= 12 }
+        assertEquals("Stage 6 lead should have 32 pentatonic arp notes (8/bar x 4 bars)", 32, leadNotes.size)
+        assertTrue("Lead notes must stay strictly in C Maj Pent", leadNotes.all { (it % 12) in cPentPcs && it >= 72 })
+        val bank0Voices = (0 until 3).flatMap { l -> (0 until 4).map { p -> eng.bankPageLayerInstruments[0][l][p] } }.toSet()
+        assertTrue("Bank 0 should feature >= 10 distinct instruments (got ${bank0Voices.size})", bank0Voices.size >= 10)
+        val allVoices = (0 until 4).flatMap { b -> (0 until 3).flatMap { l -> (0 until 4).map { p -> eng.bankPageLayerInstruments[b][l][p] } } }.toSet()
+        assertEquals("Stage 6 across 4 banks should showcase all 18 instruments", 18, allVoices.size)
+
+        // 3. Track Editor pure helpers (Maj Pent arp, voice rotation, transpose, overlap-safe toggle)
+        com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.seedMajorPentatonicArpOnPage(2, 0, rootMidi = 72, patternVariant = 0)
+        assertEquals(8, (0 until 16).count { eng.synthLayerNotes[2][it] >= 12 })
+        val rotated = com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.rotateEnsembleVoicesAcrossPages(2)
+        assertEquals(4, rotated.toSet().size)
+        com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.transposeTrackPage(2, 0, -12)
+        assertTrue((0 until 16).map { eng.synthLayerNotes[2][it] }.filter { it >= 12 }.all { it in 60..72 })
+        com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.toggleStepNoteNoOverlap(2, 0, 1, 64, hold = 2)
+        assertEquals("Step 0 hold must trim to 1 when inserting note at step 1", 1, eng.synthLayerStepGates[2][0])
+        assertTrue(com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson().contains("\"defaultArpMode\":\"C Maj\""))
+
+        // Clean quiet slate
+        EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)
     }
 }

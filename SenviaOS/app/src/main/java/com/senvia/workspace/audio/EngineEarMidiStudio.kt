@@ -127,6 +127,8 @@ object EngineEarMidiEngine {
 
     enum class ArpMode(val id: Int, val shortLabel: String, val intervals: IntArray) {
         OFF(0, "ARP: OFF", intArrayOf()),
+        CMAJ_ARP(10, "C Maj", intArrayOf(0, 4, 7, 12)),
+        MAJ_PENT_ARP(11, "Maj Pent", intArrayOf(0, 2, 4, 7, 9, 12)),
         FIFTHS_MIN7(1, "5THS m7", intArrayOf(0, 3, 7, 10)),
         FIFTHS_MAJ9(2, "5THS Maj9", intArrayOf(0, 4, 7, 11, 14)),
         FIFTHS_SUS4(3, "5THS Sus4", intArrayOf(0, 5, 7, 10)),
@@ -137,12 +139,17 @@ object EngineEarMidiEngine {
         MAJ_PENT_CHORD(8, "MajPent 6/9", intArrayOf(0, 4, 7, 9, 12, 14)),
         FIFTHS_MAJ_PENT(9, "5THS MajPent", intArrayOf(0, 2, 4, 7, 9, 12));
 
+        val walksCircleOfFifths: Boolean
+            get() = id in 1..4 || id == 9
+
         fun next(): ArpMode = values()[(ordinal + 1) % values().size]
 
         companion object {
             fun fromId(id: Int): ArpMode = values().firstOrNull { it.id == id } ?: OFF
         }
     }
+
+    val DEFAULT_ARP_MODE: ArpMode = ArpMode.CMAJ_ARP
 
     enum class ArpDirection(val label: String) {
         UP("▲ Up"),
@@ -299,7 +306,7 @@ object EngineEarMidiEngine {
     @Volatile var formantX: Float = 0.44f
     @Volatile var formantY: Float = 0.62f
     @Volatile var formantBypass: Boolean = false
-    @Volatile var rootMidiNote: Int = 41
+    @Volatile var rootMidiNote: Int = 60
     @Volatile var keyboardOctave: Int = 2 // C2..F3 for Deep House bass starter
     @Volatile var stepRecordArmed: Boolean = false
     @Volatile var chainAll4Pages: Boolean = true
@@ -421,14 +428,14 @@ object EngineEarMidiEngine {
     @Volatile var bpm: Int = 122
     @Volatile var swingPercent: Int = 50
 
-    @Volatile var arpMode: ArpMode = ArpMode.OFF
+    @Volatile var arpMode: ArpMode = ArpMode.CMAJ_ARP
     @Volatile var arpDirection: ArpDirection = ArpDirection.UP
     @Volatile var arpFifthsIndex: Int = 0
     @Volatile var arpFifthsOffset: Int = 0
     @Volatile var arpChordCursor: Int = 0
     @Volatile var arpStepCounter: Int = 0
     @Volatile var avRootKeySemitone: Int = 0
-    @Volatile var avScaleIntervals: IntArray = intArrayOf(0, 2, 4, 7, 9)
+    @Volatile var avScaleIntervals: IntArray = intArrayOf(0, 2, 4, 5, 7, 9, 11)
     @Volatile var avScaleLockEnabled: Boolean = true
 
 
@@ -526,7 +533,7 @@ object EngineEarMidiEngine {
         padGate = false
         activeKeyboardMidiNote = -1
         if (arpMode == ArpMode.OFF) {
-            arpMode = ArpMode.FIFTHS_MIN7
+            arpMode = DEFAULT_ARP_MODE
         }
         publishPatternSnapshot()
         avGenerativeArpPlaying = true
@@ -1032,7 +1039,7 @@ object EngineEarMidiEngine {
         bpm = 104
         swingPercent = 50
         activeDrumKit = DrumKitPreset.KIT_808
-        arpMode = ArpMode.OFF
+        arpMode = DEFAULT_ARP_MODE
         cutoffLaneEnabled = false
         sidechainAmount = 0.14f
         delayAmount = 0.03f
@@ -1076,13 +1083,13 @@ object EngineEarMidiEngine {
         pattern[4][4] = true; patternVelocity[4][4] = 0.84f
         pattern[4][12] = true; patternVelocity[4][12] = 0.84f
 
-        // Short punchy bass riff with held counts (C2 x3, Eb2 x1, F2 x2, C2 x2, G1 x1, Bb1 x2)
+        // Short punchy C Major bass riff with held counts (C2 x3, D2 x1, E2 x2, C2 x2, G1 x1, A1 x2)
         synthLayerNotes[0][0] = 36; synthLayerStepGates[0][0] = 3
-        synthLayerNotes[0][3] = 39; synthLayerStepGates[0][3] = 1
-        synthLayerNotes[0][4] = 41; synthLayerStepGates[0][4] = 2
+        synthLayerNotes[0][3] = 38; synthLayerStepGates[0][3] = 1
+        synthLayerNotes[0][4] = 40; synthLayerStepGates[0][4] = 2
         synthLayerNotes[0][8] = 36; synthLayerStepGates[0][8] = 2
         synthLayerNotes[0][11] = 31; synthLayerStepGates[0][11] = 1
-        synthLayerNotes[0][12] = 34; synthLayerStepGates[0][12] = 2
+        synthLayerNotes[0][12] = 33; synthLayerStepGates[0][12] = 2
 
         activeSynthLayer = 0
         activeInstrument = pageLayerInstruments[0][0]
@@ -1246,7 +1253,7 @@ object EngineEarMidiEngine {
         val layer = activeSynthLayer.coerceIn(0, SYNTH_VOICE_COUNT - 1)
         val hasMelNotes = (0 until STEPS_PER_PAGE).any { synthLayerNotes[layer][sOff + it] in 12..108 }
         if (!hasMelNotes) {
-            val effMode = if (arpMode == ArpMode.OFF) ArpMode.FIFTHS_MAJ_PENT else arpMode
+            val effMode = if (arpMode == ArpMode.OFF) DEFAULT_ARP_MODE else arpMode
             val intervals = effMode.intervals
             val base = rootMidiNote.coerceIn(36, 76)
             var cursor = 0
@@ -1293,7 +1300,7 @@ object EngineEarMidiEngine {
 
     @Synchronized
     fun bakeCircleOfFifthsTo4Pages() {
-        val mode = if (arpMode == ArpMode.OFF) ArpMode.FIFTHS_MIN7 else arpMode
+        val mode = if (arpMode == ArpMode.OFF) DEFAULT_ARP_MODE else arpMode
         val intervals = mode.intervals
         val base = baseMidiNoteForOctave()
         val curLayer = activeSynthLayer.coerceIn(0, SYNTH_VOICE_COUNT - 1)
@@ -1301,8 +1308,11 @@ object EngineEarMidiEngine {
         val gateBuf = synthLayerStepGates[curLayer]
         var chordIdx = 0
         for (p in 0 until NUM_PAGES) {
-            val fifthSemi = CIRCLE_OF_FIFTHS[(p + arpFifthsOffset) % CIRCLE_OF_FIFTHS.size]
-            val root = base + fifthSemi
+            val root = if (mode.walksCircleOfFifths) {
+                base + CIRCLE_OF_FIFTHS[(p + arpFifthsOffset) % CIRCLE_OF_FIFTHS.size]
+            } else {
+                base + avRootKeySemitone
+            }
             val pOff = p * STEPS_PER_PAGE
             for (s in 0 until STEPS_PER_PAGE) {
                 val g = pOff + s

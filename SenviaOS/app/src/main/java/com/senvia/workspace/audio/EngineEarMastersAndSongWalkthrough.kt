@@ -79,20 +79,27 @@ object EngineEarMastersWalkthrough {
             "Pair warm rounded lows against clear midrange keys and crisp acoustic/bell transients so every track pops without boosting volume.",
             "Assign distinct timbres: V1 Deep Sub (pure sine/2nd), V2 Tine E-Piano (warm bell), V3 Grand Piano (articulate attack), Studio Kit.",
         ),
+        MasterMusicPrinciple(
+            6,
+            "Duke Ellington, Herbie Hancock & Ensemble Tradition",
+            "Working With Others — Passing the Voice & Major Pentatonic Space",
+            "Great ensembles share one groove by passing phrases across distinct instruments. The C Major Pentatonic scale (C–D–E–G–A) weaves smoothly over every chord of I–vi–IV–V without avoid-note tension.",
+            "Run Stage 6 to bring all 18 instruments in bar-by-bar across 16 bars while a C Major Pentatonic arpeggio leads the ensemble.",
+        ),
     )
 
     val WALKTHROUGH_STEPS: List<SongWalkthroughStep> = listOf(
         SongWalkthroughStep(
             0,
-            "0/5 • Clean Slate",
+            "0/6 • Clean Slate",
             "Quincy Jones / Carlos",
-            "Headroom: -6 dBFS • 100 BPM • Dry FX",
-            "Clear all 8 banks & silence playback to hear zero static. Drive 4%, Phaser/Flanger 0%.",
+            "Headroom: -6 dBFS • 100 BPM • C Maj Arp",
+            "Clear all 8 banks & silence playback to hear zero static. Drive 0%, Phaser/Flanger 0%, default Arp C Maj.",
             0,
         ),
         SongWalkthroughStep(
             1,
-            "1/5 • Pulse & Pocket",
+            "1/6 • Pulse & Pocket",
             "Quincy Jones / Kraftwerk",
             "Drums: Kick 0,8 • Backbeat 4,12 • Shaded Hats",
             "Start with a breathable 1-page Studio Kit groove: gentle velocity shading gives instant pocket.",
@@ -100,7 +107,7 @@ object EngineEarMastersWalkthrough {
         ),
         SongWalkthroughStep(
             2,
-            "2/5 • Root-Fifth Bass",
+            "2/6 • Root-Fifth Bass",
             "J.S. Bach (C2 Register)",
             "V1 BASS: MIDI 31–43 • MONO • Oct 2",
             "Anchor downbeat C2 (hold 4), leave snare beat 4 open, answer with G2 & G1 turnaround.",
@@ -108,7 +115,7 @@ object EngineEarMastersWalkthrough {
         ),
         SongWalkthroughStep(
             3,
-            "3/5 • Open Fifth Harmony",
+            "3/6 • Open Fifth Harmony",
             "Chopin / Bill Evans (C4)",
             "V2 KEYS: C4 • 5th+8v [0,7,12] • Oct 4",
             "Add warm Tine E-Piano two octaves above the bass — open fifths leave clear air for melody.",
@@ -116,7 +123,7 @@ object EngineEarMastersWalkthrough {
         ),
         SongWalkthroughStep(
             4,
-            "4/5 • Off-Beat Melody",
+            "4/6 • Off-Beat Melody",
             "Mozart / Miles Davis (C5)",
             "V3 LEAD: Steps 2,6,10,14 • Oct 5",
             "Enter *after* chord downbeats with E5–G5–A5–G5 so every voice speaks cleanly with zero overlap.",
@@ -124,10 +131,18 @@ object EngineEarMastersWalkthrough {
         ),
         SongWalkthroughStep(
             5,
-            "5/5 • 4-Bar I–vi–IV–V Song",
+            "5/6 • 4-Bar I–vi–IV–V Song",
             "All 5 Masters United",
             "4P Song: C • Am • F • G -> C (.MID Saved)",
             "Expand P1 into a full diatonic cadence across 4 pages with voice-led bass, keys, melody & fill.",
+            EngineEarMidiEngine.TRACK_SYNTH_MELODY,
+        ),
+        SongWalkthroughStep(
+            6,
+            "6/6 • Working With Others",
+            "Ellington / Hancock Ensemble",
+            "C Maj Pent Arp [C-D-E-G-A] • All 18 Voices (16 Bars)",
+            "Bring the other instruments in: weave a C Major Pentatonic arpeggio while bass, keys & lead trade voices bar-by-bar across I–vi–IV–V.",
             EngineEarMidiEngine.TRACK_SYNTH_MELODY,
         ),
     )
@@ -165,7 +180,9 @@ object EngineEarMastersWalkthrough {
         eng.bpm = 100
         eng.swingPercent = 52
         eng.activeDrumKit = EngineEarMidiEngine.DrumKitPreset.KIT_STUDIO
-        eng.arpMode = EngineEarMidiEngine.ArpMode.OFF
+        eng.arpMode = EngineEarMidiEngine.DEFAULT_ARP_MODE
+        eng.avRootKeySemitone = 0
+        eng.avScaleIntervals = intArrayOf(0, 2, 4, 5, 7, 9, 11)
         eng.cutoffLaneEnabled = false
         eng.driveAmount = 0.0f
         eng.phaserAmount = 0.0f
@@ -245,6 +262,8 @@ object EngineEarMastersWalkthrough {
         val eng = EngineEarMidiEngine
 
         synchronized(eng) {
+            // Prevent a later cold-start ensureStarted() from overwriting the explicitly chosen Masters stage
+            eng.currentSongRestoredFromDisk = true
             clearAllBanksAndPages()
             configureCleanMasterBus()
             eng.chainAll4Pages = (stage >= 5)
@@ -255,7 +274,7 @@ object EngineEarMastersWalkthrough {
             }
 
             if (stage == 0) {
-                eng.loadedPatternName = "Masters 0/5 — Clean -6 dBFS Slate"
+                eng.loadedPatternName = "Masters 0/6 — Clean -6 dBFS Slate"
                 eng.activeSynthLayer = 0
                 eng.activeInstrument = eng.pageLayerInstruments[0][0]
                 eng.rootMidiNote = 36
@@ -294,8 +313,9 @@ object EngineEarMastersWalkthrough {
                 eng.keyboardOctave = when (layer) { 0 -> 2; 1 -> 4; else -> 5 }
                 eng.rootMidiNote = when (layer) { 0 -> 36; 1 -> 60; else -> 76 }
                 eng.loadedPatternName = "Masters ${WALKTHROUGH_STEPS[stage].badgeTitle}"
-            } else {
+            } else if (stage == 5) {
                 // Stage 5: Full 4-Bar Classical Cadence (I -> vi -> IV -> V in C Major)
+                eng.songLengthBars = 4
                 seedStudioDrumBar(0, withCadenceFill = false)
                 seedStudioDrumBar(1, withCadenceFill = false)
                 seedStudioDrumBar(2, withCadenceFill = false)
@@ -311,15 +331,114 @@ object EngineEarMastersWalkthrough {
                 eng.activeInstrument = eng.pageLayerInstruments[2][0]
                 eng.keyboardOctave = 5
                 eng.rootMidiNote = 76
-                eng.loadedPatternName = "Masters 5/5 — I-vi-IV-V Etude"
+                eng.loadedPatternName = "Masters 5/6 — I-vi-IV-V Etude"
+            } else {
+                // Stage 6: Working With Others — 16-Bar (4 Banks x 4 Bars) Ensemble Showcase
+                // with C Major Pentatonic arpeggio weaving cleanly over I -> vi -> IV -> V
+                eng.songLengthBars = 16
+                eng.arpMode = EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP
+                eng.avRootKeySemitone = 0
+                eng.avScaleIntervals = intArrayOf(0, 2, 4, 7, 9)
+                val pentPhrases = arrayOf(
+                    intArrayOf(72, 74, 76, 79, 81, 84, 81, 79), // I  C Maj Pent
+                    intArrayOf(81, 79, 76, 74, 72, 76, 79, 81), // vi A Min / C Pent
+                    intArrayOf(72, 76, 79, 81, 84, 81, 79, 76), // IV F Maj / C Pent
+                    intArrayOf(74, 76, 79, 81, 79, 76, 74, 72), // V  G -> C Pent
+                )
+                val bassBars = arrayOf(
+                    intArrayOf(36, 43, 36, 35),
+                    intArrayOf(33, 40, 33, 31),
+                    intArrayOf(29, 36, 41, 40),
+                    intArrayOf(31, 38, 43, 35),
+                )
+                val keyRoots = intArrayOf(60, 57, 53, 55)
+                val pInst = EngineEarMidiEngine.InstrumentPreset.values()
+                val ensembleCast: Array<Array<Array<EngineEarMidiEngine.InstrumentPreset>>> = arrayOf(
+                    arrayOf(
+                        arrayOf(pInst[13], pInst[16], pInst[15], pInst[17]), // Bank 0 V1: DeepSub, Moog, FMOrgB, HousePluck
+                        arrayOf(pInst[2], pInst[4], pInst[1], pInst[6]),     // Bank 0 V2: Tine, WarmPad, Grand, DrawbarOrg
+                        arrayOf(pInst[5], pInst[11], pInst[8], pInst[12]),   // Bank 0 V3: KotoHarp, Marimba, CrystalBell, ElecGtr
+                    ),
+                    arrayOf(
+                        arrayOf(pInst[14], pInst[3], pInst[16], pInst[13]),  // Bank 1 V1: Reese, Acid303, Moog, DeepSub
+                        arrayOf(pInst[0], pInst[2], pInst[4], pInst[1]),     // Bank 1 V2: VoxChoir, Tine, WarmPad, Grand
+                        arrayOf(pInst[7], pInst[10], pInst[9], pInst[1]),    // Bank 1 V3: BrassLead, KoshiBell, Chiptune, Grand
+                    ),
+                    arrayOf(
+                        arrayOf(pInst[15], pInst[17], pInst[13], pInst[14]), // Bank 2 V1: FMOrgB, HousePluck, DeepSub, Reese
+                        arrayOf(pInst[6], pInst[0], pInst[2], pInst[4]),     // Bank 2 V2: DrawbarOrg, VoxChoir, Tine, WarmPad
+                        arrayOf(pInst[10], pInst[5], pInst[12], pInst[8]),   // Bank 2 V3: KoshiBell, KotoHarp, ElecGtr, CrystalBell
+                    ),
+                    arrayOf(
+                        arrayOf(pInst[16], pInst[13], pInst[17], pInst[3]),  // Bank 3 V1: Moog, DeepSub, HousePluck, Acid303
+                        arrayOf(pInst[1], pInst[4], pInst[0], pInst[2]),     // Bank 3 V2: Grand, WarmPad, VoxChoir, Tine
+                        arrayOf(pInst[11], pInst[7], pInst[5], pInst[10]),   // Bank 3 V3: Marimba, BrassLead, KotoHarp, KoshiBell
+                    ),
+                )
+                for (b in 0 until 4) {
+                    for (v in 0 until 8) {
+                        eng.pattern[v].fill(false)
+                        eng.patternVelocity[v].fill(0.82f)
+                    }
+                    for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                        eng.synthLayerNotes[l].fill(-1)
+                        eng.synthLayerStepGates[l].fill(1)
+                    }
+                    for (p in 0 until EngineEarMidiEngine.NUM_PAGES) {
+                        seedStudioDrumBar(p, withCadenceFill = (p == 3))
+                        val off = p * EngineEarMidiEngine.STEPS_PER_PAGE
+                        // Bass & Keys foundation
+                        val bArr = bassBars[p]
+                        setNote(0, off + 0, bArr[0], 4)
+                        setNote(0, off + 6, bArr[1], 2)
+                        setNote(0, off + 8, bArr[2], 4)
+                        setNote(0, off + 14, bArr[3], 2)
+                        setNote(1, off + 0, keyRoots[p], 6)
+                        setNote(1, off + 8, keyRoots[p], 6)
+                        // Lead C Major Pentatonic arpeggio (8 non-overlapping 2-step notes)
+                        val phr = pentPhrases[p]
+                        for (k in phr.indices) {
+                            setNote(2, off + k * 2, phr[k], 2)
+                        }
+                        for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                            eng.pageLayerInstruments[l][p] = ensembleCast[b][l][p]
+                        }
+                    }
+                    eng.saveWorkingBuffersToBank(b)
+                }
+                // Restore Bank 0 into active working buffers so playback begins on Bar 1
+                for (v in 0 until 8) {
+                    System.arraycopy(eng.bankPatterns[0][v], 0, eng.pattern[v], 0, EngineEarMidiEngine.TOTAL_STEPS)
+                    System.arraycopy(eng.bankVelocities[0][v], 0, eng.patternVelocity[v], 0, EngineEarMidiEngine.TOTAL_STEPS)
+                }
+                for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                    System.arraycopy(eng.bankSynthLayerNotes[0][l], 0, eng.synthLayerNotes[l], 0, EngineEarMidiEngine.TOTAL_STEPS)
+                    System.arraycopy(eng.bankSynthLayerStepGates[0][l], 0, eng.synthLayerStepGates[l], 0, EngineEarMidiEngine.TOTAL_STEPS)
+                    for (p in 0 until EngineEarMidiEngine.NUM_PAGES) {
+                        eng.pageLayerInstruments[l][p] = eng.bankPageLayerInstruments[0][l][p]
+                    }
+                }
+                eng.banksInitialized = true
+                eng.activeSongBank = 0
+                eng.activePage = 0
+                eng.synthLayerMuted[0] = false
+                eng.synthLayerMuted[1] = false
+                eng.synthLayerMuted[2] = false
+                eng.activeSynthLayer = 2
+                eng.activeInstrument = eng.pageLayerInstruments[2][0]
+                eng.keyboardOctave = 5
+                eng.rootMidiNote = 72
+                eng.loadedPatternName = "Masters 6/6 — Working With Others (Maj Pent)"
             }
 
-            if (eng.banksInitialized) {
+            if (eng.banksInitialized && stage < 6) {
                 eng.saveWorkingBuffersToBank(0)
             }
             eng.publishPatternSnapshot()
             if (context != null && stage == 5) {
                 runCatching { eng.saveMidPattern(context, "00_masters_basic_song_etude", speakTts = false) }
+            } else if (context != null && stage == 6) {
+                runCatching { eng.saveMidPattern(context, "00_masters_working_with_others_pentatonic", speakTts = false) }
             }
             if (stage > 0 && startPlayback) {
                 eng.startPlayback()
@@ -435,7 +554,12 @@ object EngineEarMastersWalkthrough {
             }
 
         titleRow.addView(titleTv)
-        titleRow.addView(pill("📚 Study Masters", 0xFF14353E.toInt(), SenviaUiChrome.ACCENT_GOLD, SenviaUiChrome.ACCENT_GOLD, 0f) {
+        titleRow.addView(pill("🎚 Tracks", 0xFF10323C.toInt(), SenviaUiChrome.PRIMARY_CYAN, SenviaUiChrome.PRIMARY_CYAN, 0f) {
+            EngineEarMidiTrackEditorOverlay.open(context) { onStageApplied(EngineEarMidiEngine.TRACK_SYNTH_MELODY) }
+        }.apply {
+            (layoutParams as LinearLayout.LayoutParams).rightMargin = (4 * d).roundToInt()
+        })
+        titleRow.addView(pill("📚 Masters", 0xFF14353E.toInt(), SenviaUiChrome.ACCENT_GOLD, SenviaUiChrome.ACCENT_GOLD, 0f) {
             showMastersStudyDialog(context) { runStage(1) }
         })
         card.addView(titleRow)

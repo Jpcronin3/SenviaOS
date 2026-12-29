@@ -854,6 +854,17 @@ object SenviaQuickNavAndAdbStream {
                 EngineEarMastersWalkthrough.applyWalkthroughStage(2, activity, startPlayback = true)
                 SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
             }
+            "midi_masters_6" -> {
+                EngineEarMastersWalkthrough.applyWalkthroughStage(6, activity, startPlayback = true)
+                val i = Intent(activity, SenviaAudioActivity::class.java).apply {
+                    putExtra("senvia.ear_focus", com.senvia.workspace.audio.EngineEarActiveBus.MOD_MIDI)
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                activity.startActivity(i)
+            }
+            "midi_tracks", "track_editor" -> {
+                com.senvia.workspace.audio.EngineEarMidiTrackEditorOverlay.open(activity)
+            }
             "cad" -> SenviaWavefrontObjCadStudioOverlay.open(activity)
             "cad_sketch" -> {
                 SenviaWavefrontObjCadStudioOverlay.open(activity)
