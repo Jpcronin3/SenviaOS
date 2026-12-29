@@ -61,6 +61,7 @@ object SentiaNavigableBackendAndCreativity {
         appendLine("12. Senvia Stylus Studio (SSD-001): Call `stylus_studio_compose_document(exercise_id,title,substrate)` to generate portable `.senvia-ink.json` + `.svg` technical diagrams, geometry studies, or calligraphic broadsheets without altering user raw ink files.")
         appendLine("13. Integrated Core Packages & Keep/Drive Classifier: Call `integrated_core_verify_or_ingest(action,target_dir)` (`verify` or `keep_scan`) to audit TVM/VISA, Shinbashira Kuramoto damper, TLA+ allocator, SNV_SFS extents, SpectralALU, and offline Keep/Drive exports (refusing superseded binaries and UNDETERMINED_ABSTAIN notes).")
         appendLine("14. Sentia Triad State Space & World Atlas Lineage: Call `world_atlas_and_statespace_inspect(action,param)` (`mind_status`, `mind_scenario`, `atlas_status`, or `atlas_lineage`) to inspect the formal 3-component ENV[6D]/USER[10D]/SYS[6D] state space, run self-test scenarios, or query the 18-biome World Atlas and 16-node Simple-Machines-to-One-World lexical DAG.")
+        appendLine("15. Braille, USB/HID/Parallel/BT Peripherals & Worth-Saying Gate: Call `braille_and_advisement_bridge(action,text,mode,posture,topic,tier,confidence)` (`status`, `translate`, `eval`) to translate UEB Grade 1/2, 8-dot .BRF, or Intl Braille, inspect attached peripherals, and evaluate whether proactive advice/TTS is worth speaking.")
     }.trim()
 
     fun appendNewToolSchemas(arr: JSONArray) {
@@ -178,6 +179,19 @@ object SentiaNavigableBackendAndCreativity {
                 .put("parameters", JSONObject()
                     .put("action", "mind_status|mind_scenario|atlas_status|atlas_lineage")
                     .put("param", "string optional scenario id or lineage track")),
+        )
+        arr.put(
+            JSONObject()
+                .put("name", "braille_and_advisement_bridge")
+                .put("description", "Translate text to/from UEB Grade 1/2, 8-dot .BRF, or Intl Braille, probe USB/HID/Parallel/BT peripherals, or evaluate whether a proactive utterance is worth saying.")
+                .put("parameters", JSONObject()
+                    .put("action", "status|translate|eval")
+                    .put("text", "string optional")
+                    .put("mode", "grade1|grade2|brf8|intl optional")
+                    .put("posture", "silent|minimal|blind_nav|socratic optional")
+                    .put("topic", "string optional")
+                    .put("tier", "SAFETY_CRITICAL|USER_INVITED|NAVIGATION_ORIENTATION|PROACTIVE_ADVICE_OFFER|AMBIENT_TRIVIA optional")
+                    .put("confidence", "number optional (0..1)")),
         )
     }
 
@@ -655,5 +669,50 @@ object SentiaNavigableBackendAndCreativity {
             .put("tool", "world_atlas_and_statespace_inspect")
             .put("action", action)
             .put("report", rawJson)
+    }
+
+    fun toolBrailleAndAdvisementBridge(context: Context, args: JSONObject): JSONObject {
+        val action = args.optString("action", "status").trim().lowercase(Locale.US)
+        val postureArg = args.optString("posture", "").trim()
+        if (postureArg.isNotEmpty()) {
+            com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.activePosture =
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementPosture.fromId(postureArg)
+        }
+        return when (action) {
+            "translate" -> {
+                val txt = args.optString("text", "")
+                val mode = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleGradeMode.fromId(args.optString("mode", "grade2"))
+                val cells = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.translateToBrailleCells(txt, mode)
+                JSONObject()
+                    .put("ok", true)
+                    .put("tool", "braille_and_advisement_bridge")
+                    .put("mode", mode.id)
+                    .put("unicode", com.senvia.workspace.hardware.SenviaBrailleTranslationCore.cellsToUnicodeString(cells))
+                    .put("brf", com.senvia.workspace.hardware.SenviaBrailleTranslationCore.translateToBrfAscii(txt))
+                    .put("reverse", com.senvia.workspace.hardware.SenviaBrailleTranslationCore.translateFromBrailleCells(cells, mode))
+            }
+            "eval" -> {
+                val txt = args.optString("text", "Need guidance?")
+                val topic = args.optString("topic", "sentia_advice")
+                val tier = runCatching {
+                    com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.valueOf(args.optString("tier", "PROACTIVE_ADVICE_OFFER").uppercase(Locale.US))
+                }.getOrDefault(com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER)
+                val conf = args.optDouble("confidence", 0.85).toFloat().coerceIn(0f, 1f)
+                val dec = com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.deliverCandidate(
+                    context = context,
+                    candidate = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(topic, tier, txt, txt, 0.85f, conf, 0.68f),
+                )
+                JSONObject()
+                    .put("ok", true)
+                    .put("tool", "braille_and_advisement_bridge")
+                    .put("verdict", dec.verdict.name)
+                    .put("braille40", dec.braillePayload40)
+                    .put("rationale", dec.rationale)
+            }
+            else -> JSONObject()
+                .put("ok", true)
+                .put("tool", "braille_and_advisement_bridge")
+                .put("report", com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.statusJsonString(context))
+        }
     }
 }

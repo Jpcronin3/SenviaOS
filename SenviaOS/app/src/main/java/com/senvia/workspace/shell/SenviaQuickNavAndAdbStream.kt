@@ -95,6 +95,7 @@ object SenviaQuickNavAndAdbStream {
         "phone" to "Phone Keypad & Dialer",
         "potos_visor" to "♥ POTOS Biometric Invocation Visor",
         "potos_boot" to "♥ Replay POTOS Heartbeat Boot Sync",
+        "braille" to "⠿ Braille, USB/HID/Parallel & Blind TTS",
         "config" to "Config — Settings, Language & POTOS",
         "cfg" to "Config — Settings, Language & POTOS",
     )
@@ -602,6 +603,76 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.audio.SentiaUserMemoryAndCareEngine.setPassiveMemoryConsentEnabled(context, on)
                 "{\"event\":\"memory_passive\",\"passiveConsentEnabled\":$on}"
             }
+            cmd == "braille_status" -> com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.statusJsonString(context)
+            cmd.startsWith("braille_translate:") -> {
+                val rest = cmdRaw.trim().substringAfter(':')
+                val modeStr = rest.substringBefore(':', "grade2")
+                val textStr = rest.substringAfter(':', "")
+                val mode = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleGradeMode.fromId(modeStr)
+                val cells = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.translateToBrailleCells(textStr, mode)
+                val rev = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.translateFromBrailleCells(cells, mode)
+                val uni = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.cellsToUnicodeString(cells)
+                com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.activeGradeMode = mode
+                com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.activeDisplayText = textStr
+                com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.activePageIndex = 0
+                val brf = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.translateToBrfAscii(textStr)
+                JSONObject()
+                    .put("event", "braille_translate")
+                    .put("mode", mode.id)
+                    .put("input", textStr)
+                    .put("cellCount", cells.size)
+                    .put("unicode", uni)
+                    .put("brf", brf)
+                    .put("reverse", rev)
+                    .toString()
+            }
+            cmd.startsWith("braille_chord:") -> {
+                val csv = cmdRaw.trim().substringAfter(':').trim()
+                val ov = com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay
+                var lastRes: com.senvia.workspace.hardware.SenviaBrailleTranslationCore.ChordActionResult? = null
+                for (tok in csv.split(',')) {
+                    val m = tok.trim().removePrefix("0x").toIntOrNull(if (tok.trim().startsWith("0x", true)) 16 else 10) ?: continue
+                    val r = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.PerkinsChordEngine.applyChord(ov.perkinsCells, m, ov.activeGradeMode)
+                    ov.perkinsCells = r.cells.toMutableList()
+                    lastRes = r
+                }
+                JSONObject()
+                    .put("event", "braille_chord")
+                    .put("cellCount", ov.perkinsCells.size)
+                    .put("translated", lastRes?.translatedText.orEmpty())
+                    .put("ttsEcho", lastRes?.ttsEcho.orEmpty())
+                    .toString()
+            }
+            cmd.startsWith("braille_posture:") -> {
+                val pId = cmdRaw.trim().substringAfter(':').trim()
+                val p = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementPosture.fromId(pId)
+                com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.activePosture = p
+                JSONObject().put("event", "braille_posture").put("posture", p.id).put("label", p.label).toString()
+            }
+            cmd.startsWith("braille_eval:") -> {
+                val parts = cmdRaw.trim().substringAfter(':').split(':', limit = 4)
+                val tierStr = parts.getOrNull(0)?.trim()?.uppercase(Locale.US).orEmpty()
+                val topic = parts.getOrNull(1)?.trim().orEmpty().ifBlank { "adb_eval" }
+                val conf = parts.getOrNull(2)?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 0.85f
+                val msg = parts.getOrNull(3)?.replace('_', ' ')?.trim().orEmpty().ifBlank { "Advisement evaluation" }
+                val tier = runCatching { com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.valueOf(tierStr) }
+                    .getOrDefault(com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER)
+                val dec = com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.deliverCandidate(
+                    context = context,
+                    candidate = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                        topicKey = topic, tier = tier, spokenText = msg, brailleSummaryText = msg,
+                        utility01 = 0.86f, confidence01 = conf, urgency01 = 0.70f,
+                    ),
+                    repeatFriction = 3,
+                )
+                JSONObject()
+                    .put("event", "braille_eval")
+                    .put("verdict", dec.verdict.name)
+                    .put("netScore", dec.netScore.toDouble())
+                    .put("braille40", dec.braillePayload40)
+                    .put("rationale", dec.rationale)
+                    .toString()
+            }
             cmd == "lang_status" -> {
                 val spec = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageSpec(context)
                 val lex = com.senvia.workspace.config.SenviaI18nLexiconAndPhonemes.lexiconFor(spec.code)
@@ -645,7 +716,7 @@ object SenviaQuickNavAndAdbStream {
         if (route in setOf(
                 "home", "library", "timelines", "audio", "vdj", "midi_walkthrough",
                 "apps", "term", "phone", "sentia", "files", "guard", "cfg", "config",
-                "cluster", "nas", "obd", "obd_dtc", "potos_visor", "potos_boot",
+                "cluster", "nas", "obd", "obd_dtc", "potos_visor", "potos_boot", "braille",
             )
         ) {
             SenviaSimulatorsStudioOverlay.closeOverlayIfOpen(activity)
@@ -672,6 +743,9 @@ object SenviaQuickNavAndAdbStream {
             }
             "robot" -> {
                 com.senvia.workspace.hardware.SenviaEmbeddedDisplaysAndCellRobot.showEmbeddedAndCellRobotDialog(activity, tf)
+            }
+            "braille" -> {
+                com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.open(activity)
             }
             "audio" -> SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
             "vdj" -> {
@@ -930,6 +1004,7 @@ object SenviaQuickNavAndAdbStream {
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🚗 OBD-II Cockpit & DTC" }, closeOnSelect = true) { dispatchRoute(activity, "obd") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🌐 Cluster Mesh & NAS" }, closeOnSelect = true) { dispatchRoute(activity, "cluster") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "♥ POTOS Biometric Visor" }, accentArgb = 0xFFFF4D6D.toInt(), closeOnSelect = true) { dispatchRoute(activity, "potos_visor") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⠿ Braille, HID & Blind TTS" }, accentArgb = 0xFF38BDF8.toInt(), closeOnSelect = true) { dispatchRoute(activity, "braille") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "⚙ Config, Language & Donate" }, closeOnSelect = true) { dispatchRoute(activity, "config") },
                 ),
             ),

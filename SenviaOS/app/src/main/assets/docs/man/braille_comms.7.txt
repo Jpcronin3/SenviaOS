@@ -1,0 +1,40 @@
+BRAILLE_COMMS(7)          SenviaOS System Reference          BRAILLE_COMMS(7)
+
+NAME
+    braille_comms — USB/HID/Parallel/BT Peripherals, Braille & Blind TTS
+
+SYNOPSIS
+    QuickNav -> Sys & Form -> Braille, HID & Blind TTS  (route: braille)
+    ./tools/senvia_adb_ctl.sh braille {status|translate|chord|posture|eval}
+    python3 linux/senvia_braille_hid_pipeline.py --self-test | --status-json
+
+SUPPORTED PERIPHERAL TRANSPORTS
+    1. USB Serial / CDC-ACM UART (FTDI 0x0403, CP210x 0x10C4, CH340 0x1A86,
+       PL2303 0x067B, Arduino 0x2341, Espressif 0x303A, RP2040 0x2E8A).
+       Frames OpenBraille/Baum 0x1B-escaped packets + CDC SET_LINE_CODING.
+    2. USB HID Refreshable Braille Displays (Usage Page 0x41, Report ID 0x01)
+       and external keyboards (F D S | J K L • A=Dot7 Bksp, ;=Dot8 Submit).
+    3. USB Parallel / IEEE-1284 Centronics Embossers (Printer Class 0x07/0x01).
+       Reads GET_PORT_STATUS (Paper-Empty/Select/No-Error) & exports .BRF
+       documents with CR+LF lines and 0x0C Form Feed page breaks.
+    4. Bluetooth Classic SPP (RFCOMM 00001101-...) & BLE GATT (HOGP 0x1812,
+       Nordic UART 6E400001, FFE0, HRS 0x180D).
+    5. Virtual 40-Cell Loopback (honestly tagged VIRTUAL_LOOPBACK in RAM).
+
+BRAILLE TRANSLATION MODES
+    grade1  — Uncontracted Unified English Braille (UEB)
+    grade2  — Contracted UEB (strong signs, digraphs, alphabetic wordsigns)
+    brf8    — Lossless 1:1 8-Dot Computer Braille / North American .BRF
+    intl    — Orthographic tables for Hebrew, Arabic, Greek, and Cyrillic
+
+"WORTH SAYING" SALIENCE & ADVISEMENT GATE
+    Prevents noisy unsolicited chatter and protects focus/rest:
+      - SAFETY_CRITICAL & USER_INVITED always speak + refresh Braille (<=40).
+      - AMBIENT_TRIVIA is always suppressed.
+      - Epistemic Grounding: proactive advice below 0.72 confidence abstains.
+      - Interruption Cost: weighs occupation + active input (idle < 2.5s).
+      - Backoff: exponential per-topic cooldown; 3 dismissals mute topic.
+    Postures: silent | minimal | blind_nav | socratic
+
+SEE ALSO
+    potos_gap_registry(7), potos_biometrics(7), user_guide(7), senvia(1)

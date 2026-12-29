@@ -71,7 +71,20 @@ case "$action" in
     adb_cmd shell run-as "$PKG" cat files/senvia_all_modules_report.json 2>/dev/null || adb_cmd logcat -d -s SENVIA_STREAM:I | tail -n 5
     ;;
   routes)
-    echo "home grove library timelines atlas sentia_mind cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone potos_visor potos_boot config cfg"
+    echo "home grove library timelines atlas sentia_mind cad cad_sketch cad_paint cad_masters cab_designer img_modeling stylus core_packages ram_sfs circuit_lab masters audio vdj midi_walkthrough flight drive space mech reef cluster nas robot abstain_walkthrough obd obd_dtc sentia files guard apps term phone potos_visor potos_boot braille config cfg"
+    ;;
+  braille)
+    sub="${2:-status}"
+    arg1="${3:-}"
+    arg2="${4:-}"
+    case "$sub" in
+      status) run_json_cmd "braille_status" 1.0 ;;
+      translate) run_json_cmd "braille_translate:${arg1:-grade2}:${arg2:-The Sanctuary Grove}" 1.0 ;;
+      chord) run_json_cmd "braille_chord:${arg1:-0x13,0x0A,0x00}" 1.0 ;;
+      posture) run_json_cmd "braille_posture:${arg1:-blind_nav}" 1.0 ;;
+      eval) run_json_cmd "braille_eval:${arg1:-proactive_advice_offer:pinout_stall:0.88:Need_pinout_walkthrough}" 1.0 ;;
+      *) echo "Usage: $0 braille {status|translate <mode> <text>|chord <maskCsv>|posture <id>|eval <tier:topic:conf:text>}" >&2; exit 1 ;;
+    esac
     ;;
   potos)
     sub="${2:-status}"

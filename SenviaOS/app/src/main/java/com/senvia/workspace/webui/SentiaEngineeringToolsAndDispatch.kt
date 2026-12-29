@@ -502,9 +502,10 @@ object SentiaEngineeringToolPipeline {
             "stylus_studio_compose_document" -> SentiaNavigableBackendAndCreativity.toolStylusStudioComposeDocument(appCtx, args)
             "integrated_core_verify_or_ingest" -> SentiaNavigableBackendAndCreativity.toolIntegratedCoreVerifyOrIngest(appCtx, args)
             "world_atlas_and_statespace_inspect" -> SentiaNavigableBackendAndCreativity.toolWorldAtlasAndStateSpaceInspect(appCtx, args)
+            "braille_and_advisement_bridge" -> SentiaNavigableBackendAndCreativity.toolBrailleAndAdvisementBridge(appCtx, args)
             else -> JSONObject()
                 .put("ok", false)
-                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide, composite_image_to_cab_cad_workflow, stylus_studio_compose_document, integrated_core_verify_or_ingest, world_atlas_and_statespace_inspect")
+                .put("error", "Unknown tool '$toolName'. Supported: cad_generate_parametric_mesh, weather_set_synoptic_scenario, sim_spawn_scenario, sim_read_telemetry_snapshot, cab01_validate_equation, engineering_design_refine_loop, world_transition_corridor, sim_package_scenario_bundle, ascii_render_scene, object_inspect_adapt, quadrivium_grow_structure, system_navigate_or_command, epistemic_self_discover, library_query_predicate_timeline, cad_sketch_profile_to_3d, cad_audit_active_drawing, creative_compose_expression, epistemic_propose_and_orient, cab_generative_assembly_walkthrough, circuit_design_and_callout, masters_academy_guide, composite_image_to_cab_cad_workflow, stylus_studio_compose_document, integrated_core_verify_or_ingest, world_atlas_and_statespace_inspect, braille_and_advisement_bridge")
         }
     }
 

@@ -2564,4 +2564,186 @@ class SenviaSimAndLibraryUpgradesTest {
             assertTrue("$rel must install setOnApplyWindowInsetsListener", txt.contains("setOnApplyWindowInsetsListener"))
         }
     }
+
+    @Test
+    fun brailleTranslationPerkinsHidParallelAndSalienceAdvisementGateTest() {
+        val br = com.senvia.workspace.hardware.SenviaBrailleTranslationCore
+        val wire = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleWireProtocol
+        val pk = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.PerkinsChordEngine
+        val gate = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate
+        val g1 = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleGradeMode.UEB_GRADE_1
+        val g2 = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleGradeMode.UEB_GRADE_2
+        val brf8 = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleGradeMode.COMPUTER_8DOT_BRF
+        val intl = com.senvia.workspace.hardware.SenviaBrailleTranslationCore.BrailleGradeMode.INTERNATIONAL_MULTISCRIPT
+
+        // 1. UEB Grade 1 round-trip with capitals, numbers, and literary punctuation
+        val g1Sample = "Hello World! 2026 (test/ok)."
+        val g1Cells = br.translateToBrailleCells(g1Sample, g1)
+        assertEquals(g1Sample, br.translateFromBrailleCells(g1Cells, g1))
+
+        // 2. UEB Grade 2 contractions round-trip & shrink cell count
+        val g2Sample = "The Sanctuary Grove welcomes blind stewards with Braille and voice."
+        val g2Cells = br.translateToBrailleCells(g2Sample, g2)
+        assertTrue("Grade 2 must contract ($g2Sample): ${g2Cells.size} vs ${g2Sample.length}", g2Cells.size < g2Sample.length)
+        assertEquals(g2Sample, br.translateFromBrailleCells(g2Cells, g2))
+
+        val wsSample = "can you go with the dog and for people"
+        val wsCells = br.translateToBrailleCells(wsSample, g2)
+        assertEquals(wsSample, br.translateFromBrailleCells(wsCells, g2))
+
+        // 3. 8-dot Computer / .BRF lossless round-trip on paths/code/mixed case/digits
+        val codeSample = "/sdcard/Senvia/Config/a_b.kt:42"
+        val codeCells = br.translateToBrailleCells(codeSample, brf8)
+        assertEquals(codeSample, br.translateFromBrailleCells(codeCells, brf8))
+
+        // 4. International multi-script mapping (Hebrew, Arabic, Greek, Cyrillic) produces non-empty raised dots
+        for (sample in listOf("שלום", "مرحبا", "λογος", "привіт")) {
+            val cells = br.translateToBrailleCells(sample, intl)
+            assertTrue("Multi-script cells must be non-empty for $sample", cells.isNotEmpty() && cells.all { (it and 0x3F) != 0 })
+        }
+
+        // 5. Perkins chord + QWERTY home-row (F D S | J K L) + Dot 7 backspace
+        assertEquals(br.DOT1 or br.DOT2 or br.DOT5, pk.qwertyKeysToDotMask(setOf('f', 'd', 'k'))) // 'h'
+        val c1 = pk.applyChord(emptyList(), br.DOT1 or br.DOT2 or br.DOT5, g2)
+        val c2 = pk.applyChord(c1.cells, br.DOT2 or br.DOT4, g2)
+        assertEquals("hi", c2.translatedText)
+        val cBksp = pk.applyChord(c2.cells, br.DOT7, g2)
+        assertEquals("h", cBksp.translatedText)
+        val cSp = pk.applyChord(c2.cells, 0, g2)
+        assertEquals("hi", cSp.ttsEcho)
+
+        // 6. Wire framing: OpenBraille 0x1B byte-doubling, USB-HID 0x41, routing key report & IEEE-1284 .BRF FF
+        val baum = wire.frameOpenBrailleBaumSerial(intArrayOf(0x1B, 0x2E, 0x00))
+        assertEquals(0x1B.toByte(), baum[0]); assertEquals(0x01.toByte(), baum[1]); assertEquals(0x03.toByte(), baum[2])
+        assertEquals("0x1B payload byte must be doubled", 3, baum.count { it == 0x1B.toByte() })
+
+        val hid = wire.frameUsbHidBrailleReport0x41(g2Cells.copyOf(40))
+        assertEquals(0x01.toByte(), hid[0]); assertEquals(40.toByte(), hid[1]); assertEquals(42, hid.size)
+        assertEquals(10, wire.parseUsbHidRoutingKeyReport(byteArrayOf(0x02, 0x00, 0x04)))
+
+        val brfDoc = wire.formatParallelIeee1284BrfDocument(g2Sample.repeat(4), cols = 40, rowsPerPage = 10)
+        assertTrue("BRF document must end with Form Feed 0x0C", brfDoc.last() == 0x0C.toByte())
+        assertTrue("BRF document must contain CRLF", brfDoc.toString(Charsets.US_ASCII).contains("\r\n"))
+
+        // 7. "Worth Saying" Salience & Advisement Gate laws
+        gate.resetHistoryForTests()
+        val now = 1_000_000L
+        val quietCtx = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UserReceptivityContext(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementPosture.MINIMAL_STEWARD,
+            "SLEEP", true, true, 120f, 0, true, now,
+        )
+        val safetyDec = gate.evaluateWorthSaying(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                "batt_crit", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.SAFETY_CRITICAL,
+                "Battery critical now", "Battery critical", 1f, 1f, 1f,
+            ),
+            quietCtx,
+        )
+        assertEquals(com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SPEAK_AND_BRAILLE_NOW, safetyDec.verdict)
+
+        val openCtx = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UserReceptivityContext(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementPosture.BLIND_EYES_FREE_NAVIGATOR,
+            "OPEN", false, false, 10f, 3, true, now,
+        )
+        assertEquals(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SUPPRESS_LOW_VALUE,
+            gate.evaluateWorthSaying(
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                    "t1", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.AMBIENT_TRIVIA,
+                    "Fact", "Fact", 0.2f, 0.9f, 0f,
+                ),
+                openCtx,
+            ).verdict,
+        )
+        assertEquals(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SUPPRESS_LOW_CERTAINTY,
+            gate.evaluateWorthSaying(
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                    "t2", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER,
+                    "Guess", "Guess", 0.8f, 0.50f, 0.5f, "HEURISTIC_UNVERIFIED",
+                ),
+                openCtx,
+            ).verdict,
+        )
+        val typingCtx = openCtx.copy(
+            userIdleSec = 0.5f, repeatFrictionCount = 0,
+            posture = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementPosture.MINIMAL_STEWARD,
+        )
+        assertTrue(
+            gate.evaluateWorthSaying(
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                    "t3", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER,
+                    "Tip", "Tip", 0.65f, 0.85f, 0.4f,
+                ),
+                typingCtx, false,
+            ).verdict != com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SPEAK_AND_BRAILLE_NOW,
+        )
+        // High-confidence friction help emits during natural pause
+        val offerDec = gate.evaluateWorthSaying(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                "pin_help", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER,
+                "Would you like the ESP32 pinout checklist for safe wiring?", "ESP32 pinout checklist?", 0.90f, 0.92f, 0.72f,
+            ),
+            openCtx,
+        )
+        assertEquals(com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SPEAK_AND_BRAILLE_NOW, offerDec.verdict)
+        assertTrue("Braille summary must fit <= 40 cells", offerDec.braillePayload40.length <= 40)
+
+        // Quiet music state routes tactile cue silently to Braille
+        val musicCtx = com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UserReceptivityContext(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementPosture.BLIND_EYES_FREE_NAVIGATOR,
+            "MUSIC", false, true, 12f, 3, true, now + 200_000L,
+        )
+        assertEquals(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.BRAILLE_SILENT_CELLS_ONLY,
+            gate.evaluateWorthSaying(
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                    "pin_help_quiet", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER,
+                    "ESP32 checklist", "ESP32 checklist", 0.92f, 0.95f, 0.80f,
+                ),
+                musicCtx,
+            ).verdict,
+        )
+
+        // Immediate cooldown + 3-dismissal session mute
+        assertEquals(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SUPPRESS_COOLDOWN_OR_BACKOFF,
+            gate.evaluateWorthSaying(
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                    "pin_help", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER,
+                    "Tip", "Tip", 0.9f, 0.92f, 0.8f,
+                ),
+                openCtx.copy(nowMs = now + 5_000L),
+            ).verdict,
+        )
+        repeat(3) { gate.recordUserDismissed("pin_help", now + 10_000L) }
+        assertEquals(
+            com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.AdvisementVerdict.SUPPRESS_COOLDOWN_OR_BACKOFF,
+            gate.evaluateWorthSaying(
+                com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceCandidate(
+                    "pin_help", com.senvia.workspace.audio.SentiaSalienceAndAdvisementGate.UtteranceTier.PROACTIVE_ADVICE_OFFER,
+                    "Tip", "Tip", 0.9f, 0.92f, 0.8f,
+                ),
+                openCtx.copy(nowMs = now + 99_000_000L),
+            ).verdict,
+        )
+        gate.resetHistoryForTests()
+
+        // 8. Pure-Kotlin invariants & QuickNav / Sentia / Docs registration
+        for (purePath in listOf(
+            "src/main/java/com/senvia/workspace/hardware/SenviaBrailleTranslationAndProtocolCore.kt",
+            "src/main/java/com/senvia/workspace/audio/SentiaSalienceAndAdvisementGate.kt",
+        )) {
+            val txt = java.io.File(purePath).readText()
+            assertFalse("$purePath must not import android.*", txt.contains("import android."))
+            assertFalse("$purePath must not import org.json.*", txt.contains("import org.json."))
+        }
+        val routes = com.senvia.workspace.shell.SenviaQuickNavAndAdbStream.CANONICAL_ROUTES.map { it.first }.toSet()
+        assertTrue("QuickNav must include 'braille'", "braille" in routes)
+        val sentiaSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
+        assertTrue("Sentia must expose braille_and_advisement_bridge", sentiaSrc.contains("braille_and_advisement_bridge"))
+        val docsSrc = java.io.File("src/main/java/com/senvia/workspace/docs/SenviaDocsAndRegistry.kt").readText()
+        assertTrue("Docs must register braille_comms.7.txt", docsSrc.contains("docs/man/braille_comms.7.txt"))
+        assertTrue("braille_comms.7.txt must exist", java.io.File("src/main/assets/docs/man/braille_comms.7.txt").isFile)
+    }
 }

@@ -1073,6 +1073,7 @@ object SentiaUserMemoryAndCareEngine {
         sb.appendLine("- System State: Battery=$battStr | $ramStr | Ctx=${ctxTokens} tok | Mic=${if (earLive) "LIVE" else "standby"}")
         runCatching {
             sb.appendLine(PotosHumanCoordinationHub.buildSentiaBiometricAndStyleDirective(appCtx))
+            sb.appendLine(SentiaSalienceAndAdvisementGate.buildPromptDirectiveLine(com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.activePosture))
         }
 
         // 4) Persistent User Memory

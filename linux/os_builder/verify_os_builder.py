@@ -78,6 +78,7 @@ def main() -> None:
         "senvia_cluster_mesh.py",
         "potos_biometric_hub.py",
         "senvia_stylus_studio.py",
+        "senvia_braille_hid_pipeline.py",
     ):
         out = run([sys.executable, str(RPI_DIR / py_mod), "--self-test"]).splitlines()[-1]
         print(" ", out)

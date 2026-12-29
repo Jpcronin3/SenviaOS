@@ -106,7 +106,8 @@ build_one_target() {
         senvia_media_player.py \
         senvia_cluster_mesh.py \
         potos_biometric_hub.py \
-        senvia_stylus_studio.py
+        senvia_stylus_studio.py \
+        senvia_braille_hid_pipeline.py
     do
         cp "$RPI_DIR/$pyf" "$STAGE/usr/local/senvia-os/"
         chmod 755 "$STAGE/usr/local/senvia-os/$pyf"
@@ -303,13 +304,15 @@ EOF
             "usr/local/senvia-os/senvia_xfce_hud.py" \
             "usr/local/senvia-os/senvia_glyphstream_bus.py" \
             "usr/local/senvia-os/potos_biometric_hub.py" \
+            "usr/local/senvia-os/senvia_braille_hid_pipeline.py" \
             "usr/local/senvia-os/bin"
         pack_mod "02_senvia_hw_guard_obd" \
             "usr/local/senvia-os/src" "usr/local/senvia-os/Makefile" \
             "usr/local/senvia-os/senvia_rpi_server.py" \
             "usr/local/senvia-os/senvia_obd_can_studio.py" \
             "usr/local/senvia-os/senvia_guard_console.py" \
-            "usr/local/senvia-os/senvia_cluster_mesh.py"
+            "usr/local/senvia-os/senvia_cluster_mesh.py" \
+            "usr/local/senvia-os/senvia_braille_hid_pipeline.py"
         pack_mod "03_senvia_sentia_grove_cad" \
             "usr/local/senvia-os/senvia_sentia_brain_studio.py" \
             "usr/local/senvia-os/senvia_grove_3d_studio.py" \

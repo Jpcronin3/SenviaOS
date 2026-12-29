@@ -258,6 +258,7 @@ object SenviaDocsAndRegistry {
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,
         "MAN(7) POTOS BIOMETRICS" to "docs/man/potos_biometrics.7.txt",
         "POTOS GAP REGISTRY" to "docs/man/potos_gap_registry.7.txt",
+        "MAN(7) BRAILLE & BLIND IO" to "docs/man/braille_comms.7.txt",
         "CREDITS" to DOC_ASSET_CREDITS,
         "MAN(8) GUARD" to "docs/man/guard.8.txt",
         "MAN(1) EAR/MIDI" to "docs/man/engine_ear.1.txt",

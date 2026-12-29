@@ -1,10 +1,9 @@
 {
   "file": "SenviaOS-1.8.4-debug.apk",
-  "apk": "SenviaOS-1.8.4-debug.apk",
+  "version": "1.8.4",
   "versionName": "1.8.4",
   "versionCode": 214,
-  "sha256": "a74e8223443e157acdbe45516c9cee4cc4dfa52e2871b340ba8b9e8fd59b41f8",
-  "bytes": 51178533,
-  "sizeBytes": 51178533,
-  "version": "1.8.4"
+  "sha256": "74032d36493ea0b40e4819f84c06ec3b26657cd10dea5e744517a26049fdbde3",
+  "bytes": 51293434,
+  "sizeBytes": 51293434
 }
