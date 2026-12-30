@@ -13,7 +13,11 @@ import android.widget.TextView
 import android.widget.Toast
 import com.senvia.workspace.config.SenviaPreferences
 import com.senvia.workspace.ui.SenviaUiChrome
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.math.PI
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Foundations of Music Composition ("Study the Masters First") & 6-Stage Basic Song Walkthrough.
@@ -81,10 +85,10 @@ object EngineEarMastersWalkthrough {
         ),
         MasterMusicPrinciple(
             6,
-            "Duke Ellington, Herbie Hancock & Ensemble Tradition",
-            "Working With Others — Passing the Voice & Major Pentatonic Space",
-            "Great ensembles share one groove by passing phrases across distinct instruments. The C Major Pentatonic scale (C–D–E–G–A) weaves smoothly over every chord of I–vi–IV–V without avoid-note tension.",
-            "Run Stage 6 to bring all 18 instruments in bar-by-bar across 16 bars while a C Major Pentatonic arpeggio leads the ensemble.",
+            "Duke Ellington, Herbie Hancock, Jimi Hendrix & Prince",
+            "Working With Others — 128-Bar Ensemble, Breaks & Solos",
+            "Great ensembles build dramatic tension with stop-time breaks, naked drums, expressive wah-guitar solos, and call-and-response. The C Major Pentatonic scale (C–D–E–G–A) weaves effortlessly over I–vi–IV–V.",
+            "Run Stage 6 for 128 bars (32 banks × 4 bars): Overture, All-18 Ensemble, Prince Pocket & Drum Breaks, 24-bar Hendrix Wah Solo, Whisper Breakdown, 24-bar Prince Funk/Soaring Solo, Bass/Keys Cadenza & Grand Finale.",
         ),
     )
 
@@ -94,7 +98,7 @@ object EngineEarMastersWalkthrough {
             "0/6 • Clean Slate",
             "Quincy Jones / Carlos",
             "Headroom: -6 dBFS • 100 BPM • C Maj Arp",
-            "Clear all 8 banks & silence playback to hear zero static. Drive 0%, Phaser/Flanger 0%, default Arp C Maj.",
+            "Clear all 32 banks & silence playback to hear zero static. Drive 0%, Phaser/Flanger 0%, default Arp C Maj.",
             0,
         ),
         SongWalkthroughStep(
@@ -139,13 +143,35 @@ object EngineEarMastersWalkthrough {
         ),
         SongWalkthroughStep(
             6,
-            "6/6 • Working With Others",
-            "Ellington / Hancock Ensemble",
-            "C Maj Pent Arp [C-D-E-G-A] • All 18 Voices (16 Bars)",
-            "Bring the other instruments in: weave a C Major Pentatonic arpeggio while bass, keys & lead trade voices bar-by-bar across I–vi–IV–V.",
+            "6/6 • 128-Bar Hendrix & Prince",
+            "Ellington / Hancock / Hendrix / Prince",
+            "32 Banks • 128 Bars • 18 Voices • Solos & Breaks",
+            "Full 8-movement arrangement: Overture, All-18 Ensemble, Prince Stop-Time & Drum Break, 24-bar Hendrix Wah Solo, Whisper Breakdown, 24-bar Prince Funk/Cry Solo, Bass Break, Keys Cadenza & Finale.",
             EngineEarMidiEngine.TRACK_SYNTH_MELODY,
         ),
     )
+
+    fun sectionTitleForBank(bankIdx: Int, totalBars: Int = EngineEarMidiEngine.songLengthBars): String {
+        if (totalBars < 128) return "Pattern Bank ${bankIdx + 1}"
+        return when (bankIdx) {
+            in 0..3 -> "I. Overture & Voice Introductions"
+            in 4..7 -> "II. All 18 Voices Ensemble"
+            8 -> "IIIa. Prince Stop-Time Pocket Break"
+            9 -> "IIIb. Naked Drum & Clap Break + Fill"
+            in 10..11 -> "IVa. Hendrix Lyrical Chord-Melody Solo"
+            in 12..13 -> "IVb. Hendrix Wah-Filter Climb Solo"
+            in 14..15 -> "IVc. Hendrix High-Neck Pentatonic Peak"
+            in 16..17 -> "V. Whisper Breakdown (Choir & Koshi)"
+            in 18..19 -> "VIa. Prince Minneapolis Funk Guitar & Brass"
+            in 20..21 -> "VIb. Prince Soaring Sustained Guitar Cry"
+            in 22..23 -> "VIc. Guitar ⇄ Brass/Organ Call & Response"
+            24 -> "VIIa. Bass & Handclap Funk Break"
+            25 -> "VIIb. Unaccompanied Keys Cadenza & Snare Riser"
+            in 26..30 -> "VIIIa. Grand Finale — All Voices Reunited"
+            31 -> "VIIIb. Final C Major Ensemble Resolution"
+            else -> "Ensemble Bank ${bankIdx + 1}"
+        }
+    }
 
     @Volatile
     var currentStageIndex: Int = 0
@@ -172,7 +198,9 @@ object EngineEarMastersWalkthrough {
                 eng.bankSynthLayerStepGates[b][l].fill(1)
             }
             eng.bankSynthNotes[b].fill(-1)
+            eng.bankStepCutoffs[b].fill(0.68f)
         }
+        eng.stepCutoffNorm.fill(0.68f)
     }
 
     private fun configureCleanMasterBus() {
@@ -196,7 +224,7 @@ object EngineEarMastersWalkthrough {
         eng.stutterFreezeLocked = false
         eng.stutterSweepEnabled = false
         eng.activeSongBank = 0
-        eng.songLengthBars = 16
+        eng.songLengthBars = 4
         eng.activePage = 0
         eng.synthLayerVolume[0] = 0.68f
         eng.synthLayerVolume[1] = 0.66f
@@ -333,49 +361,48 @@ object EngineEarMastersWalkthrough {
                 eng.rootMidiNote = 76
                 eng.loadedPatternName = "Masters 5/6 — I-vi-IV-V Etude"
             } else {
-                // Stage 6: Working With Others — 16-Bar (4 Banks x 4 Bars) Ensemble Showcase
-                // with C Major Pentatonic arpeggio weaving cleanly over I -> vi -> IV -> V
-                eng.songLengthBars = 16
+                // Stage 6: Working With Others — 128-Bar (32 Banks x 4 Bars) 8-Movement Ensemble
+                // inspired by Ellington, Hancock, Jimi Hendrix & Prince.
+                eng.songLengthBars = 128
+                eng.cutoffLaneEnabled = true
                 eng.arpMode = EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP
                 eng.avRootKeySemitone = 0
                 eng.avScaleIntervals = intArrayOf(0, 2, 4, 7, 9)
-                val pentPhrases = arrayOf(
-                    intArrayOf(72, 74, 76, 79, 81, 84, 81, 79), // I  C Maj Pent
-                    intArrayOf(81, 79, 76, 74, 72, 76, 79, 81), // vi A Min / C Pent
-                    intArrayOf(72, 76, 79, 81, 84, 81, 79, 76), // IV F Maj / C Pent
-                    intArrayOf(74, 76, 79, 81, 79, 76, 74, 72), // V  G -> C Pent
-                )
-                val bassBars = arrayOf(
-                    intArrayOf(36, 43, 36, 35),
-                    intArrayOf(33, 40, 33, 31),
-                    intArrayOf(29, 36, 41, 40),
-                    intArrayOf(31, 38, 43, 35),
-                )
-                val keyRoots = intArrayOf(60, 57, 53, 55)
+
                 val pInst = EngineEarMidiEngine.InstrumentPreset.values()
-                val ensembleCast: Array<Array<Array<EngineEarMidiEngine.InstrumentPreset>>> = arrayOf(
-                    arrayOf(
-                        arrayOf(pInst[13], pInst[16], pInst[15], pInst[17]), // Bank 0 V1: DeepSub, Moog, FMOrgB, HousePluck
-                        arrayOf(pInst[2], pInst[4], pInst[1], pInst[6]),     // Bank 0 V2: Tine, WarmPad, Grand, DrawbarOrg
-                        arrayOf(pInst[5], pInst[11], pInst[8], pInst[12]),   // Bank 0 V3: KotoHarp, Marimba, CrystalBell, ElecGtr
-                    ),
-                    arrayOf(
-                        arrayOf(pInst[14], pInst[3], pInst[16], pInst[13]),  // Bank 1 V1: Reese, Acid303, Moog, DeepSub
-                        arrayOf(pInst[0], pInst[2], pInst[4], pInst[1]),     // Bank 1 V2: VoxChoir, Tine, WarmPad, Grand
-                        arrayOf(pInst[7], pInst[10], pInst[9], pInst[1]),    // Bank 1 V3: BrassLead, KoshiBell, Chiptune, Grand
-                    ),
-                    arrayOf(
-                        arrayOf(pInst[15], pInst[17], pInst[13], pInst[14]), // Bank 2 V1: FMOrgB, HousePluck, DeepSub, Reese
-                        arrayOf(pInst[6], pInst[0], pInst[2], pInst[4]),     // Bank 2 V2: DrawbarOrg, VoxChoir, Tine, WarmPad
-                        arrayOf(pInst[10], pInst[5], pInst[12], pInst[8]),   // Bank 2 V3: KoshiBell, KotoHarp, ElecGtr, CrystalBell
-                    ),
-                    arrayOf(
-                        arrayOf(pInst[16], pInst[13], pInst[17], pInst[3]),  // Bank 3 V1: Moog, DeepSub, HousePluck, Acid303
-                        arrayOf(pInst[1], pInst[4], pInst[0], pInst[2]),     // Bank 3 V2: Grand, WarmPad, VoxChoir, Tine
-                        arrayOf(pInst[11], pInst[7], pInst[5], pInst[10]),   // Bank 3 V3: Marimba, BrassLead, KotoHarp, KoshiBell
-                    ),
+                val bassBars = arrayOf(
+                    intArrayOf(36, 43, 36, 35), // I  C Maj (C2, G2, C2, B1)
+                    intArrayOf(33, 40, 33, 31), // vi A Min (A1, E2, A1, G1)
+                    intArrayOf(29, 36, 41, 40), // IV F Maj (F1, C2, F2, E2)
+                    intArrayOf(31, 38, 43, 35), // V  G -> C (G1, D2, G2, B1)
                 )
-                for (b in 0 until 4) {
+                val keyRoots = intArrayOf(60, 57, 53, 55) // C4, A3, F3, G3 (OPEN_FIFTH)
+                val pentPhrases = arrayOf(
+                    intArrayOf(72, 74, 76, 79, 81, 84, 81, 79),
+                    intArrayOf(81, 79, 76, 74, 72, 76, 79, 81),
+                    intArrayOf(72, 76, 79, 81, 84, 81, 79, 76),
+                    intArrayOf(74, 76, 79, 81, 79, 76, 74, 72),
+                )
+                val castCycleBass = arrayOf(
+                    arrayOf(pInst[13], pInst[16], pInst[15], pInst[17]),
+                    arrayOf(pInst[14], pInst[3], pInst[16], pInst[13]),
+                    arrayOf(pInst[15], pInst[17], pInst[13], pInst[14]),
+                    arrayOf(pInst[16], pInst[13], pInst[17], pInst[3]),
+                )
+                val castCycleKeys = arrayOf(
+                    arrayOf(pInst[2], pInst[4], pInst[1], pInst[6]),
+                    arrayOf(pInst[0], pInst[2], pInst[4], pInst[1]),
+                    arrayOf(pInst[6], pInst[0], pInst[2], pInst[4]),
+                    arrayOf(pInst[1], pInst[4], pInst[0], pInst[2]),
+                )
+                val castCycleLead = arrayOf(
+                    arrayOf(pInst[5], pInst[11], pInst[8], pInst[12]),
+                    arrayOf(pInst[7], pInst[10], pInst[9], pInst[1]),
+                    arrayOf(pInst[10], pInst[5], pInst[12], pInst[8]),
+                    arrayOf(pInst[11], pInst[7], pInst[9], pInst[5]),
+                )
+
+                fun clearWorkingBuf() {
                     for (v in 0 until 8) {
                         eng.pattern[v].fill(false)
                         eng.patternVelocity[v].fill(0.82f)
@@ -384,28 +411,429 @@ object EngineEarMastersWalkthrough {
                         eng.synthLayerNotes[l].fill(-1)
                         eng.synthLayerStepGates[l].fill(1)
                     }
-                    for (p in 0 until EngineEarMidiEngine.NUM_PAGES) {
-                        seedStudioDrumBar(p, withCadenceFill = (p == 3))
-                        val off = p * EngineEarMidiEngine.STEPS_PER_PAGE
-                        // Bass & Keys foundation
-                        val bArr = bassBars[p]
-                        setNote(0, off + 0, bArr[0], 4)
-                        setNote(0, off + 6, bArr[1], 2)
-                        setNote(0, off + 8, bArr[2], 4)
-                        setNote(0, off + 14, bArr[3], 2)
-                        setNote(1, off + 0, keyRoots[p], 6)
-                        setNote(1, off + 8, keyRoots[p], 6)
-                        // Lead C Major Pentatonic arpeggio (8 non-overlapping 2-step notes)
-                        val phr = pentPhrases[p]
-                        for (k in phr.indices) {
-                            setNote(2, off + k * 2, phr[k], 2)
+                    for (st in 0 until EngineEarMidiEngine.TOTAL_STEPS) {
+                        eng.stepCutoffNorm[st] = 0.68f + 0.06f * sin(st * (PI / 8.0)).toFloat()
+                    }
+                }
+
+                // Safely writes non-overlapping (step, midi, hold) triples within one 16-step bar
+                fun writeBarPhrase(layer: Int, off: Int, vararg triples: Int) {
+                    val count = triples.size / 3
+                    for (i in 0 until count) {
+                        val s = triples[i * 3].coerceIn(0, 15)
+                        val note = triples[i * 3 + 1].coerceIn(29, 91)
+                        val nextS = if (i + 1 < count) triples[(i + 1) * 3].coerceIn(s + 1, 16) else 16
+                        val safeHold = triples[i * 3 + 2].coerceIn(1, (nextS - s).coerceAtLeast(1))
+                        setNote(layer, off + s, note, safeHold)
+                    }
+                }
+
+                fun setWahCurve(off: Int, lo: Float, hi: Float, sweepCycles: Float, phaseShift: Float) {
+                    for (s in 0 until 16) {
+                        val t = s / 16.0
+                        val wave = (0.5 + 0.5 * sin(2.0 * PI * (sweepCycles * t) + phaseShift)).toFloat()
+                        eng.stepCutoffNorm[off + s] = (lo + (hi - lo) * wave).coerceIn(0.24f, 0.95f)
+                    }
+                }
+
+                fun seedFunkDrums(off: Int, withFill: Boolean, halfTime: Boolean = false) {
+                    if (halfTime) {
+                        eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.92f
+                        eng.pattern[0][off + 10] = true; eng.patternVelocity[0][off + 10] = 0.78f
+                        eng.pattern[1][off + 8] = true; eng.patternVelocity[1][off + 8] = 0.84f
+                        eng.pattern[4][off + 8] = true; eng.patternVelocity[4][off + 8] = 0.80f
+                        for (s in 0..14 step 2) {
+                            eng.pattern[2][off + s] = true
+                            eng.patternVelocity[2][off + s] = if (s % 4 == 0) 0.58f else 0.38f
                         }
-                        for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
-                            eng.pageLayerInstruments[l][p] = ensembleCast[b][l][p]
+                    } else {
+                        eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.94f
+                        eng.pattern[0][off + 6] = true; eng.patternVelocity[0][off + 6] = 0.68f
+                        eng.pattern[0][off + 10] = true; eng.patternVelocity[0][off + 10] = 0.82f
+                        eng.pattern[1][off + 4] = true; eng.patternVelocity[1][off + 4] = 0.84f
+                        eng.pattern[1][off + 12] = true; eng.patternVelocity[1][off + 12] = 0.88f
+                        eng.pattern[4][off + 4] = true; eng.patternVelocity[4][off + 4] = 0.78f
+                        eng.pattern[4][off + 12] = true; eng.patternVelocity[4][off + 12] = 0.82f
+                        eng.pattern[5][off + 2] = true; eng.patternVelocity[5][off + 2] = 0.50f
+                        eng.pattern[5][off + 15] = true; eng.patternVelocity[5][off + 15] = 0.56f
+                        for (s in 0..15) {
+                            if (s % 2 == 0 || s == 7 || s == 13) {
+                                eng.pattern[2][off + s] = true
+                                eng.patternVelocity[2][off + s] = if (s % 4 == 0) 0.66f else 0.44f
+                            }
+                        }
+                        eng.pattern[3][off + 14] = true; eng.patternVelocity[3][off + 14] = 0.54f
+                    }
+                    if (withFill) {
+                        eng.pattern[6][off + 12] = true; eng.patternVelocity[6][off + 12] = 0.76f
+                        eng.pattern[6][off + 13] = true; eng.patternVelocity[6][off + 13] = 0.80f
+                        eng.pattern[1][off + 14] = true; eng.patternVelocity[1][off + 14] = 0.82f
+                        eng.pattern[1][off + 15] = true; eng.patternVelocity[1][off + 15] = 0.90f
+                    }
+                }
+
+                for (b in 0 until 32) {
+                    clearWorkingBuf()
+                    for (p in 0 until 4) {
+                        val off = p * 16
+                        val bArr = bassBars[p]
+                        when (b) {
+                            // I. Overture & Voice Introductions (Banks 0..3, Bars 1–16)
+                            in 0..3 -> {
+                                seedStudioDrumBar(p, withCadenceFill = (p == 3 && b == 3))
+                                eng.pageLayerInstruments[0][p] = castCycleBass[b % 4][p]
+                                eng.pageLayerInstruments[1][p] = castCycleKeys[b % 4][p]
+                                eng.pageLayerInstruments[2][p] = castCycleLead[b % 4][p]
+                                writeBarPhrase(0, off, 0, bArr[0], 4, 6, bArr[1], 2, 8, bArr[2], 4, 14, bArr[3], 2)
+                                if (b >= 1 || p >= 1) writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                if (b == 0) {
+                                    val phr = pentPhrases[p]
+                                    writeBarPhrase(2, off, 2, phr[0], 3, 6, phr[2], 2, 10, phr[4], 3, 14, phr[3], 2)
+                                } else {
+                                    val phr = pentPhrases[(p + b) % 4]
+                                    for (k in phr.indices) setNote(2, off + k * 2, phr[k], 2)
+                                }
+                            }
+
+                            // II. All 18 Voices Ensemble (Banks 4..7, Bars 17–32)
+                            in 4..7 -> {
+                                seedStudioDrumBar(p, withCadenceFill = (p == 3))
+                                if (p == 1 || p == 3) {
+                                    eng.pattern[4][off + 4] = true; eng.patternVelocity[4][off + 4] = 0.72f
+                                    eng.pattern[4][off + 12] = true; eng.patternVelocity[4][off + 12] = 0.78f
+                                }
+                                eng.pageLayerInstruments[0][p] = castCycleBass[(b + 1) % 4][p]
+                                eng.pageLayerInstruments[1][p] = castCycleKeys[(b + 2) % 4][p]
+                                eng.pageLayerInstruments[2][p] = castCycleLead[(b + 1) % 4][p]
+                                writeBarPhrase(0, off, 0, bArr[0], 4, 6, bArr[1], 2, 8, bArr[2], 4, 12, bArr[3], 2, 14, bArr[1], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                val phr = pentPhrases[(p + b) % 4]
+                                if (b % 2 == 0) {
+                                    for (k in phr.indices) setNote(2, off + k * 2, phr[k], 2)
+                                } else {
+                                    writeBarPhrase(2, off, 0, phr[0], 2, 3, phr[1], 2, 6, phr[3], 2, 8, phr[4], 3, 12, phr[6], 2, 14, phr[7], 2)
+                                }
+                            }
+
+                            // IIIa. Prince Stop-Time Pocket Break (Bank 8, Bars 33–36)
+                            8 -> {
+                                eng.pageLayerInstruments[0][p] = pInst[17] // Pluck House Bass
+                                eng.pageLayerInstruments[1][p] = pInst[6]  // Drawbar Organ
+                                eng.pageLayerInstruments[2][p] = pInst[12] // Electric Guitar
+                                if (p < 2) {
+                                    eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.96f
+                                    eng.pattern[4][off + 4] = true; eng.patternVelocity[4][off + 4] = 0.92f
+                                    eng.pattern[5][off + 4] = true; eng.patternVelocity[5][off + 4] = 0.80f
+                                    eng.pattern[0][off + 8] = true; eng.patternVelocity[0][off + 8] = 0.92f
+                                    eng.pattern[4][off + 12] = true; eng.patternVelocity[4][off + 12] = 0.94f
+                                    eng.pattern[3][off + 14] = true; eng.patternVelocity[3][off + 14] = 0.68f
+                                    if (p == 0) {
+                                        writeBarPhrase(2, off, 10, 76, 1, 14, 79, 1)
+                                    } else {
+                                        writeBarPhrase(2, off, 6, 79, 1, 10, 81, 1, 14, 84, 1)
+                                    }
+                                    setWahCurve(off, 0.36f, 0.86f, 2f, 0f)
+                                } else {
+                                    seedFunkDrums(off, withFill = (p == 3))
+                                    writeBarPhrase(0, off, 0, bArr[0], 3, 6, bArr[1], 2, 10, bArr[2], 3, 14, bArr[3], 2)
+                                    writeBarPhrase(1, off, 0, keyRoots[p], 4, 8, keyRoots[p], 4)
+                                    writeBarPhrase(2, off, 2, 76, 2, 6, 79, 1, 10, 81, 2, 14, 76, 1)
+                                    setWahCurve(off, 0.34f, 0.88f, 2f, 0.4f)
+                                }
+                            }
+
+                            // IIIb. Naked Drum & Clap Break + Fill (Bank 9, Bars 37–40)
+                            9 -> {
+                                eng.pageLayerInstruments[0][p] = pInst[16]
+                                eng.pageLayerInstruments[1][p] = pInst[2]
+                                eng.pageLayerInstruments[2][p] = pInst[12]
+                                eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.94f
+                                eng.pattern[0][off + 8] = true; eng.patternVelocity[0][off + 8] = 0.90f
+                                eng.pattern[4][off + 4] = true; eng.patternVelocity[4][off + 4] = 0.92f
+                                eng.pattern[4][off + 12] = true; eng.patternVelocity[4][off + 12] = 0.95f
+                                eng.pattern[5][off + 2] = true; eng.patternVelocity[5][off + 2] = 0.62f
+                                eng.pattern[5][off + 10] = true; eng.patternVelocity[5][off + 10] = 0.68f
+                                for (s in 0..15 step 2) {
+                                    eng.pattern[2][off + s] = true
+                                    eng.patternVelocity[2][off + s] = if (s % 4 == 0) 0.72f else 0.48f
+                                }
+                                if (p == 1 || p == 2) {
+                                    eng.pattern[0][off + 6] = true; eng.patternVelocity[0][off + 6] = 0.74f
+                                    eng.pattern[4][off + 14] = true; eng.patternVelocity[4][off + 14] = 0.68f
+                                }
+                                if (p == 2) {
+                                    eng.pattern[6][off + 12] = true; eng.patternVelocity[6][off + 12] = 0.72f
+                                    eng.pattern[6][off + 14] = true; eng.patternVelocity[6][off + 14] = 0.78f
+                                }
+                                if (p == 3) {
+                                    for (s in 8..15) {
+                                        val v = if (s < 12) 6 else 1
+                                        eng.pattern[v][off + s] = true
+                                        eng.patternVelocity[v][off + s] = (0.58f + (s - 8) * 0.055f).coerceAtMost(0.98f)
+                                    }
+                                    writeBarPhrase(0, off, 12, 31, 2, 14, 35, 2)
+                                }
+                            }
+
+                            // IVa. Hendrix Lyrical Chord-Melody Solo (Banks 10..11, Bars 41–48)
+                            in 10..11 -> {
+                                seedFunkDrums(off, withFill = (b == 11 && p == 3))
+                                eng.pageLayerInstruments[0][p] = if (b == 10) pInst[13] else pInst[16]
+                                eng.pageLayerInstruments[1][p] = if (b == 10) pInst[2] else pInst[6]
+                                eng.pageLayerInstruments[2][p] = pInst[12] // Electric Guitar
+                                writeBarPhrase(0, off, 0, bArr[0], 4, 6, bArr[1], 2, 8, bArr[2], 4, 14, bArr[3], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                if (b == 10) {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 72, 3, 4, 76, 3, 8, 79, 4, 13, 81, 3)
+                                        1 -> writeBarPhrase(2, off, 0, 81, 4, 6, 79, 2, 8, 76, 3, 12, 74, 2, 14, 72, 2)
+                                        2 -> writeBarPhrase(2, off, 2, 74, 2, 4, 76, 4, 10, 79, 2, 12, 81, 2, 14, 84, 2)
+                                        else -> writeBarPhrase(2, off, 0, 84, 4, 6, 81, 2, 8, 79, 3, 12, 76, 4)
+                                    }
+                                    setWahCurve(off, 0.30f, 0.72f, 1.0f, p * 0.6f)
+                                } else {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 76, 2, 2, 79, 2, 4, 81, 3, 8, 84, 3, 12, 81, 2, 14, 79, 2)
+                                        1 -> writeBarPhrase(2, off, 0, 81, 2, 3, 84, 3, 6, 81, 2, 8, 79, 2, 10, 76, 2, 12, 74, 4)
+                                        2 -> writeBarPhrase(2, off, 0, 72, 2, 4, 76, 2, 6, 79, 2, 8, 81, 4, 12, 84, 2, 14, 86, 2)
+                                        else -> writeBarPhrase(2, off, 0, 86, 3, 4, 84, 2, 6, 81, 2, 8, 79, 4, 14, 76, 2)
+                                    }
+                                    setWahCurve(off, 0.28f, 0.80f, 1.5f, p * 0.8f)
+                                }
+                            }
+
+                            // IVb. Hendrix Wah-Filter Climb Solo (Banks 12..13, Bars 49–56)
+                            in 12..13 -> {
+                                seedFunkDrums(off, withFill = (p == 3))
+                                eng.pageLayerInstruments[0][p] = if (b == 12) pInst[14] else pInst[16]
+                                eng.pageLayerInstruments[1][p] = if (p % 2 == 0) pInst[6] else pInst[4]
+                                eng.pageLayerInstruments[2][p] = pInst[12] // Electric Guitar
+                                writeBarPhrase(0, off, 0, bArr[0], 3, 4, bArr[0], 2, 6, bArr[1], 2, 8, bArr[2], 4, 12, bArr[3], 2, 14, bArr[1], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                if (b == 12) {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 74, 2, 2, 76, 1, 4, 79, 2, 6, 81, 2, 8, 84, 2, 11, 81, 1, 12, 84, 2, 14, 86, 2)
+                                        1 -> writeBarPhrase(2, off, 0, 86, 2, 2, 84, 1, 4, 81, 2, 6, 79, 1, 8, 81, 2, 10, 84, 2, 12, 86, 2, 14, 88, 2)
+                                        2 -> writeBarPhrase(2, off, 0, 84, 2, 3, 81, 1, 4, 84, 2, 6, 86, 2, 8, 88, 3, 12, 86, 2, 14, 84, 2)
+                                        else -> writeBarPhrase(2, off, 0, 86, 2, 2, 84, 2, 4, 81, 2, 6, 79, 2, 8, 81, 2, 10, 84, 2, 12, 86, 4)
+                                    }
+                                    setWahCurve(off, 0.24f, 0.90f, 2.0f, p * 0.5f)
+                                } else {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 76, 1, 2, 79, 1, 4, 81, 2, 6, 84, 1, 8, 86, 2, 10, 88, 2, 12, 86, 2, 14, 84, 2)
+                                        1 -> writeBarPhrase(2, off, 0, 81, 2, 2, 84, 1, 4, 86, 2, 6, 88, 2, 8, 86, 2, 11, 84, 1, 12, 81, 2, 14, 84, 2)
+                                        2 -> writeBarPhrase(2, off, 0, 84, 1, 2, 86, 1, 4, 88, 2, 6, 86, 2, 8, 84, 2, 10, 86, 2, 12, 88, 4)
+                                        else -> writeBarPhrase(2, off, 0, 88, 2, 2, 86, 2, 4, 84, 1, 6, 81, 1, 8, 84, 2, 10, 86, 2, 12, 88, 2, 14, 91, 2)
+                                    }
+                                    setWahCurve(off, 0.24f, 0.95f, 3.0f, p * 0.7f)
+                                }
+                            }
+
+                            // IVc. Hendrix High-Neck Pentatonic Peak (Banks 14..15, Bars 57–64)
+                            in 14..15 -> {
+                                seedFunkDrums(off, withFill = (p == 3 || b == 15))
+                                eng.pageLayerInstruments[0][p] = if (b == 14) pInst[16] else pInst[14]
+                                eng.pageLayerInstruments[1][p] = pInst[6] // Drawbar Organ
+                                eng.pageLayerInstruments[2][p] = pInst[12] // Electric Guitar
+                                writeBarPhrase(0, off, 0, bArr[0], 3, 4, bArr[1], 2, 6, bArr[0], 2, 8, bArr[2], 3, 12, bArr[3], 2, 14, bArr[1], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                if (b == 14) {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 84, 2, 2, 86, 2, 4, 88, 2, 6, 91, 2, 8, 88, 3, 12, 86, 2, 14, 84, 2)
+                                        1 -> writeBarPhrase(2, off, 0, 88, 2, 3, 91, 3, 6, 88, 2, 8, 86, 2, 10, 84, 2, 12, 86, 2, 14, 88, 2)
+                                        2 -> writeBarPhrase(2, off, 0, 91, 4, 6, 88, 2, 8, 86, 2, 10, 84, 2, 12, 86, 2, 14, 88, 2)
+                                        else -> writeBarPhrase(2, off, 0, 86, 2, 2, 88, 2, 4, 91, 4, 10, 88, 2, 12, 86, 2, 14, 84, 2)
+                                    }
+                                    setWahCurve(off, 0.36f, 0.95f, 2.5f, p * 0.9f)
+                                } else {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 91, 3, 4, 88, 2, 6, 86, 2, 8, 88, 2, 10, 91, 4, 14, 88, 2)
+                                        1 -> writeBarPhrase(2, off, 0, 88, 2, 2, 86, 2, 4, 84, 2, 6, 86, 2, 8, 88, 2, 10, 91, 2, 12, 88, 4)
+                                        2 -> writeBarPhrase(2, off, 0, 86, 2, 2, 84, 2, 4, 81, 2, 6, 84, 2, 8, 86, 2, 10, 88, 2, 12, 86, 2, 14, 84, 2)
+                                        else -> writeBarPhrase(2, off, 0, 84, 4, 6, 81, 2, 8, 79, 4, 14, 76, 2)
+                                    }
+                                    setWahCurve(off, 0.38f, 0.95f, 2.0f, p * 0.4f)
+                                }
+                            }
+
+                            // V. Whisper Breakdown — Choir & Koshi (Banks 16..17, Bars 65–72)
+                            in 16..17 -> {
+                                eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.56f
+                                eng.pattern[5][off + 12] = true; eng.patternVelocity[5][off + 12] = 0.42f
+                                eng.pattern[2][off + 4] = true; eng.patternVelocity[2][off + 4] = 0.34f
+                                eng.pattern[2][off + 12] = true; eng.patternVelocity[2][off + 12] = 0.34f
+                                if (b == 17 && p == 3) {
+                                    eng.pattern[3][off + 14] = true; eng.patternVelocity[3][off + 14] = 0.46f
+                                    eng.pattern[1][off + 15] = true; eng.patternVelocity[1][off + 15] = 0.56f
+                                }
+                                eng.pageLayerInstruments[0][p] = pInst[13] // Deep Sub
+                                eng.pageLayerInstruments[1][p] = if (p % 2 == 0) pInst[0] else pInst[4] // Vox Choir & Warm Pad
+                                eng.pageLayerInstruments[2][p] = if (b == 16) pInst[10] else pInst[8] // Koshi & Crystal Bell
+                                writeBarPhrase(0, off, 0, bArr[0], 8)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 12)
+                                val bellRoot = if (b == 16) 76 else 79
+                                writeBarPhrase(2, off, 2, bellRoot + (p % 2) * 3, 4, 10, (bellRoot + 5).coerceAtMost(86), 4)
+                            }
+
+                            // VIa. Prince Minneapolis Funk Guitar & Brass (Banks 18..19, Bars 73–80)
+                            in 18..19 -> {
+                                seedFunkDrums(off, withFill = (b == 19 && p == 3))
+                                eng.pageLayerInstruments[0][p] = if (p % 2 == 0) pInst[17] else pInst[16]
+                                eng.pageLayerInstruments[1][p] = if (b == 18) pInst[2] else pInst[6]
+                                eng.pageLayerInstruments[2][p] = if (p % 2 == 0) pInst[12] else pInst[7]
+                                writeBarPhrase(0, off, 0, bArr[0], 2, 3, bArr[0], 1, 6, bArr[1], 2, 10, bArr[2], 2, 14, bArr[3], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 3, 6, keyRoots[p], 2, 10, keyRoots[p], 3)
+                                if (p % 2 == 0) {
+                                    writeBarPhrase(2, off, 2, 76, 1, 5, 79, 1, 7, 76, 1, 10, 81, 1, 13, 84, 1, 15, 79, 1)
+                                } else {
+                                    writeBarPhrase(2, off, 0, 79, 2, 6, 81, 2, 12, 84, 3)
+                                }
+                                setWahCurve(off, 0.34f, 0.88f, 2.0f, p * 0.5f)
+                            }
+
+                            // VIb. Prince Soaring Sustained Guitar Cry (Banks 20..21, Bars 81–88)
+                            in 20..21 -> {
+                                seedFunkDrums(off, withFill = (b == 21 && p == 3), halfTime = true)
+                                eng.pageLayerInstruments[0][p] = pInst[13] // Deep Sub
+                                eng.pageLayerInstruments[1][p] = if (b == 20) pInst[4] else pInst[0] // Warm Pad / Vox Choir
+                                eng.pageLayerInstruments[2][p] = pInst[12] // Electric Guitar
+                                writeBarPhrase(0, off, 0, bArr[0], 8, 8, bArr[2], 6)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 8, 8, keyRoots[p], 6)
+                                if (b == 20) {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 81, 8, 8, 84, 6)
+                                        1 -> writeBarPhrase(2, off, 0, 84, 6, 8, 86, 6)
+                                        2 -> writeBarPhrase(2, off, 0, 88, 8, 8, 86, 4, 12, 84, 4)
+                                        else -> writeBarPhrase(2, off, 0, 86, 6, 8, 84, 4, 12, 81, 4)
+                                    }
+                                    setWahCurve(off, 0.28f, 0.88f, 0.75f, p * 0.6f)
+                                } else {
+                                    when (p) {
+                                        0 -> writeBarPhrase(2, off, 0, 84, 6, 6, 86, 2, 8, 88, 8)
+                                        1 -> writeBarPhrase(2, off, 0, 91, 8, 8, 88, 4, 12, 86, 4)
+                                        2 -> writeBarPhrase(2, off, 0, 88, 6, 6, 86, 2, 8, 84, 8)
+                                        else -> writeBarPhrase(2, off, 0, 81, 6, 8, 79, 6)
+                                    }
+                                    setWahCurve(off, 0.30f, 0.94f, 1.0f, p * 0.8f)
+                                }
+                            }
+
+                            // VIc. Guitar ⇄ Brass/Organ Call & Response (Banks 22..23, Bars 89–96)
+                            in 22..23 -> {
+                                seedFunkDrums(off, withFill = (b == 23 && p == 3))
+                                eng.pageLayerInstruments[0][p] = if (p % 2 == 0) pInst[16] else pInst[17]
+                                eng.pageLayerInstruments[1][p] = if (p % 2 == 0) pInst[2] else pInst[1]
+                                eng.pageLayerInstruments[2][p] = when (p) {
+                                    0, 2 -> pInst[12] // Electric Guitar CALL
+                                    1 -> pInst[7]     // Brass Lead RESPONSE
+                                    else -> pInst[6]  // Drawbar Organ RESPONSE
+                                }
+                                writeBarPhrase(0, off, 0, bArr[0], 3, 6, bArr[1], 2, 8, bArr[2], 3, 14, bArr[3], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                when (p) {
+                                    0 -> writeBarPhrase(2, off, 0, 84, 2, 2, 86, 2, 4, 88, 3, 8, 84, 2, 12, 81, 2)
+                                    1 -> writeBarPhrase(2, off, 2, 79, 2, 6, 81, 2, 10, 84, 4)
+                                    2 -> writeBarPhrase(2, off, 0, 86, 2, 3, 88, 2, 6, 84, 2, 8, 86, 4, 12, 88, 2)
+                                    else -> writeBarPhrase(2, off, 0, 81, 3, 4, 79, 3, 8, 76, 4, 13, 79, 3)
+                                }
+                                if (p % 2 == 0) {
+                                    setWahCurve(off, 0.32f, 0.92f, 2.0f, 0.2f)
+                                }
+                            }
+
+                            // VIIa. Bass & Handclap Funk Break (Bank 24, Bars 97–100)
+                            24 -> {
+                                eng.pageLayerInstruments[0][p] = if (p % 2 == 0) pInst[17] else pInst[16]
+                                eng.pageLayerInstruments[1][p] = pInst[2]
+                                eng.pageLayerInstruments[2][p] = pInst[12]
+                                eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.92f
+                                eng.pattern[0][off + 10] = true; eng.patternVelocity[0][off + 10] = 0.78f
+                                eng.pattern[4][off + 4] = true; eng.patternVelocity[4][off + 4] = 0.92f
+                                eng.pattern[4][off + 12] = true; eng.patternVelocity[4][off + 12] = 0.95f
+                                if (p % 2 == 1) {
+                                    eng.pattern[4][off + 14] = true; eng.patternVelocity[4][off + 14] = 0.70f
+                                }
+                                eng.pattern[5][off + 6] = true; eng.patternVelocity[5][off + 6] = 0.60f
+                                eng.pattern[3][off + 14] = true; eng.patternVelocity[3][off + 14] = 0.56f
+                                for (s in 0..14 step 2) {
+                                    eng.pattern[2][off + s] = true
+                                    eng.patternVelocity[2][off + s] = if (s % 4 == 0) 0.58f else 0.40f
+                                }
+                                writeBarPhrase(0, off, 0, bArr[0], 2, 3, bArr[1], 1, 6, bArr[2], 2, 9, bArr[3], 1, 10, bArr[0], 2, 13, bArr[1], 1, 14, bArr[2], 2)
+                            }
+
+                            // VIIb. Unaccompanied Keys Cadenza & Snare Riser (Bank 25, Bars 101–104)
+                            25 -> {
+                                eng.pageLayerInstruments[0][p] = pInst[13]
+                                eng.pageLayerInstruments[1][p] = if (p % 2 == 0) pInst[1] else pInst[2]
+                                eng.pageLayerInstruments[2][p] = pInst[5]
+                                if (p < 2) {
+                                    writeBarPhrase(1, off, 0, keyRoots[p], 4, 5, keyRoots[p], 3, 9, keyRoots[p], 3, 12, keyRoots[p], 4)
+                                } else {
+                                    writeBarPhrase(0, off, 0, bArr[0], 6, 8, bArr[2], 6)
+                                    writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                    if (p == 2) {
+                                        writeBarPhrase(2, off, 2, 76, 3, 6, 79, 3, 10, 81, 4)
+                                        eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.72f
+                                        eng.pattern[1][off + 8] = true; eng.patternVelocity[1][off + 8] = 0.56f
+                                        eng.pattern[1][off + 12] = true; eng.patternVelocity[1][off + 12] = 0.62f
+                                    } else {
+                                        writeBarPhrase(2, off, 0, 79, 2, 4, 81, 2, 8, 84, 4, 12, 86, 4)
+                                        for (s in 8..15) {
+                                            eng.pattern[1][off + s] = true
+                                            eng.patternVelocity[1][off + s] = (0.42f + (s - 8) * 0.078f).coerceAtMost(0.98f)
+                                        }
+                                        eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.86f
+                                        eng.pattern[0][off + 8] = true; eng.patternVelocity[0][off + 8] = 0.92f
+                                    }
+                                }
+                            }
+
+                            // VIIIa. Grand Finale — All Voices Reunited (Banks 26..30, Bars 105–124)
+                            in 26..30 -> {
+                                seedFunkDrums(off, withFill = (p == 3))
+                                eng.pageLayerInstruments[0][p] = castCycleBass[(b + 2) % 4][p]
+                                eng.pageLayerInstruments[1][p] = castCycleKeys[(b + 1) % 4][p]
+                                eng.pageLayerInstruments[2][p] = castCycleLead[(b + 3) % 4][p]
+                                if (b == 30 && p == 2) eng.pageLayerInstruments[2][p] = pInst[12]
+                                if (b == 30 && p == 3) eng.pageLayerInstruments[2][p] = pInst[7]
+                                writeBarPhrase(0, off, 0, bArr[0], 4, 6, bArr[1], 2, 8, bArr[2], 4, 12, bArr[3], 2, 14, bArr[1], 2)
+                                writeBarPhrase(1, off, 0, keyRoots[p], 6, 8, keyRoots[p], 6)
+                                val phr = pentPhrases[(p + b) % 4]
+                                if (b % 2 == 0) {
+                                    for (k in phr.indices) setNote(2, off + k * 2, (phr[k] + if (b == 30 && k >= 4) 5 else 0).coerceAtMost(88), 2)
+                                } else {
+                                    writeBarPhrase(2, off, 0, phr[0], 2, 2, phr[2], 2, 6, phr[4], 2, 8, (phr[5] + 2).coerceAtMost(88), 3, 12, phr[6], 2, 14, phr[7], 2)
+                                }
+                            }
+
+                            // VIIIb. Final C Major Ensemble Resolution (Bank 31, Bars 125–128)
+                            else -> {
+                                eng.pageLayerInstruments[0][p] = if (p < 3) pInst[16] else pInst[13]
+                                eng.pageLayerInstruments[1][p] = if (p < 3) pInst[1] else pInst[4]
+                                eng.pageLayerInstruments[2][p] = if (p < 3) pInst[7] else pInst[1]
+                                if (p < 3) {
+                                    seedStudioDrumBar(p, withCadenceFill = (p == 2))
+                                    val cIdx = p + 1
+                                    val rb = bassBars[cIdx]
+                                    writeBarPhrase(0, off, 0, rb[0], 4, 6, rb[1], 2, 8, rb[2], 4, 14, rb[3], 2)
+                                    writeBarPhrase(1, off, 0, keyRoots[cIdx], 6, 8, keyRoots[cIdx], 6)
+                                    val phr = pentPhrases[cIdx]
+                                    writeBarPhrase(2, off, 0, phr[0], 3, 4, phr[2], 3, 8, phr[4], 4, 14, phr[6], 2)
+                                } else {
+                                    eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.96f
+                                    eng.pattern[5][off + 0] = true; eng.patternVelocity[5][off + 0] = 0.70f
+                                    eng.pattern[3][off + 0] = true; eng.patternVelocity[3][off + 0] = 0.78f
+                                    writeBarPhrase(0, off, 0, 36, 12)
+                                    writeBarPhrase(1, off, 0, 60, 12)
+                                    writeBarPhrase(2, off, 0, 72, 2, 2, 76, 2, 4, 84, 8)
+                                }
+                            }
                         }
                     }
                     eng.saveWorkingBuffersToBank(b)
                 }
+
                 // Restore Bank 0 into active working buffers so playback begins on Bar 1
                 for (v in 0 until 8) {
                     System.arraycopy(eng.bankPatterns[0][v], 0, eng.pattern[v], 0, EngineEarMidiEngine.TOTAL_STEPS)
@@ -418,6 +846,7 @@ object EngineEarMastersWalkthrough {
                         eng.pageLayerInstruments[l][p] = eng.bankPageLayerInstruments[0][l][p]
                     }
                 }
+                System.arraycopy(eng.bankStepCutoffs[0], 0, eng.stepCutoffNorm, 0, EngineEarMidiEngine.TOTAL_STEPS)
                 eng.banksInitialized = true
                 eng.activeSongBank = 0
                 eng.activePage = 0
@@ -428,7 +857,7 @@ object EngineEarMastersWalkthrough {
                 eng.activeInstrument = eng.pageLayerInstruments[2][0]
                 eng.keyboardOctave = 5
                 eng.rootMidiNote = 72
-                eng.loadedPatternName = "Masters 6/6 — Working With Others (Maj Pent)"
+                eng.loadedPatternName = "Masters 6/6 — 128-Bar Hendrix & Prince Ensemble"
             }
 
             if (eng.banksInitialized && stage < 6) {
@@ -438,7 +867,29 @@ object EngineEarMastersWalkthrough {
             if (context != null && stage == 5) {
                 runCatching { eng.saveMidPattern(context, "00_masters_basic_song_etude", speakTts = false) }
             } else if (context != null && stage == 6) {
-                runCatching { eng.saveMidPattern(context, "00_masters_working_with_others_pentatonic", speakTts = false) }
+                runCatching {
+                    val banks = (0 until 32).map { eng.captureBankSnapshot(it) }
+                    val encoded = SenviaMidiCodec.encodeMultiBank(banks)
+                    val dir = eng.midiPatternDir(context)
+                    for (fileName in listOf(
+                        "00_masters_working_with_others_128bar.mid",
+                        "00_masters_working_with_others_pentatonic.mid",
+                    )) {
+                        val out = File(dir, fileName)
+                        val tmp = File(dir, "$fileName.tmp")
+                        FileOutputStream(tmp).use { fos ->
+                            fos.write(encoded)
+                            fos.fd.sync()
+                        }
+                        if (!tmp.renameTo(out)) {
+                            FileOutputStream(out).use { fos ->
+                                fos.write(encoded)
+                                fos.fd.sync()
+                            }
+                            tmp.delete()
+                        }
+                    }
+                }
             }
             if (stage > 0 && startPlayback) {
                 eng.startPlayback()
@@ -546,9 +997,9 @@ object EngineEarMastersWalkthrough {
                 background = SenviaUiChrome.roundedPanel(fill, stroke, 8f * d, 1)
                 setTextColor(fg)
                 layoutParams = if (weight > 0f) {
-                    LinearLayout.LayoutParams(0, (32 * d).roundToInt(), weight).apply { rightMargin = (4 * d).roundToInt() }
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, weight).apply { rightMargin = (4 * d).roundToInt() }
                 } else {
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (30 * d).roundToInt())
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 }
                 setOnClickListener { onClick() }
             }
@@ -579,7 +1030,7 @@ object EngineEarMastersWalkthrough {
             setPadding((7 * d).roundToInt(), (5 * d).roundToInt(), (7 * d).roundToInt(), (5 * d).roundToInt())
             background = SenviaUiChrome.roundedPanel(0xFF18463F.toInt(), SenviaUiChrome.PRIMARY_CYAN, 8f * d, 1)
             setTextColor(SenviaUiChrome.ACCENT_GOLD)
-            layoutParams = LinearLayout.LayoutParams(0, (32 * d).roundToInt(), 1.55f).apply { rightMargin = (4 * d).roundToInt() }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.55f).apply { rightMargin = (4 * d).roundToInt() }
             setOnClickListener { runStage(currentStageIndex) }
         }
         btnRow.addView(applyBtn)

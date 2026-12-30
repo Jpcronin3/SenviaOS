@@ -334,10 +334,10 @@ object EngineEarMidiEngine {
     fun isStutterOrFreezeActive(): Boolean =
         stutterDivision > 0 || stutterSweepEnabled || stutterFreezeLocked
 
-    // Extended Multi-Bank Song Architecture (`4, 16, 32, 64, 96, 128` Bars across 8 independent 4-page banks!)
-    const val MAX_SONG_BANKS = 8
+    // Extended Multi-Bank Song Architecture (`4, 16, 32, 64, 96, 128` Bars across 32 independent 4-page banks!)
+    const val MAX_SONG_BANKS = 32
     val SONG_BAR_OPTIONS: IntArray = intArrayOf(4, 16, 32, 64, 96, 128)
-    @Volatile var songLengthBars: Int = 16
+    @Volatile var songLengthBars: Int = 4
     @Volatile var activeSongBank: Int = 0
     internal val bankPatterns: Array<Array<BooleanArray>> = Array(MAX_SONG_BANKS) { Array(8) { BooleanArray(TOTAL_STEPS) } }
     internal val bankVelocities: Array<Array<FloatArray>> = Array(MAX_SONG_BANKS) { Array(8) { FloatArray(TOTAL_STEPS) { 0.90f } } }
@@ -575,13 +575,9 @@ object EngineEarMidiEngine {
 
 
 
-    fun activeBankCountForSong(): Int = when {
-        songLengthBars <= 16 -> 1
-        songLengthBars <= 32 -> 2
-        songLengthBars <= 64 -> 4
-        songLengthBars <= 96 -> 6
-        else -> MAX_SONG_BANKS // 128 bars across 8 banks (32 pages / 512 steps)
-    }
+    fun activeBankCountForSong(): Int =
+        ((songLengthBars.coerceIn(4, MAX_SONG_BANKS * NUM_PAGES) + NUM_PAGES - 1) / NUM_PAGES)
+            .coerceIn(1, MAX_SONG_BANKS)
 
     @Synchronized
     fun selectSongBank(bankIdx: Int) {
@@ -1052,7 +1048,7 @@ object EngineEarMidiEngine {
         loopMode = MidiLoopMode.LOOP_PAGE
         activePage = 0
         activeSongBank = 0
-        songLengthBars = 16
+        songLengthBars = 4
         loadedPatternName = "Simple 1-2 Clap & Bass Riff"
 
         for (v in 0 until 8) {
@@ -1120,7 +1116,7 @@ object EngineEarMidiEngine {
         loopMode = MidiLoopMode.LOOP_SONG
         activePage = 0
         activeSongBank = 0
-        songLengthBars = 16
+        songLengthBars = 4
         loadedPatternName = "Deep House — Midnight Sanctuary"
 
         for (v in 0 until 8) {
@@ -1740,7 +1736,7 @@ object EngineEarMidiEngine {
     fun loadMidPatternFile(context: Context, file: File, startPlay: Boolean): Boolean = runCatching {
         val decoded = SenviaMidiCodec.decode(file.readBytes()) ?: return false
         activeSongBank = 0
-        songLengthBars = 16
+        songLengthBars = 4
         applyPatternSnapshot(decoded)
         val firstPlayableNote = decoded.synthLayerNotes.asSequence().flatMap { it.asSequence() }.firstOrNull { it in 12..108 }
             ?: decoded.synthNotes.firstOrNull { it in 12..108 }
@@ -1769,7 +1765,7 @@ object EngineEarMidiEngine {
 
     fun loadAndPlayDecodedSnapshot(decoded: MidiPatternSnapshot, trackName: String, context: Context?, autoStart: Boolean): Boolean = runCatching {
         activeSongBank = 0
-        songLengthBars = 16
+        songLengthBars = 4
         applyPatternSnapshot(decoded)
         val firstPlayableNote = decoded.synthLayerNotes.asSequence().flatMap { it.asSequence() }.firstOrNull { it in 12..108 }
             ?: decoded.synthNotes.firstOrNull { it in 12..108 }

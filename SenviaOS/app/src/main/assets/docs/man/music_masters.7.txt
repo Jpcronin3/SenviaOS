@@ -27,14 +27,14 @@ PART I — STUDY THE MASTERS FIRST
      Pair smooth rounded lows (Deep Sub) with warm bell mids (Tine E-Piano),
      articulate upper transients (Grand Piano), and tight Studio Kit percussion.
 
-  6. Duke Ellington, Herbie Hancock & Ensemble Tradition — Working With Others
-     Share one groove by passing phrases across distinct instruments. The C Major
-     Pentatonic scale (C–D–E–G–A, [0, 2, 4, 7, 9]) weaves over every chord of
-     I–vi–IV–V without avoid-note tension.
+  6. Duke Ellington, Herbie Hancock, Jimi Hendrix & Prince — 128-Bar Ensemble
+     Great ensembles build tension with stop-time breaks, naked drums, wah-
+     filter guitar solos, and horn/organ call-and-response. The C Major
+     Pentatonic scale (C–D–E–G–A, [0, 2, 4, 7, 9]) weaves over I–vi–IV–V.
 
 PART II — 7-STEP SONG WALKTHROUGH (ENGINE EAR MIDI STUDIO)
   Step 0/6 — Clean Slate (-6 dBFS, 100 BPM, Dry FX, Default Arp: C Maj)
-    Clear all 8 banks and verify silence with zero background crackle or drift.
+    Clear all 32 banks and verify silence with zero background crackle or drift.
   Step 1/6 — Pulse & Pocket (Studio Kit, 1P LOOP)
     Kick on 0, 8; Rim/Snare backbeat on 4, 12; shaded hats on 0..14; open hat 14.
   Step 2/6 — Root-Fifth Bass (V1 BASS, C2, MONO)
@@ -45,10 +45,21 @@ PART II — 7-STEP SONG WALKTHROUGH (ENGINE EAR MIDI STUDIO)
     Add E5 (2), G5 (6), A5 (10), G5 (14) answering cleanly between downbeat chords.
   Step 5/6 — Full 4-Bar Cadence (I–vi–IV–V, Saved as 00_masters_basic_song_etude.mid)
     Expand Page 1 into P1 (C Maj), P2 (A Min), P3 (F Maj), P4 (G Dominant + fill).
-  Step 6/6 — Working With Others (16-Bar Ensemble, Maj Pent Arp, All 18 Voices)
-    Saved as 00_masters_working_with_others_pentatonic.mid. Rotates all 18 synth
-    and acoustic voices across 4 banks x 4 bars while V3 weaves C Major Pentatonic
-    arpeggio lines; inspect/edit per-bar voices in the MIDI Track Editor (🎚 Tracks).
+  Step 6/6 — 128-Bar Hendrix & Prince Ensemble (32 Banks x 4 Bars, All 18 Voices)
+    Saved via SenviaMidiCodec.encodeMultiBank to 00_masters_working_with_others_128bar.mid
+    (and 00_masters_working_with_others_pentatonic.mid). Eight movements:
+      Banks 0–3   (B1–16)   : I. Overture & Voice Introductions
+      Banks 4–7   (B17–32)  : II. All 18 Voices Ensemble
+      Bank  8     (B33–36)  : IIIa. Prince Stop-Time Pocket Break
+      Bank  9     (B37–40)  : IIIb. Naked Drum & Clap Break + Fill
+      Banks 10–15 (B41–64)  : IVa–c. 24-Bar Hendrix Electric Guitar Wah Solo
+      Banks 16–17 (B65–72)  : V. Whisper Breakdown (Choir & Koshi)
+      Banks 18–23 (B73–96)  : VIa–c. 24-Bar Prince Funk, Soaring Cry & Call/Resp
+      Bank  24    (B97–100) : VIIa. Bass & Handclap Funk Break
+      Bank  25    (B101–104): VIIb. Unaccompanied Keys Cadenza & Snare Riser
+      Banks 26–30 (B105–124): VIIIa. Grand Finale — All Voices Reunited
+      Bank  31    (B125–128): VIIIb. Final C Major Ensemble Resolution
+    Jump to any bank via Bank menu, ◀Bk/Bk▶ in 🎚 Tracks, or ADB midi_bank:<0..31>.
 
 ENGINE HYGIENE (v1.8.5)
   - Fast-LUT trig/pitch/tanh DSP & hoisted loop invariants prevent CPU-starvation

@@ -420,7 +420,7 @@ internal fun EngineEarMidiEngine.restoreRetainedCurrentSongIfNeeded(context: Con
             seedDeepHouseStarterSong()
             return
         }
-        songLengthBars = prefs.getInt("retained_song_bars", 4).coerceIn(4, 32)
+        songLengthBars = prefs.getInt("retained_song_bars", 4).coerceIn(4, MAX_SONG_BANKS * NUM_PAGES)
         activeSongBank = prefs.getInt("retained_active_bank", 0).coerceIn(0, (savedBankCount - 1).coerceAtLeast(0))
         banksInitialized = true
         loadWorkingBuffersFromBank(activeSongBank)

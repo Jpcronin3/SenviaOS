@@ -1,6 +1,7 @@
 package com.senvia.workspace
 
 import com.senvia.workspace.audio.EngineEarMastersWalkthrough
+import com.senvia.workspace.audio.captureBankSnapshot
 import com.senvia.workspace.audio.triggerCircleOfFifthsStep
 import com.senvia.workspace.audio.EngineEarMidiEngine
 import com.senvia.workspace.audio.SenviaMidiCodec
@@ -3125,21 +3126,120 @@ class SenviaSimAndLibraryUpgradesTest {
             assertTrue("Step $st note $n must be C/E/G (got pc=${n % 12})", (n % 12) in setOf(0, 4, 7))
         }
 
-        // 2. Stage 6 ("Working With Others") ensemble showcase & C Major Pentatonic arpeggio
-        val msg = EngineEarMastersWalkthrough.applyWalkthroughStage(6, context = null, startPlayback = false)
-        assertTrue(msg.contains("Working With Others"))
-        assertEquals(EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP, eng.arpMode)
-        assertEquals(16, eng.songLengthBars)
-        val cPentPcs = setOf(0, 2, 4, 7, 9)
-        val leadNotes = eng.synthLayerNotes[2].filter { it >= 12 }
-        assertEquals("Stage 6 lead should have 32 pentatonic arp notes (8/bar x 4 bars)", 32, leadNotes.size)
-        assertTrue("Lead notes must stay strictly in C Maj Pent", leadNotes.all { (it % 12) in cPentPcs && it >= 72 })
-        val bank0Voices = (0 until 3).flatMap { l -> (0 until 4).map { p -> eng.bankPageLayerInstruments[0][l][p] } }.toSet()
-        assertTrue("Bank 0 should feature >= 10 distinct instruments (got ${bank0Voices.size})", bank0Voices.size >= 10)
-        val allVoices = (0 until 4).flatMap { b -> (0 until 3).flatMap { l -> (0 until 4).map { p -> eng.bankPageLayerInstruments[b][l][p] } } }.toSet()
-        assertEquals("Stage 6 across 4 banks should showcase all 18 instruments", 18, allVoices.size)
+        // 2. True 4-bars-per-bank mapping across all song lengths
+        val expectedBanks = listOf(4 to 1, 16 to 4, 32 to 8, 64 to 16, 96 to 24, 128 to 32)
+        for ((bars, wantBanks) in expectedBanks) {
+            eng.songLengthBars = bars
+            assertEquals("songLengthBars=$bars should map to $wantBanks banks", wantBanks, eng.activeBankCountForSong())
+        }
 
-        // 3. Track Editor pure helpers (Maj Pent arp, voice rotation, transpose, overlap-safe toggle)
+        // 3. Stage 6 — 128-Bar (32-Bank) 8-Movement Hendrix & Prince Ensemble
+        val msg = EngineEarMastersWalkthrough.applyWalkthroughStage(6, context = null, startPlayback = false)
+        assertTrue(msg.contains("128-Bar") && msg.contains("Hendrix") && msg.contains("Prince"))
+        assertEquals(EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP, eng.arpMode)
+        assertEquals(128, eng.songLengthBars)
+        assertEquals(32, eng.activeBankCountForSong())
+        assertTrue(eng.cutoffLaneEnabled)
+
+        // Verify movement titles, register bounds & zero intra-track overlaps across ALL 32 banks
+        assertTrue(EngineEarMastersWalkthrough.sectionTitleForBank(8).contains("Prince Stop-Time"))
+        assertTrue(EngineEarMastersWalkthrough.sectionTitleForBank(10).contains("Hendrix"))
+        assertTrue(EngineEarMastersWalkthrough.sectionTitleForBank(20).contains("Prince Soaring"))
+        assertTrue(EngineEarMastersWalkthrough.sectionTitleForBank(31).contains("Resolution"))
+
+        val allVoices = mutableSetOf<EngineEarMidiEngine.InstrumentPreset>()
+        var hendrixPeak = 0
+        var hendrixMinCut = 1f
+        var hendrixMaxCut = 0f
+        var princePeak = 0
+        var princeMinCut = 1f
+        var princeMaxCut = 0f
+        val princeVoices = mutableSetOf<EngineEarMidiEngine.InstrumentPreset>()
+        for (b in 0 until 32) {
+            for (l in 0 until 3) {
+                for (p in 0 until 4) {
+                    val off = p * 16
+                    allVoices.add(eng.bankPageLayerInstruments[b][l][p])
+                    if (b in 10..15 && l == 2) {
+                        assertEquals("Bank $b bar $p Hendrix lead must be ELECTRIC_GUITAR",
+                            EngineEarMidiEngine.InstrumentPreset.ELECTRIC_GUITAR, eng.bankPageLayerInstruments[b][l][p])
+                    }
+                    if (b in 18..23 && l == 2) {
+                        princeVoices.add(eng.bankPageLayerInstruments[b][l][p])
+                    }
+                    var prevEnd = 0
+                    for (s in 0 until 16) {
+                        val n = eng.bankSynthLayerNotes[b][l][off + s]
+                        if (n >= 12) {
+                            val gate = eng.bankSynthLayerStepGates[b][l][off + s]
+                            assertTrue("Overlap at bank=$b layer=$l bar=$p step=$s (prevEnd=$prevEnd)", s >= prevEnd)
+                            assertTrue("Gate overrun at bank=$b layer=$l bar=$p step=$s gate=$gate", s + gate <= 16)
+                            prevEnd = s + gate
+                            when (l) {
+                                0 -> assertTrue("Bass out of bounds b=$b n=$n", n in 29..48)
+                                1 -> assertTrue("Keys out of bounds b=$b n=$n", n in 53..60)
+                                2 -> {
+                                    assertTrue("Lead out of bounds b=$b n=$n", n in 72..91)
+                                    if (b in 10..15 && n > hendrixPeak) hendrixPeak = n
+                                    if (b in 18..23 && n > princePeak) princePeak = n
+                                }
+                            }
+                        }
+                    }
+                    if (b in 10..15) {
+                        for (s in 0 until 16) {
+                            val c = eng.bankStepCutoffs[b][off + s]
+                            if (c < hendrixMinCut) hendrixMinCut = c
+                            if (c > hendrixMaxCut) hendrixMaxCut = c
+                        }
+                    }
+                    if (b in 18..23) {
+                        for (s in 0 until 16) {
+                            val c = eng.bankStepCutoffs[b][off + s]
+                            if (c < princeMinCut) princeMinCut = c
+                            if (c > princeMaxCut) princeMaxCut = c
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals("Stage 6 across 32 banks must showcase all 18 instruments", 18, allVoices.size)
+        assertTrue("Hendrix solo must peak >= 84 (got $hendrixPeak)", hendrixPeak >= 84)
+        assertTrue("Hendrix wah range must sweep wide ($hendrixMinCut..$hendrixMaxCut)", hendrixMinCut <= 0.35f && hendrixMaxCut >= 0.85f)
+        assertTrue("Prince solo must peak >= 84 (got $princePeak)", princePeak >= 84)
+        assertTrue("Prince wah range must sweep wide ($princeMinCut..$princeMaxCut)", princeMinCut <= 0.35f && princeMaxCut >= 0.85f)
+        assertTrue(princeVoices.contains(EngineEarMidiEngine.InstrumentPreset.ELECTRIC_GUITAR))
+        assertTrue(princeVoices.contains(EngineEarMidiEngine.InstrumentPreset.BRASS_LEAD))
+        assertTrue(princeVoices.contains(EngineEarMidiEngine.InstrumentPreset.DRAWBAR_ORGAN))
+
+        // Break bar assertions (Bank 9 naked drum break, Bank 24 bass/clap break, Bank 25 keys cadenza)
+        for (p in 0 until 3) {
+            assertTrue("Bank 9 page $p bass must be silent", (0 until 16).all { eng.bankSynthLayerNotes[9][0][p * 16 + it] < 12 })
+        }
+        assertTrue("Bank 9 keys & lead must be silent", (0 until 64).all {
+            eng.bankSynthLayerNotes[9][1][it] < 12 && eng.bankSynthLayerNotes[9][2][it] < 12
+        })
+        assertTrue("Bank 9 drums must have hits", (0 until 8).any { dr -> eng.bankPatterns[9][dr].any { it } })
+        assertTrue("Bank 24 keys & lead must be silent", (0 until 64).all {
+            eng.bankSynthLayerNotes[24][1][it] < 12 && eng.bankSynthLayerNotes[24][2][it] < 12
+        })
+        assertTrue("Bank 24 bass must play", eng.bankSynthLayerNotes[24][0].any { it >= 12 })
+        assertTrue("Bank 25 pages 0-1 bass must be silent", (0 until 32).all { eng.bankSynthLayerNotes[25][0][it] < 12 })
+        assertTrue("Bank 25 pages 0-1 keys cadenza must play", (0 until 32).any { eng.bankSynthLayerNotes[25][1][it] >= 12 })
+
+        // Final Bar 128 C Major tonic resolution
+        assertEquals(36, eng.bankSynthLayerNotes[31][0][48])
+        assertEquals(60, eng.bankSynthLayerNotes[31][1][48])
+        assertEquals(84, eng.bankSynthLayerNotes[31][2][52])
+
+        // Multi-bank SMF export
+        val smf = SenviaMidiCodec.encodeMultiBank((0 until 32).map { eng.captureBankSnapshot(it) })
+        val hdr = String(smf, 0, 4, Charsets.US_ASCII)
+        assertEquals("MThd", hdr)
+        assertTrue("128-bar SMF must contain MTrk", String(smf, Charsets.ISO_8859_1).contains("MTrk"))
+        assertTrue("128-bar SMF must be > 8000 bytes (got ${smf.size})", smf.size > 8000)
+
+        // 4. Track Editor pure helpers (Maj Pent arp, voice rotation, transpose, overlap-safe toggle, solo & break chips)
         com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.seedMajorPentatonicArpOnPage(2, 0, rootMidi = 72, patternVariant = 0)
         assertEquals(8, (0 until 16).count { eng.synthLayerNotes[2][it] >= 12 })
         val rotated = com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.rotateEnsembleVoicesAcrossPages(2)
@@ -3148,7 +3248,16 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue((0 until 16).map { eng.synthLayerNotes[2][it] }.filter { it >= 12 }.all { it in 60..72 })
         com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.toggleStepNoteNoOverlap(2, 0, 1, 64, hold = 2)
         assertEquals("Step 0 hold must trim to 1 when inserting note at step 1", 1, eng.synthLayerStepGates[2][0])
-        assertTrue(com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson().contains("\"defaultArpMode\":\"C Maj\""))
+        com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.seedGuitarSoloBar(0, "hendrix")
+        assertEquals(EngineEarMidiEngine.InstrumentPreset.ELECTRIC_GUITAR, eng.pageLayerInstruments[2][0])
+        assertTrue((0 until 16).maxOf { eng.synthLayerNotes[2][it] } >= 84)
+        com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.seedPocketBreakBar(1)
+        assertTrue((0 until 3).all { l -> (16 until 32).all { eng.synthLayerNotes[l][it] < 12 } })
+        assertTrue((0 until 8).any { dr -> (16 until 32).any { eng.pattern[dr][it] } })
+        val summary = com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+        assertTrue(summary.contains("\"defaultArpMode\":\"C Maj\""))
+        assertTrue(summary.contains("\"activeBankCount\":32"))
+        assertTrue(summary.contains("\"sectionTitle\":"))
 
         // Clean quiet slate
         EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)

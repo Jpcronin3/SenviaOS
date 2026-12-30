@@ -210,11 +210,12 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             typeface = tf
             textSize = 10.6f
             isAllCaps = false
+            maxLines = 1
             minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
-            setPadding((12 * d).roundToInt(), (8 * d).roundToInt(), (12 * d).roundToInt(), (8 * d).roundToInt())
+            setPadding((10 * d).roundToInt(), (7 * d).roundToInt(), (10 * d).roundToInt(), (7 * d).roundToInt())
             background = SenviaUiChrome.roundedPanel(0xFF143C44.toInt(), SenviaUiChrome.PRIMARY_CYAN, 12f * d, 2)
             setTextColor(SenviaUiChrome.TEXT_ICE)
-            layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, (40 * d).roundToInt()).apply {
+            layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 rightMargin = (5 * d).roundToInt()
             }
             setOnClickListener { toggleMidiPlayback() }
@@ -236,9 +237,6 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             layoutParams = LayoutParams(0, 1, 1f)
         }
         topTransportRow.addView(spacer)
-        topTransportRow.addView(miniBtn("🎚 Tracks", tf) {
-            EngineEarMidiTrackEditorOverlay.open(context) { syncAllUiFromEngine() }
-        })
         topTransportRow.addView(miniBtn("Clr Track", tf) {
             EngineEarMidiEngine.clearTrackAllPages(selectedVoice)
             val clearedName = if (selectedVoice == EngineEarMidiEngine.TRACK_SYNTH_MELODY) {
@@ -434,7 +432,8 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
         }
         bankRowContainer.addView(miniBtn("◄ Bank", tf) { stepBank(-1) })
         bankMenuBtn = Button(context).apply {
-            typeface = tf; textSize = 9.8f; isAllCaps = false; minHeight = 0; minimumHeight = 0
+            typeface = tf; textSize = 9.4f; isAllCaps = false; minHeight = 0; minimumHeight = 0
+            maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             setPadding((10 * d).roundToInt(), (7 * d).roundToInt(), (10 * d).roundToInt(), (7 * d).roundToInt())
             background = SenviaUiChrome.roundedPanel(0xFF123138.toInt(), SenviaUiChrome.ACCENT_GOLD, 10f * d, 1)
             setTextColor(SenviaUiChrome.ACCENT_GOLD)
@@ -444,14 +443,14 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             setOnClickListener {
                 val activeCnt = EngineEarMidiEngine.activeBankCountForSong().coerceAtLeast(1)
                 val labels = Array(activeCnt) { bIdx ->
-                    val bChar = ('A' + bIdx)
                     val mark = if (bIdx == EngineEarMidiEngine.activeSongBank) "✓ " else ""
                     val barStart = bIdx * 4 + 1
                     val barEnd = (bIdx + 1) * 4
-                    "${mark}Bank $bChar (Bars $barStart–$barEnd)"
+                    val section = EngineEarMastersWalkthrough.sectionTitleForBank(bIdx)
+                    "${mark}Bank ${bIdx + 1}/$activeCnt (Bars $barStart–$barEnd) • $section"
                 }
                 AlertDialog.Builder(context)
-                    .setTitle("Select Song Bank")
+                    .setTitle("Select Song Bank ($activeCnt Banks × 4 Bars)")
                     .setItems(labels) { _, which ->
                         EngineEarMidiEngine.selectSongBank(which)
                         syncAllUiFromEngine()
@@ -1686,8 +1685,11 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
         if (::bankRowContainer.isInitialized) {
             bankRowContainer.visibility = if (activeBanks > 1) View.VISIBLE else View.GONE
             if (::bankMenuBtn.isInitialized) {
-                val bChar = ('A' + EngineEarMidiEngine.activeSongBank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1))
-                bankMenuBtn.text = "🗂 Bank $bChar (${EngineEarMidiEngine.activeSongBank + 1}/$activeBanks) ▾"
+                val curBank = EngineEarMidiEngine.activeSongBank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)
+                val barStart = curBank * 4 + 1
+                val barEnd = (curBank + 1) * 4
+                val section = EngineEarMastersWalkthrough.sectionTitleForBank(curBank)
+                bankMenuBtn.text = "🗂 Bk ${curBank + 1}/$activeBanks (B$barStart–$barEnd) • $section ▾"
             }
         }
     }
@@ -2368,8 +2370,9 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
     private fun miniBtn(lbl: String, tf: android.graphics.Typeface, fn: () -> Unit): Button {
         val d = resources.displayMetrics.density.coerceAtLeast(1f)
         return Button(context).apply {
-            text = lbl; typeface = tf; textSize = 9.8f; isAllCaps = false; minHeight = 0; minimumHeight = 0
-            setPadding((10 * d).roundToInt(), (7 * d).roundToInt(), (10 * d).roundToInt(), (7 * d).roundToInt())
+            text = lbl; typeface = tf; textSize = 9.8f; isAllCaps = false; maxLines = 1
+            minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
+            setPadding((8 * d).roundToInt(), (7 * d).roundToInt(), (8 * d).roundToInt(), (7 * d).roundToInt())
             background = SenviaUiChrome.roundedPanel(0xFF0E252B.toInt(), SenviaUiChrome.BORDER_TEAL, 10f * d, 1)
             setTextColor(SenviaUiChrome.ACCENT_GOLD)
             layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {

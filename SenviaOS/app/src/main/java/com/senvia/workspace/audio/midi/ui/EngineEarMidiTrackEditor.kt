@@ -172,14 +172,81 @@ object EngineEarMidiTrackEditorEngine {
         commitIfInitialized()
     }
 
+    fun seedGuitarSoloBar(page: Int, style: String = "hendrix") {
+        val eng = EngineEarMidiEngine
+        val p = page.coerceIn(0, EngineEarMidiEngine.NUM_PAGES - 1)
+        val off = p * EngineEarMidiEngine.STEPS_PER_PAGE
+        for (s in 0 until EngineEarMidiEngine.STEPS_PER_PAGE) {
+            eng.synthLayerNotes[2][off + s] = -1
+            eng.synthLayerStepGates[2][off + s] = 1
+        }
+        val triples = if (style.lowercase() == "prince") {
+            intArrayOf(0, 81, 3, 4, 84, 3, 8, 88, 4, 12, 86, 2, 14, 84, 2)
+        } else {
+            intArrayOf(0, 76, 2, 2, 79, 2, 4, 81, 2, 6, 84, 2, 8, 86, 2, 10, 88, 3, 14, 84, 2)
+        }
+        for (i in 0 until (triples.size / 3)) {
+            val s = triples[i * 3]
+            val note = triples[i * 3 + 1]
+            val hold = triples[i * 3 + 2]
+            eng.synthLayerNotes[2][off + s] = note
+            eng.synthLayerStepGates[2][off + s] = hold
+        }
+        eng.pageLayerInstruments[2][p] = EngineEarMidiEngine.InstrumentPreset.ELECTRIC_GUITAR
+        eng.cutoffLaneEnabled = true
+        for (s in 0 until EngineEarMidiEngine.STEPS_PER_PAGE) {
+            val wave = 0.5f + 0.5f * kotlin.math.sin((s / 16.0) * 4.0 * kotlin.math.PI).toFloat()
+            eng.stepCutoffNorm[off + s] = (0.26f + 0.68f * wave).coerceIn(0.24f, 0.95f)
+        }
+        commitIfInitialized()
+    }
+
+    fun seedPocketBreakBar(page: Int) {
+        val eng = EngineEarMidiEngine
+        val p = page.coerceIn(0, EngineEarMidiEngine.NUM_PAGES - 1)
+        val off = p * EngineEarMidiEngine.STEPS_PER_PAGE
+        for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+            for (s in 0 until EngineEarMidiEngine.STEPS_PER_PAGE) {
+                eng.synthLayerNotes[l][off + s] = -1
+                eng.synthLayerStepGates[l][off + s] = 1
+            }
+        }
+        for (dr in 0 until 8) {
+            eng.pattern[dr].fill(false, off, off + EngineEarMidiEngine.STEPS_PER_PAGE)
+        }
+        eng.pattern[0][off + 0] = true; eng.patternVelocity[0][off + 0] = 0.95f
+        eng.pattern[0][off + 8] = true; eng.patternVelocity[0][off + 8] = 0.90f
+        eng.pattern[4][off + 4] = true; eng.patternVelocity[4][off + 4] = 0.94f
+        eng.pattern[4][off + 12] = true; eng.patternVelocity[4][off + 12] = 0.96f
+        eng.pattern[5][off + 2] = true; eng.patternVelocity[5][off + 2] = 0.66f
+        eng.pattern[5][off + 10] = true; eng.patternVelocity[5][off + 10] = 0.68f
+        eng.pattern[3][off + 14] = true; eng.patternVelocity[3][off + 14] = 0.62f
+        for (s in 0..14 step 2) {
+            eng.pattern[2][off + s] = true
+            eng.patternVelocity[2][off + s] = if (s % 4 == 0) 0.72f else 0.48f
+        }
+        eng.pattern[6][off + 13] = true; eng.patternVelocity[6][off + 13] = 0.78f
+        eng.pattern[1][off + 15] = true; eng.patternVelocity[1][off + 15] = 0.88f
+        commitIfInitialized()
+    }
+
     fun trackSummaryJson(): String {
         val eng = EngineEarMidiEngine
+        val curBank = eng.activeSongBank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)
+        val activeBanks = eng.activeBankCountForSong()
+        val barStart = curBank * 4 + 1
+        val barEnd = (curBank + 1) * 4
+        val section = EngineEarMastersWalkthrough.sectionTitleForBank(curBank).replace("\"", "")
         return buildString {
             append("{\"ok\":true,\"module\":\"midi_tracks\"")
             append(",\"defaultArpMode\":\"").append(eng.DEFAULT_ARP_MODE.shortLabel).append('"')
             append(",\"arpMode\":\"").append(eng.arpMode.shortLabel).append('"')
             append(",\"songLengthBars\":").append(eng.songLengthBars)
-            append(",\"activeBank\":").append(eng.activeSongBank)
+            append(",\"activeBankCount\":").append(activeBanks)
+            append(",\"activeBank\":").append(curBank)
+            append(",\"barStart\":").append(barStart)
+            append(",\"barEnd\":").append(barEnd)
+            append(",\"sectionTitle\":\"").append(section).append('"')
             append(",\"stage\":").append(EngineEarMastersWalkthrough.currentStageIndex)
             append(",\"tracks\":[")
             for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
@@ -284,10 +351,11 @@ object EngineEarMidiTrackEditorOverlay {
                     canvas.drawRoundRect(rectTmp, 5f * d, 5f * d, fillP)
 
                     val off = p * 16
+                    val globalBar = eng.activeSongBank * 4 + p + 1
                     if (t < 3) {
-                        val instLabel = eng.pageLayerInstruments[t][p].shortTitle.take(11)
-                        txtP.textSize = 7.4f * d; txtP.color = 0xFFE2E8F0.toInt()
-                        canvas.drawText("B${p + 1} $instLabel", x0 + 3f * d, y0 + 11f * d, txtP)
+                        val instLabel = eng.pageLayerInstruments[t][p].shortTitle.take(10)
+                        txtP.textSize = 7.2f * d; txtP.color = 0xFFE2E8F0.toInt()
+                        canvas.drawText("B$globalBar $instLabel", x0 + 3f * d, y0 + 11f * d, txtP)
                         val noteAreaT = y0 + 15f * d
                         val noteAreaH = (rowH - 20f * d).coerceAtLeast(8f)
                         fillP.color = laneColors[t]
@@ -303,8 +371,8 @@ object EngineEarMidiTrackEditorOverlay {
                             }
                         }
                     } else {
-                        txtP.textSize = 7.4f * d; txtP.color = 0xFFE2E8F0.toInt()
-                        canvas.drawText("B${p + 1} ${eng.activeDrumKit.shortTitle.take(9)}", x0 + 3f * d, y0 + 11f * d, txtP)
+                        txtP.textSize = 7.2f * d; txtP.color = 0xFFE2E8F0.toInt()
+                        canvas.drawText("B$globalBar ${eng.activeDrumKit.shortTitle.take(8)}", x0 + 3f * d, y0 + 11f * d, txtP)
                         fillP.color = laneColors[3]
                         for (dr in 0 until 8) {
                             val dy = y0 + 15f * d + dr * ((rowH - 19f * d) / 8f)
@@ -474,9 +542,15 @@ object EngineEarMidiTrackEditorOverlay {
         private lateinit var voiceBtn: Button
         private lateinit var muteBtn: Button
 
+        private var lastSeenBank: Int = -1
         private val stepListener: (Int) -> Unit = { gStep ->
             uiHandler.post {
                 if (!isShowing) return@post
+                val curB = EngineEarMidiEngine.activeSongBank
+                if (curB != lastSeenBank) {
+                    lastSeenBank = curB
+                    refreshControls()
+                }
                 arrangementView.playStep = gStep
                 rollView.playStep = gStep
                 arrangementView.invalidate()
@@ -527,17 +601,34 @@ object EngineEarMidiTrackEditorOverlay {
                 EngineEarMidiEngine.toggleSequencer()
                 refreshControls()
             }
-            bankBtn = mkBtn("Bank 1", 0xFFA78BFA.toInt()) {
+            fun stepEditorBank(delta: Int) {
                 val eng = EngineEarMidiEngine
-                val banks = (0 until 4).map { "Bank ${it + 1} (Bars ${it * 4 + 1}–${it * 4 + 4})" }.toTypedArray()
+                val activeCnt = max(1, eng.activeBankCountForSong())
+                val next = ((eng.activeSongBank + delta) % activeCnt + activeCnt) % activeCnt
+                eng.selectSongBank(next)
+                lastSeenBank = next
+                refreshControls()
+                onChanged?.invoke()
+            }
+            val prevBankBtn = mkBtn("◀Bk", 0xFFA78BFA.toInt()) { stepEditorBank(-1) }
+            bankBtn = mkBtn("Bk 1/1", 0xFFA78BFA.toInt()) {
+                val eng = EngineEarMidiEngine
+                val activeCnt = max(1, eng.activeBankCountForSong())
+                val banks = (0 until activeCnt).map { b ->
+                    val mark = if (b == eng.activeSongBank) "✓ " else ""
+                    val sec = EngineEarMastersWalkthrough.sectionTitleForBank(b)
+                    "${mark}Bank ${b + 1}/$activeCnt (Bars ${b * 4 + 1}–${b * 4 + 4}) • $sec"
+                }.toTypedArray()
                 AlertDialog.Builder(activity)
-                    .setTitle("Select 4-Bar Song Bank")
+                    .setTitle("Select 4-Bar Song Bank (${eng.songLengthBars} Bars)")
                     .setItems(banks) { _, which ->
                         eng.selectSongBank(which)
+                        lastSeenBank = which
                         refreshControls()
                         onChanged?.invoke()
                     }.show()
             }
+            val nextBankBtn = mkBtn("Bk▶", 0xFFA78BFA.toInt()) { stepEditorBank(+1) }
             arpBtn = mkBtn("Arp", SenviaUiChrome.ACCENT_GOLD) {
                 val modes = EngineEarMidiEngine.ArpMode.values()
                 AlertDialog.Builder(activity)
@@ -551,7 +642,9 @@ object EngineEarMidiTrackEditorOverlay {
                     }.show()
             }
             topBar.addView(playBtn)
+            topBar.addView(prevBankBtn)
             topBar.addView(bankBtn)
+            topBar.addView(nextBankBtn)
             topBar.addView(arpBtn)
             topBar.addView(mkBtn("Close", SenviaUiChrome.BORDER_TEAL) { dismiss() }.apply {
                 (layoutParams as LinearLayout.LayoutParams).rightMargin = 0
@@ -611,6 +704,18 @@ object EngineEarMidiTrackEditorOverlay {
                     refreshControls(); onChanged?.invoke()
                 }
             })
+            actRow.addView(mkBtn("🎸 Guitar Solo", 0xFFF97316.toInt()) {
+                val style = if (EngineEarMidiEngine.activeSongBank in 18..23) "prince" else "hendrix"
+                EngineEarMidiTrackEditorEngine.seedGuitarSoloBar(selBar, style)
+                selTrack = 2; rollOctave = 5
+                Toast.makeText(activity, "Seeded ${style.replaceFirstChar { it.uppercase() }} wah guitar solo on Bar ${EngineEarMidiEngine.activeSongBank * 4 + selBar + 1}", Toast.LENGTH_SHORT).show()
+                refreshControls(); onChanged?.invoke()
+            })
+            actRow.addView(mkBtn("🥁 Funk Break", 0xFFF59E0B.toInt()) {
+                EngineEarMidiTrackEditorEngine.seedPocketBreakBar(selBar)
+                Toast.makeText(activity, "Seeded naked drum/clap pocket break on Bar ${EngineEarMidiEngine.activeSongBank * 4 + selBar + 1}", Toast.LENGTH_SHORT).show()
+                refreshControls(); onChanged?.invoke()
+            })
             actRow.addView(mkBtn("🎭 Rotate 4 Voices", SenviaUiChrome.ACCENT_GOLD) {
                 if (selTrack < 3) {
                     EngineEarMidiTrackEditorEngine.rotateEnsembleVoicesAcrossPages(selTrack)
@@ -663,20 +768,25 @@ object EngineEarMidiTrackEditorOverlay {
 
         private fun refreshControls() {
             val eng = EngineEarMidiEngine
+            val activeCnt = max(1, eng.activeBankCountForSong())
+            val curBank = eng.activeSongBank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)
+            val globalBar = curBank * 4 + selBar + 1
+            val section = EngineEarMastersWalkthrough.sectionTitleForBank(curBank)
+            lastSeenBank = curBank
             arrangementView.selTrack = selTrack; arrangementView.selBar = selBar
             rollView.selTrack = selTrack; rollView.selBar = selBar; rollView.baseOctave = rollOctave
             playBtn.text = if (eng.seqPlaying) "■ Stop" else "▶ Play"
-            bankBtn.text = "Bank ${eng.activeSongBank + 1}"
+            bankBtn.text = "Bk ${curBank + 1}/$activeCnt"
             arpBtn.text = "${eng.arpMode.shortLabel} ▾"
             if (selTrack < 3) {
                 val inst = eng.pageLayerInstruments[selTrack][selBar]
                 voiceBtn.text = "Voice: ${inst.shortTitle} ▾"
                 muteBtn.text = if (eng.synthLayerMuted[selTrack]) "Unmute" else "Mute"
-                selectionTv.text = "Track ${EngineEarMidiEngine.SYNTH_LAYER_LABELS[selTrack]} • Bar ${selBar + 1} • ${inst.shortTitle} • Oct $rollOctave (cyan=C Maj Pent • tap to toggle note)"
+                selectionTv.text = "B$globalBar/${eng.songLengthBars} • $section\n${EngineEarMidiEngine.SYNTH_LAYER_LABELS[selTrack]} • ${inst.shortTitle} • Oct $rollOctave"
             } else {
                 voiceBtn.text = "Kit: ${eng.activeDrumKit.shortTitle}"
                 muteBtn.text = "Drums"
-                selectionTv.text = "DRUMS • Bar ${selBar + 1} • ${eng.activeDrumKit.shortTitle} (tap grid to toggle hits)"
+                selectionTv.text = "B$globalBar/${eng.songLengthBars} • $section\nDRUMS • ${eng.activeDrumKit.shortTitle} (tap grid to toggle hits)"
             }
             arrangementView.invalidate()
             rollView.invalidate()

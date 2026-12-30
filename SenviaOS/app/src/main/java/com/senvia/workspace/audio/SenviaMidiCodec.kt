@@ -419,6 +419,193 @@ object SenviaMidiCodec {
         return full.toByteArray()
     }
 
+    /**
+     * Encodes an arbitrary sequence of 4-bar `MidiPatternSnapshot` banks (e.g., 32 banks = 128 bars /
+     * 2,048 16th-note steps) into a single continuous Standard MIDI Format 0 (`MThd` + `MTrk`) stream
+     * with per-bar Program Changes, CC74 cutoff wah curves, gated multi-step synth notes/voicings,
+     * and Channel 10 GM drums.
+     */
+    fun encodeMultiBank(banks: List<MidiPatternSnapshot>): ByteArray {
+        if (banks.isEmpty()) {
+            val emptyTrk = byteArrayOf(0x00, 0xFF.toByte(), 0x2F, 0x00)
+            return byteArrayOf(
+                'M'.code.toByte(), 'T'.code.toByte(), 'h'.code.toByte(), 'd'.code.toByte(),
+                0, 0, 0, 6, 0, 0, 0, 1, 0, DEFAULT_PPQ.toByte(),
+                'M'.code.toByte(), 'T'.code.toByte(), 'r'.code.toByte(), 'k'.code.toByte(),
+                0, 0, 0, emptyTrk.size.toByte(),
+            ) + emptyTrk
+        }
+        val first = banks.first()
+        val ppq = DEFAULT_PPQ
+        val stepTicks = ppq / 4
+        val totalSteps = banks.size * EngineEarMidiEngine.TOTAL_STEPS
+        val totalSongTicks = totalSteps * stepTicks
+        val trk = ByteArrayOutputStream()
+
+        val tagBytes = (
+            "SENVIA_BANKS:${banks.size};" +
+                "BARS:${banks.size * EngineEarMidiEngine.NUM_PAGES};" +
+                "INST:${first.pageLayerInstruments[2][0].id};" +
+                "KIT:${first.activeDrumKit.id};" +
+                "ARP:${first.arpMode.id};" +
+                "COF:${if (first.cutoffLaneEnabled) 1 else 0}"
+            ).toByteArray(Charsets.US_ASCII)
+
+        writeVarLen(trk, 0)
+        trk.write(0xFF)
+        trk.write(0x03)
+        writeVarLen(trk, tagBytes.size)
+        trk.write(tagBytes)
+
+        val clampedBpm = first.bpm.coerceIn(50, 220)
+        val mpqn = 60_000_000 / clampedBpm
+        writeVarLen(trk, 0)
+        trk.write(
+            byteArrayOf(
+                0xFF.toByte(), 0x51, 0x03,
+                ((mpqn ushr 16) and 0xFF).toByte(),
+                ((mpqn ushr 8) and 0xFF).toByte(),
+                (mpqn and 0xFF).toByte(),
+            )
+        )
+
+        val events = ArrayList<ScheduledMidiEvent>(banks.size * 512)
+        val lastEmittedGmProg = IntArray(EngineEarMidiEngine.SYNTH_VOICE_COUNT) { -1 }
+        val layerVelocities = intArrayOf(108, 96, 100)
+        val drumGateTicks = ((stepTicks * 2) / 3).coerceAtLeast(1)
+
+        for (bIdx in banks.indices) {
+            val snapshot = banks[bIdx]
+            val bankStepOffset = bIdx * EngineEarMidiEngine.TOTAL_STEPS
+            for (st in 0 until EngineEarMidiEngine.TOTAL_STEPS) {
+                val globalStep = bankStepOffset + st
+                val stepStartTick = globalStep * stepTicks
+
+                if (st % EngineEarMidiEngine.STEPS_PER_PAGE == 0) {
+                    val pageIdx = st / EngineEarMidiEngine.STEPS_PER_PAGE
+                    for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                        val gmProg = snapshot.pageLayerInstruments[l][pageIdx].gmProgram and 0x7F
+                        if (gmProg != lastEmittedGmProg[l]) {
+                            events.add(
+                                ScheduledMidiEvent(
+                                    tick = stepStartTick,
+                                    orderPriority = 1,
+                                    bytes = byteArrayOf((0xC0 + l).toByte(), gmProg.toByte()),
+                                )
+                            )
+                            lastEmittedGmProg[l] = gmProg
+                        }
+                    }
+                }
+
+                val cc74 = (snapshot.stepCutoffNorm[st].coerceIn(0.05f, 1.0f) * 127f).roundToInt().coerceIn(1, 127)
+                events.add(
+                    ScheduledMidiEvent(
+                        tick = stepStartTick,
+                        orderPriority = 2,
+                        bytes = byteArrayOf(0xB0.toByte(), 74.toByte(), cc74.toByte()),
+                    )
+                )
+
+                for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                    val note = snapshot.synthLayerNotes[l][st]
+                    if (note in 0..127) {
+                        val requestedHold = snapshot.synthLayerStepGates[l][st]
+                            .coerceIn(1, EngineEarMidiEngine.STEPS_PER_PAGE)
+                        var effectiveHold = 1
+                        while (effectiveHold < requestedHold &&
+                            (st + effectiveHold) < EngineEarMidiEngine.TOTAL_STEPS &&
+                            snapshot.synthLayerNotes[l][st + effectiveHold] !in 0..127
+                        ) {
+                            effectiveHold++
+                        }
+                        val durationTicks = (effectiveHold - 1) * stepTicks + ((stepTicks * 2) / 3).coerceAtLeast(1)
+                        val offTick = (stepStartTick + durationTicks).coerceAtMost(totalSongTicks)
+                        val intervals = snapshot.synthLayerVoicing[l].intervals
+                        val vel = (layerVelocities[l] - if (intervals.size > 1) 8 else 0).coerceIn(48, 120)
+                        for (semi in intervals) {
+                            val vn = note + semi
+                            if (vn in 0..127) {
+                                events.add(
+                                    ScheduledMidiEvent(
+                                        tick = stepStartTick,
+                                        orderPriority = 3,
+                                        bytes = byteArrayOf((0x90 + l).toByte(), vn.toByte(), vel.toByte()),
+                                    )
+                                )
+                                events.add(
+                                    ScheduledMidiEvent(
+                                        tick = offTick,
+                                        orderPriority = 0,
+                                        bytes = byteArrayOf((0x80 + l).toByte(), vn.toByte(), 0),
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
+                for (v in 0 until 8) {
+                    if (snapshot.drumGrid[v][st]) {
+                        val dn = GM_DRUM_NOTES[v] and 0x7F
+                        events.add(
+                            ScheduledMidiEvent(
+                                tick = stepStartTick,
+                                orderPriority = 3,
+                                bytes = byteArrayOf(0x99.toByte(), dn.toByte(), 110.toByte()),
+                            )
+                        )
+                        events.add(
+                            ScheduledMidiEvent(
+                                tick = (stepStartTick + drumGateTicks).coerceAtMost(totalSongTicks),
+                                orderPriority = 0,
+                                bytes = byteArrayOf(0x89.toByte(), dn.toByte(), 0),
+                            )
+                        )
+                    }
+                }
+            }
+        }
+
+        events.sortWith(compareBy<ScheduledMidiEvent>({ it.tick }, { it.orderPriority }))
+
+        var prevTick = 0
+        for (ev in events) {
+            val delta = (ev.tick - prevTick).coerceAtLeast(0)
+            writeVarLen(trk, delta)
+            trk.write(ev.bytes)
+            prevTick = ev.tick
+        }
+
+        val endDelta = (totalSongTicks - prevTick).coerceAtLeast(0)
+        writeVarLen(trk, endDelta)
+        trk.write(byteArrayOf(0xFF.toByte(), 0x2F, 0x00))
+
+        val tb = trk.toByteArray()
+        val full = ByteArrayOutputStream(22 + tb.size)
+        full.write(
+            byteArrayOf(
+                'M'.code.toByte(), 'T'.code.toByte(), 'h'.code.toByte(), 'd'.code.toByte(),
+                0, 0, 0, 6,
+                0, 0,
+                0, 1,
+                ((ppq ushr 8) and 0x7F).toByte(), (ppq and 0xFF).toByte(),
+            )
+        )
+        val ln = tb.size
+        full.write(
+            byteArrayOf(
+                'M'.code.toByte(), 'T'.code.toByte(), 'r'.code.toByte(), 'k'.code.toByte(),
+                ((ln ushr 24) and 0xFF).toByte(),
+                ((ln ushr 16) and 0xFF).toByte(),
+                ((ln ushr 8) and 0xFF).toByte(),
+                (ln and 0xFF).toByte(),
+            )
+        )
+        full.write(tb)
+        return full.toByteArray()
+    }
+
     fun decode(data: ByteArray): MidiPatternSnapshot? {
         if (data.size < 18) return null
         if (data[0] != 'M'.code.toByte() || data[1] != 'T'.code.toByte() ||

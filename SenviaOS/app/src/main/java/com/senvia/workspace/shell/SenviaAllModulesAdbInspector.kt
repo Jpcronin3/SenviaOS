@@ -671,6 +671,11 @@ object SenviaAllModulesAdbInspector {
                 com.senvia.workspace.audio.EngineEarMastersWalkthrough.applyWalkthroughStage(st, context, startPlayback = (st > 0))
                 com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
             }
+            low.startsWith("midi_bank:") -> {
+                val b = raw.substringAfter(':').trim().toIntOrNull()?.coerceIn(0, com.senvia.workspace.audio.EngineEarMidiEngine.MAX_SONG_BANKS - 1) ?: 0
+                com.senvia.workspace.audio.EngineEarMidiEngine.selectSongBank(b)
+                com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+            }
             low == "all_modules_status" -> buildAllModulesReport(context).toString()
             else -> null
         }
