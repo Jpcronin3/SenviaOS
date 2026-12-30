@@ -293,6 +293,8 @@ internal fun EngineEarMidiEngine.captureBankSnapshot(bankIdx: Int): MidiPatternS
         synthLayerVolumeIn = synthLayerVolume,
         sidechainAmountIn = sidechainAmount,
         synthLayerStepGatesIn = bankSynthLayerStepGates[b],
+        drumVelocitiesIn = bankVelocities[b],
+        swingPercentIn = swingPercent,
     )
 }
 
@@ -656,6 +658,8 @@ internal fun EngineEarMidiEngine.capturePatternSnapshot(): MidiPatternSnapshot =
         synthLayerVolumeIn = synthLayerVolume,
         sidechainAmountIn = sidechainAmount,
         synthLayerStepGatesIn = synthLayerStepGates,
+        drumVelocitiesIn = patternVelocity,
+        swingPercentIn = swingPercent,
     )
 
 internal fun EngineEarMidiEngine.currentPatternSnapshot(): MidiPatternSnapshot =
@@ -1088,10 +1092,14 @@ internal fun EngineEarMidiEngine.loadAndPlayMidFile(file: File, context: Context
 }.getOrDefault(false)
 
 internal fun EngineEarMidiEngine.publishBus() {
-    val active = seqPlaying || padGate || keyboardGate
-    val pageLabel = if (chainAll4Pages) "4P•64ST" else "P${activePage + 1}•16ST"
+    val avActive = avGenerativeArpPlaying || SenviaAvCymaticInstrumentEngine.isDroneOrTouchActive()
+    val active = seqPlaying || avActive || padGate || keyboardGate
+    val pageLabel = if (chainAll4Pages) "${songLengthBars.coerceAtLeast(4)}B" else "P${activePage + 1}•16ST"
+    val gmPrefix = if (seqPlaying && SenviaGmWavetableSequencer.isActivelyDrivingAudio()) "🎻 GM • " else ""
     val status = when {
-        seqPlaying -> "${activeInstrument.shortTitle} • $loadedPatternName ($pageLabel • $bpm BPM)"
+        seqPlaying && avActive -> "$gmPrefix+🌀AV • ${activeInstrument.shortTitle} • $loadedPatternName ($pageLabel • $bpm BPM)"
+        seqPlaying -> "$gmPrefix${activeInstrument.shortTitle} • $loadedPatternName ($pageLabel • $bpm BPM)"
+        avActive -> "🌀 AV (${SenviaAvCymaticInstrumentEngine.playMode.shortLabel}) • ${SenviaAvCymaticInstrumentEngine.voicePreset.shortTitle} ($bpm BPM)"
         keyboardGate -> "${activeInstrument.shortTitle} (${midiNoteName(rootMidiNote)})"
         padGate -> "${activeInstrument.shortTitle} XY (${midiNoteName(rootMidiNote)})"
         else -> "STANDBY"
@@ -2039,6 +2047,7 @@ internal fun EngineEarMidiEngine.audioLoop() {
                 }
             }
             var anyActive = seqPlaying || keyboardGate || padGate || avGenerativeArpPlaying ||
+                SenviaAvCymaticInstrumentEngine.isDroneOrTouchActive() || SenviaAvCymaticInstrumentEngine.ribbonGateAmp > 0.001f ||
                 testToneRemainingSamples > 0 || diagForceMonitor || stutterFreezeLocked || stutterSweepEnabled ||
                 ctx.lastBlockPeak > 0.0004f || ctx.genVoiceDsp.ampEnv > 0.0005f || voiceTriggerPending.get()
             if (!anyActive) {
@@ -2160,9 +2169,12 @@ internal fun EngineEarMidiEngine.audioLoop() {
                     blockerSummary = blocker,
                 )
                 latestBusDiagnostics = diagSnap
-                val activeSoundNow = seqPlaying || keyboardGate || padGate || testToneRemainingSamples > 0 || diagForceMonitor || peakAbs > 0.004f
+                val activeSoundNow = seqPlaying || keyboardGate || padGate || avGenerativeArpPlaying ||
+                    SenviaAvCymaticInstrumentEngine.isDroneOrTouchActive() || SenviaAvCymaticInstrumentEngine.ribbonGateAmp > 0.001f ||
+                    testToneRemainingSamples > 0 || diagForceMonitor || peakAbs > 0.004f
                 if (!EngineEarBridge.isCapturing && activeSoundNow) {
-                    SenviaPlaybackSpectrumBus.ingestPcm16Mono(pcm, block, SAMPLE_RATE)
+                    val b16 = SenviaPlaybackSpectrumBus.ingestPcm16Mono(pcm, block, SAMPLE_RATE)
+                    EngineEarBridge.pushVisualizerSpectrumToLatest(b16, SenviaPlaybackSpectrumBus.latestRmsPermille)
                 }
                 if (synthSpectrumListeners.isNotEmpty() && activeSoundNow) {
                     val snapshotBands = IntArray(16)
@@ -2307,7 +2319,7 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
         val lsb = lfsr and 1u; lfsr = lfsr shr 1; if (lsb != 0u) lfsr = lfsr xor 0xB400u
         val noise = ((lfsr.toInt() and 0xFFFF) / 32768f) - 1f
 
-        if (seqPlaying) {
+        if (seqPlaying && !SenviaGmWavetableSequencer.isActivelyDrivingAudio()) {
             if (stepSamples <= 0.0) {
                 ctx.stepSamples = stepSamples
                 ctx.stepIdx = stepIdx
@@ -2450,9 +2462,11 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
 
                 // Mix held/releasing multi-tap polyphonic keyboard voices (True Note-Hold Sustain until finger release!)
                 if (!liveArpRunning) {
+                    val avTouch = SenviaAvCymaticInstrumentEngine.anyPoleActive()
                     val livePage = activePage.coerceIn(0, NUM_PAGES - 1)
-                    val liveInst = snap.pageLayerInstruments[editLayer][livePage]
-                    val liveGain = snap.synthLayerVolume[editLayer].coerceIn(0.0f, 1.25f) * 0.72f
+                    val liveInst = if (avTouch) SenviaAvCymaticInstrumentEngine.voicePreset else snap.pageLayerInstruments[editLayer][livePage]
+                    val liveVoicing = if (avTouch) SenviaAvCymaticInstrumentEngine.chordVoicing else SynthChordVoicing.MONO
+                    val liveGain = if (avTouch) 0.74f else (snap.synthLayerVolume[editLayer].coerceIn(0.0f, 1.25f) * 0.72f)
                     for (pv in polyKeyVoices) {
                         if (pv.trigPending) {
                             pv.trigPending = false
@@ -2480,7 +2494,7 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                             val polySample = renderSynthPresetSample(
                                 st = pv.dsp,
                                 inst = liveInst,
-                                voicing = SynthChordVoicing.MONO,
+                                voicing = liveVoicing,
                                 midiNote = mNote,
                                 gateOn = pv.held,
                                 fx = fx,
@@ -2492,15 +2506,19 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                                 svf3 = svf3,
                                 qDamp = qDamp,
                             )
-                            fSig += polySample * liveGain
+                            val shaped = if (avTouch) {
+                                SenviaAvCymaticInstrumentEngine.applyAvResonantFilter(polySample, SAMPLE_RATE)
+                            } else polySample
+                            fSig += shaped * liveGain
                             if (pv.dsp.lastOutLevel > maxVoiceLevel) maxVoiceLevel = pv.dsp.lastOutLevel
                         }
                     }
                 }
-                // Sample-accurate Beat-Locked Generative AV Synth Arpeggiator
-                // (phase-locked to MIDI sequencer step boundaries when seqPlaying && avBeatSync, or BPM-locked when solo!)
+                // Sample-accurate Beat-Locked Generative AV Synth Arpeggiator + Continuous Ribbon/Theremin
+                val avEng = SenviaAvCymaticInstrumentEngine
+                var avBusRaw = 0f
                 if (avGenerativeArpPlaying) {
-                    val lockedToSeq = avBeatSync && seqPlaying
+                    val lockedToSeq = avBeatSync && seqPlaying && !SenviaGmWavetableSequencer.isActivelyDrivingAudio()
                     var shouldFireGenNow = false
                     if (lockedToSeq) {
                         if (ctx.genSyncTriggerNow) {
@@ -2533,7 +2551,7 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                         if (genNote in 12..108) {
                             genVoiceDsp.seqNote = genNote
                             genVoiceDsp.gateSamples = (genPeriodSamples * 0.72).toInt().coerceAtLeast(120)
-                            primeVoiceWaveguide(genVoiceDsp, MIDI_HZ_128[genNote], fx, activeInstrument)
+                            primeVoiceWaveguide(genVoiceDsp, MIDI_HZ_128[genNote], fx, avEng.voicePreset)
                             sendMidi(0x93, genNote, 108)
                             genActiveMidi = genNote
                             if (!seqPlaying) liveSequencerMidiNote = genNote
@@ -2547,10 +2565,10 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                             genActiveMidi = -1
                         }
                     }
-                    val genOut = renderSynthPresetSample(
+                    avBusRaw += renderSynthPresetSample(
                         st = genVoiceDsp,
-                        inst = activeInstrument,
-                        voicing = SynthChordVoicing.MONO,
+                        inst = avEng.voicePreset,
+                        voicing = avEng.chordVoicing,
                         midiNote = genVoiceDsp.seqNote,
                         gateOn = genVoiceDsp.gateSamples > 0,
                         fx = fx,
@@ -2561,8 +2579,7 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                         svf2 = svf2,
                         svf3 = svf3,
                         qDamp = qDamp,
-                    )
-                    fSig += genOut * 0.80f
+                    ) * 0.80f
                     if (genVoiceDsp.lastOutLevel > maxVoiceLevel) maxVoiceLevel = genVoiceDsp.lastOutLevel
                 } else if (genActiveMidi >= 0 || genVoiceDsp.ampEnv > 0.001f) {
                     if (genActiveMidi >= 0) {
@@ -2571,10 +2588,10 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                     }
                     genStepSamples = 0.0
                     genVoiceDsp.gateSamples = 0
-                    val genTail = renderSynthPresetSample(
+                    avBusRaw += renderSynthPresetSample(
                         st = genVoiceDsp,
-                        inst = activeInstrument,
-                        voicing = SynthChordVoicing.MONO,
+                        inst = avEng.voicePreset,
+                        voicing = avEng.chordVoicing,
                         midiNote = genVoiceDsp.seqNote,
                         gateOn = false,
                         fx = fx,
@@ -2585,8 +2602,16 @@ internal fun EngineEarMidiEngine.renderAudioDspBlock(
                         svf2 = svf2,
                         svf3 = svf3,
                         qDamp = qDamp,
-                    )
-                    fSig += genTail * 0.80f
+                    ) * 0.80f
+                }
+                val ribbonOut = avEng.renderRibbonSample(SAMPLE_RATE, fx, fy)
+                if (ribbonOut != 0f) {
+                    avBusRaw += ribbonOut
+                    val ra = kotlin.math.abs(ribbonOut)
+                    if (ra > maxVoiceLevel) maxVoiceLevel = ra
+                }
+                if (avBusRaw != 0f) {
+                    fSig += avEng.applyAvResonantFilter(avBusRaw, SAMPLE_RATE)
                 }
                 val activeLevel = maxVoiceLevel
 

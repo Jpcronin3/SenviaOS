@@ -10,19 +10,34 @@ DESCRIPTION
       18-key piano keyboard, 32-bank x 4-page (128-bar / 2,048-step) song
       sequencer, default C Maj arpeggiator (with C Maj Pentatonic & Circle-
       of-Fifths modes), per-step SVF cutoff wah lane (CC74), 2D (X,Y) Formant
-      pad, interactive 4-Track Ensemble Editor (🎚 Tracks with Guitar Solo &
-      Funk Break chips and 32-bank stepper), and 7-stage Masters walkthrough
-      (incl. 128-bar Stage 6 with Hendrix/Prince solos & breaks, exported via
-      SenviaMidiCodec.encodeMultiBank; ADB midi_masters:<0..6>, midi_bank:<0..31>).
+      pad, interactive 4-Track Ensemble Explorer (🎚 Tracks with 2-finger
+      pinch-to-zoom 4..128 bar overview + movement ruler, piano-roll zoom,
+      Guitar Solo & Funk Break chips, and 32-bank stepper), and 7-stage
+      Masters walkthrough (incl. 128-bar Stage 6 with Hendrix/Prince solos
+      & breaks; ADB midi_masters:<0..6>, midi_bank:<0..31>).
+    - Standalone Generative AV Cymatic Instrument (🌀 AV Synth quick chip,
+      QuickNav av_synth/cymatics, ADB av_synth:<status|patch:0..5|mode:...|
+      arp_on|latch_on|stop>): 4-finger multi-touch wave interference plate,
+      4 play modes (Poly Pad, Ribbon Glide theremin, Cymatic Arp, Nodal
+      Strum), 6 curated patches, Drone Latch, independent voice/voicing &
+      resonant Y-axis SVF filter, and live internal-PCM -> EQ feedback.
     - v1.8.5 Fast-LUT DSP & Zero-Aliasing Fix: Lookup-table sine/pitch/tanh
       eliminates CPU-starvation underruns, fixes 413 kHz rimshot aliasing with
       continuous phase accumulators, smooths handclap bursts, and pauses the
       AudioTrack automatically after 20 silent blocks (idle auto-sleep).
-    - v1.8.5 SoundFont2 (.sf2) Instrument Packs: Tap [Packs] to select Built-in
-      Fast-LUT Synth, bake an instant offline Studio .sf2 bank, download
-      VintageDreamsWaves-v2.sf2 (315 KB) or TimGM6mb.sf2 (5.7 MB, 128 GM
-      instruments), or load local .sf2 files from Audio/InstrumentPacks/ or
-      /sdcard/Download/. Both MIDI Studio and SenviaAudioPlayer share the pack.
+    - Live GM Wavetable Sequencer & SoundFont2 (.sf2) Packs:
+        * Default 🎻 GM: ON routes live 1..32 bank playback directly through
+          Android's native General MIDI Wavetable (18 unique GM programs with
+          CC7 volume, CC10 stereo pan, CC74 wah on bass/lead, CC1 vibrato,
+          CC91/93 reverb/chorus, pocket swing, and shaded drum velocities).
+        * Toggle 🎻 GM: ON / 🎛 GM: OFF in MIDI Studio, Track Editor, 📦 Packs,
+          or via ADB midi_gm:<on|off|toggle|status>. Save .MID exports full
+          multi-bank songs (up to 128 bars).
+        * Tap [Packs] to switch between Built-in Fast-LUT Synth, auto-baked
+          Senvia GM Studio v2 (senvia_studio_gm_v2.sf2, 18 multi-zone voices +
+          9 Bank 128 drums), VintageDreamsWaves-v2.sf2 (315 KB), TimGM6mb.sf2
+          (5.7 MB, 128 GM instruments), or local .sf2 files.
+        * SenviaAudioPlayer always keeps .mid files on GM Wavetable playback.
     - Dynamics & Limiter: Clean low-FX defaults (Drive 0%, Phaser 0%, Flanger
       0%, Delay 3%, Reverb 6%), 48 Hz subsonic HPF, polarity-aligned LR2 3-band
       limiter (230 Hz / 2.8 kHz), and 20 Hz stereo DC blocker.

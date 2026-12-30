@@ -7,6 +7,7 @@ import com.senvia.workspace.audio.SenviaAudioPlayer
 import com.senvia.workspace.audio.SenviaInstrumentPackManager
 import com.senvia.workspace.audio.latestAudioUnderrunCount
 import com.senvia.workspace.audio.latestMbLowGrDb
+import com.senvia.workspace.audio.publishBus
 import com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner
 import com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab
 import com.senvia.workspace.cad.SenviaGroveObjStudioBridge
@@ -675,6 +676,35 @@ object SenviaAllModulesAdbInspector {
                 val b = raw.substringAfter(':').trim().toIntOrNull()?.coerceIn(0, com.senvia.workspace.audio.EngineEarMidiEngine.MAX_SONG_BANKS - 1) ?: 0
                 com.senvia.workspace.audio.EngineEarMidiEngine.selectSongBank(b)
                 com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+            }
+            low.startsWith("midi_gm:") -> {
+                val arg = raw.substringAfter(':').trim().lowercase(Locale.US)
+                when (arg) {
+                    "on", "true", "1" -> com.senvia.workspace.audio.SenviaGmWavetableSequencer.setGmWavetableEnabled(true, context)
+                    "off", "false", "0" -> com.senvia.workspace.audio.SenviaGmWavetableSequencer.setGmWavetableEnabled(false, context)
+                    "toggle" -> com.senvia.workspace.audio.SenviaGmWavetableSequencer.toggleGmWavetableMode(context)
+                }
+                com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+            }
+            low.startsWith("av_synth:") -> {
+                val arg = raw.substringAfter(':').trim().lowercase(Locale.US)
+                val av = com.senvia.workspace.audio.SenviaAvCymaticInstrumentEngine
+                when {
+                    arg.startsWith("patch:") -> {
+                        val idx = arg.removePrefix("patch:").toIntOrNull() ?: 0
+                        av.applyPatch(idx)
+                    }
+                    arg.startsWith("mode:") -> {
+                        av.playMode = com.senvia.workspace.audio.SenviaAvCymaticInstrumentEngine.AvPlayMode.fromId(arg.removePrefix("mode:"))
+                        EngineEarMidiEngine.publishBus()
+                    }
+                    arg == "arp_on" -> com.senvia.workspace.audio.EngineEarMidiEngine.startFifthsArpFromAvSynth(context)
+                    arg == "arp_off" -> com.senvia.workspace.audio.EngineEarMidiEngine.stopGenerativeAvArp()
+                    arg == "latch_on" -> { av.droneLatchEnabled = true; av.droneLatched = true; com.senvia.workspace.audio.EngineEarMidiEngine.ensureStarted(context); EngineEarMidiEngine.publishBus() }
+                    arg == "latch_off" -> { av.droneLatchEnabled = false; av.releaseAllPolesAndDrone(clearLatch = true) }
+                    arg == "stop" -> { com.senvia.workspace.audio.EngineEarMidiEngine.stopGenerativeAvArp(); av.releaseAllPolesAndDrone(clearLatch = true) }
+                }
+                av.statusJson()
             }
             low == "all_modules_status" -> buildAllModulesReport(context).toString()
             else -> null

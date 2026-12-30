@@ -16,7 +16,9 @@ import android.os.Looper
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowInsets
@@ -30,6 +32,7 @@ import com.senvia.workspace.ui.SenviaSafeUi
 import com.senvia.workspace.ui.SenviaUiChrome
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -46,6 +49,55 @@ object EngineEarMidiTrackEditorEngine {
         intArrayOf(0, 4, 7, 9, 12, 9, 7, 4),
         intArrayOf(2, 4, 7, 9, 7, 4, 2, 0),
     )
+
+    @Volatile var visibleBarsSpan: Float = 4f
+    @Volatile var scrollStartBar: Float = 0f
+    @Volatile var pianoRollOctaves: Int = 1
+    @Volatile var pianoRollBars: Int = 1
+
+    fun applyOverviewPinchZoom(
+        scaleFactor: Float,
+        focusRatio01: Float,
+        totalBars: Int = EngineEarMidiEngine.songLengthBars,
+    ): Pair<Float, Float> {
+        val maxB = totalBars.coerceAtLeast(4).toFloat()
+        val oldSpan = visibleBarsSpan.coerceIn(4f, maxB)
+        val clampedFocus = focusRatio01.coerceIn(0f, 1f)
+        val anchorBar = scrollStartBar + clampedFocus * oldSpan
+        val newSpan = (oldSpan / scaleFactor.coerceIn(0.4f, 2.5f)).coerceIn(4f, maxB)
+        val newStart = (anchorBar - clampedFocus * newSpan).coerceIn(0f, (maxB - newSpan).coerceAtLeast(0f))
+        visibleBarsSpan = newSpan
+        scrollStartBar = newStart
+        return newSpan to newStart
+    }
+
+    fun setOverviewZoomPreset(
+        targetBars: Int,
+        centerOnGlobalBar: Int = EngineEarMidiEngine.activeSongBank * 4,
+        totalBars: Int = EngineEarMidiEngine.songLengthBars,
+    ): Pair<Float, Float> {
+        val maxB = totalBars.coerceAtLeast(4).toFloat()
+        val newSpan = targetBars.toFloat().coerceIn(4f, maxB)
+        val newStart = (centerOnGlobalBar.toFloat() - newSpan * 0.25f).coerceIn(0f, (maxB - newSpan).coerceAtLeast(0f))
+        visibleBarsSpan = newSpan
+        scrollStartBar = newStart
+        return newSpan to newStart
+    }
+
+    private fun shortMovementHeader(bankIdx: Int, totalBars: Int): String {
+        if (totalBars < 128) return "Bk${bankIdx + 1}"
+        return when (bankIdx) {
+            0 -> "I.Overture"
+            4 -> "II.18Voices"
+            8 -> "III.Break"
+            10 -> "IV.Hendrix"
+            16 -> "V.Whisper"
+            18 -> "VI.Prince"
+            24 -> "VII.Break"
+            26 -> "VIII.Finale"
+            else -> ""
+        }
+    }
 
     private fun commitIfInitialized() {
         val eng = EngineEarMidiEngine
@@ -248,6 +300,13 @@ object EngineEarMidiTrackEditorEngine {
             append(",\"barEnd\":").append(barEnd)
             append(",\"sectionTitle\":\"").append(section).append('"')
             append(",\"stage\":").append(EngineEarMastersWalkthrough.currentStageIndex)
+            append(",\"gmWavetableEnabled\":").append(SenviaGmWavetableSequencer.gmWavetableEnabled)
+            append(",\"gmWavetableActive\":").append(SenviaGmWavetableSequencer.isActivelyDrivingAudio())
+            append(",\"activeSf2Pack\":\"").append(SenviaInstrumentPackManager.activePackName.replace("\"", "")).append('"')
+            append(",\"overviewVisibleBars\":").append(visibleBarsSpan.roundToInt())
+            append(",\"overviewStartBar\":").append(scrollStartBar.roundToInt() + 1)
+            append(",\"rollOctaves\":").append(pianoRollOctaves)
+            append(",\"rollBars\":").append(pianoRollBars)
             append(",\"tracks\":[")
             for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
                 if (l > 0) append(',')
@@ -296,30 +355,150 @@ object EngineEarMidiTrackEditorOverlay {
     private class ArrangementOverviewCanvas(
         context: Context,
         private val onSelectCell: (trackIdx: Int, barIdx: Int) -> Unit,
+        private val onZoomChanged: () -> Unit,
     ) : View(context) {
         var selTrack: Int = 2
         var selBar: Int = 0
         var playStep: Int = -1
+        var userInteracting: Boolean = false
         private val d = context.resources.displayMetrics.density.coerceAtLeast(1f)
+        private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
         private val fillP = Paint(Paint.ANTI_ALIAS_FLAG)
         private val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE }
         private val rectTmp = RectF()
         private val laneColors = intArrayOf(0xFF0EA5E9.toInt(), 0xFFA78BFA.toInt(), 0xFF34D399.toInt(), 0xFFF59E0B.toInt())
         private val laneLabels = arrayOf("V1 BASS", "V2 KEYS", "V3 LEAD", "DRUMS")
+        private var downX = 0f
+        private var lastX = 0f
+        private var isDragging = false
+        private var wasPinching = false
+
+        private val scaleDetector = ScaleGestureDetector(
+            context,
+            object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                override fun onScale(detector: ScaleGestureDetector): Boolean {
+                    val lblW = 54f * d
+                    val gridW = (width - lblW - 4f * d).coerceAtLeast(1f)
+                    val focus01 = ((detector.focusX - lblW) / gridW).coerceIn(0f, 1f)
+                    EngineEarMidiTrackEditorEngine.applyOverviewPinchZoom(detector.scaleFactor, focus01)
+                    wasPinching = true
+                    invalidate()
+                    onZoomChanged()
+                    return true
+                }
+            },
+        )
+
+        private fun readGlobalNote(eng: EngineEarMidiEngine, layer: Int, globalBar: Int, step: Int): Int {
+            val bank = globalBar / 4
+            val localStep = (globalBar % 4) * 16 + step
+            return if (bank == eng.activeSongBank || !eng.banksInitialized) {
+                eng.synthLayerNotes[layer][localStep]
+            } else {
+                eng.bankSynthLayerNotes[bank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)][layer][localStep]
+            }
+        }
+
+        private fun readGlobalGate(eng: EngineEarMidiEngine, layer: Int, globalBar: Int, step: Int): Int {
+            val bank = globalBar / 4
+            val localStep = (globalBar % 4) * 16 + step
+            return if (bank == eng.activeSongBank || !eng.banksInitialized) {
+                eng.synthLayerStepGates[layer][localStep]
+            } else {
+                eng.bankSynthLayerStepGates[bank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)][layer][localStep]
+            }
+        }
+
+        private fun readGlobalDrum(eng: EngineEarMidiEngine, dr: Int, globalBar: Int, step: Int): Boolean {
+            val bank = globalBar / 4
+            val localStep = (globalBar % 4) * 16 + step
+            return if (bank == eng.activeSongBank || !eng.banksInitialized) {
+                eng.pattern[dr][localStep]
+            } else {
+                eng.bankPatterns[bank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)][dr][localStep]
+            }
+        }
+
+        private fun readGlobalInstLabel(eng: EngineEarMidiEngine, layer: Int, globalBar: Int): String {
+            val bank = globalBar / 4
+            val p = globalBar % 4
+            return if (bank == eng.activeSongBank || !eng.banksInitialized) {
+                eng.pageLayerInstruments[layer][p].shortTitle
+            } else {
+                eng.bankPageLayerInstruments[bank.coerceIn(0, EngineEarMidiEngine.MAX_SONG_BANKS - 1)][layer][p].shortTitle
+            }
+        }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.action == MotionEvent.ACTION_UP) {
-                val lblW = 58f * d
-                val gridW = (width - lblW - 6f * d).coerceAtLeast(1f)
-                val bar = (((event.x - lblW) / gridW) * 4f).toInt().coerceIn(0, 3)
-                val track = ((event.y / height.toFloat().coerceAtLeast(1f)) * 4f).toInt().coerceIn(0, 3)
-                selTrack = track; selBar = bar
-                onSelectCell(track, bar)
-                invalidate()
-                return true
+            scaleDetector.onTouchEvent(event)
+            val lblW = 54f * d
+            val gridW = (width - lblW - 4f * d).coerceAtLeast(1f)
+            val eng = EngineEarMidiEngine
+            val totalBars = eng.songLengthBars.coerceAtLeast(4).toFloat()
+            val visibleSpan = EngineEarMidiTrackEditorEngine.visibleBarsSpan.coerceIn(4f, totalBars)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                    downX = event.x
+                    lastX = event.x
+                    isDragging = false
+                    wasPinching = false
+                    userInteracting = true
+                    return true
+                }
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    wasPinching = true
+                    return true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!scaleDetector.isInProgress && event.pointerCount == 1 && !wasPinching) {
+                        val dx = event.x - lastX
+                        if (abs(event.x - downX) > touchSlop) isDragging = true
+                        if (isDragging && totalBars > visibleSpan) {
+                            val dBars = -(dx / gridW) * visibleSpan
+                            EngineEarMidiTrackEditorEngine.scrollStartBar =
+                                (EngineEarMidiTrackEditorEngine.scrollStartBar + dBars)
+                                    .coerceIn(0f, (totalBars - visibleSpan).coerceAtLeast(0f))
+                            invalidate()
+                            onZoomChanged()
+                        }
+                    }
+                    lastX = event.x
+                    return true
+                }
+                MotionEvent.ACTION_UP -> {
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                    userInteracting = false
+                    if (!isDragging && !wasPinching) {
+                        val rulerH = 14f * d
+                        val bodyY = (event.y - rulerH).coerceAtLeast(0f)
+                        val bodyH = (height.toFloat() - rulerH).coerceAtLeast(1f)
+                        val barF = EngineEarMidiTrackEditorEngine.scrollStartBar +
+                            (((event.x - lblW) / gridW).coerceIn(0f, 1f)) * visibleSpan
+                        val gBar = barF.toInt().coerceIn(0, eng.songLengthBars.coerceAtLeast(4) - 1)
+                        val targetBank = gBar / 4
+                        val barInBank = gBar % 4
+                        val track = ((bodyY / bodyH) * 4f).toInt().coerceIn(0, 3)
+                        if (targetBank != eng.activeSongBank) eng.selectSongBank(targetBank)
+                        selTrack = track
+                        selBar = barInBank
+                        onSelectCell(track, barInBank)
+                        invalidate()
+                    }
+                    isDragging = false
+                    wasPinching = false
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    parent?.requestDisallowInterceptTouchEvent(false)
+                    userInteracting = false
+                    isDragging = false
+                    wasPinching = false
+                    return true
+                }
             }
-            return event.action == MotionEvent.ACTION_DOWN || super.onTouchEvent(event)
+            return true
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -327,72 +506,145 @@ object EngineEarMidiTrackEditorOverlay {
             val eng = EngineEarMidiEngine
             val w = width.toFloat(); val h = height.toFloat()
             canvas.drawColor(0xFF041016.toInt())
-            val lblW = 58f * d
-            val colW = (w - lblW - 6f * d) / 4f
-            val rowH = h / 4f
+            val lblW = 54f * d
+            val rulerH = 14f * d
+            val gridW = (w - lblW - 4f * d).coerceAtLeast(1f)
+            val bodyH = (h - rulerH).coerceAtLeast(1f)
+            val rowH = bodyH / 4f
+            val totalBars = eng.songLengthBars.coerceAtLeast(4)
+            val visibleSpan = EngineEarMidiTrackEditorEngine.visibleBarsSpan.coerceIn(4f, totalBars.toFloat())
+            val startBarF = EngineEarMidiTrackEditorEngine.scrollStartBar.coerceIn(0f, (totalBars - visibleSpan).coerceAtLeast(0f))
+            EngineEarMidiTrackEditorEngine.scrollStartBar = startBarF
+            val barW = gridW / visibleSpan
+            val firstBar = startBarF.toInt().coerceIn(0, totalBars - 1)
+            val lastBar = kotlin.math.ceil((startBarF + visibleSpan).toDouble()).toInt().coerceIn(firstBar + 1, totalBars)
+            val selGlobalBar = eng.activeSongBank * 4 + selBar
 
-            for (t in 0 until 4) {
-                val y0 = t * rowH
-                txtP.textAlign = Paint.Align.LEFT
-                txtP.textSize = 9.0f * d
-                txtP.color = laneColors[t]
-                canvas.drawText(laneLabels[t], 4f * d, y0 + rowH * 0.54f, txtP)
-                if (t < 3 && eng.synthLayerMuted[t]) {
-                    txtP.textSize = 7.4f * d; txtP.color = 0xFFEF4444.toInt()
-                    canvas.drawText("MUTED", 4f * d, y0 + rowH * 0.80f, txtP)
-                }
-
-                for (p in 0 until 4) {
-                    val x0 = lblW + p * colW + 2f * d
-                    val xr = x0 + colW - 4f * d
-                    rectTmp.set(x0, y0 + 2f * d, xr, y0 + rowH - 2f * d)
-                    val isSel = (t == selTrack && p == selBar)
-                    fillP.color = if (isSel) 0xFF0F2D3A.toInt() else 0xFF081920.toInt()
-                    canvas.drawRoundRect(rectTmp, 5f * d, 5f * d, fillP)
-
-                    val off = p * 16
-                    val globalBar = eng.activeSongBank * 4 + p + 1
-                    if (t < 3) {
-                        val instLabel = eng.pageLayerInstruments[t][p].shortTitle.take(10)
-                        txtP.textSize = 7.2f * d; txtP.color = 0xFFE2E8F0.toInt()
-                        canvas.drawText("B$globalBar $instLabel", x0 + 3f * d, y0 + 11f * d, txtP)
-                        val noteAreaT = y0 + 15f * d
-                        val noteAreaH = (rowH - 20f * d).coerceAtLeast(8f)
-                        fillP.color = laneColors[t]
-                        for (s in 0 until 16) {
-                            val n = eng.synthLayerNotes[t][off + s]
-                            if (n >= 12) {
-                                val hold = eng.synthLayerStepGates[t][off + s].coerceIn(1, 16 - s)
-                                val fracY = 1f - ((n - 24f) / 68f).coerceIn(0f, 1f)
-                                val ny = noteAreaT + fracY * (noteAreaH - 3f * d)
-                                val nx0 = x0 + 3f * d + (s / 16f) * (colW - 10f * d)
-                                val nx1 = nx0 + max(2.5f * d, (hold / 16f) * (colW - 10f * d) - 1f)
-                                canvas.drawRect(nx0, ny, min(nx1, xr - 2f * d), ny + 3.2f * d, fillP)
+            // Top Timeline & Movement Ruler
+            fillP.color = 0xFF071B24.toInt()
+            canvas.drawRect(0f, 0f, w, rulerH, fillP)
+            txtP.textAlign = Paint.Align.LEFT
+            txtP.textSize = 6.8f * d
+            txtP.color = 0xFF7DD3FC.toInt()
+            canvas.drawText("${visibleSpan.roundToInt()}B", 4f * d, rulerH - 3.5f * d, txtP)
+            val bankStepLabel = when {
+                visibleSpan <= 8f -> 1
+                visibleSpan <= 32f -> 2
+                else -> 4
+            }
+            for (gBar in firstBar until lastBar) {
+                if (gBar % 4 == 0) {
+                    val bx = lblW + (gBar - startBarF) * barW
+                    if (bx >= lblW - 1f && bx <= w) {
+                        strokeP.color = 0x5538BDF8; strokeP.strokeWidth = 0.8f * d
+                        canvas.drawLine(bx, 0f, bx, h, strokeP)
+                        val bIdx = gBar / 4
+                        if (totalBars >= 128 && visibleSpan > 12f) {
+                            val mvLabel = when (bIdx) {
+                                0 -> "I.Ov"; 4 -> "II.18V"; 8 -> "III.Brk"; 10 -> "IV.Hendrix"
+                                16 -> "V.Whisp"; 18 -> "VI.Prince"; 24 -> "VII.Brk"; 26 -> "VIII.Fin"; else -> ""
                             }
-                        }
-                    } else {
-                        txtP.textSize = 7.2f * d; txtP.color = 0xFFE2E8F0.toInt()
-                        canvas.drawText("B$globalBar ${eng.activeDrumKit.shortTitle.take(8)}", x0 + 3f * d, y0 + 11f * d, txtP)
-                        fillP.color = laneColors[3]
-                        for (dr in 0 until 8) {
-                            val dy = y0 + 15f * d + dr * ((rowH - 19f * d) / 8f)
-                            for (s in 0 until 16) {
-                                if (eng.pattern[dr][off + s]) {
-                                    val dx = x0 + 3f * d + (s / 16f) * (colW - 10f * d)
-                                    canvas.drawRect(dx, dy, dx + 2.6f * d, dy + 2.4f * d, fillP)
-                                }
+                            if (mvLabel.isNotEmpty()) {
+                                txtP.color = if (bIdx == 10 || bIdx == 18) 0xFFFDE047.toInt() else 0xFF93C5FD.toInt()
+                                canvas.drawText(mvLabel, bx + 2f * d, rulerH - 3.5f * d, txtP)
                             }
+                        } else if ((bIdx % bankStepLabel) == 0) {
+                            txtP.color = 0xFF94A3B8.toInt()
+                            canvas.drawText("B${gBar + 1}", bx + 2f * d, rulerH - 3.5f * d, txtP)
                         }
                     }
-                    strokeP.color = if (isSel) 0xFFFDE047.toInt() else 0x55334155
-                    strokeP.strokeWidth = if (isSel) 1.8f * d else 0.8f * d
-                    canvas.drawRoundRect(rectTmp, 5f * d, 5f * d, strokeP)
                 }
             }
+
+            val detailed = visibleSpan <= 8.5f
+            val compact = visibleSpan <= 32.5f
+
+            for (t in 0 until 4) {
+                val y0 = rulerH + t * rowH
+                txtP.textAlign = Paint.Align.LEFT
+                txtP.textSize = 8.4f * d
+                txtP.color = laneColors[t]
+                canvas.drawText(laneLabels[t], 4f * d, y0 + rowH * 0.56f, txtP)
+                if (t < 3 && eng.synthLayerMuted[t]) {
+                    txtP.textSize = 6.8f * d; txtP.color = 0xFFEF4444.toInt()
+                    canvas.drawText("MUTED", 4f * d, y0 + rowH * 0.84f, txtP)
+                }
+
+                for (gBar in firstBar until lastBar) {
+                    val x0 = lblW + (gBar - startBarF) * barW
+                    val xr = min(w - 2f * d, x0 + barW - if (detailed) 2f * d else 0.6f)
+                    val cx0 = max(lblW, x0 + if (detailed) 1f * d else 0.3f)
+                    if (xr <= cx0) continue
+                    val isSel = (t == selTrack && gBar == selGlobalBar)
+                    rectTmp.set(cx0, y0 + 1.5f * d, xr, y0 + rowH - 1.5f * d)
+                    fillP.color = when {
+                        isSel -> 0xFF0F2D3A.toInt()
+                        (gBar / 4) % 2 == 0 -> 0xFF081920.toInt()
+                        else -> 0xFF06151C.toInt()
+                    }
+                    canvas.drawRoundRect(rectTmp, if (detailed) 4f * d else 1.5f * d, if (detailed) 4f * d else 1.5f * d, fillP)
+
+                    val noteTop = y0 + if (detailed) 13f * d else 3.5f * d
+                    val noteH = (rowH - if (detailed) 17f * d else 7f * d).coerceAtLeast(6f)
+                    if (t < 3) {
+                        if (detailed) {
+                            val instLabel = readGlobalInstLabel(eng, t, gBar).take(10)
+                            txtP.textSize = 6.8f * d; txtP.color = 0xFFE2E8F0.toInt()
+                            canvas.drawText("B${gBar + 1} $instLabel", cx0 + 2.5f * d, y0 + 10f * d, txtP)
+                        }
+                        fillP.color = laneColors[t]
+                        val stepStride = if (compact) 1 else 2
+                        var s = 0
+                        while (s < 16) {
+                            val n = readGlobalNote(eng, t, gBar, s)
+                            if (n >= 12) {
+                                val hold = readGlobalGate(eng, t, gBar, s).coerceIn(1, 16 - s)
+                                val fracY = 1f - ((n - 24f) / 68f).coerceIn(0f, 1f)
+                                val ny = noteTop + fracY * (noteH - 2.6f * d)
+                                val nx0 = max(lblW, x0 + (s / 16f) * barW)
+                                val nx1 = min(xr, nx0 + max(1.6f * d, (hold / 16f) * barW - 0.6f))
+                                if (nx1 > nx0) canvas.drawRect(nx0, ny, nx1, ny + (if (detailed) 3.0f else 2.2f) * d, fillP)
+                            }
+                            s += stepStride
+                        }
+                    } else {
+                        if (detailed) {
+                            txtP.textSize = 6.8f * d; txtP.color = 0xFFE2E8F0.toInt()
+                            canvas.drawText("B${gBar + 1} ${eng.activeDrumKit.shortTitle.take(8)}", cx0 + 2.5f * d, y0 + 10f * d, txtP)
+                        }
+                        fillP.color = laneColors[3]
+                        val drStride = if (compact) 1 else 2
+                        val sStride = if (detailed) 1 else 2
+                        var dr = 0
+                        while (dr < 8) {
+                            val dy = noteTop + dr * (noteH / 8f)
+                            var s = 0
+                            while (s < 16) {
+                                if (readGlobalDrum(eng, dr, gBar, s)) {
+                                    val dx = max(lblW, x0 + (s / 16f) * barW)
+                                    val dw = if (detailed) 2.4f * d else max(1.2f, barW * 0.16f)
+                                    if (dx < xr) canvas.drawRect(dx, dy, min(xr, dx + dw), dy + (if (detailed) 2.2f else 1.6f) * d, fillP)
+                                }
+                                s += sStride
+                            }
+                            dr += drStride
+                        }
+                    }
+                    if (detailed || isSel) {
+                        strokeP.color = if (isSel) 0xFFFDE047.toInt() else 0x55334155
+                        strokeP.strokeWidth = if (isSel) 1.7f * d else 0.7f * d
+                        canvas.drawRoundRect(rectTmp, if (detailed) 4f * d else 1.5f * d, if (detailed) 4f * d else 1.5f * d, strokeP)
+                    }
+                }
+            }
+
             if (playStep in 0 until 64) {
-                val px = lblW + (playStep / 64f) * (w - lblW - 6f * d)
-                strokeP.color = 0xCC38BDF8.toInt(); strokeP.strokeWidth = 1.6f * d
-                canvas.drawLine(px, 0f, px, h, strokeP)
+                val playGlobalBarF = eng.activeSongBank * 4f + (playStep / 16f)
+                if (playGlobalBarF in startBarF..(startBarF + visibleSpan)) {
+                    val px = lblW + ((playGlobalBarF - startBarF) / visibleSpan) * gridW
+                    strokeP.color = 0xDD38BDF8.toInt(); strokeP.strokeWidth = 1.6f * d
+                    canvas.drawLine(px, rulerH, px, h, strokeP)
+                }
             }
         }
     }
@@ -400,6 +652,7 @@ object EngineEarMidiTrackEditorOverlay {
     private class BarStepPianoRollCanvas(
         context: Context,
         private val onEdited: () -> Unit,
+        private val onRollZoomChanged: () -> Unit,
     ) : View(context) {
         var selTrack: Int = 2
         var selBar: Int = 0
@@ -410,22 +663,77 @@ object EngineEarMidiTrackEditorOverlay {
         private val strokeP = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         private val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE }
         private val laneColors = intArrayOf(0xFF0EA5E9.toInt(), 0xFFA78BFA.toInt(), 0xFF34D399.toInt())
+        private var wasPinching = false
+
+        private val rollScaleDetector = ScaleGestureDetector(
+            context,
+            object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                override fun onScale(detector: ScaleGestureDetector): Boolean {
+                    wasPinching = true
+                    if (detector.currentSpanY > detector.currentSpanX) {
+                        val nextOct = if (detector.scaleFactor < 0.90f) {
+                            (EngineEarMidiTrackEditorEngine.pianoRollOctaves + 1).coerceAtMost(3)
+                        } else if (detector.scaleFactor > 1.12f) {
+                            (EngineEarMidiTrackEditorEngine.pianoRollOctaves - 1).coerceAtLeast(1)
+                        } else EngineEarMidiTrackEditorEngine.pianoRollOctaves
+                        if (nextOct != EngineEarMidiTrackEditorEngine.pianoRollOctaves) {
+                            EngineEarMidiTrackEditorEngine.pianoRollOctaves = nextOct
+                            invalidate()
+                            onRollZoomChanged()
+                            return true
+                        }
+                    } else {
+                        val nextBars = if (detector.scaleFactor < 0.90f) {
+                            (EngineEarMidiTrackEditorEngine.pianoRollBars + 1).coerceAtMost(4)
+                        } else if (detector.scaleFactor > 1.12f) {
+                            (EngineEarMidiTrackEditorEngine.pianoRollBars - 1).coerceAtLeast(1)
+                        } else EngineEarMidiTrackEditorEngine.pianoRollBars
+                        if (nextBars != EngineEarMidiTrackEditorEngine.pianoRollBars) {
+                            EngineEarMidiTrackEditorEngine.pianoRollBars = nextBars
+                            invalidate()
+                            onRollZoomChanged()
+                            return true
+                        }
+                    }
+                    return false
+                }
+            },
+        )
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.action == MotionEvent.ACTION_UP) {
+            rollScaleDetector.onTouchEvent(event)
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                wasPinching = false
+                return true
+            }
+            if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
+                wasPinching = true
+                return true
+            }
+            if (event.actionMasked == MotionEvent.ACTION_UP) {
+                if (wasPinching) {
+                    wasPinching = false
+                    return true
+                }
                 val lblW = 36f * d
                 val gridW = (width - lblW - 4f * d).coerceAtLeast(1f)
-                val step = (((event.x - lblW) / gridW) * 16f).toInt().coerceIn(0, 15)
+                val barCount = EngineEarMidiTrackEditorEngine.pianoRollBars.coerceIn(1, 4)
+                val startBar = selBar.coerceIn(0, (4 - barCount).coerceAtLeast(0))
+                val totalCols = barCount * 16
+                val col = (((event.x - lblW) / gridW) * totalCols.toFloat()).toInt().coerceIn(0, totalCols - 1)
+                val targetBar = (startBar + col / 16).coerceIn(0, 3)
+                val step = col % 16
                 val eng = EngineEarMidiEngine
                 if (selTrack < 3) {
-                    val rows = 13
+                    val octs = EngineEarMidiTrackEditorEngine.pianoRollOctaves.coerceIn(1, 3)
+                    val rows = octs * 12 + 1
                     val rowFromTop = ((event.y / height.toFloat().coerceAtLeast(1f)) * rows).toInt().coerceIn(0, rows - 1)
-                    val baseMidi = ((baseOctave + 1) * 12).coerceIn(24, 84)
+                    val baseMidi = ((baseOctave + 1) * 12).coerceIn(24, (96 - rows).coerceAtLeast(24))
                     val midiNote = (baseMidi + (rows - 1 - rowFromTop)).coerceIn(24, 96)
-                    EngineEarMidiTrackEditorEngine.toggleStepNoteNoOverlap(selTrack, selBar, step, midiNote, hold = 2)
+                    EngineEarMidiTrackEditorEngine.toggleStepNoteNoOverlap(selTrack, targetBar, step, midiNote, hold = 2)
                 } else {
                     val dr = ((event.y / height.toFloat().coerceAtLeast(1f)) * 8f).toInt().coerceIn(0, 7)
-                    val g = selBar * 16 + step
+                    val g = targetBar * 16 + step
                     eng.pattern[dr][g] = !eng.pattern[dr][g]
                     if (eng.banksInitialized) eng.saveWorkingBuffersToBank(eng.activeSongBank)
                     eng.publishPatternSnapshot()
@@ -434,7 +742,7 @@ object EngineEarMidiTrackEditorOverlay {
                 invalidate()
                 return true
             }
-            return event.action == MotionEvent.ACTION_DOWN || super.onTouchEvent(event)
+            return true
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -442,84 +750,97 @@ object EngineEarMidiTrackEditorOverlay {
             val eng = EngineEarMidiEngine
             val w = width.toFloat(); val h = height.toFloat()
             val lblW = 36f * d
-            val cellW = (w - lblW - 4f * d) / 16f
+            val barCount = EngineEarMidiTrackEditorEngine.pianoRollBars.coerceIn(1, 4)
+            val startBar = selBar.coerceIn(0, (4 - barCount).coerceAtLeast(0))
+            val totalCols = barCount * 16
+            val cellW = (w - lblW - 4f * d) / totalCols.toFloat()
+            val gStartStep = startBar * 16
+            val gEndStep = gStartStep + totalCols
             canvas.drawColor(0xFF030C11.toInt())
 
             if (selTrack == 3) {
                 val cellH = h / 8f
-                val off = selBar * 16
                 for (dr in 0 until 8) {
                     val y0 = dr * cellH
                     txtP.textAlign = Paint.Align.LEFT; txtP.textSize = 9.0f * d; txtP.color = 0xFFF59E0B.toInt()
                     canvas.drawText(DRUM_SHORT_NAMES[dr], 4f * d, y0 + cellH * 0.65f, txtP)
-                    for (s in 0 until 16) {
-                        val x0 = lblW + s * cellW
-                        val active = eng.pattern[dr][off + s]
+                    for (c in 0 until totalCols) {
+                        val x0 = lblW + c * cellW
+                        val active = eng.pattern[dr][gStartStep + c]
                         fillP.color = when {
                             active -> 0xFFF59E0B.toInt()
-                            s % 4 == 0 -> 0xFF0D2530.toInt()
+                            c % 16 == 0 -> 0xFF143542.toInt()
+                            c % 4 == 0 -> 0xFF0D2530.toInt()
                             else -> 0xFF07161E.toInt()
                         }
-                        canvas.drawRect(x0 + 1f, y0 + 1.5f * d, x0 + cellW - 1f, y0 + cellH - 1.5f * d, fillP)
+                        canvas.drawRect(x0 + 0.8f, y0 + 1.5f * d, x0 + cellW - 0.8f, y0 + cellH - 1.5f * d, fillP)
                     }
                 }
             } else {
-                val rows = 13
+                val octs = EngineEarMidiTrackEditorEngine.pianoRollOctaves.coerceIn(1, 3)
+                val rows = octs * 12 + 1
                 val cellH = h / rows.toFloat()
-                val baseMidi = ((baseOctave + 1) * 12).coerceIn(24, 84)
-                val off = selBar * 16
+                val baseMidi = ((baseOctave + 1) * 12).coerceIn(24, (96 - rows).coerceAtLeast(24))
                 for (r in 0 until rows) {
                     val midi = baseMidi + (rows - 1 - r)
                     val pc = midi % 12
                     val y0 = r * cellH
-                    val rowBg = when {
+                    fillP.color = when {
                         pc in C_PENT_PC -> 0xFF0C222B.toInt()
                         pc in C_MAJ_PC -> 0xFF081922.toInt()
                         else -> 0xFF040E14.toInt()
                     }
-                    fillP.color = rowBg
-                    canvas.drawRect(lblW, y0, w, y0 + cellH - 1f, fillP)
-                    txtP.textAlign = Paint.Align.LEFT; txtP.textSize = 8.0f * d
-                    txtP.color = if (pc in C_PENT_PC) 0xFF7DD3FC.toInt() else 0xFF64748B.toInt()
-                    canvas.drawText("${NOTE_NAMES[pc]}${(midi / 12) - 1}", 3f * d, y0 + cellH * 0.72f, txtP)
+                    canvas.drawRect(lblW, y0, w, y0 + cellH - 0.6f, fillP)
+                    if (octs == 1 || pc == 0 || pc == 7 || r == 0 || r == rows - 1) {
+                        txtP.textAlign = Paint.Align.LEFT
+                        txtP.textSize = (if (octs == 1) 8.0f else if (octs == 2) 6.8f else 5.8f) * d
+                        txtP.color = if (pc in C_PENT_PC) 0xFF7DD3FC.toInt() else 0xFF64748B.toInt()
+                        canvas.drawText("${NOTE_NAMES[pc]}${(midi / 12) - 1}", 3f * d, y0 + cellH * 0.72f, txtP)
+                    }
                 }
-                for (s in 0 until 16) {
-                    val x = lblW + s * cellW
-                    strokeP.color = if (s % 4 == 0) 0x5538BDF8 else 0x22334155
-                    strokeP.strokeWidth = if (s % 4 == 0) 1.1f * d else 0.7f * d
-                    canvas.drawLine(x, 0f, x, h, strokeP)
+                for (c in 0 until totalCols) {
+                    val x = lblW + c * cellW
+                    val isBar = (c % 16 == 0)
+                    val isBeat = (c % 4 == 0)
+                    if (isBar || isBeat || barCount == 1) {
+                        strokeP.color = if (isBar) 0xAA38BDF8.toInt() else if (isBeat) 0x5538BDF8 else 0x22334155
+                        strokeP.strokeWidth = if (isBar) 1.5f * d else if (isBeat) 1.0f * d else 0.7f * d
+                        canvas.drawLine(x, 0f, x, h, strokeP)
+                    }
                 }
                 // Ghost notes from other synth layers
                 for (ol in 0 until 3) {
                     if (ol == selTrack) continue
                     fillP.color = (laneColors[ol] and 0x00FFFFFF) or 0x3A000000
-                    for (s in 0 until 16) {
-                        val n = eng.synthLayerNotes[ol][off + s]
+                    for (c in 0 until totalCols) {
+                        val gs = gStartStep + c
+                        val n = eng.synthLayerNotes[ol][gs]
                         val rowIdx = (rows - 1) - (n - baseMidi)
                         if (n >= 12 && rowIdx in 0 until rows) {
-                            val hold = eng.synthLayerStepGates[ol][off + s].coerceIn(1, 16 - s)
-                            canvas.drawRect(lblW + s * cellW + 1f, rowIdx * cellH + 2f, lblW + (s + hold) * cellW - 1f, (rowIdx + 1) * cellH - 2f, fillP)
+                            val hold = eng.synthLayerStepGates[ol][gs].coerceIn(1, totalCols - c)
+                            canvas.drawRect(lblW + c * cellW + 0.8f, rowIdx * cellH + 1.5f, lblW + (c + hold) * cellW - 0.8f, (rowIdx + 1) * cellH - 1.5f, fillP)
                         }
                     }
                 }
                 // Active layer notes
                 fillP.color = laneColors[selTrack]
-                for (s in 0 until 16) {
-                    val n = eng.synthLayerNotes[selTrack][off + s]
+                for (c in 0 until totalCols) {
+                    val gs = gStartStep + c
+                    val n = eng.synthLayerNotes[selTrack][gs]
                     val rowIdx = (rows - 1) - (n - baseMidi)
                     if (n >= 12 && rowIdx in 0 until rows) {
-                        val hold = eng.synthLayerStepGates[selTrack][off + s].coerceIn(1, 16 - s)
+                        val hold = eng.synthLayerStepGates[selTrack][gs].coerceIn(1, totalCols - c)
                         canvas.drawRoundRect(
-                            RectF(lblW + s * cellW + 1f, rowIdx * cellH + 1.5f, lblW + (s + hold) * cellW - 1f, (rowIdx + 1) * cellH - 1.5f),
-                            3f * d, 3f * d, fillP,
+                            RectF(lblW + c * cellW + 0.8f, rowIdx * cellH + 1.2f, lblW + (c + hold) * cellW - 0.8f, (rowIdx + 1) * cellH - 1.2f),
+                            2.5f * d, 2.5f * d, fillP,
                         )
                     }
                 }
             }
-            if (playStep in (selBar * 16) until ((selBar + 1) * 16)) {
-                val ps = playStep % 16
+            if (playStep in gStartStep until gEndStep) {
+                val pc = playStep - gStartStep
                 strokeP.color = 0xDDFDE047.toInt(); strokeP.strokeWidth = 1.6f * d
-                val px = lblW + ps * cellW
+                val px = lblW + pc * cellW
                 canvas.drawLine(px, 0f, px, h, strokeP)
             }
         }
@@ -537,16 +858,28 @@ object EngineEarMidiTrackEditorOverlay {
         private lateinit var rollView: BarStepPianoRollCanvas
         private lateinit var selectionTv: TextView
         private lateinit var playBtn: Button
+        private lateinit var zoomBtn: Button
         private lateinit var arpBtn: Button
         private lateinit var bankBtn: Button
         private lateinit var voiceBtn: Button
         private lateinit var muteBtn: Button
+        private lateinit var gmBtn: Button
 
         private var lastSeenBank: Int = -1
         private val stepListener: (Int) -> Unit = { gStep ->
             uiHandler.post {
                 if (!isShowing) return@post
                 val curB = EngineEarMidiEngine.activeSongBank
+                val curGlobalBar = curB * 4f + (gStep / 16f)
+                if (!arrangementView.userInteracting) {
+                    val span = EngineEarMidiTrackEditorEngine.visibleBarsSpan
+                    val start = EngineEarMidiTrackEditorEngine.scrollStartBar
+                    if (curGlobalBar < start || curGlobalBar >= start + span) {
+                        val maxB = EngineEarMidiEngine.songLengthBars.coerceAtLeast(4).toFloat()
+                        EngineEarMidiTrackEditorEngine.scrollStartBar =
+                            (curGlobalBar - span * 0.15f).coerceIn(0f, (maxB - span).coerceAtLeast(0f))
+                    }
+                }
                 if (curB != lastSeenBank) {
                     lastSeenBank = curB
                     refreshControls()
@@ -641,31 +974,54 @@ object EngineEarMidiTrackEditorOverlay {
                         onChanged?.invoke()
                     }.show()
             }
+            zoomBtn = mkBtn("🔍 4B", 0xFF38BDF8.toInt()) {
+                val eng = EngineEarMidiEngine
+                val total = eng.songLengthBars.coerceAtLeast(4)
+                val opts = listOf(4, 16, 32, 64, total).distinct().filter { it <= total }.sorted()
+                val labels = opts.map { bars ->
+                    if (bars == total) "All $bars Bars (Full Song Overview)"
+                    else "$bars Bars (${bars / 4} Bank${if (bars == 4) "" else "s"})"
+                }.toTypedArray()
+                AlertDialog.Builder(activity)
+                    .setTitle("Track Explorer Zoom (or 2-finger pinch)")
+                    .setItems(labels) { _, which ->
+                        EngineEarMidiTrackEditorEngine.setOverviewZoomPreset(opts[which], eng.activeSongBank * 4 + selBar, total)
+                        refreshControls()
+                    }.show()
+            }
             topBar.addView(playBtn)
             topBar.addView(prevBankBtn)
             topBar.addView(bankBtn)
             topBar.addView(nextBankBtn)
-            topBar.addView(arpBtn)
-            topBar.addView(mkBtn("Close", SenviaUiChrome.BORDER_TEAL) { dismiss() }.apply {
+            topBar.addView(zoomBtn)
+            topBar.addView(mkBtn("✕", SenviaUiChrome.BORDER_TEAL) { dismiss() }.apply {
                 (layoutParams as LinearLayout.LayoutParams).rightMargin = 0
             })
             root.addView(topBar)
 
             selectionTv = TextView(activity).apply {
-                typeface = Typeface.MONOSPACE; textSize = 9.0f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+                typeface = Typeface.MONOSPACE; textSize = 8.6f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
                 setPadding(0, (4 * d).roundToInt(), 0, (4 * d).roundToInt())
             }
             root.addView(selectionTv)
 
-            arrangementView = ArrangementOverviewCanvas(activity) { t, b ->
-                selTrack = t; selBar = b
-                rollOctave = when (t) { 0 -> 2; 1 -> 4; else -> 5 }
-                if (t < 3) EngineEarMidiEngine.selectSynthLayer(t, activity)
-                EngineEarMidiEngine.activePage = b
-                refreshControls()
-                onChanged?.invoke()
-            }.apply {
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (176 * d).roundToInt())
+            arrangementView = ArrangementOverviewCanvas(
+                activity,
+                onSelectCell = { t, b ->
+                    selTrack = t; selBar = b
+                    rollOctave = when (t) { 0 -> 2; 1 -> 4; else -> 5 }
+                    if (t < 3) EngineEarMidiEngine.selectSynthLayer(t, activity)
+                    EngineEarMidiEngine.activePage = b
+                    refreshControls()
+                    onChanged?.invoke()
+                },
+                onZoomChanged = {
+                    if (::zoomBtn.isInitialized) {
+                        zoomBtn.text = "🔍 ${EngineEarMidiTrackEditorEngine.visibleBarsSpan.roundToInt()}B"
+                    }
+                },
+            ).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (192 * d).roundToInt())
             }
             root.addView(arrangementView)
 
@@ -695,8 +1051,15 @@ object EngineEarMidiTrackEditorOverlay {
                     refreshControls(); onChanged?.invoke()
                 }
             }
+            gmBtn = mkBtn("🎻 GM: ON", SenviaUiChrome.PRIMARY_CYAN) {
+                val now = SenviaGmWavetableSequencer.toggleGmWavetableMode(activity)
+                Toast.makeText(activity, if (now) "GM Wavetable Sequencer: ON" else "GM Wavetable: OFF (Live Synth / SF2)", Toast.LENGTH_SHORT).show()
+                refreshControls(); onChanged?.invoke()
+            }
             actRow.addView(voiceBtn)
             actRow.addView(muteBtn)
+            actRow.addView(gmBtn)
+            actRow.addView(arpBtn)
             actRow.addView(mkBtn("✨ Maj Pent Arp", 0xFF34D399.toInt()) {
                 if (selTrack < 3) {
                     val rootN = when (selTrack) { 0 -> 36; 1 -> 60; else -> 72 }
@@ -724,7 +1087,7 @@ object EngineEarMidiTrackEditorOverlay {
                 }
             })
             actRow.addView(mkBtn("Oct-", SenviaUiChrome.BORDER_TEAL) { rollOctave = (rollOctave - 1).coerceIn(1, 6); refreshControls() })
-            actRow.addView(mkBtn("Oct+", SenviaUiChrome.BORDER_TEAL) { rollOctave = (rollOctave + 1).coerceIn(1, 6); refreshControls() })
+            actRow.addView(mkBtn("Oct+", SenviaUiChrome.BORDER_TEAL) { rollOctave = (rollOctave + 1).coerceAtLeast(1).coerceAtMost(6); refreshControls() })
             actRow.addView(mkBtn("▼ -12", SenviaUiChrome.BORDER_TEAL) {
                 if (selTrack < 3) { EngineEarMidiTrackEditorEngine.transposeTrackPage(selTrack, selBar, -12); refreshControls(); onChanged?.invoke() }
             })
@@ -751,10 +1114,14 @@ object EngineEarMidiTrackEditorOverlay {
             actionScroll.addView(actRow)
             root.addView(actionScroll)
 
-            rollView = BarStepPianoRollCanvas(activity) {
-                arrangementView.invalidate()
-                onChanged?.invoke()
-            }.apply {
+            rollView = BarStepPianoRollCanvas(
+                activity,
+                onEdited = {
+                    arrangementView.invalidate()
+                    onChanged?.invoke()
+                },
+                onRollZoomChanged = { refreshControls() },
+            ).apply {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
             }
             root.addView(rollView)
@@ -777,16 +1144,23 @@ object EngineEarMidiTrackEditorOverlay {
             rollView.selTrack = selTrack; rollView.selBar = selBar; rollView.baseOctave = rollOctave
             playBtn.text = if (eng.seqPlaying) "■ Stop" else "▶ Play"
             bankBtn.text = "Bk ${curBank + 1}/$activeCnt"
+            if (::zoomBtn.isInitialized) {
+                zoomBtn.text = "🔍 ${EngineEarMidiTrackEditorEngine.visibleBarsSpan.roundToInt().coerceIn(4, eng.songLengthBars.coerceAtLeast(4))}B"
+            }
             arpBtn.text = "${eng.arpMode.shortLabel} ▾"
+            if (::gmBtn.isInitialized) {
+                gmBtn.text = if (SenviaGmWavetableSequencer.gmWavetableEnabled) "🎻 GM: ON" else "🎛 Synth"
+            }
+            val rollTag = "${EngineEarMidiTrackEditorEngine.pianoRollBars}B×${EngineEarMidiTrackEditorEngine.pianoRollOctaves}oct"
             if (selTrack < 3) {
                 val inst = eng.pageLayerInstruments[selTrack][selBar]
                 voiceBtn.text = "Voice: ${inst.shortTitle} ▾"
                 muteBtn.text = if (eng.synthLayerMuted[selTrack]) "Unmute" else "Mute"
-                selectionTv.text = "B$globalBar/${eng.songLengthBars} • $section\n${EngineEarMidiEngine.SYNTH_LAYER_LABELS[selTrack]} • ${inst.shortTitle} • Oct $rollOctave"
+                selectionTv.text = "B$globalBar/${eng.songLengthBars} • $section • Roll $rollTag\n${EngineEarMidiEngine.SYNTH_LAYER_LABELS[selTrack]} • ${inst.shortTitle} • Oct $rollOctave (pinch grid to zoom)"
             } else {
                 voiceBtn.text = "Kit: ${eng.activeDrumKit.shortTitle}"
                 muteBtn.text = "Drums"
-                selectionTv.text = "B$globalBar/${eng.songLengthBars} • $section\nDRUMS • ${eng.activeDrumKit.shortTitle} (tap grid to toggle hits)"
+                selectionTv.text = "B$globalBar/${eng.songLengthBars} • $section • Roll ${EngineEarMidiTrackEditorEngine.pianoRollBars}B\nDRUMS • ${eng.activeDrumKit.shortTitle} (pinch overview/grid to zoom)"
             }
             arrangementView.invalidate()
             rollView.invalidate()

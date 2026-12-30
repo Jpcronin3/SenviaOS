@@ -331,89 +331,206 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
     }
 
     private fun releaseTouchMidiNote() {
+        SenviaAvCymaticInstrumentEngine.releaseAllPolesAndDrone(clearLatch = !SenviaAvCymaticInstrumentEngine.droneLatchEnabled)
         EngineEarMidiEngine.releaseAllKeyboardPolyNotes()
         lastTriggeredMidiNote = -1
     }
 
+    private fun mapTouchToScaleNote(nx: Float, ny: Float, isDown: Boolean, prevZone: Int): Pair<Int, Int> {
+        val pitches = scaleQuantizer.pitchClasses
+        val nZones = pitches.size
+        val scaledX = (nx - 0.05f) / 0.90f
+        val rawZone = (scaledX * nZones).toInt().coerceIn(0, nZones - 1)
+        val zoneIdx = if (!isDown && prevZone in 0 until nZones && abs(rawZone - prevZone) == 1) {
+            val borderX = max(rawZone, prevZone).toFloat() / nZones.toFloat()
+            if (abs(scaledX - borderX) < (0.14f / nZones.toFloat())) prevZone else rawZone
+        } else {
+            rawZone
+        }
+        val pitchClass = pitches[zoneIdx]
+        val octaveOffset = when {
+            ny < 0.30f -> 12
+            ny > 0.72f -> -12
+            else -> 0
+        }
+        val baseRoot = 60 + rootKeySemitone
+        return ((baseRoot + pitchClass + octaveOffset).coerceIn(36, 84)) to zoneIdx
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (width <= 0 || height <= 0) return false
-        val nx = (event.x / width.toFloat()).coerceIn(0.05f, 0.95f)
-        val ny = (event.y / height.toFloat()).coerceIn(0.06f, 0.94f)
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+        val avEng = SenviaAvCymaticInstrumentEngine
+        val action = event.actionMasked
+        val actionIdx = event.actionIndex
+
+        when (action) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                val isDown = event.actionMasked == MotionEvent.ACTION_DOWN
+                val pid = event.getPointerId(actionIdx)
+                val nx = (event.getX(actionIdx) / width.toFloat()).coerceIn(0.05f, 0.95f)
+                val ny = (event.getY(actionIdx) / height.toFloat()).coerceIn(0.06f, 0.94f)
+                val slot = avEng.poles.firstOrNull { it.active && it.pointerId == pid }
+                    ?: avEng.poles.firstOrNull { !it.active }
+                    ?: avEng.poles[actionIdx.coerceIn(0, avEng.poles.lastIndex)]
+                slot.active = true
+                slot.pointerId = pid
+                slot.normX = nx
+                slot.normY = ny
                 isFingerDown = true
                 targetFocusX = nx
                 targetFocusY = ny
-                if (isDown) {
-                    targetShockAmp = max(targetShockAmp, 0.68f)
-                } else {
-                    targetShockAmp = max(targetShockAmp, 0.38f)
-                }
-
-                // Smoothly map Y to filter cutoff (240..4000 Hz) and X to active musical scale quantizer with hysteresis!
+                targetShockAmp = max(targetShockAmp, 0.72f)
+                EngineEarMidiEngine.ensureStarted(context)
+                EngineEarMidiEngine.avRootKeySemitone = rootKeySemitone
+                EngineEarMidiEngine.avScaleIntervals = scaleQuantizer.pitchClasses
+                avEng.avFilterNormY = (1f - ny).coerceIn(0f, 1f)
                 val cutoff = (EngineEarMidiEngine.MIN_CUTOFF_HZ + (1f - ny) * EngineEarMidiEngine.CUTOFF_SPAN_HZ)
                     .coerceIn(220f, 4200f)
-                EngineEarMidiEngine.liveCutoffHz = EngineEarMidiEngine.liveCutoffHz * 0.45f + cutoff * 0.55f
+                EngineEarMidiEngine.liveCutoffHz = cutoff
                 if (!EngineEarMidiEngine.formantBypass) {
                     EngineEarMidiEngine.formantX = nx
                     EngineEarMidiEngine.formantY = 1f - ny
                 }
-
                 if (touchTriggersMidi) {
-                    val pitches = scaleQuantizer.pitchClasses
-                    val nZones = pitches.size
-                    val scaledX = (nx - 0.05f) / 0.90f
-                    val rawZone = (scaledX * nZones).toInt().coerceIn(0, nZones - 1)
-                    // 14% column-edge hysteresis prevents rapid note chatter when holding finger near a zone border!
-                    val zoneIdx = if (!isDown && lastZoneIndex in 0 until nZones && abs(rawZone - lastZoneIndex) == 1) {
-                        val borderX = max(rawZone, lastZoneIndex).toFloat() / nZones.toFloat()
-                        if (abs(scaledX - borderX) < (0.14f / nZones.toFloat())) lastZoneIndex else rawZone
-                    } else {
-                        rawZone
-                    }
-                    lastZoneIndex = zoneIdx
-                    val pitchClass = pitches[zoneIdx]
-                    val octaveOffset = when {
-                        ny < 0.30f -> 12
-                        ny > 0.72f -> -12
-                        else -> 0
-                    }
-                    val baseRoot = 60 + rootKeySemitone
-                    val midiNote = (baseRoot + pitchClass + octaveOffset).coerceIn(36, 84)
-                    if (midiNote != lastTriggeredMidiNote || isDown) {
-                        if (lastTriggeredMidiNote >= 0 && lastTriggeredMidiNote != midiNote) {
-                            EngineEarMidiEngine.noteOffKeyboardPoly(lastTriggeredMidiNote)
+                    when (avEng.playMode) {
+                        SenviaAvCymaticInstrumentEngine.AvPlayMode.RIBBON_GLIDE -> {
+                            val contMidi = 36f + ((nx - 0.05f) / 0.90f).coerceIn(0f, 1f) * 36f + (if (ny < 0.30f) 12f else if (ny > 0.72f) -12f else 0f)
+                            val hz = (440.0 * 2.0.pow((contMidi.coerceIn(36f, 90f) - 69.0) / 12.0)).toFloat()
+                            slot.targetHz = hz
+                            avEng.ribbonTargetHz = hz
+                            avEng.ribbonSmoothHz = hz
+                            if (avEng.droneLatchEnabled) avEng.droneLatched = true
+                            wakeMidiDspThreadNow()
+                            EngineEarMidiEngine.publishBus()
                         }
-                        lastTriggeredMidiNote = midiNote
-                        EngineEarMidiEngine.avRootKeySemitone = rootKeySemitone
-                        EngineEarMidiEngine.avScaleIntervals = pitches
-                        if (scaleQuantizer == TouchScaleQuantizer.CIRCLE_OF_FIFTHS) {
-                            EngineEarMidiEngine.arpFifthsIndex = zoneIdx % 12
-                            EngineEarMidiEngine.arpFifthsOffset = rootKeySemitone
-                        } else {
-                            EngineEarMidiEngine.arpFifthsOffset = (rootKeySemitone + pitchClass) % 12
+                        SenviaAvCymaticInstrumentEngine.AvPlayMode.NODAL_STRUM -> {
+                            val curSign = if (evaluateCymaticFieldAt(nx, ny) >= 0f) 1 else -1
+                            slot.lastFieldSign = curSign
+                            val (note, zIdx) = mapTouchToScaleNote(nx, ny, true, lastZoneIndex)
+                            lastZoneIndex = zIdx
+                            slot.midiNote = note
+                            lastTriggeredMidiNote = note
+                            EngineEarMidiEngine.noteOnKeyboardPoly(note)
                         }
-                        EngineEarMidiEngine.ensureStarted(context)
-                        if ((EngineEarMidiEngine.avGenerativeArpPlaying || EngineEarMidiEngine.seqPlaying) && EngineEarMidiEngine.arpMode != EngineEarMidiEngine.ArpMode.OFF) {
-                            // Steer the running Circle-of-5ths / Scale-Locked Arpeggiator root & filter WITHOUT locking keyboardGate!
-                            EngineEarMidiEngine.keyboardGate = false
-                            EngineEarMidiEngine.rootMidiNote = midiNote
-                        } else {
-                            EngineEarMidiEngine.noteOnKeyboardPoly(midiNote)
+                        else -> {
+                            val (note, zIdx) = mapTouchToScaleNote(nx, ny, true, lastZoneIndex)
+                            lastZoneIndex = zIdx
+                            if (scaleQuantizer == TouchScaleQuantizer.CIRCLE_OF_FIFTHS) {
+                                EngineEarMidiEngine.arpFifthsIndex = zIdx % 12
+                                EngineEarMidiEngine.arpFifthsOffset = rootKeySemitone
+                            } else {
+                                EngineEarMidiEngine.arpFifthsOffset = (rootKeySemitone + scaleQuantizer.pitchClasses[zIdx]) % 12
+                            }
+                            slot.midiNote = note
+                            lastTriggeredMidiNote = note
+                            if (avEng.playMode == SenviaAvCymaticInstrumentEngine.AvPlayMode.CYMATIC_ARP && (EngineEarMidiEngine.avGenerativeArpPlaying || EngineEarMidiEngine.seqPlaying)) {
+                                EngineEarMidiEngine.keyboardGate = false
+                                EngineEarMidiEngine.rootMidiNote = note
+                            } else {
+                                EngineEarMidiEngine.noteOnKeyboardPoly(note)
+                            }
                         }
                     }
                 }
                 postInvalidateOnAnimation()
                 return true
             }
+            MotionEvent.ACTION_MOVE -> {
+                var filterSum = 0f
+                var activeCnt = 0
+                for (pi in 0 until event.pointerCount) {
+                    val pid = event.getPointerId(pi)
+                    val slot = avEng.poles.firstOrNull { it.active && it.pointerId == pid } ?: continue
+                    val nx = (event.getX(pi) / width.toFloat()).coerceIn(0.05f, 0.95f)
+                    val ny = (event.getY(pi) / height.toFloat()).coerceIn(0.06f, 0.94f)
+                    slot.normX = nx
+                    slot.normY = ny
+                    filterSum += (1f - ny)
+                    activeCnt++
+                    if (pi == 0) {
+                        targetFocusX = nx
+                        targetFocusY = ny
+                        targetShockAmp = max(targetShockAmp, 0.40f)
+                        val cutoff = (EngineEarMidiEngine.MIN_CUTOFF_HZ + (1f - ny) * EngineEarMidiEngine.CUTOFF_SPAN_HZ)
+                            .coerceIn(220f, 4200f)
+                        EngineEarMidiEngine.liveCutoffHz = EngineEarMidiEngine.liveCutoffHz * 0.45f + cutoff * 0.55f
+                        if (!EngineEarMidiEngine.formantBypass) {
+                            EngineEarMidiEngine.formantX = nx
+                            EngineEarMidiEngine.formantY = 1f - ny
+                        }
+                    }
+                    if (touchTriggersMidi) {
+                        when (avEng.playMode) {
+                            SenviaAvCymaticInstrumentEngine.AvPlayMode.RIBBON_GLIDE -> {
+                                if (pi == 0) {
+                                    val contMidi = 36f + ((nx - 0.05f) / 0.90f).coerceIn(0f, 1f) * 36f + (if (ny < 0.30f) 12f else if (ny > 0.72f) -12f else 0f)
+                                    val hz = (440.0 * 2.0.pow((contMidi.coerceIn(36f, 90f) - 69.0) / 12.0)).toFloat()
+                                    slot.targetHz = hz
+                                    avEng.ribbonTargetHz = hz
+                                    wakeMidiDspThreadNow()
+                                }
+                            }
+                            SenviaAvCymaticInstrumentEngine.AvPlayMode.NODAL_STRUM -> {
+                                val curSign = if (evaluateCymaticFieldAt(nx, ny) >= 0f) 1 else -1
+                                if (slot.lastFieldSign != 0 && curSign != slot.lastFieldSign) {
+                                    slot.lastFieldSign = curSign
+                                    val (note, zIdx) = mapTouchToScaleNote(nx, ny, false, lastZoneIndex)
+                                    lastZoneIndex = zIdx
+                                    if (slot.midiNote in 12..108) EngineEarMidiEngine.noteOffKeyboardPoly(slot.midiNote)
+                                    slot.midiNote = note
+                                    lastTriggeredMidiNote = note
+                                    targetShockAmp = max(targetShockAmp, 0.72f)
+                                    EngineEarMidiEngine.noteOnKeyboardPoly(note)
+                                } else {
+                                    slot.lastFieldSign = curSign
+                                }
+                            }
+                            else -> {
+                                val (note, zIdx) = mapTouchToScaleNote(nx, ny, false, lastZoneIndex)
+                                if (pi == 0) lastZoneIndex = zIdx
+                                if (note != slot.midiNote) {
+                                    if (slot.midiNote in 12..108) EngineEarMidiEngine.noteOffKeyboardPoly(slot.midiNote)
+                                    slot.midiNote = note
+                                    lastTriggeredMidiNote = note
+                                    if (avEng.playMode == SenviaAvCymaticInstrumentEngine.AvPlayMode.CYMATIC_ARP && (EngineEarMidiEngine.avGenerativeArpPlaying || EngineEarMidiEngine.seqPlaying)) {
+                                        EngineEarMidiEngine.keyboardGate = false
+                                        EngineEarMidiEngine.rootMidiNote = note
+                                    } else {
+                                        EngineEarMidiEngine.noteOnKeyboardPoly(note)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (activeCnt > 0) avEng.avFilterNormY = (filterSum / activeCnt).coerceIn(0f, 1f)
+                postInvalidateOnAnimation()
+                return true
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                val pid = event.getPointerId(actionIdx)
+                val slot = avEng.poles.firstOrNull { it.active && it.pointerId == pid }
+                if (slot != null) {
+                    if (slot.midiNote in 12..108) EngineEarMidiEngine.noteOffKeyboardPoly(slot.midiNote)
+                    slot.active = false
+                    slot.pointerId = -1
+                    slot.midiNote = -1
+                    slot.lastFieldSign = 0
+                }
+                isFingerDown = avEng.anyPoleActive()
+                if (!isFingerDown) EngineEarMidiEngine.publishBus()
+                postInvalidateOnAnimation()
+                return true
+            }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 isFingerDown = false
                 lastZoneIndex = -1
-                // Always release touch MIDI gate so keyboardGate never blocks the sequencer/arpeggiator!
-                // (holdXyLatch keeps XY filter/visual pole coordinates latched without blocking audio.)
-                releaseTouchMidiNote()
+                if (avEng.playMode == SenviaAvCymaticInstrumentEngine.AvPlayMode.RIBBON_GLIDE && avEng.droneLatchEnabled) {
+                    for (p in avEng.poles) { p.active = false; p.pointerId = -1; p.midiNote = -1 }
+                    avEng.droneLatched = true
+                } else {
+                    releaseTouchMidiNote()
+                }
                 parent?.requestDisallowInterceptTouchEvent(false)
                 postInvalidateOnAnimation()
                 return true
@@ -644,26 +761,58 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
         ringPaint.color = 0xAAF4C95D.toInt()
         canvas.drawCircle(secondaryNormX * w, secondaryNormY * h, (8.5f + 11f * smoothMf) * d, ringPaint)
 
+        // Multi-touch chord connector lines & transducer rings for all active finger poles
+        val activePoles = SenviaAvCymaticInstrumentEngine.poles.filter { it.active }
+        if (activePoles.size >= 2) {
+            ringPaint.strokeWidth = 1.3f * d
+            ringPaint.color = 0x8834D399.toInt()
+            for (i in 0 until activePoles.size - 1) {
+                canvas.drawLine(
+                    activePoles[i].normX * w, activePoles[i].normY * h,
+                    activePoles[i + 1].normX * w, activePoles[i + 1].normY * h,
+                    ringPaint,
+                )
+            }
+        }
+        hudPaint.textSize = 8.4f * d
+        for (p in activePoles) {
+            val px = p.normX * w
+            val py = p.normY * h
+            ringPaint.strokeWidth = 1.9f * d
+            ringPaint.color = 0xEE34D399.toInt()
+            canvas.drawCircle(px, py, (13f + 8f * touchShockAmp) * d, ringPaint)
+            val tag = if (SenviaAvCymaticInstrumentEngine.playMode == SenviaAvCymaticInstrumentEngine.AvPlayMode.RIBBON_GLIDE) {
+                "${p.targetHz.roundToInt()}Hz"
+            } else if (p.midiNote in 12..108) {
+                NOTE_LABELS[p.midiNote % 12] + ((p.midiNote / 12) - 1)
+            } else ""
+            if (tag.isNotEmpty()) {
+                hudPaint.color = 0xFFECFDF5.toInt()
+                canvas.drawText(tag, px + 14f * d, py - 8f * d, hudPaint)
+            }
+        }
+
         // Subtle telemetry overlay strip at top & bottom of AV synth canvas
         hudPaint.color = 0xC2041014.toInt()
         canvas.drawRect(0f, 0f, w, 20f * d, hudPaint)
         canvas.drawRect(0f, h - 19f * d, w, h, hudPaint)
 
-        hudPaint.textSize = 9.3f * d
+        hudPaint.textSize = 9.0f * d
         hudPaint.color = SenviaUiChrome.PRIMARY_CYAN
         val noteName = NOTE_LABELS[((activeMidi % 12) + 12) % 12] + ((activeMidi / 12) - 1)
-        val instShort = EngineEarMidiEngine.activeInstrument.shortTitle
+        val avVoiceShort = SenviaAvCymaticInstrumentEngine.voicePreset.shortTitle
         val freezeOrStutterTag = when {
-            frameStepperFrozen -> "⏸ FREEZE #${steppedFrameNumber}"
+            frameStepperFrozen -> "⏸ #${steppedFrameNumber}"
             stutterMode != StutterRepeatMode.OFF -> stutterMode.label
+            SenviaAvCymaticInstrumentEngine.droneLatched -> "📌 ${SenviaAvCymaticInstrumentEngine.ribbonSmoothHz.roundToInt()}Hz"
             else -> "${activeCymaticHz.roundToInt()}Hz m${smoothChladniM.roundToInt()}:n${smoothChladniN.roundToInt()}"
         }
-        val topHud = "$instShort • $noteName • $freezeOrStutterTag • ${cutoffHz.roundToInt()}Hz"
+        val topHud = "$avVoiceShort • $noteName • $freezeOrStutterTag"
         canvas.drawText(topHud, 8f * d, 13.5f * d, hudPaint)
 
         hudPaint.color = SenviaUiChrome.ACCENT_GOLD
-        val latchTag = if (holdXyLatch) "XY Held" else "Orbit"
-        val botHud = "${topology.label} • Key ${rootKeyLabel()} ${scaleQuantizer.label} • $latchTag"
+        val latchTag = if (SenviaAvCymaticInstrumentEngine.droneLatched) "Drone" else if (holdXyLatch) "XY Held" else "Orbit"
+        val botHud = "${SenviaAvCymaticInstrumentEngine.playMode.shortLabel} • ${topology.label} • ${rootKeyLabel()} ${scaleQuantizer.label} • $latchTag"
         canvas.drawText(botHud, 8f * d, h - 5.5f * d, hudPaint)
 
         if (activeRunLoop && isAttachedToWindow && this.windowVisibility == View.VISIBLE) {
@@ -904,9 +1053,23 @@ class GenerativeAvInterferenceCanvasView(context: Context) : View(context) {
                     }
                 }
 
-                // Nodal ridge highlight (sharp bright caustic filament where wave crosses 0 or peaks)
-                val norm = (field * 0.5f + 0.5f).coerceIn(0f, 1f)
-                val nodal = (1f - abs(field).coerceIn(0f, 1f))
+                val multiExtra = run {
+                    var mSum = 0f
+                    val polesArr = SenviaAvCymaticInstrumentEngine.poles
+                    for (pi in 1 until polesArr.size) {
+                        val mp = polesArr[pi]
+                        if (mp.active) {
+                            val mdx = (nx - mp.normX) * aspect
+                            val mdy = ny - mp.normY
+                            val mr = sqrt(mdx * mdx + mdy * mdy + 0.0007f)
+                            mSum += fastSin(mr * (kBase * 0.92f) - t * 3.1f) * 0.24f
+                        }
+                    }
+                    mSum
+                }
+                val combinedField = field + multiExtra
+                val norm = (combinedField * 0.5f + 0.5f).coerceIn(0f, 1f)
+                val nodal = (1f - abs(combinedField).coerceIn(0f, 1f))
                 val caustic = nodal * nodal * nodal * (0.38f + 0.62f * cutoffNorm + 0.45f * touchShockAmp)
                 val glow = (0.16f + 0.84f * norm)
 
@@ -937,6 +1100,10 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
         }
         addView(statusTv)
 
+        lateinit var modeBtn: Button
+        lateinit var patchBtn: Button
+        lateinit var voicingBtn: Button
+        lateinit var latchBtn: Button
         lateinit var arpPlayBtn: Button
         lateinit var stopSoundBtn: Button
         lateinit var instrumentMenuBtn: Button
@@ -955,7 +1122,19 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
         }
 
         fun syncPanelControls() {
+            val av = SenviaAvCymaticInstrumentEngine
             val genOn = EngineEarMidiEngine.avGenerativeArpPlaying
+            modeBtn.text = "${av.playMode.shortLabel} ▾"
+            val pName = av.AV_PATCHES.getOrElse(av.activePatchIndex) { av.AV_PATCHES.first() }.name.substringBefore(" ")
+            patchBtn.text = "✨ $pName ▾"
+            voicingBtn.text = "${av.chordVoicing.shortLabel} ▾"
+            latchBtn.text = if (av.droneLatched) "📌 ON" else if (av.droneLatchEnabled) "📌 Arm" else "📌 Latch"
+            latchBtn.background = SenviaUiChrome.roundedPanel(
+                if (av.droneLatchEnabled || av.droneLatched) 0xFF18463F.toInt() else 0xFF08171B.toInt(),
+                if (av.droneLatched) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.PRIMARY_CYAN,
+                10f * d,
+                if (av.droneLatchEnabled) 2 else 1,
+            )
             arpPlayBtn.text = if (genOn) "■ Stop Arp" else "▶ Play Arp"
             arpPlayBtn.background = SenviaUiChrome.roundedPanel(
                 if (genOn) 0xFF17444C.toInt() else 0xFF0A2026.toInt(),
@@ -963,16 +1142,83 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
                 11f * d,
                 if (genOn) 2 else 1,
             )
-            instrumentMenuBtn.text = "🎹 ${EngineEarMidiEngine.activeInstrument.shortTitle} ▾"
-            sweepToggleBtn.text = if (EngineEarMidiEngine.stutterSweepEnabled) "🌊 Sweep Stutter: ON" else "🌊 Sweep Stutter: OFF"
+            instrumentMenuBtn.text = "🎹 ${av.voicePreset.shortTitle} ▾"
+            sweepToggleBtn.text = if (EngineEarMidiEngine.stutterSweepEnabled) "🌊 Sweep: ON" else "🌊 Sweep: OFF"
             sweepSeekBar.progress = (EngineEarMidiEngine.stutterRateNorm * 1000f).toInt().coerceIn(0, 1000)
             sweepRateReadoutTv.text = formatSweepReadout()
-            cymaticsMenuBtn.text = "🌀 ${canvasView.topology.label.take(12)} ▾"
-            harmonyMenuBtn.text = "🎼 ${canvasView.rootKeyLabel()} ${canvasView.scaleQuantizer.label.take(9)} ▾"
-            fxFreezeMenuBtn.text = if (canvasView.frameStepperFrozen) "⚡ Frozen ▾" else "⚡ Freeze/FX ▾"
+            cymaticsMenuBtn.text = "🌀 ${canvasView.topology.label.take(10)} ▾"
+            harmonyMenuBtn.text = "🎼 ${canvasView.rootKeyLabel()} ${canvasView.scaleQuantizer.label.take(7)} ▾"
+            fxFreezeMenuBtn.text = if (canvasView.frameStepperFrozen) "⚡ Frozen ▾" else "⚡ FX ▾"
         }
 
-        // Top Always-Visible Control Row: [▶ Play Arp] [■ Stop] [🎹 Instrument ▾]
+        // Independent AV Instrument Mode / Patch / Voicing / Drone Latch Row
+        val modePatchRow = LinearLayout(context).apply {
+            orientation = HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (4 * d).toInt())
+        }
+        modeBtn = makePill(context, tf, "${SenviaAvCymaticInstrumentEngine.playMode.shortLabel} ▾", 0xFF34D399.toInt(), true) {
+            val modes = SenviaAvCymaticInstrumentEngine.AvPlayMode.values()
+            android.app.AlertDialog.Builder(context)
+                .setTitle("AV Cymatic Play Mode")
+                .setItems(modes.map { "${it.shortLabel} — ${it.description}" }.toTypedArray()) { _, which ->
+                    SenviaAvCymaticInstrumentEngine.playMode = modes[which]
+                    if (modes[which] == SenviaAvCymaticInstrumentEngine.AvPlayMode.CYMATIC_ARP) {
+                        EngineEarMidiEngine.startFifthsArpFromAvSynth(context)
+                    }
+                    syncPanelControls()
+                    canvasView.triggerPulseBurst()
+                }.show()
+        }.apply { layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.15f).apply { rightMargin = (4 * d).toInt() } }
+
+        patchBtn = makePill(context, tf, "✨ Patch ▾", SenviaUiChrome.ACCENT_GOLD, true) {
+            val patches = SenviaAvCymaticInstrumentEngine.AV_PATCHES
+            android.app.AlertDialog.Builder(context)
+                .setTitle("6 Curated AV Cymatic Patches")
+                .setItems(patches.map { "${it.name} (${it.voice.shortTitle} • ${it.mode.shortLabel})" }.toTypedArray()) { _, which ->
+                    val p = SenviaAvCymaticInstrumentEngine.applyPatch(which)
+                    runCatching { canvasView.topology = GenerativeAvInterferenceCanvasView.InterferenceTopology.valueOf(p.topologyName) }
+                    runCatching { canvasView.paletteMode = GenerativeAvInterferenceCanvasView.ColorPaletteMode.valueOf(p.paletteName) }
+                    runCatching { canvasView.scaleQuantizer = GenerativeAvInterferenceCanvasView.TouchScaleQuantizer.valueOf(p.scaleName) }
+                    if (p.mode == SenviaAvCymaticInstrumentEngine.AvPlayMode.CYMATIC_ARP) {
+                        EngineEarMidiEngine.startFifthsArpFromAvSynth(context)
+                    }
+                    syncPanelControls()
+                    canvasView.triggerPulseBurst()
+                }.show()
+        }.apply { layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.05f).apply { rightMargin = (4 * d).toInt() } }
+
+        voicingBtn = makePill(context, tf, "${SenviaAvCymaticInstrumentEngine.chordVoicing.shortLabel} ▾", SenviaUiChrome.PRIMARY_CYAN, false) {
+            val vs = EngineEarMidiEngine.SynthChordVoicing.values()
+            android.app.AlertDialog.Builder(context)
+                .setTitle("AV Synth Chord Voicing")
+                .setItems(vs.map { it.shortLabel }.toTypedArray()) { _, which ->
+                    SenviaAvCymaticInstrumentEngine.chordVoicing = vs[which]
+                    syncPanelControls()
+                }.show()
+        }.apply { layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 0.85f).apply { rightMargin = (4 * d).toInt() } }
+
+        latchBtn = makePill(context, tf, "📌 Latch", SenviaUiChrome.PRIMARY_CYAN, false) {
+            val av = SenviaAvCymaticInstrumentEngine
+            av.droneLatchEnabled = !av.droneLatchEnabled
+            if (!av.droneLatchEnabled) {
+                av.droneLatched = false
+            } else if (av.playMode == SenviaAvCymaticInstrumentEngine.AvPlayMode.RIBBON_GLIDE) {
+                av.droneLatched = true
+                EngineEarMidiEngine.ensureStarted(context)
+                wakeMidiDspThreadNow()
+            }
+            EngineEarMidiEngine.publishBus()
+            syncPanelControls()
+        }.apply { layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 0.72f) }
+
+        modePatchRow.addView(modeBtn)
+        modePatchRow.addView(patchBtn)
+        modePatchRow.addView(voicingBtn)
+        modePatchRow.addView(latchBtn)
+        addView(modePatchRow)
+
+        // Top Always-Visible Control Row: [▶ Play Arp] [■ Stop] [🎹 Independent AV Voice ▾]
         val topControlRow = LinearLayout(context).apply {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -991,20 +1237,21 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
             layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 1.0f).apply { rightMargin = (5 * d).toInt() }
         }
         stopSoundBtn = makePill(context, tf, "■ Stop", Color.parseColor("#EF4444"), false) {
-            EngineEarMidiEngine.stopAllAvSynthAndVoices()
+            EngineEarMidiEngine.stopGenerativeAvArp()
+            SenviaAvCymaticInstrumentEngine.releaseAllPolesAndDrone(clearLatch = true)
             canvasView.resetFreezeAndStutterUiState()
             syncPanelControls()
         }.apply {
             background = SenviaUiChrome.roundedPanel(0xFF3A1216.toInt(), Color.parseColor("#EF4444"), 11f * d, 2)
             setTextColor(Color.parseColor("#FCA5A5"))
-            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 0.78f).apply { rightMargin = (5 * d).toInt() }
+            layoutParams = LayoutParams(0, LayoutParams.WRAP_CONTENT, 0.74f).apply { rightMargin = (5 * d).toInt() }
         }
-        instrumentMenuBtn = makePill(context, tf, "🎹 ${EngineEarMidiEngine.activeInstrument.shortTitle} ▾", SenviaUiChrome.ACCENT_GOLD, true) {
+        instrumentMenuBtn = makePill(context, tf, "🎹 ${SenviaAvCymaticInstrumentEngine.voicePreset.shortTitle} ▾", SenviaUiChrome.ACCENT_GOLD, true) {
             SenviaTwoLayerToolboxPopup.show(
                 context = context,
                 anchor = instrumentMenuBtn,
-                title = "AV SYNTH // INSTRUMENT VOICE",
-                initialCategoryIdx = EngineEarMidiEngine.activeInstrument.categoryIndex.coerceIn(0, 2),
+                title = "AV SYNTH // INDEPENDENT VOICE",
+                initialCategoryIdx = SenviaAvCymaticInstrumentEngine.voicePreset.categoryIndex.coerceIn(0, 2),
                 categories = listOf(0 to "Bass (6)", 1 to "Keys (5)", 2 to "Lead (7)").map { (catId, catTitle) ->
                     SenviaTwoLayerToolboxPopup.ToolboxCategory(
                         title = catTitle,
@@ -1012,12 +1259,13 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
                         items = EngineEarMidiEngine.InstrumentPreset.values().filter { it.categoryIndex == catId }.map { preset ->
                             SenviaTwoLayerToolboxPopup.ToolboxItem(
                                 labelProvider = { "${preset.shortTitle} — ${preset.xyHint.take(28)}" },
-                                activeProvider = { EngineEarMidiEngine.activeInstrument == preset },
+                                activeProvider = { SenviaAvCymaticInstrumentEngine.voicePreset == preset },
                                 accentArgb = SenviaUiChrome.PRIMARY_CYAN,
                                 closeOnSelect = true,
                             ) {
                                 EngineEarMidiEngine.ensureStarted(context)
-                                EngineEarMidiEngine.selectInstrument(preset)
+                                SenviaAvCymaticInstrumentEngine.voicePreset = preset
+                                EngineEarMidiEngine.publishBus()
                                 syncPanelControls()
                                 canvasView.triggerPulseBurst()
                             }
@@ -1659,20 +1907,24 @@ class GenerativeAvInterferenceSynthPanel(context: Context) : LinearLayout(contex
         selected: Boolean,
         onClick: () -> Unit,
     ): Button = Button(context).apply {
+        val d = context.resources.displayMetrics.density.coerceAtLeast(1f)
         typeface = tf
-        textSize = 10.2f
+        textSize = 9.4f
         isAllCaps = false
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
         text = label
         setTextColor(if (selected) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.TEXT_ICE)
         background = SenviaUiChrome.roundedPanel(
             if (selected) 0xFF14353C.toInt() else 0xFF08171B.toInt(),
             borderCol,
-            13f,
+            10f * d,
             1,
         )
-        setPadding(20, 10, 20, 10)
+        setPadding((8 * d).roundToInt(), (5 * d).roundToInt(), (8 * d).roundToInt(), (5 * d).roundToInt())
         layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-            rightMargin = 10
+            rightMargin = (4 * d).roundToInt()
         }
         setOnClickListener { onClick() }
     }

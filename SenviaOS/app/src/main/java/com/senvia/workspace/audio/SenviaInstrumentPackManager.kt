@@ -85,7 +85,8 @@ object SenviaInstrumentPackManager {
     const val URL_VINTAGE_SF2 = "https://raw.githubusercontent.com/FluidSynth/fluidsynth/master/sf2/VintageDreamsWaves-v2.sf2"
     const val URL_TIMGM6MB_SF2 = "https://raw.githubusercontent.com/craffel/pretty-midi/main/pretty_midi/TimGM6mb.sf2"
     const val URL_TIMGM6MB_FALLBACK = "https://sourceforge.net/p/mscore/code/HEAD/tree/trunk/mscore/share/sound/TimGM6mb.sf2?format=raw"
-    private val GM_DRUM_NOTES = intArrayOf(36, 38, 42, 46, 39, 37, 45, 76)
+    private val GM_DRUM_NOTES = intArrayOf(36, 38, 42, 46, 39, 37, 45, 56)
+    const val PACK_STUDIO_GM_V2 = "senvia_studio_gm_v2.sf2"
     private const val PREFS_PACK = "senvia_instrument_packs_v1"
     private const val KEY_ACTIVE_PACK = "active_pack_name"
 
@@ -128,17 +129,35 @@ object SenviaInstrumentPackManager {
         val saved = context.getSharedPreferences(PREFS_PACK, Context.MODE_PRIVATE)
             .getString(KEY_ACTIVE_PACK, PACK_BUILTIN_SYNTH).orEmpty()
         if (saved.isBlank() || saved == PACK_BUILTIN_SYNTH) return
-        if (saved == "senvia_studio_baked.sf2") {
-            val f = File(packsDir(context), saved)
+        if (saved == "senvia_studio_baked.sf2" || saved == PACK_STUDIO_GM_V2) {
+            val f = File(packsDir(context), PACK_STUDIO_GM_V2)
             if (f.isFile && f.length() > 256L) {
                 loadSf2FileAsync(context, f) { _, _ -> }
             } else {
-                activateBank(bakeOfflineStudioPack(), context)
+                ioPool.execute { activateBank(bakeOfflineStudioPack(context), context) }
             }
             return
         }
         val f = discoverLocalSf2Files(context).firstOrNull { it.name == saved } ?: return
         loadSf2FileAsync(context, f) { _, _ -> }
+    }
+
+    fun ensureDefaultStudioPackAsync(context: Context) {
+        val appCtx = context.applicationContext ?: context
+        val prefs = appCtx.getSharedPreferences(PREFS_PACK, Context.MODE_PRIVATE)
+        if (prefs.contains(KEY_ACTIVE_PACK) || activeBank != null) return
+        ioPool.execute {
+            if (activeBank != null || prefs.contains(KEY_ACTIVE_PACK)) return@execute
+            runCatching {
+                val cached = File(packsDir(appCtx), PACK_STUDIO_GM_V2)
+                val bank = if (cached.isFile && cached.length() > 256L) {
+                    parseSf2Bytes(PACK_STUDIO_GM_V2, cached.readBytes())
+                } else {
+                    bakeOfflineStudioPack(appCtx)
+                }
+                activateBank(bank, appCtx)
+            }
+        }
     }
 
     fun discoverLocalSf2Files(context: Context): List<File> {
@@ -250,7 +269,8 @@ object SenviaInstrumentPackManager {
                 }
                 val ci = cp.toInt()
                 if (ci in z.start until (z.end - 1) && ci < pcm.size - 1) {
-                    out += (pcm[ci] / 32768f) * 0.42f
+                    val cFrac = (cp - ci).toFloat()
+                    out += ((pcm[ci] + (pcm[ci + 1] - pcm[ci]) * cFrac) / 32768f) * 0.42f
                 }
             }
             out *= 0.72f
@@ -401,10 +421,10 @@ object SenviaInstrumentPackManager {
     // --- Instant Offline Studio Multi-Sample Pack Baker (writes real SF2 2.01 bytes!) ---
 
     fun buildOfflineStudioSf2Bytes(): ByteArray {
-        val sr = 22050
-        val sampleShorts = ArrayList<Short>(sr * 4)
+        val sr = 24000
+        val sampleShorts = ArrayList<Short>(sr * 16)
         data class SmplDef(val name: String, val start: Int, val end: Int, val loopStart: Int, val loopEnd: Int, val root: Int, val bank: Int, val prog: Int, val kLo: Int, val kHi: Int, val loopMode: Int)
-        val defs = ArrayList<SmplDef>()
+        val defs = ArrayList<SmplDef>(64)
 
         fun addDef(name: String, samples: ShortArray, root: Int, bank: Int, prog: Int, kLo: Int, kHi: Int, loopMode: Int, loopStartOff: Int = 0) {
             val st = sampleShorts.size
@@ -414,58 +434,189 @@ object SenviaInstrumentPackManager {
             defs.add(SmplDef(name, st, en, st + loopStartOff, en - 1, root, bank, prog, kLo, kHi, loopMode))
         }
 
-        // Melodic multi-sampled tones (Grand Piano, Tine E-Piano, Warm Pad, Acid/Sub Bass, Pluck Harp, Organ)
-        val melDefs = listOf(
-            Triple("GrandPiano", 0, 60),
-            Triple("TineEPiano", 4, 60),
-            Triple("WarmPad", 89, 60),
-            Triple("SubBass", 38, 36),
-            Triple("HouseBass", 39, 36),
-            Triple("PluckHarp", 46, 60),
-            Triple("Organ", 16, 60),
+        // All 18 unique GM programs across multi-octave key-split zones (C2/C4/C5 or F1/G2 for basses)
+        val bassProgs = setOf(17, 33, 36, 38, 39, 87)
+        val sustainedProgs = setOf(16, 29, 38, 39, 52, 61, 80, 87, 89)
+        val melProgs = listOf(
+            0 to "GrandPiano",
+            4 to "TineEPiano",
+            12 to "Marimba",
+            14 to "KoshiChime",
+            16 to "DrawbarOrg",
+            17 to "FmOrgBass",
+            29 to "ElecGuitar",
+            33 to "SubBass",
+            36 to "SlapHouseB",
+            38 to "MoogBass",
+            39 to "ReeseBass",
+            46 to "KotoHarp",
+            52 to "VoxChoir",
+            61 to "BrassSect",
+            80 to "ChipSquare",
+            87 to "Acid303",
+            89 to "WarmPad",
+            98 to "CrystalBel",
         )
-        for ((nm, prog, root) in melDefs) {
-            val hz = 440.0 * 2.0.pow((root - 69) / 12.0)
-            val n = if (prog == 89 || prog == 16) (sr * 1.0).toInt() else (sr * 0.65).toInt()
-            val buf = ShortArray(n) { i ->
-                val t = i.toDouble() / sr
-                val env = when (prog) {
-                    89, 16 -> minOf(1.0, t / 0.015)
-                    38, 39 -> minOf(1.0, t / 0.004) * exp(-t * 2.4)
-                    else -> minOf(1.0, t / 0.003) * exp(-t * 3.8)
-                }
-                val w = when (prog) {
-                    0 -> sin(2 * PI * hz * t) * 0.65 + sin(4 * PI * hz * t) * 0.25 * exp(-t * 5) + sin(6 * PI * hz * t) * 0.12 * exp(-t * 9)
-                    4 -> sin(2 * PI * hz * t + sin(4 * PI * hz * t) * 0.8 * exp(-t * 6)) * 0.85
-                    89 -> sin(2 * PI * hz * t) * 0.55 + sin(2 * PI * hz * 1.005 * t) * 0.35 + sin(4 * PI * hz * t) * 0.18
-                    38, 39 -> sin(2 * PI * hz * t) * 0.82 + sin(4 * PI * hz * t) * 0.24
-                    16 -> sin(2 * PI * hz * t) * 0.55 + sin(4 * PI * hz * t) * 0.3 + sin(6 * PI * hz * t) * 0.18
-                    else -> sin(2 * PI * hz * t) * 0.6 + sin(4 * PI * hz * t) * 0.28 * exp(-t * 7)
-                }
-                (w * env * 24000.0).roundToInt().coerceIn(-32767, 32767).toShort()
-            }
-            val loopM = if (prog == 89 || prog == 16) 1 else 0
-            addDef(nm, buf, root, 0, prog, 0, 127, loopM, if (loopM == 1) sr / 10 else 0)
-        }
-
-        // GM Bank 128 Studio Drums (Kick 36, Snare 38, CH 42, OH 46, Clap 39, Rim 37, Tom 45, Wood 76)
         var rng = 0x13579BDFu
         fun rand(): Double { rng = rng * 1664525u + 1013904223u; return ((rng shr 16).toInt() and 0xFFFF) / 32768.0 - 1.0 }
-        val drumNotes = listOf(36, 38, 42, 46, 39, 37, 45, 76)
+
+        for ((prog, nm) in melProgs) {
+            val isBass = prog in bassProgs
+            val loopM = if (prog in sustainedProgs) 1 else 0
+            val zones = if (isBass) {
+                listOf(Triple(31, 0, 39), Triple(43, 40, 127))
+            } else {
+                listOf(Triple(36, 0, 51), Triple(60, 52, 71), Triple(76, 72, 127))
+            }
+            for ((root, kLo, kHi) in zones) {
+                val hz = 440.0 * 2.0.pow((root - 69) / 12.0)
+                val durSec = if (loopM == 1) 0.52 else if (isBass) 0.48 else 0.56
+                val n = (sr * durSec).toInt()
+                val buf = ShortArray(n) { i ->
+                    val t = i.toDouble() / sr
+                    val env = when {
+                        prog == 52 -> minOf(1.0, t / 0.045)
+                        prog == 61 -> minOf(1.0, t / 0.025)
+                        prog == 89 -> minOf(1.0, t / 0.032)
+                        loopM == 1 -> minOf(1.0, t / 0.008)
+                        prog == 12 -> minOf(1.0, t / 0.002) * exp(-t * 6.5)
+                        prog == 14 || prog == 98 -> minOf(1.0, t / 0.002) * exp(-t * 3.1)
+                        isBass -> minOf(1.0, t / 0.004) * exp(-t * 3.0)
+                        else -> minOf(1.0, t / 0.003) * exp(-t * 3.6)
+                    }
+                    val w = when (prog) {
+                        0 -> { // Acoustic Grand: stretched harmonics + felt hammer click
+                            val hammer = rand() * exp(-t * 140.0) * 0.14
+                            sin(2 * PI * hz * t) * 0.58 +
+                                sin(2 * PI * hz * 2.001 * t) * 0.27 * exp(-t * 3.6) +
+                                sin(2 * PI * hz * 3.004 * t) * 0.15 * exp(-t * 5.8) +
+                                sin(2 * PI * hz * 4.009 * t) * 0.09 * exp(-t * 8.5) +
+                                sin(2 * PI * hz * 5.016 * t) * 0.05 * exp(-t * 11.5) +
+                                sin(2 * PI * hz * 6.025 * t) * 0.03 * exp(-t * 14.0) + hammer
+                        }
+                        4 -> { // Tine E-Piano / Rhodes: 7.1x & 14x bell tine + warm reed bark
+                            val bark = kotlin.math.tanh((sin(2 * PI * hz * t) * 1.15 + sin(4 * PI * hz * t) * 0.35 * exp(-t * 4.0)))
+                            val tine = (sin(2 * PI * hz * 7.1 * t) * 0.16 + sin(2 * PI * hz * 14.0 * t) * 0.07) * exp(-t * 14.0)
+                            bark * 0.72 + tine
+                        }
+                        12 -> { // Rosewood Marimba (1 : 3.98 : 9.2)
+                            val mallet = rand() * exp(-t * 160.0) * 0.12
+                            sin(2 * PI * hz * t) * 0.76 +
+                                sin(2 * PI * hz * 3.98 * t) * 0.22 * exp(-t * 14.0) +
+                                sin(2 * PI * hz * 9.2 * t) * 0.07 * exp(-t * 28.0) + mallet
+                        }
+                        14 -> { // Koshi Bamboo Wind Chime (1 : 2.76 : 5.40)
+                            sin(2 * PI * hz * t) * 0.56 +
+                                sin(2 * PI * hz * 2.76 * t) * 0.28 * exp(-t * 4.8) +
+                                sin(2 * PI * hz * 5.40 * t) * 0.16 * exp(-t * 7.5)
+                        }
+                        16 -> { // 7-Drawbar Tonewheel Organ + gentle rotary chorus
+                            val rot = 1.0 + 0.0028 * sin(2 * PI * 5.8 * t)
+                            (sin(PI * hz * rot * t) * 0.32 +
+                                sin(2 * PI * hz * rot * t) * 0.42 +
+                                sin(3 * PI * hz * t) * 0.20 +
+                                sin(4 * PI * hz * t) * 0.26 +
+                                sin(6 * PI * hz * t) * 0.14 +
+                                sin(8 * PI * hz * t) * 0.12 +
+                                sin(12 * PI * hz * t) * 0.06) * 0.72
+                        }
+                        17 -> { // Percussive M1/FM Organ Bass
+                            sin(2 * PI * hz * t + sin(4 * PI * hz * t) * 1.45 * exp(-t * 10.0)) * 0.78 +
+                                sin(6 * PI * hz * t) * 0.18 * exp(-t * 16.0)
+                        }
+                        29 -> { // Overdriven Electric Guitar: comb pickup + asymmetric tube drive + vib bloom
+                            val vib = 0.004 * minOf(1.0, t / 0.18) * sin(2 * PI * 5.3 * t)
+                            val f = hz * (1.0 + vib)
+                            val pick = rand() * exp(-t * 120.0) * 0.18
+                            val rawStr = sin(2 * PI * f * t) * 0.55 +
+                                sin(4 * PI * f * t) * 0.38 +
+                                sin(6 * PI * f * t) * 0.25 +
+                                sin(8 * PI * f * t) * 0.14 * exp(-t * 3.0) +
+                                sin(10 * PI * f * t) * 0.08 * exp(-t * 5.0) + pick
+                            kotlin.math.tanh(rawStr * 2.15 + 0.12) * 0.78
+                        }
+                        33 -> { // Electric Finger Sub Bass
+                            sin(2 * PI * hz * t) * 0.78 +
+                                sin(4 * PI * hz * t) * 0.22 * exp(-t * 5.5) +
+                                sin(6 * PI * hz * t) * 0.06 * exp(-t * 10.0)
+                        }
+                        36 -> { // Slap House / Funk Bass
+                            val thumb = rand() * exp(-t * 110.0) * 0.15
+                            kotlin.math.tanh((sin(2 * PI * hz * t) * 0.8 + sin(4 * PI * hz * t) * 0.42 * exp(-t * 7.0) + sin(6 * PI * hz * t) * 0.24 * exp(-t * 9.0)) * 1.45) * 0.82 + thumb
+                        }
+                        38 -> { // Moog Ladder Bass
+                            val saw = sin(2 * PI * hz * t) * 0.62 + sin(4 * PI * hz * t) * 0.31 + sin(6 * PI * hz * t) * 0.20 + sin(8 * PI * hz * t) * 0.12
+                            kotlin.math.tanh(saw * 1.35) * 0.78
+                        }
+                        39 -> { // Detuned Dual-Saw Reese Bass
+                            val s1 = sin(2 * PI * hz * 0.994 * t) * 0.48 + sin(4 * PI * hz * 0.994 * t) * 0.24 + sin(6 * PI * hz * 0.994 * t) * 0.14
+                            val s2 = sin(2 * PI * hz * 1.006 * t) * 0.48 + sin(4 * PI * hz * 1.006 * t) * 0.24 + sin(6 * PI * hz * 1.006 * t) * 0.14
+                            kotlin.math.tanh((s1 + s2) * 1.15) * 0.76
+                        }
+                        46 -> { // Koto / Orchestral Harp
+                            val pluck = rand() * exp(-t * 130.0) * 0.14
+                            sin(2 * PI * hz * t) * 0.54 +
+                                sin(4 * PI * hz * t) * 0.28 * exp(-t * 4.5) +
+                                sin(6 * PI * hz * t) * 0.18 * exp(-t * 7.2) +
+                                sin(8 * PI * hz * t) * 0.10 * exp(-t * 10.5) + pluck
+                        }
+                        52 -> { // Vox Choir Aahs (detuned 3-formant ensemble: 730/1090/2440 Hz)
+                            val ens = sin(2 * PI * hz * 0.996 * t) + sin(2 * PI * hz * t) + sin(2 * PI * hz * 1.004 * t)
+                            val f1 = sin(2 * PI * 730.0 * t) * 0.14 + sin(2 * PI * 1090.0 * t) * 0.09 + sin(2 * PI * 2440.0 * t) * 0.04
+                            (ens * 0.24 + f1 * (0.55 + 0.45 * sin(2 * PI * hz * t))) * 0.85
+                        }
+                        61 -> { // Brass Section: warm lip-slur attack + bell harmonics (950/2300 Hz)
+                            val bloom = 0.5 + 0.5 * minOf(1.0, t / 0.07)
+                            val raw = sin(2 * PI * hz * t) * 0.52 +
+                                sin(4 * PI * hz * t) * 0.34 * bloom +
+                                sin(6 * PI * hz * t) * 0.26 * bloom +
+                                sin(8 * PI * hz * t) * 0.16 * bloom +
+                                sin(10 * PI * hz * t) * 0.10 * bloom
+                            kotlin.math.tanh(raw * 1.25) * 0.80
+                        }
+                        80 -> { // Chiptune Pulse
+                            (if (sin(2 * PI * hz * t) >= 0.0) 0.55 else -0.55) + sin(PI * hz * t) * 0.25
+                        }
+                        87 -> { // Acid 303 Squelch Bass
+                            val bright = 0.45 + 0.55 * exp(-t * 6.5)
+                            kotlin.math.tanh((sin(2 * PI * hz * t) * 0.65 + sin(4 * PI * hz * t) * 0.45 * bright + sin(6 * PI * hz * t) * 0.34 * bright + sin(8 * PI * hz * t) * 0.24 * bright) * 1.4) * 0.78
+                        }
+                        89 -> { // Warm Supersaw Pad
+                            (sin(2 * PI * hz * 0.993 * t) * 0.34 +
+                                sin(2 * PI * hz * t) * 0.40 +
+                                sin(2 * PI * hz * 1.007 * t) * 0.34 +
+                                sin(4 * PI * hz * t) * 0.18 +
+                                sin(6 * PI * hz * t) * 0.08) * 0.80
+                        }
+                        else -> { // 98 Crystal FM Bell
+                            sin(2 * PI * hz * t + sin(2 * PI * hz * 3.5 * t) * 1.6 * exp(-t * 6.0)) * 0.72 +
+                                sin(2 * PI * hz * 2.0 * t) * 0.24 * exp(-t * 4.0)
+                        }
+                    }
+                    (w * env * 24500.0).roundToInt().coerceIn(-32767, 32767).toShort()
+                }
+                val loopStartOff = if (loopM == 1) (sr * 0.14).toInt() else 0
+                addDef("${nm}_$root", buf, root, 0, prog, kLo, kHi, loopM, loopStartOff)
+            }
+        }
+
+        // GM Bank 128 Studio Drums & Percussion (9 notes: Kick, Snare, CH, OH, Clap, Rim, Tom, Cowbell, Woodblock)
+        val drumNotes = listOf(36, 38, 42, 46, 39, 37, 45, 56, 76)
         for (dn in drumNotes) {
             val n = (sr * 0.28).toInt()
             var ph = 0.0
             val buf = ShortArray(n) { i ->
                 val t = i.toDouble() / sr
                 val v = when (dn) {
-                    36 -> { ph += (52.0 + 130.0 * exp(-t * 36.0)) / sr; sin(2 * PI * ph) * exp(-t * 10.5) * 0.92 }
-                    38 -> { ph += 185.0 / sr; (sin(2 * PI * ph) * 0.45 * exp(-t * 22.0) + rand() * 0.45 * exp(-t * 16.0)) }
+                    36 -> { ph += (50.0 + 135.0 * exp(-t * 36.0)) / sr; sin(2 * PI * ph) * exp(-t * 10.0) * 0.94 }
+                    38 -> { ph += 188.0 / sr; (sin(2 * PI * ph) * 0.48 * exp(-t * 20.0) + rand() * 0.46 * exp(-t * 15.0)) }
                     42 -> rand() * 0.42 * exp(-t * 58.0)
-                    46 -> rand() * 0.42 * exp(-t * 12.0)
-                    39 -> rand() * (0.42 + 0.28 * sin(2 * PI * 90.0 * t)) * exp(-t * 19.0)
-                    37 -> { ph += 780.0 / sr; sin(2 * PI * ph) * 0.6 * exp(-t * 55.0) }
-                    45 -> { ph += (105.0 + 75.0 * exp(-t * 25.0)) / sr; sin(2 * PI * ph) * 0.85 * exp(-t * 11.0) }
-                    else -> { ph += 980.0 / sr; sin(2 * PI * ph) * 0.55 * exp(-t * 36.0) }
+                    46 -> rand() * 0.42 * exp(-t * 11.5)
+                    39 -> rand() * (0.42 + 0.30 * sin(2 * PI * 92.0 * t)) * exp(-t * 18.0)
+                    37 -> { ph += 785.0 / sr; sin(2 * PI * ph) * 0.62 * exp(-t * 52.0) }
+                    45 -> { ph += (104.0 + 78.0 * exp(-t * 24.0)) / sr; sin(2 * PI * ph) * 0.86 * exp(-t * 10.5) }
+                    56 -> { ph += 560.0 / sr; (sin(2 * PI * ph) * 0.56 + sin(2 * PI * ph * 1.49) * 0.38) * exp(-t * 22.0) }
+                    else -> { ph += 980.0 / sr; sin(2 * PI * ph) * 0.56 * exp(-t * 34.0) }
                 }
                 (v * 26000.0).roundToInt().coerceIn(-32767, 32767).toShort()
             }
@@ -487,7 +638,7 @@ object SenviaInstrumentPackManager {
         val info = ByteArrayOutputStream().apply {
             write("INFO".toByteArray(StandardCharsets.US_ASCII))
             writeChunk(this, "ifil", ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(2).putShort(1).array())
-            writeChunk(this, "INAM", "Senvia Studio Pack\u0000\u0000".toByteArray(StandardCharsets.US_ASCII))
+            writeChunk(this, "INAM", "Senvia GM Studio v2\u0000".toByteArray(StandardCharsets.US_ASCII))
         }.toByteArray()
 
         val smplBytes = ByteBuffer.allocate(sampleShorts.size * 2).order(ByteOrder.LITTLE_ENDIAN).apply {
@@ -498,7 +649,9 @@ object SenviaInstrumentPackManager {
             writeChunk(this, "smpl", smplBytes)
         }.toByteArray()
 
-        // Group defs by (bank, prog) into presets
+        val defIndexByObj = HashMap<SmplDef, Int>(defs.size * 2).apply {
+            for ((idx, df) in defs.withIndex()) put(df, idx)
+        }
         val groups = defs.groupBy { (it.bank shl 8) or it.prog }
         val phdrBo = ByteArrayOutputStream(); val pbagBo = ByteArrayOutputStream(); val pgenBo = ByteArrayOutputStream()
         val instBo = ByteArrayOutputStream(); val ibagBo = ByteArrayOutputStream(); val igenBo = ByteArrayOutputStream()
@@ -515,11 +668,12 @@ object SenviaInstrumentPackManager {
             instBo.write(padName("I_${bank}_$prog"))
             instBo.write(ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN).putShort(ibagIdx.toShort()).array()); instIdx++
             for (df in list) {
+                val sampleIdx = defIndexByObj[df] ?: 0
                 ibagBo.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(igenIdx.toShort()).putShort(0).array()); ibagIdx++
                 igenBo.write(byteArrayOf(43, 0, df.kLo.toByte(), df.kHi.toByte())); igenIdx++
                 igenBo.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(54).putShort(df.loopMode.toShort()).array()); igenIdx++
                 igenBo.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(58).putShort(df.root.toShort()).array()); igenIdx++
-                igenBo.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(53).putShort((defs.indexOf(df)).toShort()).array()); igenIdx++
+                igenBo.write(ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putShort(53).putShort(sampleIdx.toShort()).array()); igenIdx++
             }
         }
         // Terminal records (EOP, EOI, EOS)
@@ -562,10 +716,10 @@ object SenviaInstrumentPackManager {
         val raw = buildOfflineStudioSf2Bytes()
         if (context != null) {
             runCatching {
-                File(packsDir(context), "senvia_studio_baked.sf2").writeBytes(raw)
+                File(packsDir(context), PACK_STUDIO_GM_V2).writeBytes(raw)
             }
         }
-        return parseSf2Bytes("senvia_studio_baked.sf2", raw)
+        return parseSf2Bytes(PACK_STUDIO_GM_V2, raw)
     }
 
     fun loadSf2FileAsync(context: Context, file: File, onDone: (Boolean, String) -> Unit) {
@@ -631,24 +785,31 @@ object SenviaInstrumentPackManager {
     }
 
     fun showInstrumentPacksDialog(context: Context, tf: Typeface, onChanged: () -> Unit) {
+        val gmOn = SenviaGmWavetableSequencer.gmWavetableEnabled
         val localFiles = discoverLocalSf2Files(context)
         val labels = ArrayList<String>().apply {
+            add(if (gmOn) "🎻 GM Wavetable Sequencer: ON (Tap to switch to Synth/SF2)" else "🎛 GM Wavetable Sequencer: OFF (Tap to enable Native GM)")
             add("⚡ Built-in Fast-LUT Synth (v1.8.5, Zero Latency)")
-            add("🎹 Bake & Activate Offline Studio Pack (Instant, 0 Network)")
+            add("🎹 Bake & Activate Senvia GM Studio v2 (.sf2, All 18 Multi-Zone Voices)")
             add("⬇ Download VintageDreamsWaves-v2.sf2 (315 KB, Synths + 808/909)")
             add("⬇ Download TimGM6mb.sf2 (5.7 MB, 128 GM Acoustic Instruments)")
             for (f in localFiles) add("📂 Local SF2: ${f.name} (${f.length() / 1024} KB)")
         }
         AlertDialog.Builder(context)
-            .setTitle("📦 Instrument Packs (.SF2 SoundFont2)")
+            .setTitle("📦 Instrument Packs & GM Wavetable")
             .setItems(labels.toTypedArray()) { _, which ->
                 when (which) {
                     0 -> {
+                        val now = SenviaGmWavetableSequencer.toggleGmWavetableMode(context)
+                        Toast.makeText(context, if (now) "GM Wavetable Sequencer: ON (Native Multi-Sampled)" else "GM Wavetable: OFF (Live Synth / SF2)", Toast.LENGTH_SHORT).show()
+                        onChanged()
+                    }
+                    1 -> {
                         activateBuiltinSynth(context)
                         Toast.makeText(context, lastStatusMessage, Toast.LENGTH_SHORT).show()
                         onChanged()
                     }
-                    1 -> {
+                    2 -> {
                         ioPool.execute {
                             val bank = bakeOfflineStudioPack(context)
                             activateBank(bank, context)
@@ -658,14 +819,14 @@ object SenviaInstrumentPackManager {
                             }
                         }
                     }
-                    2 -> {
+                    3 -> {
                         Toast.makeText(context, "Downloading VintageDreamsWaves-v2.sf2…", Toast.LENGTH_SHORT).show()
                         downloadSf2PackAsync(context, "VintageDreamsWaves-v2.sf2", listOf(URL_VINTAGE_SF2)) { ok, msg ->
                             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                             if (ok) onChanged()
                         }
                     }
-                    3 -> {
+                    4 -> {
                         Toast.makeText(context, "Downloading TimGM6mb.sf2 (5.7 MB)…", Toast.LENGTH_SHORT).show()
                         downloadSf2PackAsync(context, "TimGM6mb.sf2", listOf(URL_TIMGM6MB_SF2, URL_TIMGM6MB_FALLBACK)) { ok, msg ->
                             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
@@ -673,7 +834,7 @@ object SenviaInstrumentPackManager {
                         }
                     }
                     else -> {
-                        val file = localFiles[which - 4]
+                        val file = localFiles[which - 5]
                         loadSf2FileAsync(context, file) { ok, msg ->
                             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                             if (ok) onChanged()
@@ -682,12 +843,13 @@ object SenviaInstrumentPackManager {
                 }
             }
             .setNeutralButton("Status") { _, _ ->
+                val gmState = if (SenviaGmWavetableSequencer.isActivelyDrivingAudio()) "ACTIVE" else if (SenviaGmWavetableSequencer.gmWavetableEnabled) "ENABLED (standby)" else "OFF"
                 val tv = TextView(context).apply {
                     typeface = tf; textSize = 10.2f; setTextColor(SenviaUiChrome.TEXT_ICE)
                     setPadding(32, 24, 32, 24)
-                    text = "$lastStatusMessage\n\nFolder:\n${packsDir(context).absolutePath}\n\nDrop any .sf2 SoundFont2 bank here or in Download/."
+                    text = "GM Wavetable Sequencer: $gmState\nSF2 Keys Pack: $lastStatusMessage\n\nFolder:\n${packsDir(context).absolutePath}\n\nDrop any .sf2 SoundFont2 bank here or in Download/."
                 }
-                AlertDialog.Builder(context).setTitle("Pack Status").setView(ScrollView(context).apply { addView(tv) }).setPositiveButton("OK", null).show()
+                AlertDialog.Builder(context).setTitle("Pack & GM Status").setView(ScrollView(context).apply { addView(tv) }).setPositiveButton("OK", null).show()
             }
             .setNegativeButton("Close", null)
             .show()

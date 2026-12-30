@@ -117,6 +117,7 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
     private lateinit var lowerDrumAndSeqRow: LinearLayout
     private lateinit var holdCountsLabelTv: TextView
     private lateinit var instMenuBtn: Button
+    private lateinit var gmWaveToggleBtn: Button
     private lateinit var xyPadView: FormantXYPadView
     private lateinit var keyboardView: PianoKeyboard18View
     private lateinit var cutoffLaneView: StepCutoffLaneView
@@ -835,9 +836,21 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, 0, 0, (4 * d).roundToInt())
         }
-        instActionRow.addView(miniBtn("All 18 Specs...", tf) { showInstrumentCatalogDialog() }.apply {
+        instActionRow.addView(miniBtn("18 Voices…", tf) { showInstrumentCatalogDialog() }.apply {
             layoutParams = LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = (4 * d).roundToInt() }
         })
+        gmWaveToggleBtn = miniBtn("🎻 GM: ON", tf) {
+            val now = com.senvia.workspace.audio.SenviaGmWavetableSequencer.toggleGmWavetableMode(context)
+            Toast.makeText(
+                context,
+                if (now) "GM Wavetable Sequencer: ON (Native Multi-Sampled)" else "GM Wavetable: OFF (Live Synth / SF2)",
+                Toast.LENGTH_SHORT,
+            ).show()
+            refreshInstrumentStrip()
+        }.apply {
+            layoutParams = LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = (4 * d).roundToInt() }
+        }
+        instActionRow.addView(gmWaveToggleBtn)
         instActionRow.addView(miniBtn("📦 Packs", tf) {
             com.senvia.workspace.audio.SenviaInstrumentPackManager.showInstrumentPacksDialog(context, tf) {
                 refreshInstrumentStrip()
@@ -2070,6 +2083,17 @@ class EngineEarMidiWorkstationView(context: Context, private val onActivated: ()
                 if (melodyArmed) 2 else 1,
             )
             instMenuBtn.setTextColor(if (melodyArmed) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.TEXT_ICE)
+        }
+        if (::gmWaveToggleBtn.isInitialized) {
+            val gmOn = com.senvia.workspace.audio.SenviaGmWavetableSequencer.gmWavetableEnabled
+            gmWaveToggleBtn.text = if (gmOn) "🎻 GM: ON" else "🎛 GM: OFF"
+            gmWaveToggleBtn.background = SenviaUiChrome.roundedPanel(
+                if (gmOn) 0xFF18463F.toInt() else 0xFF0E252B.toInt(),
+                if (gmOn) SenviaUiChrome.PRIMARY_CYAN else SenviaUiChrome.BORDER_TEAL,
+                10f * d,
+                if (gmOn) 2 else 1,
+            )
+            gmWaveToggleBtn.setTextColor(if (gmOn) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.TEXT_ICE)
         }
         if (::writeTargetBannerTv.isInitialized) {
             if (melodyArmed) {

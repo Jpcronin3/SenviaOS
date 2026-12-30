@@ -33,8 +33,19 @@ class MidiPatternSnapshot(
     synthLayerVolumeIn: FloatArray? = null,
     sidechainAmountIn: Float = 0.36f,
     synthLayerStepGatesIn: Array<IntArray>? = null,
+    drumVelocitiesIn: Array<FloatArray>? = null,
+    swingPercentIn: Int = 52,
 ) {
     val sidechainAmount: Float = sidechainAmountIn.coerceIn(0f, 1f)
+    val swingPercent: Int = swingPercentIn.coerceIn(50, 68)
+
+    val drumVelocities: Array<FloatArray> =
+        Array(8) { v ->
+            val srcRow = drumVelocitiesIn?.getOrNull(v)
+            FloatArray(EngineEarMidiEngine.TOTAL_STEPS) { st ->
+                (srcRow?.getOrNull(st) ?: 0.86f).coerceIn(0.15f, 1.0f)
+            }
+        }
 
     val synthLayerStepGates: Array<IntArray> =
         Array(EngineEarMidiEngine.SYNTH_VOICE_COUNT) { layer ->
@@ -469,17 +480,38 @@ object SenviaMidiCodec {
             )
         )
 
-        val events = ArrayList<ScheduledMidiEvent>(banks.size * 512)
+        val events = ArrayList<ScheduledMidiEvent>(banks.size * 640)
         val lastEmittedGmProg = IntArray(EngineEarMidiEngine.SYNTH_VOICE_COUNT) { -1 }
-        val layerVelocities = intArrayOf(108, 96, 100)
+        val layerVelocities = intArrayOf(108, 96, 102)
+        val layerPan = intArrayOf(64, 52, 76)
+        val layerReverb = intArrayOf(18, 40, 46)
+        val layerChorus = intArrayOf(0, 22, 16)
         val drumGateTicks = ((stepTicks * 2) / 3).coerceAtLeast(1)
+
+        // Expressive GM Mix Header at tick 0 (CC7 Vol, CC10 Stereo Pan, CC91 Reverb, CC93 Chorus)
+        for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+            val ch = 0xB0 + l
+            val volCc = (first.synthLayerVolume[l].coerceIn(0f, 1.25f) * 102f).roundToInt().coerceIn(0, 127)
+            events.add(ScheduledMidiEvent(0, 1, byteArrayOf(ch.toByte(), 7, volCc.toByte())))
+            events.add(ScheduledMidiEvent(0, 1, byteArrayOf(ch.toByte(), 10, layerPan[l].toByte())))
+            events.add(ScheduledMidiEvent(0, 1, byteArrayOf(ch.toByte(), 91, layerReverb[l].toByte())))
+            events.add(ScheduledMidiEvent(0, 1, byteArrayOf(ch.toByte(), 93, layerChorus[l].toByte())))
+        }
+        events.add(ScheduledMidiEvent(0, 1, byteArrayOf(0xB9.toByte(), 91, 24)))
+        if (!first.cutoffLaneEnabled) {
+            events.add(ScheduledMidiEvent(0, 1, byteArrayOf(0xB0.toByte(), 74, 104)))
+            events.add(ScheduledMidiEvent(0, 1, byteArrayOf(0xB2.toByte(), 74, 104)))
+        }
 
         for (bIdx in banks.indices) {
             val snapshot = banks[bIdx]
             val bankStepOffset = bIdx * EngineEarMidiEngine.TOTAL_STEPS
+            val swingTicks = (((snapshot.swingPercent - 50) / 50.0) * (stepTicks * 0.5))
+                .roundToInt().coerceIn(0, stepTicks / 2)
             for (st in 0 until EngineEarMidiEngine.TOTAL_STEPS) {
                 val globalStep = bankStepOffset + st
                 val stepStartTick = globalStep * stepTicks
+                val swungStartTick = stepStartTick + if ((st and 1) == 1) swingTicks else 0
 
                 if (st % EngineEarMidiEngine.STEPS_PER_PAGE == 0) {
                     val pageIdx = st / EngineEarMidiEngine.STEPS_PER_PAGE
@@ -498,16 +530,26 @@ object SenviaMidiCodec {
                     }
                 }
 
-                val cc74 = (snapshot.stepCutoffNorm[st].coerceIn(0.05f, 1.0f) * 127f).roundToInt().coerceIn(1, 127)
-                events.add(
-                    ScheduledMidiEvent(
-                        tick = stepStartTick,
-                        orderPriority = 2,
-                        bytes = byteArrayOf(0xB0.toByte(), 74.toByte(), cc74.toByte()),
+                if (snapshot.cutoffLaneEnabled) {
+                    val cc74 = (snapshot.stepCutoffNorm[st].coerceIn(0.05f, 1.0f) * 127f).roundToInt().coerceIn(1, 127)
+                    events.add(
+                        ScheduledMidiEvent(
+                            tick = swungStartTick,
+                            orderPriority = 2,
+                            bytes = byteArrayOf(0xB0.toByte(), 74.toByte(), cc74.toByte()),
+                        )
                     )
-                )
+                    events.add(
+                        ScheduledMidiEvent(
+                            tick = swungStartTick,
+                            orderPriority = 2,
+                            bytes = byteArrayOf(0xB2.toByte(), 74.toByte(), cc74.toByte()),
+                        )
+                    )
+                }
 
                 for (l in 0 until EngineEarMidiEngine.SYNTH_VOICE_COUNT) {
+                    if (snapshot.synthLayerMuted[l]) continue
                     val note = snapshot.synthLayerNotes[l][st]
                     if (note in 0..127) {
                         val requestedHold = snapshot.synthLayerStepGates[l][st]
@@ -520,7 +562,19 @@ object SenviaMidiCodec {
                             effectiveHold++
                         }
                         val durationTicks = (effectiveHold - 1) * stepTicks + ((stepTicks * 2) / 3).coerceAtLeast(1)
-                        val offTick = (stepStartTick + durationTicks).coerceAtMost(totalSongTicks)
+                        val offTick = (swungStartTick + durationTicks)
+                            .coerceIn(swungStartTick + 1, totalSongTicks.coerceAtLeast(swungStartTick + 1))
+                            .coerceAtMost(totalSongTicks)
+                        if (l == 2) {
+                            val modCc = if (effectiveHold >= 4) 38 else 4
+                            events.add(
+                                ScheduledMidiEvent(
+                                    tick = swungStartTick,
+                                    orderPriority = 2,
+                                    bytes = byteArrayOf(0xB2.toByte(), 1, modCc.toByte()),
+                                )
+                            )
+                        }
                         val intervals = snapshot.synthLayerVoicing[l].intervals
                         val vel = (layerVelocities[l] - if (intervals.size > 1) 8 else 0).coerceIn(48, 120)
                         for (semi in intervals) {
@@ -528,7 +582,7 @@ object SenviaMidiCodec {
                             if (vn in 0..127) {
                                 events.add(
                                     ScheduledMidiEvent(
-                                        tick = stepStartTick,
+                                        tick = swungStartTick,
                                         orderPriority = 3,
                                         bytes = byteArrayOf((0x90 + l).toByte(), vn.toByte(), vel.toByte()),
                                     )
@@ -548,16 +602,17 @@ object SenviaMidiCodec {
                 for (v in 0 until 8) {
                     if (snapshot.drumGrid[v][st]) {
                         val dn = GM_DRUM_NOTES[v] and 0x7F
+                        val dVel = (snapshot.drumVelocities[v][st] * 122f).roundToInt().coerceIn(28, 126)
                         events.add(
                             ScheduledMidiEvent(
-                                tick = stepStartTick,
+                                tick = swungStartTick,
                                 orderPriority = 3,
-                                bytes = byteArrayOf(0x99.toByte(), dn.toByte(), 110.toByte()),
+                                bytes = byteArrayOf(0x99.toByte(), dn.toByte(), dVel.toByte()),
                             )
                         )
                         events.add(
                             ScheduledMidiEvent(
-                                tick = (stepStartTick + drumGateTicks).coerceAtMost(totalSongTicks),
+                                tick = (swungStartTick + drumGateTicks).coerceAtMost(totalSongTicks),
                                 orderPriority = 0,
                                 bytes = byteArrayOf(0x89.toByte(), dn.toByte(), 0),
                             )

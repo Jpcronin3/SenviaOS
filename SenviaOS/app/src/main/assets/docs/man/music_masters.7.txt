@@ -68,6 +68,11 @@ ENGINE HYGIENE (v1.8.5)
     smoothed multi-burst handclap envelope removes square-chop artifacts.
   - Sub-bass pocket high-pass filters on V2 KEYS (115 Hz) and V3 LEAD (190 Hz).
   - LR2 3-band limiter (230 Hz / 2.8 kHz) + 20 Hz DC blocker + clean FX defaults.
-  - SoundFont2 (.sf2) Instrument Packs ([Packs] button) shared by MIDI Studio
-    and SenviaAudioPlayer, including instant offline baker & HTTPS GM downloads.
+  - Live GM Wavetable Sequencer (🎻 GM: ON default) + expressive multi-bank
+    SMF export (18 unique GM programs, CC7/CC10/CC74/CC1/CC91/CC93, swing,
+    shaded drum velocities, live mute suppression); ADB midi_gm:<on|off|toggle>.
+  - Senvia GM Studio v2 (senvia_studio_gm_v2.sf2) auto-bakes all 18 multi-zone
+    voices + 9 Bank 128 drums for live 18-key multi-tap playing; optional
+    VintageDreamsWaves-v2.sf2 or TimGM6mb.sf2 via [Packs].
+  - SenviaAudioPlayer always keeps .mid playback on Android's GM Wavetable.
   - Mutual playback arbitration & SMF Type-1 register splitting.

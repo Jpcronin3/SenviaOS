@@ -3262,4 +3262,191 @@ class SenviaSimAndLibraryUpgradesTest {
         // Clean quiet slate
         EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)
     }
+
+    @Test
+    fun midiGmWavetableAnd18VoiceStudioSf2UpgradeTest() {
+        val eng = EngineEarMidiEngine
+        val mgr = com.senvia.workspace.audio.SenviaInstrumentPackManager
+        val gmSeq = com.senvia.workspace.audio.SenviaGmWavetableSequencer
+        try {
+            // 1. All 18 presets have 18 distinct GM program IDs
+            val presets = EngineEarMidiEngine.InstrumentPreset.values()
+            assertEquals(18, presets.size)
+            val gmIds = presets.map { it.gmProgram }.toSet()
+            assertEquals("All 18 presets must have distinct GM programs", 18, gmIds.size)
+            for (pr in presets) {
+                assertEquals(pr, EngineEarMidiEngine.InstrumentPreset.fromGmProgram(pr.gmProgram))
+            }
+
+            // 2. Senvia GM Studio v2 offline SF2 baker covers all 18 multi-zone voices + 9 Bank 128 drums
+            val bank = mgr.bakeOfflineStudioPack(null)
+            assertTrue("Expected >= 18 presets in SF2 v2 (got ${bank.presetCount})", bank.presetCount >= 18)
+            assertTrue("Expected >= 45 multi-zone samples in SF2 v2 (got ${bank.sampleCount})", bank.sampleCount >= 45)
+            mgr.activateBank(bank, null)
+            for (pr in presets) {
+                val st = com.senvia.workspace.audio.SynthVoiceDspState()
+                val note = if (pr.isBassPreset) 36 else 60
+                val voicing = if (pr == EngineEarMidiEngine.InstrumentPreset.TINE_EPIANO || pr == EngineEarMidiEngine.InstrumentPreset.BRASS_LEAD) {
+                    EngineEarMidiEngine.SynthChordVoicing.OPEN_FIFTH
+                } else {
+                    EngineEarMidiEngine.SynthChordVoicing.MONO
+                }
+                var peak = 0f
+                for (i in 0 until 2000) {
+                    val s = mgr.renderSampledInstrumentVoice(st, pr, voicing, note, 1.0f, 1.0f, 44100)
+                        ?: error("Missing SF2 v2 sample for $pr (gm=${pr.gmProgram})")
+                    assertTrue("Non-finite sample for $pr", s.isFinite())
+                    val a = kotlin.math.abs(s)
+                    if (a > peak) peak = a
+                }
+                assertTrue("SF2 v2 voice $pr must be audible (peak=$peak)", peak > 0.03f)
+            }
+
+            // 3. Expressive multi-bank SMF: muted layer suppression, shaded drum velocity & CC74 on Lead Ch 3 (0xB2)
+            val drums = Array(8) { BooleanArray(EngineEarMidiEngine.TOTAL_STEPS) }
+            val dVel = Array(8) { FloatArray(EngineEarMidiEngine.TOTAL_STEPS) { 0.85f } }
+            drums[0][0] = true; dVel[0][0] = 0.42f // soft shaded kick -> vel ~51 (vs hard 110)
+            val notes = Array(3) { IntArray(EngineEarMidiEngine.TOTAL_STEPS) { -1 } }
+            notes[0][0] = 36
+            notes[1][0] = 60 // muted layer 1 -> must NOT emit 0x91
+            notes[2][0] = 76 // lead layer 2 -> must emit 0x92 and 0xB2 CC74
+            val gates = Array(3) { IntArray(EngineEarMidiEngine.TOTAL_STEPS) { 4 } }
+            val pInsts = Array(3) { l -> Array(4) { when (l) { 0 -> EngineEarMidiEngine.InstrumentPreset.DEEP_SUB_BASS; 1 -> EngineEarMidiEngine.InstrumentPreset.TINE_EPIANO; else -> EngineEarMidiEngine.InstrumentPreset.ELECTRIC_GUITAR } } }
+            val snap = com.senvia.workspace.audio.MidiPatternSnapshot(
+                activeInstrument = EngineEarMidiEngine.InstrumentPreset.ELECTRIC_GUITAR,
+                activeDrumKit = EngineEarMidiEngine.DrumKitPreset.KIT_STUDIO,
+                pageInstrumentsIn = pInsts[0],
+                bpm = 104,
+                arpMode = EngineEarMidiEngine.ArpMode.MAJ_PENT_ARP,
+                cutoffLaneEnabled = true,
+                drumGridIn = drums,
+                synthNotesIn = notes[0],
+                stepCutoffNormIn = FloatArray(EngineEarMidiEngine.TOTAL_STEPS) { 0.40f + (it % 16) * 0.03f },
+                synthLayerNotesIn = notes,
+                pageLayerInstrumentsIn = pInsts,
+                synthLayerVoicingIn = arrayOf(EngineEarMidiEngine.SynthChordVoicing.MONO, EngineEarMidiEngine.SynthChordVoicing.OPEN_FIFTH, EngineEarMidiEngine.SynthChordVoicing.MONO),
+                synthLayerMutedIn = booleanArrayOf(false, true, false),
+                synthLayerVolumeIn = floatArrayOf(0.8f, 0.7f, 0.9f),
+                sidechainAmountIn = 0.2f,
+                synthLayerStepGatesIn = gates,
+                drumVelocitiesIn = dVel,
+                swingPercentIn = 58,
+            )
+            val smf = SenviaMidiCodec.encodeMultiBank(listOf(snap))
+            var sawCh1NoteOn = false
+            var sawLeadCc74 = false
+            var kickVel = -1
+            for (i in 0 until (smf.size - 2)) {
+                val b0 = smf[i].toInt() and 0xFF
+                val b1 = smf[i + 1].toInt() and 0xFF
+                val b2 = smf[i + 2].toInt() and 0xFF
+                if (b0 == 0x91 && b1 == 60 && b2 > 0) sawCh1NoteOn = true
+                if (b0 == 0xB2 && b1 == 74) sawLeadCc74 = true
+                if (b0 == 0x99 && b1 == 36 && kickVel < 0) kickVel = b2
+            }
+            assertFalse("Muted layer 1 must not emit Ch 2 Note-On (0x91)", sawCh1NoteOn)
+            assertTrue("Cutoff lane must emit CC74 on Lead Ch 3 (0xB2, 74)", sawLeadCc74)
+            assertTrue("Shaded drum velocity must be < 70 (got $kickVel)", kickVel in 30..69)
+
+            // 4. Headless JVM graceful degradation for GM Wavetable Sequencer
+            eng.cachedAppContext = null
+            eng.seqPlaying = false
+            assertFalse(gmSeq.syncSequencerPlayback(seekToActiveBank = true))
+            val summary = com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine.trackSummaryJson()
+            assertTrue(summary.contains("\"gmWavetableEnabled\":"))
+            assertTrue(summary.contains("\"activeSf2Pack\":\"senvia_studio_gm_v2.sf2\""))
+        } finally {
+            mgr.activateBuiltinSynth(null)
+            EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)
+        }
+    }
+
+    @Test
+    fun pinchZoomTrackExplorerAndAvCymaticInstrumentTest() {
+        val eng = EngineEarMidiEngine
+        val editor = com.senvia.workspace.audio.EngineEarMidiTrackEditorEngine
+        val av = com.senvia.workspace.audio.SenviaAvCymaticInstrumentEngine
+        try {
+            // 1. Pinch-to-zoom Track Explorer (4..128 bars + anchor clamping)
+            eng.songLengthBars = 128
+            editor.setOverviewZoomPreset(4, centerOnGlobalBar = 0, totalBars = 128)
+            assertEquals(4f, editor.visibleBarsSpan, 0.01f)
+            assertEquals(0f, editor.scrollStartBar, 0.01f)
+
+            val (z16, _) = editor.applyOverviewPinchZoom(scaleFactor = 0.25f, focusRatio01 = 0.5f, totalBars = 128)
+            assertTrue("Pinch-out from 4B should zoom wider (got $z16)", z16 >= 10f)
+
+            // Repeated pinch-out steps respect per-frame stability clamp (0.4x..2.5x) and reach full 128 bars
+            var z128 = z16
+            var s128 = editor.scrollStartBar
+            repeat(5) {
+                val res = editor.applyOverviewPinchZoom(scaleFactor = 0.4f, focusRatio01 = 0.5f, totalBars = 128)
+                z128 = res.first
+                s128 = res.second
+            }
+            assertEquals(128f, z128, 0.01f)
+            assertEquals(0f, s128, 0.01f)
+
+            val (zIn, sIn) = editor.applyOverviewPinchZoom(scaleFactor = 2.0f, focusRatio01 = 0.5f, totalBars = 128)
+            assertTrue("Pinch-in from 128B should narrow span (got $zIn)", zIn < 100f)
+            assertTrue("Pan start must remain within [0, 128-span]", sIn >= 0f && sIn + zIn <= 128.01f)
+
+            val summary = editor.trackSummaryJson()
+            assertTrue(summary.contains("\"overviewVisibleBars\":"))
+            assertTrue(summary.contains("\"rollOctaves\":"))
+
+            // 2. AV Cymatic Instrument: 4 modes, 6 patches, Ribbon Glide DSP & Y-axis resonant filter
+            assertEquals(4, com.senvia.workspace.audio.SenviaAvCymaticInstrumentEngine.AvPlayMode.values().size)
+            assertEquals(6, av.AV_PATCHES.size)
+            for (i in 0 until av.AV_PATCHES.size) {
+                val p = av.applyPatch(i)
+                assertEquals(p.mode, av.playMode)
+                assertEquals(p.voice, av.voicePreset)
+            }
+
+            // Ribbon Glide synthesis
+            av.applyPatch(1) // Solar Chladni Theremin (RIBBON_GLIDE)
+            av.droneLatchEnabled = true
+            av.droneLatched = true
+            av.ribbonTargetHz = 440f
+            av.ribbonSmoothHz = 440f
+            var ribPeak = 0f
+            for (i in 0 until 2000) {
+                val s = av.renderRibbonSample(44100, 0.5f, 0.5f)
+                assertTrue("Ribbon sample must be finite", s.isFinite())
+                val a = kotlin.math.abs(s)
+                if (a > ribPeak) ribPeak = a
+            }
+            assertTrue("Ribbon Glide must produce audible tone (peak=$ribPeak)", ribPeak > 0.05f)
+
+            // Y-axis resonant SVF attenuation at 4 kHz when sweeping filter from open (0.95) to dark (0.08)
+            av.resetAvFilterState()
+            av.avFilterNormY = 0.95f
+            var hiOpenPeak = 0f
+            for (i in 0 until 800) {
+                val x = kotlin.math.sin(2.0 * kotlin.math.PI * 4000.0 * i / 44100.0).toFloat()
+                val y = av.applyAvResonantFilter(x, 44100)
+                if (i > 400) hiOpenPeak = maxOf(hiOpenPeak, kotlin.math.abs(y))
+            }
+            av.resetAvFilterState()
+            av.avFilterNormY = 0.08f
+            var hiDarkPeak = 0f
+            for (i in 0 until 800) {
+                val x = kotlin.math.sin(2.0 * kotlin.math.PI * 4000.0 * i / 44100.0).toFloat()
+                val y = av.applyAvResonantFilter(x, 44100)
+                if (i > 400) hiDarkPeak = maxOf(hiDarkPeak, kotlin.math.abs(y))
+            }
+            assertTrue("Dark filter ($hiDarkPeak) must attenuate 4 kHz well below open ($hiOpenPeak)", hiDarkPeak < hiOpenPeak * 0.35f)
+
+            val json = av.statusJson()
+            assertTrue(json.contains("\"module\":\"av_synth\""))
+            assertTrue(json.contains("\"playMode\":\"ribbon\""))
+            assertTrue(json.contains("\"patchName\":\"Solar Chladni Theremin\""))
+        } finally {
+            av.releaseAllPolesAndDrone(clearLatch = true)
+            av.applyPatch(0)
+            editor.setOverviewZoomPreset(4, 0, 128)
+            EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)
+        }
+    }
 }

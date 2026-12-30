@@ -349,8 +349,14 @@ case "$action" in
   midi_bank)
     run_json_cmd "midi_bank:${2:-0}" 1.2
     ;;
+  midi_gm)
+    run_json_cmd "midi_gm:${2:-status}" 1.2
+    ;;
+  av_synth)
+    run_json_cmd "av_synth:${2:-status}" 1.4
+    ;;
   *)
-    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters|ps|netstat|pty|ssh|tiles|home|apps|open|sentia|netdb|whois|sim_pause|screen_poll|cam_poll|peace|ram_map|treemap|disk_io|rom_forge|midi_tracks|midi_masters|midi_bank} ..." >&2
+    echo "Usage: $0 {nav|cmd|stream|dump|all|routes|potos|lang|timelapse|guard|obd|abstain|cab|circuit|masters|ps|netstat|pty|ssh|tiles|home|apps|open|sentia|netdb|whois|sim_pause|screen_poll|cam_poll|peace|ram_map|treemap|disk_io|rom_forge|midi_tracks|midi_masters|midi_bank|midi_gm|av_synth} ..." >&2
     exit 1
     ;;
 esac

@@ -200,21 +200,21 @@ object EngineEarMidiEngine {
         VOX_FORMANT(0, "Vox Choir", "Vox Formant Choir (SVF)", 52, "XY: Vowel Morph [I-E-A-O-U]"),
         GRAND_PIANO(1, "Grand Piano", "Grand Piano (Harmonic Hammer)", 0, "XY: Hammer Brilliance / Sustain"),
         TINE_EPIANO(2, "Tine EPiano", "Tine E-Piano (FM Rhodes)", 4, "XY: Bell Tine Bite / Warmth"),
-        ACID_303(3, "Acid 303", "Acid 303 Mono Bass", 38, "XY: Cutoff Sweep / Resonance"),
+        ACID_303(3, "Acid 303", "Acid 303 Mono Bass", 87, "XY: Cutoff Sweep / Resonance"),
         WARM_PAD(4, "Warm Pad", "Warm Supersaw Poly Pad", 89, "XY: Detune Width / Air Filter"),
         PLUCK_HARP(5, "Koto Harp", "Karplus-Strong Pluck Harp", 46, "XY: Pick Brightness / String Decay"),
         DRAWBAR_ORGAN(6, "Drawbar Org", "Tonewheel Drawbar Organ", 16, "XY: Upper Drawbars / Rotary"),
-        BRASS_LEAD(7, "Brass Lead", "Analog Synth Brass Lead", 62, "XY: Brass Bite / Filter Swell"),
+        BRASS_LEAD(7, "Brass Lead", "Analog Synth Brass Lead", 61, "XY: Brass Bite / Filter Swell"),
         CRYSTAL_BELL(8, "Crystal Bell", "Crystal FM Bell / Celesta", 98, "XY: Chime Ratio / Shimmer Tail"),
         CHIP_PULSE(9, "Chiptune", "8-Bit Pulse + Sub Arp", 80, "XY: Pulse Width / Sub Mix"),
         KOSHI_BELL(10, "Koshi Bells", "Koshi Bamboo Bell & Wind Chimes", 14, "XY: Overtone Shimmer / Decay Tail"),
         JUNGLE_MARIMBA(11, "Jungle Temple", "Jungle Pyramid Marimba & Kalimba", 12, "XY: Mallet Warmth / Canopy Echo"),
-        ELECTRIC_GUITAR(12, "🎸 Elec Guitar", "Electric Guitar (Dual-String Tube Drive + 4x12 Cab)", 30, "XY: Tube Overdrive Bite / Sustain & Vibrato"),
-        DEEP_SUB_BASS(13, "Deep Sub", "Deep House Sub Bass (Pure Sine + 2nd Harmonic Punch)", 38, "X: Warm Drive  •  Y: Sub Decay / Punch"),
+        ELECTRIC_GUITAR(12, "🎸 Elec Guitar", "Electric Guitar (Dual-String Tube Drive + 4x12 Cab)", 29, "XY: Tube Overdrive Bite / Sustain & Vibrato"),
+        DEEP_SUB_BASS(13, "Deep Sub", "Deep House Sub Bass (Pure Sine + 2nd Harmonic Punch)", 33, "X: Warm Drive  •  Y: Sub Decay / Punch"),
         REESE_BASS(14, "Reese Bass", "Detuned Dual-Saw Reese Bass (Phasing Low-End Growl)", 39, "X: Detune & Cutoff  •  Y: Filter Resonance"),
         FM_ORGAN_BASS(15, "FM Organ B", "Deep House FM Organ / M1 Percussive Bass", 17, "X: FM Bite / Harmonics  •  Y: Pluck Tightness"),
         MOOG_LADDER_BASS(16, "Moog Bass", "Fat 3-Osc Analog Ladder Bass (24dB Warm Drive)", 38, "X: Filter Cutoff  •  Y: Resonance & Envelope"),
-        PLUCK_HOUSE_BASS(17, "House Pluck", "Punchy Deep House Analog Pluck Bass", 39, "X: Pluck Brightness  •  Y: Filter Decay");
+        PLUCK_HOUSE_BASS(17, "House Pluck", "Punchy Deep House Analog Pluck Bass", 36, "X: Pluck Brightness  •  Y: Filter Decay");
 
         val isBassPreset: Boolean
             get() = when (this) {
@@ -233,6 +233,14 @@ object EngineEarMidiEngine {
         companion object {
             fun fromId(id: Int): InstrumentPreset = values().firstOrNull { it.id == id } ?: VOX_FORMANT
             fun fromGmProgram(prog: Int): InstrumentPreset = when (prog) {
+                12 -> JUNGLE_MARIMBA
+                14 -> KOSHI_BELL
+                17 -> FM_ORGAN_BASS
+                33 -> DEEP_SUB_BASS
+                36 -> PLUCK_HOUSE_BASS
+                38 -> MOOG_LADDER_BASS
+                39 -> REESE_BASS
+                87 -> ACID_303
                 in 0..3 -> GRAND_PIANO
                 in 4..7 -> TINE_EPIANO
                 in 8..15, in 96..103 -> CRYSTAL_BELL
@@ -585,11 +593,13 @@ object EngineEarMidiEngine {
         val clamped = bankIdx.coerceIn(0, MAX_SONG_BANKS - 1)
         if (clamped == activeSongBank) {
             saveWorkingBuffersToBank(activeSongBank)
+            SenviaGmWavetableSequencer.onBankSelectedByUser(clamped)
             return
         }
         saveWorkingBuffersToBank(activeSongBank)
         activeSongBank = clamped
         loadWorkingBuffersFromBank(clamped)
+        SenviaGmWavetableSequencer.onBankSelectedByUser(clamped)
     }
 
     @Synchronized
@@ -600,6 +610,7 @@ object EngineEarMidiEngine {
             loopMode = MidiLoopMode.LOOP_SONG
             chainAll4Pages = true
         }
+        SenviaGmWavetableSequencer.notifyPatternOrTransportEdited()
         publishBus()
         return songLengthBars
     }
@@ -608,6 +619,7 @@ object EngineEarMidiEngine {
     fun cycleLoopMode(): MidiLoopMode {
         loopMode = loopMode.next()
         chainAll4Pages = (loopMode != MidiLoopMode.LOOP_PAGE)
+        SenviaGmWavetableSequencer.notifyPatternOrTransportEdited()
         publishBus()
         return loopMode
     }
@@ -703,6 +715,7 @@ object EngineEarMidiEngine {
         val snap = capturePatternSnapshot()
         publishedSnapshotRef.set(snap)
         commitCurrentSongState(immediate = false)
+        SenviaGmWavetableSequencer.notifyPatternOrTransportEdited()
         return snap
     }
 
@@ -870,6 +883,7 @@ object EngineEarMidiEngine {
         val clamped = newBpm.coerceIn(60, 200)
         bpm = clamped
         publishPatternSnapshot()
+        SenviaGmWavetableSequencer.notifyPatternOrTransportEdited()
         return clamped
     }
 
@@ -1415,9 +1429,12 @@ object EngineEarMidiEngine {
 
 
     fun ensureStarted(context: Context) {
-        cachedAppContext = context.applicationContext ?: context
+        val appCtx = context.applicationContext ?: context
+        cachedAppContext = appCtx
         ensureDemoPresetsSeeded(context)
         restoreRetainedCurrentSongIfNeeded(context)
+        SenviaGmWavetableSequencer.restorePrefsIfNeeded(appCtx)
+        SenviaInstrumentPackManager.ensureDefaultStudioPackAsync(appCtx)
         val mgr = context.applicationContext.getSystemService(Context.MIDI_SERVICE) as? MidiManager
         if (mgr != null && openDevice == null) {
             val midiCandidates = if (Build.VERSION.SDK_INT >= 33) {
@@ -1580,9 +1597,11 @@ object EngineEarMidiEngine {
                 SenviaAudioPlayer.stop()
             }
             wakeMidiDspThreadNow()
+            SenviaGmWavetableSequencer.syncSequencerPlayback(seekToActiveBank = true)
         } else {
             seqNoteGateSamples = 0
             liveSequencerMidiNote = -1
+            SenviaGmWavetableSequencer.stopGmPlayerOnly()
         }
         publishBus()
         return seqPlaying
@@ -1599,6 +1618,7 @@ object EngineEarMidiEngine {
         seqPlaying = true
         wakeMidiDspThreadNow()
         commitCurrentSongState(immediate = false)
+        SenviaGmWavetableSequencer.syncSequencerPlayback(seekToActiveBank = true)
         publishBus()
     }
 
@@ -1629,6 +1649,7 @@ object EngineEarMidiEngine {
         stutterDivision = 0
         testToneRemainingSamples = 0
         dspFlushRequested = true
+        SenviaGmWavetableSequencer.stopGmPlayerOnly()
         publishBus()
     }
 
@@ -1709,7 +1730,13 @@ object EngineEarMidiEngine {
             ?: "senvia_4p_${System.currentTimeMillis() / 1000L}"
         val out = File(dir, "$stem.mid")
         val tmp = File(dir, "$stem.mid.tmp")
-        val encodedBytes = SenviaMidiCodec.encode(publishPatternSnapshot())
+        if (banksInitialized) saveWorkingBuffersToBank(activeSongBank)
+        val bankCnt = if (banksInitialized) activeBankCountForSong() else 1
+        val encodedBytes = if (bankCnt > 1) {
+            SenviaMidiCodec.encodeMultiBank((0 until bankCnt).map { captureBankSnapshot(it) })
+        } else {
+            SenviaMidiCodec.encode(publishPatternSnapshot())
+        }
         FileOutputStream(tmp).use { fos ->
             fos.write(encodedBytes)
             fos.fd.sync()

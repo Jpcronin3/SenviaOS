@@ -330,6 +330,7 @@ class SenviaAudioActivity : Activity() {
             Triple(EngineEarActiveBus.MOD_VDJ, "🎛 VDJ Mixer", 0xFFE879F9.toInt()),
             Triple(EngineEarActiveBus.MOD_RECORDER, "📊 Live EQ", SenviaUiChrome.PRIMARY_CYAN),
             Triple(EngineEarActiveBus.MOD_MIDI, "🥁 Drum & MIDI", SenviaUiChrome.ACCENT_GOLD),
+            Triple("AV_SYNTH", "🌀 AV Synth", 0xFF34D399.toInt()),
             Triple("TTS", "🗣 Voice TTS", SenviaUiChrome.ACCENT_GOLD),
         )
         for ((mKey, mLabel, mCol) in quickHubSpecs) {

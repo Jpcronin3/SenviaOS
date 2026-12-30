@@ -72,6 +72,7 @@ object SenviaQuickNavAndAdbStream {
         "field_guides" to "Field Guides & Handbooks (6 Vols)",
         "world_heritage" to "World Heritage Monuments (Cave/Stonehenge/Giza)",
         "audio" to "Engine Ear & MIDI Studio",
+        "av_synth" to "🌀 Generative AV Cymatic Instrument",
         "vdj" to "VDJ Multi-Codec Audio/Video Mixer",
         "midi_walkthrough" to "MIDI Masters 6-Stage Walkthrough",
         "flight" to "Flight Simulator",
@@ -803,7 +804,7 @@ object SenviaQuickNavAndAdbStream {
             com.senvia.workspace.cad.SenviaCabLiveBuildAnimator.stopActiveAnimation(activity)
         }
         if (route in setOf(
-                "home", "library", "timelines", "audio", "vdj", "midi_walkthrough",
+                "home", "library", "timelines", "audio", "av_synth", "cymatics", "vdj", "midi_walkthrough",
                 "apps", "term", "phone", "sentia", "files", "guard", "cfg", "config",
                 "cluster", "nas", "obd", "obd_dtc", "potos_visor", "potos_boot", "braille",
             )
@@ -843,6 +844,13 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.hardware.SenviaBrailleCommsStudioOverlay.open(activity)
             }
             "audio" -> SenviaNavigation.switchToTab(activity, SenviaAudioActivity::class.java)
+            "av_synth", "cymatics" -> {
+                val i = Intent(activity, SenviaAudioActivity::class.java).apply {
+                    putExtra("senvia.ear_focus", "AV_SYNTH")
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+                activity.startActivity(i)
+            }
             "vdj" -> {
                 val i = Intent(activity, SenviaAudioActivity::class.java).apply {
                     putExtra("senvia.ear_focus", com.senvia.workspace.audio.EngineEarActiveBus.MOD_VDJ)
@@ -1096,6 +1104,7 @@ object SenviaQuickNavAndAdbStream {
                 accentArgb = com.senvia.workspace.ui.SenviaUiChrome.PRIMARY_CYAN,
                 items = listOf(
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎹 Engine-Ear MIDI Studio" }, closeOnSelect = true) { dispatchRoute(activity, "audio") },
+                    com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🌀 Generative AV Cymatic Synth" }, closeOnSelect = true) { dispatchRoute(activity, "av_synth") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🎚 VDJ Multi-Codec Mixer" }, closeOnSelect = true) { dispatchRoute(activity, "vdj") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "✈ Flight Simulator" }, closeOnSelect = true) { dispatchRoute(activity, "flight") },
                     com.senvia.workspace.ui.SenviaTwoLayerToolboxPopup.ToolboxItem({ "🏎 Track Car Drive Sim" }, closeOnSelect = true) { dispatchRoute(activity, "drive") },

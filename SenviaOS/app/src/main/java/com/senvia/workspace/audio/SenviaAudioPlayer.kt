@@ -899,12 +899,9 @@ object SenviaAudioPlayer {
         canReadDirect: Boolean,
         onFrame: ((PlayerState, EngineEarBridge.EarSnapshot?) -> Unit)?,
     ): Boolean {
-        // 1) Try Android's built-in GM Wavetable MediaPlayer unless a SoundFont2 (.sf2) pack is active
+        // 1) Always prefer Android's native GM Wavetable MediaPlayer for .mid files (even when an .sf2 pack is loaded for live keys)
         var mp: android.media.MediaPlayer? = null
         try {
-            if (SenviaInstrumentPackManager.hasActiveSamplePack()) {
-                throw IllegalStateException("Active SF2 instrument pack routes SMF playback through EngineEarMidiEngine")
-            }
             val player = android.media.MediaPlayer()
             mp = player
             player.setAudioAttributes(
