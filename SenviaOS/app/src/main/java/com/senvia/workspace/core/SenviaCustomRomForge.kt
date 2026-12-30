@@ -43,6 +43,12 @@ object SenviaCustomRomForge {
         val hasRootSu: Boolean,
         val recommendedPath: String,
         val guidanceNote: String,
+        val deviceCodename: String = "",
+        val socPlatform: String = "",
+        val activeRomVersion: String = "",
+        val activeRomTarget: String = "",
+        val activeRomCodename: String = "",
+        val activeRomProfile: String = "",
     )
 
     fun classifyTopology(
@@ -56,8 +62,16 @@ object SenviaCustomRomForge {
         bootloaderLocked: Boolean,
         verifiedBootState: String,
         hasRootSu: Boolean,
+        deviceCodename: String = "",
+        socPlatform: String = "",
+        activeRomVersion: String = "",
+        activeRomTarget: String = "",
+        activeRomCodename: String = "",
+        activeRomProfile: String = "",
     ): DeviceRomTopology {
         val (path, note) = when {
+            hasRootSu && !bootloaderLocked && trebleEnabled -> "UNLOCKED_TREBLE_FULL_ROM_AND_MAGISK" to
+                "Unlocked Treble + Root detected: eligible for baked ext4 system.img Fastbootd ROM, Recovery OTA, and Magisk Systemless ROM."
             hasRootSu -> "MAGISK_SYSTEMLESS_ROM" to
                 "Root detected: SenviaOS-Magisk-Systemless-ROM.zip can mount /system/priv-app without touching dm-verity."
             !bootloaderLocked && trebleEnabled -> "TREBLE_ARM64_GSI_OR_RECOVERY_OTA" to
@@ -80,6 +94,12 @@ object SenviaCustomRomForge {
             hasRootSu = hasRootSu,
             recommendedPath = path,
             guidanceNote = note,
+            deviceCodename = deviceCodename.ifBlank { "" },
+            socPlatform = socPlatform.ifBlank { "" },
+            activeRomVersion = activeRomVersion.ifBlank { "" },
+            activeRomTarget = activeRomTarget.ifBlank { "" },
+            activeRomCodename = activeRomCodename.ifBlank { "" },
+            activeRomProfile = activeRomProfile.ifBlank { "" },
         )
     }
 
@@ -91,8 +111,15 @@ object SenviaCustomRomForge {
     }.getOrDefault("")
 
     fun probeDevice(): DeviceRomTopology {
-        val hasSu = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/debug_ramdisk/su")
-            .any { runCatching { File(it).exists() }.getOrDefault(false) }
+        val hasSu = listOf(
+            "/system/bin/su",
+            "/system_ext/bin/su",
+            "/product/bin/su",
+            "/system/xbin/su",
+            "/sbin/su",
+            "/debug_ramdisk/su",
+            "/data/adb/magisk/magisk",
+        ).any { runCatching { File(it).exists() }.getOrDefault(false) }
         val lockedRaw = readProp("ro.boot.flash.locked")
         return classifyTopology(
             model = readProp("ro.product.model").ifBlank { Build.MODEL ?: "Android" },
@@ -105,6 +132,12 @@ object SenviaCustomRomForge {
             bootloaderLocked = lockedRaw != "0",
             verifiedBootState = readProp("ro.boot.verifiedbootstate"),
             hasRootSu = hasSu,
+            deviceCodename = readProp("ro.product.device"),
+            socPlatform = readProp("ro.board.platform").ifBlank { readProp("ro.hardware") },
+            activeRomVersion = readProp("ro.senvia.rom.version"),
+            activeRomTarget = readProp("ro.senvia.rom.target"),
+            activeRomCodename = readProp("ro.senvia.rom.codename"),
+            activeRomProfile = readProp("ro.senvia.rom.profile"),
         )
     }
 
@@ -114,6 +147,8 @@ object SenviaCustomRomForge {
         append("{\"ok\":true,\"module\":\"rom_forge\"")
         append(",\"version\":\"").append(version).append('"')
         append(",\"model\":\"").append(jsonEsc(topo.model)).append('"')
+        append(",\"device\":\"").append(jsonEsc(topo.deviceCodename)).append('"')
+        append(",\"soc\":\"").append(jsonEsc(topo.socPlatform)).append('"')
         append(",\"abi\":\"").append(jsonEsc(topo.abi)).append('"')
         append(",\"android\":\"").append(jsonEsc(topo.androidRelease)).append('"')
         append(",\"treble\":").append(topo.trebleEnabled)
@@ -123,9 +158,14 @@ object SenviaCustomRomForge {
         append(",\"bootloaderLocked\":").append(topo.bootloaderLocked)
         append(",\"verifiedBoot\":\"").append(jsonEsc(topo.verifiedBootState)).append('"')
         append(",\"hasRootSu\":").append(topo.hasRootSu)
+        append(",\"activeRomVersion\":\"").append(jsonEsc(topo.activeRomVersion)).append('"')
+        append(",\"activeRomTarget\":\"").append(jsonEsc(topo.activeRomTarget)).append('"')
+        append(",\"activeRomCodename\":\"").append(jsonEsc(topo.activeRomCodename)).append('"')
+        append(",\"activeRomProfile\":\"").append(jsonEsc(topo.activeRomProfile)).append('"')
         append(",\"recommendedPath\":\"").append(topo.recommendedPath).append('"')
         append(",\"guidance\":\"").append(jsonEsc(topo.guidanceNote)).append('"')
-        append(",\"hostCommand\":\"python3 rom_builder/build_senvia_rom.py --stage-all\"}")
+        append(",\"hostCommand\":\"python3 rom_builder/build_senvia_rom.py --stage-all\"")
+        append(",\"nuuHostCommand\":\"python3 rom_builder/build_nuu_x7_rom.py --build-all\"}")
     }
 
     fun exportDeviceProfile(context: Context): File {
@@ -198,13 +238,25 @@ object SenviaCustomRomForgeOverlay {
                 background = SenviaUiChrome.roundedPanel(0xFF071A21.toInt(), SenviaUiChrome.BORDER_TEAL, 12f, 1)
                 setPadding((12 * d).roundToInt(), (12 * d).roundToInt(), (12 * d).roundToInt(), (12 * d).roundToInt())
                 text = buildString {
-                    appendLine("Device              : ${topo.model} (${topo.abi})")
+                    val devTag = if (topo.deviceCodename.isNotBlank()) " [${topo.deviceCodename}]" else ""
+                    appendLine("Device              : ${topo.model}$devTag (${topo.abi})")
+                    if (topo.socPlatform.isNotBlank()) {
+                        appendLine("SoC / Platform      : ${topo.socPlatform}")
+                    }
                     appendLine("Android Release     : ${topo.androidRelease}")
                     appendLine("Project Treble      : ${if (topo.trebleEnabled) "YES" else "NO"} (VNDK ${topo.vndkVersion})")
                     appendLine("Dynamic Partitions  : ${if (topo.dynamicPartitions) "YES" else "NO"}")
                     appendLine("A/B Slot Suffix     : ${topo.slotSuffix}")
                     appendLine("Bootloader Locked   : ${if (topo.bootloaderLocked) "YES" else "NO"} (${topo.verifiedBootState})")
                     appendLine("Root / Magisk su    : ${if (topo.hasRootSu) "PRESENT" else "NOT PRESENT"}")
+                    if (topo.activeRomVersion.isNotBlank()) {
+                        val codePart = topo.activeRomCodename.ifBlank { "SenviaOS" }
+                        val tgtPart = topo.activeRomTarget.ifBlank { "custom" }
+                        appendLine("Active SenviaOS ROM : v${topo.activeRomVersion} ($codePart • $tgtPart)")
+                    }
+                    if (topo.activeRomProfile.isNotBlank()) {
+                        appendLine("ROM Profile         : ${topo.activeRomProfile}")
+                    }
                     appendLine()
                     appendLine("Recommended Path    : ${topo.recommendedPath}")
                     appendLine(topo.guidanceNote)
@@ -214,6 +266,11 @@ object SenviaCustomRomForgeOverlay {
                     appendLine("  -> SenviaOS-Magisk-Systemless-ROM.zip")
                     appendLine("  -> SenviaOS-Recovery-OTA-arm64.zip")
                     appendLine("  -> SenviaOS-Treble-GSI-Overlay.tar.gz")
+                    appendLine()
+                    appendLine("Nuu X7 (S6601LA) Baked ext4 ROM + Fastbootd:")
+                    appendLine("  python3 rom_builder/build_nuu_x7_rom.py --build-all")
+                    appendLine("  -> SenviaOS-v1.8.5-NuuX7-S6601LA-system.img")
+                    appendLine("  -> flash_nuu_x7_fastbootd.sh")
                     appendLine()
                     appendLine("Full AOSP From-Source Note:")
                     appendLine("  Requires ~380-450 GiB on a case-sensitive volume.")
@@ -230,6 +287,31 @@ object SenviaCustomRomForgeOverlay {
 
             val noteTv = TextView(activity).apply {
                 typeface = Typeface.MONOSPACE; textSize = 9.5f; setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+            }
+            if (topo.hasRootSu) {
+                root.addView(Button(activity).apply {
+                    text = "Toggle Sovereign-Lean RAM Profile (su)"
+                    typeface = tf; textSize = 10.0f; isAllCaps = false
+                    setTextColor(SenviaUiChrome.TEXT_ICE)
+                    background = SenviaUiChrome.roundedPanel(0xFF0B222A.toInt(), SenviaUiChrome.PRIMARY_CYAN, 12f, 1)
+                    setPadding((12 * d).roundToInt(), (7 * d).roundToInt(), (12 * d).roundToInt(), (7 * d).roundToInt())
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = (6 * d).roundToInt()
+                    }
+                    setOnClickListener {
+                        noteTv.text = "Running senvia-ctl lean-profile toggle..."
+                        Thread({
+                            val msg = runCatching {
+                                val p = ProcessBuilder("su", "-c", "/system/bin/sh /system/bin/senvia-ctl lean-profile toggle")
+                                    .redirectErrorStream(true).start()
+                                val out = p.inputStream.bufferedReader().use { it.readText() }.trim()
+                                p.waitFor()
+                                out.ifBlank { "Exit ${p.exitValue()}" }
+                            }.getOrElse { "Error: ${it.message}" }
+                            activity.runOnUiThread { noteTv.text = msg }
+                        }, "senvia-lean-toggle").start()
+                    }
+                })
             }
             root.addView(Button(activity).apply {
                 text = "Export device_rom_profile.json"

@@ -83,16 +83,21 @@ def init_fonts(scale: float = 1.0):
     sans_bold = [
         "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
     ]
     mono_bold = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
         "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        "/System/Library/Fonts/Menlo.ttc",
+        "/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
     ]
     mono_reg = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/System/Library/Fonts/Menlo.ttc",
     ]
-    FONT_TITLE = load_font(sans_bold, max(12, round(44 * scale)))
+    FONT_TITLE = load_font(sans_bold, max(16, round(46 * scale)))
     FONT_SUB = load_font(mono_bold, max(10, round(15 * scale)))
     FONT_HUD = load_font(mono_bold, max(9, round(13 * scale)))
     FONT_SMALL = load_font(mono_reg, max(8, round(11 * scale)))
@@ -846,19 +851,248 @@ def write_zipaligned_stored_zip(out_zip_path: Path, entries: list[tuple[str, byt
     out_zip_path.write_bytes(bytes(buf))
 
 
+def build_calm_backdrop(w: int, h: int) -> Image.Image:
+    """Pure solid #030B0E backdrop with subtle concentric vector halo matching logo_senvia.img."""
+    cx, cy = w * 0.5, h * 0.40
+    r_outer = w * 0.215
+    base = Image.new("RGBA", (w, h), (BG_ABYSS[0], BG_ABYSS[1], BG_ABYSS[2], 255))
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    for k in range(4, 0, -1):
+        hr = r_outer * (0.72 + 0.18 * k)
+        d.ellipse(
+            [cx - hr, cy - hr, cx + hr, cy + hr],
+            fill=rgba((10, 34, 42), 0.14 if k == 1 else (0.10 if k == 2 else (0.06 if k == 3 else 0.03))),
+        )
+    return Image.alpha_composite(base, ov).convert("RGB")
+
+
+def _draw_calm_cube(
+    draw: ImageDraw.ImageDraw,
+    cx: float,
+    cy: float,
+    comp_r: float,
+    yaw_rad: float,
+    pitch_rad: float,
+    roll_rad: float,
+    appear: float,
+    lock_flash: float,
+) -> None:
+    if appear <= 0.01:
+        return
+    # Subtle outer compass circle & emerald horizon chord
+    draw.ellipse(
+        [cx - comp_r, cy - comp_r, cx + comp_r, cy + comp_r],
+        outline=rgba(BORDER_TEAL, 0.52 * appear),
+        width=sw(1.6),
+    )
+    hz_off = math.sin(pitch_rad) * (comp_r * 0.14)
+    hz_tilt = math.sin(roll_rad) * (comp_r * 0.14)
+    draw.line(
+        [(cx - comp_r * 0.80, cy + hz_off - hz_tilt), (cx + comp_r * 0.80, cy + hz_off + hz_tilt)],
+        fill=rgba(VINE_EMERALD, 0.44 * appear),
+        width=sw(1.4),
+    )
+
+    cyw, syw = math.cos(yaw_rad), math.sin(yaw_rad)
+    cp, sp = math.cos(pitch_rad), math.sin(pitch_rad)
+    cr, sr = math.cos(roll_rad), math.sin(roll_rad)
+    cube_size = comp_r * 0.44
+
+    verts_3d = [
+        (-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
+        (-1, -1,  1), (1, -1,  1), (1, 1,  1), (-1, 1,  1),
+    ]
+    proj = []
+    for vx, vy, vz in verts_3d:
+        x1 = vx * cyw + vz * syw
+        z1 = -vx * syw + vz * cyw
+        y1 = vy
+        y2 = y1 * cp - z1 * sp
+        z2 = y1 * sp + z1 * cp
+        x3 = x1 * cr - y2 * sr
+        y3 = x1 * sr + y2 * cr
+        persp = 3.6 / (3.6 + z2 * 0.52)
+        proj.append((cx + x3 * cube_size * persp, cy + y3 * cube_size * persp, z2))
+
+    # Bottom face (y == +1 -> indices 2,3,6,7) tinted accent gold, upper edges primary cyan
+    edges = [
+        (0, 1), (1, 2), (2, 3), (3, 0),
+        (4, 5), (5, 6), (6, 7), (7, 4),
+        (0, 4), (1, 5), (2, 6), (3, 7),
+    ]
+    ground_set = {(2, 3), (6, 7), (2, 6), (3, 7)}
+    for a_i, b_i in edges:
+        p_a, p_b = proj[a_i], proj[b_i]
+        is_ground = (a_i, b_i) in ground_set
+        front = (p_a[2] + p_b[2]) * 0.5 < 0.0
+        col = ACCENT_GOLD if is_ground else (PRIMARY_CYAN if not (lock_flash > 0.25 and front) else SPARK_CREAM)
+        alpha = (0.86 if front else 0.48) * appear
+        draw.line([(p_a[0], p_a[1]), (p_b[0], p_b[1])], fill=rgba(col, alpha), width=sw(2.2 if front else 1.5))
+
+
+def render_calm_frame(
+    backdrop_rgb: Image.Image,
+    part_idx: int,
+    frame_idx: int,
+    total_frames: int,
+) -> Image.Image:
+    """Minimal, silky-smooth 30 FPS Sovereign Emblem frame matching logo_senvia.img Frame 0."""
+    w, h = backdrop_rgb.size
+    scale = w / 720.0
+    t_norm = frame_idx / float(max(1, total_frames))
+
+    if part_idx == 0:
+        # Start at exact logo_senvia.img state (t=0) and gently awaken the cube + hairline bar
+        breath = 0.0
+        orbit_deg = t_norm * 360.0
+        cube_appear = smoothstep(0.18, 0.92, t_norm)
+        bar_prog = smoothstep(0.0, 0.96, t_norm)
+        lock_flash = 0.0
+        yaw_rad = lerp(-0.55, 0.0, smoothstep(0.15, 1.0, t_norm))
+        pitch_rad = 0.34
+        roll_rad = 0.08 * (1.0 - smoothstep(0.0, 1.0, t_norm))
+    elif part_idx == 1:
+        loop_phase = 2.0 * math.pi * t_norm
+        breath = 0.5 - 0.5 * math.cos(loop_phase)
+        orbit_deg = t_norm * 360.0
+        cube_appear = 1.0
+        bar_prog = 1.0
+        lock_flash = 0.0
+        yaw_rad = loop_phase
+        pitch_rad = 0.34 + 0.06 * math.sin(loop_phase)
+        roll_rad = 0.07 * math.cos(loop_phase)
+    else:
+        breath = 0.5 * (1.0 - t_norm)
+        orbit_deg = t_norm * 90.0
+        cube_appear = 1.0
+        bar_prog = 1.0
+        lock_flash = math.sin(math.pi * clamp01((frame_idx + 1) / float(total_frames)))
+        yaw_rad = 0.25 * t_norm
+        pitch_rad = 0.34
+        roll_rad = 0.0
+
+    cx, cy = w * 0.5, h * 0.40
+    r_outer = w * 0.215
+    r_inner = r_outer * (0.72 + 0.025 * breath)
+    r_core = r_outer * (0.16 + 0.018 * breath)
+    r_halo = r_outer * 1.18
+
+    ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+
+    # Outer calm halo ring
+    halo_col = VINE_EMERALD if lock_flash > 0.3 else BORDER_TEAL
+    d.ellipse(
+        [cx - r_halo, cy - r_halo, cx + r_halo, cy + r_halo],
+        outline=rgba(halo_col, 0.34 + 0.14 * breath + 0.22 * lock_flash),
+        width=sw(1.2),
+    )
+
+    # Outer hexagon (#63D5D8) — exact match to logo_senvia.img
+    hex_pts = []
+    for i in range(6):
+        ang = math.radians(60.0 * i - 90.0)
+        hex_pts.append((cx + math.cos(ang) * r_outer, cy + math.sin(ang) * r_outer))
+    hex_col = mix_rgb(PRIMARY_CYAN, SPARK_CREAM, 0.35 * lock_flash)
+    d.polygon(hex_pts, outline=rgba(hex_col, 0.86 + 0.10 * breath), width=sw(2.4))
+
+    # Inner breathing precision ring (#D9C598)
+    d.ellipse(
+        [cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner],
+        outline=rgba(ACCENT_GOLD, 0.62 + 0.22 * breath),
+        width=sw(1.8),
+    )
+
+    # Smooth orbital arc gliding around the precision ring (only subtle motion in part0/1/2)
+    arc_alpha = (0.85 if part_idx == 1 else (smoothstep(0.05, 0.45, t_norm) * 0.85 if part_idx == 0 else (1.0 - t_norm) * 0.85))
+    if arc_alpha > 0.02:
+        start_a = -90.0 + orbit_deg
+        d.arc(
+            [cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner],
+            start=start_a,
+            end=start_a + 68.0,
+            fill=rgba(PRIMARY_CYAN, arc_alpha),
+            width=sw(3.0),
+        )
+
+    # Subtle radial ticks connecting precision ring and hex
+    for i in range(6):
+        ang = math.radians(60.0 * i - 90.0)
+        p0 = (cx + math.cos(ang) * (r_inner * 1.06), cy + math.sin(ang) * (r_inner * 1.06))
+        p1 = (cx + math.cos(ang) * (r_outer * 0.94), cy + math.sin(ang) * (r_outer * 0.94))
+        d.line([p0, p1], fill=rgba(BORDER_TEAL, 0.55), width=sw(1.2))
+
+    # Luminous calm core node
+    d.ellipse(
+        [cx - r_core * 1.65, cy - r_core * 1.65, cx + r_core * 1.65, cy + r_core * 1.65],
+        fill=rgba(PRIMARY_CYAN, 0.14 + 0.10 * breath + 0.12 * lock_flash),
+    )
+    d.ellipse(
+        [cx - r_core, cy - r_core, cx + r_core, cy + r_core],
+        fill=rgba(mix_rgb(PRIMARY_CYAN, VINE_EMERALD, lock_flash * 0.5), 0.82 + 0.12 * breath),
+        outline=rgba(SPARK_CREAM, 0.92),
+        width=sw(1.6),
+    )
+    d.ellipse(
+        [cx - r_core * 0.42, cy - r_core * 0.42, cx + r_core * 0.42, cy + r_core * 0.42],
+        fill=rgba(SPARK_CREAM, 0.96),
+    )
+
+    # Hex vertex dots
+    for i, (vx, vy) in enumerate(hex_pts):
+        col = PRIMARY_CYAN if (i % 2 == 0) else ACCENT_GOLD
+        vr = (6.2 if i % 2 == 0 else 4.6) * scale
+        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=rgba(col, 0.95))
+
+    # Crisp Typography matching logo_senvia.img exact vertical anchors
+    title_y = cy + r_outer + h * 0.056
+    d.text((cx, title_y), "Senvia OS", font=FONT_TITLE, fill=rgba(TEXT_ICE, 0.98), anchor="mm")
+    sub_text = "SOVEREIGN WORKSPACE • READY" if lock_flash > 0.25 else "LIVING CANOPY • SOVEREIGN WORKSPACE"
+    sub_col = VINE_EMERALD if lock_flash > 0.25 else PRIMARY_CYAN
+    d.text((cx, title_y + h * 0.030), sub_text, font=FONT_SUB, fill=rgba(sub_col, 0.88), anchor="mm")
+
+    # Minimalist rotating 3D Orientation Cube anchored calmly in the lower third
+    _draw_calm_cube(
+        d,
+        cx=cx,
+        cy=h * 0.77,
+        comp_r=w * 0.132,
+        yaw_rad=yaw_rad,
+        pitch_rad=pitch_rad,
+        roll_rad=roll_rad,
+        appear=cube_appear,
+        lock_flash=lock_flash,
+    )
+
+    # Razor-thin 2px calm progress hairline (no noisy boxes or flashing pills)
+    bar_w = w * 0.34
+    bar_h = max(2, sw(2.0))
+    bx0 = cx - bar_w * 0.5
+    by0 = h * 0.90
+    d.line([(bx0, by0), (bx0 + bar_w, by0)], fill=rgba(BORDER_TEAL, 0.48), width=bar_h)
+    fill_w = bar_w * clamp01(bar_prog)
+    if fill_w > 1.0:
+        b_col = VINE_EMERALD if lock_flash > 0.25 else PRIMARY_CYAN
+        d.line([(bx0, by0), (bx0 + fill_w, by0)], fill=rgba(b_col, 0.90), width=bar_h)
+
+    return Image.alpha_composite(backdrop_rgb.convert("RGBA"), ov).convert("RGB")
+
+
 def generate_bootanimation(
     out_zip: Path,
     width: int = 720,
     height: int = 1612,
-    fps: int = 24,
-    part0_frames: int = 36,
-    part1_frames: int = 36,
-    part2_frames: int = 12,
+    fps: int = 30,
+    part0_frames: int = 42,
+    part1_frames: int = 60,
+    part2_frames: int = 18,
+    style: str = "calm",
     contact_sheet_out: Path | None = None,
 ) -> dict:
     t0 = time.time()
     init_fonts(scale=width / 720.0)
-    backdrop = build_static_backdrop(width, height)
+    backdrop = build_calm_backdrop(width, height) if style == "calm" else build_static_backdrop(width, height)
 
     desc_txt = (
         f"{width} {height} {fps}\n"
@@ -878,13 +1112,23 @@ def generate_bootanimation(
 
     for p_idx, p_name, n_frames in part_specs:
         for f_i in range(n_frames):
-            frame_img = render_frame(backdrop, p_idx, f_i, n_frames)
+            frame_img = (
+                render_calm_frame(backdrop, p_idx, f_i, n_frames)
+                if style == "calm"
+                else render_frame(backdrop, p_idx, f_i, n_frames)
+            )
             bio = io.BytesIO()
-            frame_img.save(bio, format="PNG", optimize=True, compress_level=9)
+            if style == "calm":
+                frame_img.save(bio, format="PNG", compress_level=6)
+            else:
+                frame_img.save(bio, format="PNG", optimize=True, compress_level=9)
             entries.append((f"{p_name}/{f_i:05d}.png", bio.getvalue()))
 
             if contact_sheet_out is not None:
-                if (p_idx == 0 and f_i in (4, 17, 35)) or (p_idx == 1 and f_i in (9, 24)) or (p_idx == 2 and f_i == 6):
+                p0_picks = (0, n_frames // 2, n_frames - 1) if p_idx == 0 else ()
+                p1_picks = (n_frames // 4, (3 * n_frames) // 4) if p_idx == 1 else ()
+                p2_picks = (n_frames // 2,) if p_idx == 2 else ()
+                if f_i in p0_picks or f_i in p1_picks or f_i in p2_picks:
                     sample_frames.append((f"{p_name}/{f_i:05d}.png", frame_img.copy()))
 
     write_zipaligned_stored_zip(out_zip, entries)
@@ -900,7 +1144,10 @@ def generate_bootanimation(
         sheet_h = pad + rows * (thumb_h + hdr_h + pad)
         sheet = Image.new("RGB", (sheet_w, sheet_h), (8, 18, 22))
         sd = ImageDraw.Draw(sheet)
-        lbl_font = load_font(["/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"], 13)
+        lbl_font = load_font([
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+            "/System/Library/Fonts/Menlo.ttc",
+        ], 13)
         for idx, (tag, im) in enumerate(sample_frames[: cols * rows]):
             r = idx // cols
             c = idx % cols
@@ -909,7 +1156,7 @@ def generate_bootanimation(
             thumb = im.resize((thumb_w, thumb_h), Image.Resampling.LANCZOS)
             sheet.paste(thumb, (x0, y0 + hdr_h))
             sd.rectangle([x0 - 1, y0 + hdr_h - 1, x0 + thumb_w, y0 + hdr_h + thumb_h], outline=PRIMARY_CYAN, width=1)
-            sd.text((x0 + 4, y0 + 8), f"{width}x{height} // {tag}", font=lbl_font, fill=ACCENT_GOLD)
+            sd.text((x0 + 4, y0 + 8), f"{style} {width}x{height}@{fps} // {tag}", font=lbl_font, fill=ACCENT_GOLD)
         contact_sheet_out.parent.mkdir(parents=True, exist_ok=True)
         sheet.save(contact_sheet_out, format="PNG")
 
@@ -919,6 +1166,7 @@ def generate_bootanimation(
         "size_bytes": out_zip.stat().st_size,
         "total_frames": part0_frames + part1_frames + part2_frames,
         "elapsed_sec": round(elapsed, 2),
+        "style": style,
     }
 
 
@@ -927,20 +1175,27 @@ def main():
     ap.add_argument("--out", required=True, help="Output bootanimation.zip path")
     ap.add_argument("--width", type=int, default=720)
     ap.add_argument("--height", type=int, default=1612)
-    ap.add_argument("--fps", type=int, default=24)
+    ap.add_argument("--style", choices=["calm", "classic"], default="calm")
+    ap.add_argument("--fps", type=int, default=0, help="Frame rate (defaults to 30 for calm, 24 for classic)")
     ap.add_argument("--contact-sheet", default="", help="Optional contact sheet PNG path")
     args = ap.parse_args()
 
+    fps = args.fps if args.fps > 0 else (30 if args.style == "calm" else 24)
+    p0, p1, p2 = (42, 60, 18) if args.style == "calm" else (36, 36, 12)
     cs = Path(args.contact_sheet) if args.contact_sheet else None
     info = generate_bootanimation(
         out_zip=Path(args.out),
         width=args.width,
         height=args.height,
-        fps=args.fps,
+        fps=fps,
+        part0_frames=p0,
+        part1_frames=p1,
+        part2_frames=p2,
+        style=args.style,
         contact_sheet_out=cs,
     )
     print(
-        f"[bootanimation] Built {info['zip_path']} [{args.width}x{args.height} @ {args.fps}fps] "
+        f"[bootanimation] Built {info['zip_path']} [{args.style} {args.width}x{args.height} @ {fps}fps] "
         f"({info['size_bytes'] / (1024 * 1024):.2f} MB, {info['total_frames']} frames in {info['elapsed_sec']}s)"
     )
 

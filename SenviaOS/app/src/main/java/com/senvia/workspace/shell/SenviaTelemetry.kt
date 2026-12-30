@@ -3,10 +3,14 @@ package com.senvia.workspace.shell
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.NetworkCapabilities
@@ -117,6 +121,12 @@ class SenviaTelemetry(
         private set
     @Volatile var hasMagnetometer: Boolean = false
         private set
+    @Volatile var hasPhysicalMagnetometer: Boolean = false
+        private set
+    @Volatile var hasPhysicalGyroscope: Boolean = false
+        private set
+    @Volatile var headingSourceTag: String = "REF"
+        private set
     @Volatile var earShockDetected: Boolean = false
         private set
     @Volatile var earHazardCode: Int = 0
@@ -184,15 +194,29 @@ class SenviaTelemetry(
     private var prevIoSyscw = 0L
 
     private val sensorManager = appContext.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+    private val locationManager = appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+    private val headingCalPrefs = appContext.getSharedPreferences("senvia_imu_heading_cal", Context.MODE_PRIVATE)
+    private var passiveGpsRegistered = false
+    private val passiveGpsListener = LocationListener { loc: Location ->
+        if (!hasPhysicalMagnetometer && loc.hasBearing() && loc.speed >= 0.75f) {
+            setManualHeadingDeg(loc.bearing, persist = true, sourceTag = "GPS")
+        }
+    }
     private var sensorsRegistered = false
     private var hasFusedRotationVec = false
+    private var rotVecZeroEvents = 0
     private val accelVec = FloatArray(3)
     private val magVec = FloatArray(3)
     private var hasAccel = false
     private var hasMag = false
     private val rotMatrix = FloatArray(9).apply { this[0] = 1f; this[4] = 1f; this[8] = 1f }
     private val remappedRotMatrix = FloatArray(9).apply { this[0] = 1f; this[4] = 1f; this[8] = 1f }
-    private val smoothRotMatrix = FloatArray(9).apply { this[0] = 1f; this[4] = 1f; this[8] = 1f }
+    private val smoothRotMatrix = FloatArray(9).apply {
+        val savedYaw = headingCalPrefs.getFloat("manual_heading_deg", 0f)
+        val normYaw = ((savedYaw % 360f) + 360f) % 360f
+        azimuthDeg = normYaw
+        buildGravityYawRotationMatrix(0f, 0f, 1f, normYaw, this)
+    }
     private var hasSmoothRotInit = false
     private val inclinationMatrix = FloatArray(9)
     private var rawUntaredPitchDeg: Float = 0f
@@ -327,6 +351,15 @@ class SenviaTelemetry(
     private val cpuMinFreqKhz: LongArray = cpuFreqBank.minKhz
     private val cpuMaxFreqKhz: LongArray = cpuFreqBank.maxKhz
 
+    internal val isCompactLowRamDevice: Boolean = runCatching {
+        val txt = File("/proc/meminfo").readText(Charsets.US_ASCII)
+        val line = txt.lineSequence().firstOrNull { it.startsWith("MemTotal:") } ?: ""
+        val totalKb = firstLong(line)
+        totalKb in 1L..3_700_000L
+    }.getOrDefault(false)
+    @Volatile private var lastLlmPortProbeMs: Long = 0L
+    @Volatile private var cachedLlmPortPermille: Int = 0
+
     init {
         cpuLanesMode = SenviaPreferences.cpuGraphMode(appContext) == SenviaPreferences.CPU_GRAPH_LANES
         llmDecodeThreads = SenviaPreferences.llmThreads(appContext)
@@ -342,7 +375,8 @@ class SenviaTelemetry(
             }
             // Inner Peace mode: keep homepage stats (CPU, RAM, Disk, Thermal, Wireless) alive at calm 0.4 Hz (2500ms)
             // when SentiaCore AI/sims/pose sensors are paused; telemetry.stop() still drops to 0 Hz off-home.
-            val delayMs = if (ai == AI_READY) sampleIntervalMs.coerceIn(80L, 10_000L) else 2500L
+            val minSampleMs = if (isCompactLowRamDevice) 1250L else 80L
+            val delayMs = if (ai == AI_READY) sampleIntervalMs.coerceIn(minSampleMs, 10_000L) else 2500L
             bgHandler.postDelayed(this, delayMs)
         }
     }
@@ -580,10 +614,29 @@ class SenviaTelemetry(
         for (w in wakeListeners) w.onTelemetryChanged(SenviaReason.AUDIO or SenviaReason.TRIADIC or SenviaReason.FORCE_REDRAW)
     }
 
-    fun nudgeHeadingDeg(deltaDeg: Float) {
-        azimuthDeg = (azimuthDeg + deltaDeg + 360f) % 360f
+    fun setManualHeadingDeg(deg: Float, persist: Boolean = true, sourceTag: String = "REF") {
+        val clean = ((deg % 360f) + 360f) % 360f
+        azimuthDeg = clean
+        headingSourceTag = if (hasPhysicalMagnetometer) "MAG" else sourceTag
+        if (persist && !hasPhysicalMagnetometer) {
+            headingCalPrefs.edit().putFloat("manual_heading_deg", clean).apply()
+        }
+        if (!hasFusedRotationVec && !hasMag) {
+            synchronized(smoothRotMatrix) {
+                val ux = if (hasSmoothRotInit) smoothRotMatrix[6] else 0f
+                val uy = if (hasSmoothRotInit) smoothRotMatrix[7] else 0f
+                val uz = if (hasSmoothRotInit) smoothRotMatrix[8] else 1f
+                buildGravityYawRotationMatrix(ux, uy, uz, clean, smoothRotMatrix)
+                hasSmoothRotInit = true
+            }
+        }
         compassRevision++
-        for (w in wakeListeners) w.onTelemetryChanged(SenviaReason.COMPASS)
+        for (w in wakeListeners) w.onTelemetryChanged(SenviaReason.COMPASS or SenviaReason.FORCE_REDRAW)
+    }
+
+    fun nudgeHeadingDeg(deltaDeg: Float) {
+        val src = if (hasPhysicalGyroscope) "GYRO" else "REF"
+        setManualHeadingDeg(azimuthDeg + deltaDeg, persist = true, sourceTag = src)
     }
 
     fun start() {
@@ -672,33 +725,78 @@ class SenviaTelemetry(
     }
 
     private fun registerPoseSensors() {
-        if (ai != AI_READY || sensorsRegistered || !SenviaPreferences.compassEnabled(appContext)) return
+        if (!running || sensorsRegistered || !SenviaPreferences.compassEnabled(appContext)) return
         val sm = sensorManager ?: return
-        val rotVecSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-            ?: sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
         val accSensor = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val magSensor = sm.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
         val gyroSensor = sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
         val baroSensor = sm.getDefaultSensor(Sensor.TYPE_PRESSURE)
 
+        // Only trust fused virtual rotation sensors when backed by physical gyro/magnetometer chips!
+        // Gyro-less / mag-less MTK devices (e.g. Nuu X7 S6601LA) expose dummy ROTATION_VECTOR returning all zeros.
+        val hasPhysGyro = (gyroSensor != null)
+        val hasPhysMag = (magSensor != null)
+        val rotVecSensor = when {
+            hasPhysGyro && hasPhysMag ->
+                sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) ?: sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            hasPhysGyro ->
+                sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            hasPhysMag ->
+                sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
+            else -> null
+        }
+
         hasFusedRotationVec = (rotVecSensor != null)
-        hasMagnetometer = (rotVecSensor != null || magSensor != null || gyroSensor != null || accSensor != null)
+        rotVecZeroEvents = 0
+        hasPhysicalMagnetometer = hasPhysMag
+        hasPhysicalGyroscope = hasPhysGyro
+        hasMagnetometer = hasPhysMag
+        headingSourceTag = when {
+            hasPhysMag -> "MAG"
+            hasPhysGyro -> "GYRO"
+            else -> "REF"
+        }
+        if (!hasPhysMag) {
+            val savedYaw = ((headingCalPrefs.getFloat("manual_heading_deg", azimuthDeg) % 360f) + 360f) % 360f
+            azimuthDeg = savedYaw
+            synchronized(smoothRotMatrix) {
+                val ux = if (hasSmoothRotInit) smoothRotMatrix[6] else 0f
+                val uy = if (hasSmoothRotInit) smoothRotMatrix[7] else 0f
+                val uz = if (hasSmoothRotInit) smoothRotMatrix[8] else 1f
+                buildGravityYawRotationMatrix(ux, uy, uz, savedYaw, smoothRotMatrix)
+            }
+            if (!passiveGpsRegistered &&
+                appContext.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            ) {
+                runCatching {
+                    locationManager?.requestLocationUpdates(
+                        LocationManager.PASSIVE_PROVIDER,
+                        2000L,
+                        2f,
+                        passiveGpsListener,
+                        bgHandler.looper,
+                    )
+                    passiveGpsRegistered = true
+                }
+            }
+        }
         lastGyroNs = 0L
 
+        val sensorDelay = if (isCompactLowRamDevice) SensorManager.SENSOR_DELAY_UI else SensorManager.SENSOR_DELAY_GAME
         if (rotVecSensor != null) {
-            sm.registerListener(this, rotVecSensor, SensorManager.SENSOR_DELAY_GAME, bgHandler)
+            sm.registerListener(this, rotVecSensor, sensorDelay, bgHandler)
             sensorsRegistered = true
         }
         if (accSensor != null && rotVecSensor == null) {
-            sm.registerListener(this, accSensor, SensorManager.SENSOR_DELAY_GAME, bgHandler)
+            sm.registerListener(this, accSensor, sensorDelay, bgHandler)
             sensorsRegistered = true
         }
         if (magSensor != null && rotVecSensor == null) {
-            sm.registerListener(this, magSensor, SensorManager.SENSOR_DELAY_GAME, bgHandler)
+            sm.registerListener(this, magSensor, sensorDelay, bgHandler)
             sensorsRegistered = true
         }
         if (gyroSensor != null && rotVecSensor == null) {
-            sm.registerListener(this, gyroSensor, SensorManager.SENSOR_DELAY_GAME, bgHandler)
+            sm.registerListener(this, gyroSensor, sensorDelay, bgHandler)
             sensorsRegistered = true
         }
         if (baroSensor != null) {
@@ -708,6 +806,10 @@ class SenviaTelemetry(
     }
 
     private fun unregisterPoseSensors() {
+        if (passiveGpsRegistered) {
+            runCatching { locationManager?.removeUpdates(passiveGpsListener) }
+            passiveGpsRegistered = false
+        }
         if (!sensorsRegistered) return
         runCatching { sensorManager?.unregisterListener(this) }
         sensorsRegistered = false
@@ -743,7 +845,7 @@ class SenviaTelemetry(
         }
     }
 
-    private fun ingestWorldRotationMatrix(candidate9: FloatArray) {
+    private fun ingestWorldRotationMatrix(candidate9: FloatArray, preserveManualAzimuth: Boolean = false) {
         // Smooth directly in SO(3) matrix space + Gram-Schmidt orthonormalize so zero Euler wrap/flip can ever occur!
         val alpha = 0.28f
         synchronized(smoothRotMatrix) {
@@ -796,23 +898,29 @@ class SenviaTelemetry(
 
         // Heading from projection of device forward/top (+Y, or -Z when held upright >55°) onto World East/North:
         // Blend smoothly between device +Y (flat compass) and device -Z (upright camera/HUD forward) so heading never flips at 60°-90°!
-        val uprightWeight = abs(uY).toFloat().coerceIn(0f, 1f)
-        val flatWeight = 1f - uprightWeight * 0.85f
-        val fwdEast = tared[1] * flatWeight - tared[2] * uprightWeight
-        val fwdNorth = tared[4] * flatWeight - tared[5] * uprightWeight
-        val decl = SenviaPreferences.magneticDeclinationDeg(appContext)
-        val contAz = if (kotlin.math.hypot(fwdEast.toDouble(), fwdNorth.toDouble()) > 1e-3) {
-            (Math.toDegrees(kotlin.math.atan2(fwdEast.toDouble(), fwdNorth.toDouble())).toFloat() + decl + 360f) % 360f
-        } else {
+        val contAz = if (preserveManualAzimuth) {
             azimuthDeg
+        } else {
+            val uprightWeight = abs(uY).toFloat().coerceIn(0f, 1f)
+            val flatWeight = 1f - uprightWeight * 0.85f
+            val fwdEast = tared[1] * flatWeight - tared[2] * uprightWeight
+            val fwdNorth = tared[4] * flatWeight - tared[5] * uprightWeight
+            val decl = SenviaPreferences.magneticDeclinationDeg(appContext)
+            if (kotlin.math.hypot(fwdEast.toDouble(), fwdNorth.toDouble()) > 1e-3) {
+                (Math.toDegrees(kotlin.math.atan2(fwdEast.toDouble(), fwdNorth.toDouble())).toFloat() + decl + 360f) % 360f
+            } else {
+                azimuthDeg
+            }
         }
 
         val now = SystemClock.uptimeMillis()
-        val changed = abs(contAz - azimuthDeg) >= 0.25f || abs(contPitch - pitchDeg) >= 0.25f || abs(contRoll - rollDeg) >= 0.25f
+        val deadbandDeg = if (isCompactLowRamDevice) 0.45f else 0.25f
+        val minNotifyMs = if (isCompactLowRamDevice) 55L else 45L
+        val changed = abs(contAz - azimuthDeg) >= deadbandDeg || abs(contPitch - pitchDeg) >= deadbandDeg || abs(contRoll - rollDeg) >= deadbandDeg
         azimuthDeg = contAz
         pitchDeg = contPitch
         rollDeg = contRoll
-        if (changed && now - lastSensorNotifyMs >= 45L) {
+        if (changed && now - lastSensorNotifyMs >= minNotifyMs) {
             lastSensorNotifyMs = now
             compassRevision++
             for (w in wakeListeners) w.onTelemetryChanged(SenviaReason.COMPASS)
@@ -822,8 +930,26 @@ class SenviaTelemetry(
     override fun onSensorChanged(event: SensorEvent) {
         if (!running || !SenviaPreferences.compassEnabled(appContext)) return
         when (event.sensor.type) {
-            Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GAME_ROTATION_VECTOR -> {
-                SensorManager.getRotationMatrixFromVector(rotMatrix, event.values)
+            Sensor.TYPE_ROTATION_VECTOR, Sensor.TYPE_GAME_ROTATION_VECTOR, Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR -> {
+                val vals = event.values
+                var normSq = 0f
+                val len = vals.size.coerceAtMost(4)
+                for (i in 0 until len) normSq += vals[i] * vals[i]
+                if (normSq < 1e-6f) {
+                    rotVecZeroEvents++
+                    if (rotVecZeroEvents >= 3 && hasFusedRotationVec) {
+                        hasFusedRotationVec = false
+                        val sm = sensorManager
+                        val acc = sm?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+                        if (sm != null && acc != null) {
+                            val delay = if (isCompactLowRamDevice) SensorManager.SENSOR_DELAY_UI else SensorManager.SENSOR_DELAY_GAME
+                            runCatching { sm.registerListener(this, acc, delay, bgHandler) }
+                        }
+                    }
+                    return
+                }
+                rotVecZeroEvents = 0
+                SensorManager.getRotationMatrixFromVector(rotMatrix, vals)
                 remapDeviceMatrixForDisplay(rotMatrix, remappedRotMatrix)
                 ingestWorldRotationMatrix(remappedRotMatrix)
             }
@@ -856,7 +982,7 @@ class SenviaTelemetry(
                     remapDeviceMatrixForDisplay(rotMatrix, remappedRotMatrix)
                     ingestWorldRotationMatrix(remappedRotMatrix)
                 } else {
-                    // Build continuous gravity-aligned SO(3) matrix without magnetometer
+                    // Singularity-free gravity-aligned SO(3) matrix preserving manual/touch/gyro yaw
                     val rawX = accelVec[0]; val rawY = accelVec[1]; val rawZ = accelVec[2]
                     val (gx, gy) = when (effectiveDisplayRotation()) {
                         Surface.ROTATION_90 -> -rawY to rawX
@@ -865,23 +991,8 @@ class SenviaTelemetry(
                         else -> rawX to rawY
                     }
                     val normG = kotlin.math.sqrt((gx * gx + gy * gy + rawZ * rawZ).toDouble()).toFloat().coerceAtLeast(1e-4f)
-                    val ux = gx / normG; val uy = gy / normG; val uz = rawZ / normG
-                    // Orthonormal basis with Up = (ux, uy, uz) and Yaw = azimuthDeg
-                    val yawRad = Math.toRadians(azimuthDeg.toDouble())
-                    var ex = kotlin.math.cos(yawRad).toFloat()
-                    var ey = -kotlin.math.sin(yawRad).toFloat()
-                    var ez = 0f
-                    val dotEU = ex * ux + ey * uy + ez * uz
-                    ex -= dotEU * ux; ey -= dotEU * uy; ez -= dotEU * uz
-                    val normE = kotlin.math.sqrt((ex * ex + ey * ey + ez * ez).toDouble()).toFloat().coerceAtLeast(1e-4f)
-                    ex /= normE; ey /= normE; ez /= normE
-                    val nx = uy * ez - uz * ey
-                    val ny = uz * ex - ux * ez
-                    val nz = ux * ey - uy * ex
-                    remappedRotMatrix[0] = ex; remappedRotMatrix[1] = ey; remappedRotMatrix[2] = ez
-                    remappedRotMatrix[3] = nx; remappedRotMatrix[4] = ny; remappedRotMatrix[5] = nz
-                    remappedRotMatrix[6] = ux; remappedRotMatrix[7] = uy; remappedRotMatrix[8] = uz
-                    ingestWorldRotationMatrix(remappedRotMatrix)
+                    buildGravityYawRotationMatrix(gx / normG, gy / normG, rawZ / normG, azimuthDeg, remappedRotMatrix)
+                    ingestWorldRotationMatrix(remappedRotMatrix, preserveManualAzimuth = true)
                 }
             }
             Sensor.TYPE_MAGNETIC_FIELD -> {
@@ -909,7 +1020,6 @@ class SenviaTelemetry(
         com.senvia.workspace.grove.GroveSimulationHub.setSentiaCoreActive(active)
         com.senvia.workspace.audio.SentiaMindSharedBus.setCoreSuspended(appContext, !active)
         if (!active) {
-            unregisterPoseSensors()
             if (running) {
                 bgHandler.removeCallbacks(tick)
                 bgHandler.postDelayed(tick, 250L)
@@ -1685,16 +1795,25 @@ class SenviaTelemetry(
     }
 
     private fun probeLocalLlmPorts(): Int {
+        val now = SystemClock.uptimeMillis()
+        val busy = llmLoading || com.senvia.workspace.webui.SenviaLlmBridge.isInferringNow
+        if (!busy && lastLlmPortProbeMs > 0L && now - lastLlmPortProbeMs < 5000L) {
+            return cachedLlmPortPermille
+        }
+        var result = if (llmLoading) 500 else 0
         for (port in intArrayOf(8081, 11434)) {
+            if (result == 1000) break
             try {
                 Socket().use { sock ->
                     sock.connect(InetSocketAddress("127.0.0.1", port), 65)
-                    return 1000
+                    result = 1000
                 }
             } catch (_: Throwable) {
             }
         }
-        return if (llmLoading) 500 else 0
+        lastLlmPortProbeMs = now
+        cachedLlmPortPermille = result
+        return result
     }
 
     companion object {
@@ -1766,6 +1885,48 @@ class SenviaTelemetry(
             } else {
                 String.format(java.util.Locale.US, "CPU %d cores • avg %.2f GHz (peak %.2f GHz)", n, peakMhz / 1000f, peakMhz / 1000f)
             }
+        }
+        internal fun buildGravityYawRotationMatrix(
+            rawUx: Float,
+            rawUy: Float,
+            rawUz: Float,
+            yawDeg: Float,
+            out9: FloatArray,
+        ) {
+            if (out9.size < 9) return
+            val n = kotlin.math.sqrt((rawUx * rawUx + rawUy * rawUy + rawUz * rawUz).toDouble()).toFloat()
+            val ux = if (n > 1e-5f) rawUx / n else 0f
+            val uy = if (n > 1e-5f) rawUy / n else 0f
+            val uz = if (n > 1e-5f) rawUz / n else 1f
+            // Minimal-twist Rodrigues rotation mapping (0, 0, 1) -> (ux, uy, uz)
+            val e0x: Float; val e0y: Float; val e0z: Float
+            val n0x: Float; val n0y: Float; val n0z: Float
+            if (uz <= -0.9999f) {
+                // Phone flat face-down: 180 deg flip around X preserves right-handed East x North = Up
+                e0x = 1f; e0y = 0f; e0z = 0f
+                n0x = 0f; n0y = -1f; n0z = 0f
+            } else {
+                val k = 1f / (1f + uz)
+                e0x = 1f - ux * ux * k
+                e0y = -ux * uy * k
+                e0z = -ux
+                n0x = -ux * uy * k
+                n0y = 1f - uy * uy * k
+                n0z = -uy
+            }
+            // Rotate East/North around World Up by yawDeg (+90 deg -> East=+n0, North=-e0)
+            val yawRad = Math.toRadians(yawDeg.toDouble())
+            val cy = kotlin.math.cos(yawRad).toFloat()
+            val sy = kotlin.math.sin(yawRad).toFloat()
+            out9[0] = e0x * cy + n0x * sy
+            out9[1] = e0y * cy + n0y * sy
+            out9[2] = e0z * cy + n0z * sy
+            out9[3] = -e0x * sy + n0x * cy
+            out9[4] = -e0y * sy + n0y * cy
+            out9[5] = -e0z * sy + n0z * cy
+            out9[6] = ux
+            out9[7] = uy
+            out9[8] = uz
         }
     }
 }

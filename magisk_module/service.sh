@@ -32,6 +32,22 @@ if pm list packages | grep -q "com.senvia.workspace"; then
     appops set com.senvia.workspace MANAGE_EXTERNAL_STORAGE allow 2>/dev/null || true
     appops set com.senvia.workspace LEGACY_STORAGE allow 2>/dev/null || true
 fi
+if [ -x /system/priv-app/SenviaOS/lib/arm64/libllama_cli.so ]; then
+    mkdir -p /data/local/senvia/bin 2>/dev/null || true
+    ln -sf /system/priv-app/SenviaOS/lib/arm64/libllama_cli.so /data/local/senvia/bin/llama-cli.bin 2>/dev/null || true
+    ln -sf /system/priv-app/SenviaOS/lib/arm64/libllama_server.so /data/local/senvia/bin/llama-server.bin 2>/dev/null || true
+fi
+CTL_BIN="/system_ext/bin/senvia-ctl"
+[ -f /system/bin/senvia-ctl ] && CTL_BIN="/system/bin/senvia-ctl"
+/system/bin/sh "$CTL_BIN" kernel-tune apply >> "$LOG_FILE" 2>&1 || true
+if [ "$(getprop ro.senvia.rom.profile)" = "sovereign-lean" ] || grep -qs "sovereign-lean" /system/etc/senvia/rom_profile.conf 2>/dev/null; then
+    if [ ! -f /data/adb/senvia/lean_opt_out ]; then
+        /system/bin/sh "$CTL_BIN" lean-profile apply >> "$LOG_FILE" 2>&1 || true
+    fi
+fi
+if dumpsys package com.senvia.workspace 2>/dev/null | grep -qE "status=(run-from-apk|verify)"; then
+    cmd package compile -m speed com.senvia.workspace >> "$LOG_FILE" 2>&1 || true
+fi
 if command -v python3 >/dev/null 2>&1; then
     python3 - "$GROVE_PRIVATE" >> "$LOG_FILE" 2>&1 <<'PY'
 import os, sqlite3, sys, time

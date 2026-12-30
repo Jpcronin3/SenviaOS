@@ -1,6 +1,6 @@
 id=senvia_os_runtime
-name=SenviaOS v1.8.4 Magisk Runtime, Sentia Triad Mind, World Atlas & Eco Suite
-version=v1.8.4
-versionCode=214
+name=SenviaOS v1.8.5 Magisk Runtime, LivingCanopy ROM & Studio Kit
+version=v1.8.5
+versionCode=215
 author=John Patrick Cronin III
-description=SenviaOS v1.8.4 Android Magisk runtime: Sentia 3-component Triad State Space (ENV[6D]/USER[10D]/SYS[6D]) with enlarged visuals & Key/Legend, Interactive World Atlas (18 biomes, nav & comm arcs), 16-node Simple-Machines-to-One-World lexical DAG, 79-work Canonical Library & RAM-SFS packs.
+description=SenviaOS v1.8.5 Android Magisk runtime: LivingCanopy ROM identity, 128-bar MIDI/GM Wavetable + AV Cymatic Instrument, Sentia Triad Mind, Guard SQL/WHOIS, Sovereign Cluster Mesh, QuickNav & NDK ARMv8.0 LLM.

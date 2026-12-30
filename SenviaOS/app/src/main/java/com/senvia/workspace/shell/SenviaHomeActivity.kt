@@ -108,6 +108,7 @@ class SenviaHomeActivity : Activity() {
     private var resumed = false
     private var choreographerArmed = false
     private var lastFrameMs = 0L
+    private var isCompactLowRamTier = false
 
     // Brief-hold (~0.5s) on Cube/Lower Deck + swipe-up sliding phone & scientific calculator state
     private var touchDownX = 0f
@@ -229,13 +230,19 @@ class SenviaHomeActivity : Activity() {
             mainHandler.removeCallbacks(natureTickRunnable)
             mainHandler.postDelayed(natureTickRunnable, 1000L / snap.idleFps)
         } else if (coreReady && SenviaPreferences.natureModifierEnabled(this)) {
-            mainHandler.removeCallbacks(natureTickRunnable)
-            mainHandler.postDelayed(natureTickRunnable, 42L)
+            if (isCompactLowRamTier) {
+                mainHandler.removeCallbacks(natureTickRunnable)
+                mainHandler.postDelayed(natureTickRunnable, 1500L)
+            } else {
+                mainHandler.removeCallbacks(natureTickRunnable)
+                mainHandler.postDelayed(natureTickRunnable, 42L)
+            }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        isCompactLowRamTier = SenviaAdaptiveFormFactorAndEcoGovernor.currentDeviceTier(this) == EcoPerformanceTier.COMPACT_LOW_RAM
         applyShellOrientation()
         SenviaUiChrome.applyImmersiveSystemBars(this)
         SenviaLockScreenGuard.applyToHomeActivity(this)
@@ -351,6 +358,11 @@ class SenviaHomeActivity : Activity() {
                             return true
                         }
                     }
+                    if (hit.type == SenviaNodeType.INTEGRITY) {
+                        sv.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        showOrientationCubeCalibrationDialog(ws)
+                        return true
+                    }
                     dispatchAction(hit.action, ws)
                     return true
                 }
@@ -384,9 +396,11 @@ class SenviaHomeActivity : Activity() {
                     }
                     val sv = surfaceView ?: return false
                     if (e1 != null && abs(distanceX) > abs(distanceY)) {
+                        val hitNode = ws.shellRenderer.hit(e1.x, e1.y, sv.width, sv.height, ws.shellConfig.current)
                         val pt = ws.shellRenderer.toCanonicalDesignPoint(e1.x, e1.y, sv.width, sv.height, ws.shellConfig.current)
-                        if (pt != null && pt.second >= 1265f) {
-                            ws.telemetry.nudgeHeadingDeg(-distanceX * 0.35f)
+                        if (hitNode?.type == SenviaNodeType.INTEGRITY || (pt != null && pt.second >= 1180f)) {
+                            ws.telemetry.nudgeHeadingDeg(-distanceX * 0.42f)
+                            invalidateSurface(SenviaReason.COMPASS or SenviaReason.TOUCH)
                             return true
                         }
                     }
@@ -1472,6 +1486,64 @@ class SenviaHomeActivity : Activity() {
                     dispatchAction(insight.targetAction, ws)
                 }
             }
+        }
+    }
+
+    private fun showOrientationCubeCalibrationDialog(ws: SenviaWorkspaceRoot) {
+        val t = ws.telemetry
+        val hdgInt = t.azimuthDeg.toInt() % 360
+        val baroStr = if (t.pressureHpa > 300f) "${"%.1f".format(t.pressureHpa)} hPa" else "—"
+        val magLine = if (t.hasPhysicalMagnetometer) {
+            "Magnetometer: Hardware compass active (live North)"
+        } else {
+            "Magnetometer: Not installed on device PCB\n" +
+                "Heading uses persisted [${t.headingSourceTag}] or passive GPS course when moving.\n" +
+                "Drag the cube left/right or choose your current direction:"
+        }
+        val items = arrayOf(
+            "Pointing North (000° N)",
+            "Pointing East (090° E)",
+            "Pointing South (180° S)",
+            "Pointing West (270° W)",
+            "Nudge Heading -15°",
+            "Nudge Heading +15°",
+            "Tare Current Pose as 0° Level",
+            "Reset Pitch/Roll Tare to Raw 0°",
+            "Sync Canopy Wallpaper",
+        )
+        val title = "Orientation Cube • HDG ${"%03d".format(hdgInt)}° [${t.headingSourceTag}] • P${"%+.1f".format(t.pitchDeg)}° R${"%+.1f".format(t.rollDeg)}°"
+        SenviaSafeUi.showDialogSafely(this) { dlg ->
+            dlg.setTitle(title)
+                .setItems(items) { _, which ->
+                    when (which) {
+                        0 -> t.setManualHeadingDeg(0f, persist = true, sourceTag = "REF")
+                        1 -> t.setManualHeadingDeg(90f, persist = true, sourceTag = "REF")
+                        2 -> t.setManualHeadingDeg(180f, persist = true, sourceTag = "REF")
+                        3 -> t.setManualHeadingDeg(270f, persist = true, sourceTag = "REF")
+                        4 -> t.nudgeHeadingDeg(-15f)
+                        5 -> t.nudgeHeadingDeg(15f)
+                        6 -> {
+                            t.tareCurrentPoseAsZeroLevel()
+                            Toast.makeText(this, "Zeroed 3D Cube to 0° Level", Toast.LENGTH_SHORT).show()
+                        }
+                        7 -> {
+                            SenviaPreferences.setImuPitchTareDeg(this, 0f)
+                            SenviaPreferences.setImuRollTareDeg(this, 0f)
+                            t.forceBumpAll()
+                            Toast.makeText(this, "Reset IMU Pitch/Roll Tare to raw 0°", Toast.LENGTH_SHORT).show()
+                        }
+                        8 -> dispatchAction(SenviaActionId.SYNC_WALLPAPER, ws)
+                    }
+                    invalidateSurface(SenviaReason.COMPASS or SenviaReason.FORCE_REDRAW)
+                }
+                .setNegativeButton("Close", null)
+                .setNeutralButton("Sensor Info") { _, _ ->
+                    SenviaSafeUi.showDialogSafely(this) { info ->
+                        info.setTitle("Orientation Sensor Status")
+                            .setMessage("$magLine\n\nBarometer: $baroStr\nGyroscope: ${if (t.hasPhysicalGyroscope) "Present" else "Not installed"}")
+                            .setPositiveButton("OK", null)
+                    }
+                }
         }
     }
 

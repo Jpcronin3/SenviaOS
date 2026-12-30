@@ -155,6 +155,24 @@ android {
                 signingConfig = signingConfigs.getByName("releaseSigned")
             }
         }
+        create("rom") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            isJniDebuggable = false
+            isMinifyEnabled = false
+            ndk {
+                abiFilters.clear()
+                abiFilters += "arm64-v8a"
+            }
+            externalNativeBuild {
+                cmake {
+                    cFlags += listOf("-O3", "-DNDEBUG")
+                }
+            }
+            if (signingConfigs.findByName("senviaLocal") != null) {
+                signingConfig = signingConfigs.getByName("senviaLocal")
+            }
+        }
     }
 
     packaging {

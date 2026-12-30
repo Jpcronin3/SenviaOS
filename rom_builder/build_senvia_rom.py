@@ -28,9 +28,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SENVIA_VERSION = "1.8.5"
 SENVIA_VERSION_CODE = 215
-DEFAULT_APK = REPO_ROOT / "prebuilt" / f"SenviaOS-{SENVIA_VERSION}-debug.apk"
+DEFAULT_ROM_APK = REPO_ROOT / "prebuilt" / "rom_staging" / f"SenviaOS-{SENVIA_VERSION}-arm64-rom.apk"
+DEFAULT_DEBUG_APK = REPO_ROOT / "prebuilt" / f"SenviaOS-{SENVIA_VERSION}-debug.apk"
+DEFAULT_APK = DEFAULT_ROM_APK if DEFAULT_ROM_APK.is_file() else DEFAULT_DEBUG_APK
 DEFAULT_OUT_DIR = REPO_ROOT / "prebuilt" / "rom_staging"
 FULL_AOSP_MIN_GIB = 380.0
+LOCAL_KEYSTORE_P12 = Path.home() / ".senvia-android-sdk" / "keystore" / "senvia-local-release.p12"
 
 PRIVAPP_XML = """<?xml version="1.0" encoding="utf-8"?>
 <permissions>
@@ -53,12 +56,16 @@ SYSCONFIG_XML = """<?xml version="1.0" encoding="utf-8"?>
 </config>
 """
 
-INIT_RC = """# SenviaOS v1.8.5 early workspace & runtime directory bootstrap
+INIT_RC = """# SenviaOS v1.8.5 early workspace, runtime directories & low-RAM VM tuning
 on post-fs-data
     mkdir /data/local/senvia 0755 system system
     mkdir /data/local/senvia/bin 0755 system system
     mkdir /data/local/senvia/models 0755 system system
     mkdir /data/local/senvia/sfs 0755 system system
+
+on property:sys.boot_completed=1
+    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/page-cluster 0
 """
 
 MODULE_PROP = f"""id=senviaos_systemless_rom
@@ -178,29 +185,111 @@ def build_minimal_bootanimation_bytes() -> bytes:
     return buf.getvalue()
 
 
-def resolve_bootanimation_bytes() -> bytes:
+def resolve_bootanimation_bytes(bootanim_path: Path | None = None) -> tuple[bytes, bool]:
+    if bootanim_path and bootanim_path.is_file() and bootanim_path.stat().st_size > 16384:
+        return bootanim_path.read_bytes(), True
     candidate = REPO_ROOT / "SenviaOS" / "app" / "src" / "main" / "assets" / "bootanimation.zip"
-    if candidate.is_file():
-        return candidate.read_bytes()
-    return build_minimal_bootanimation_bytes()
+    if candidate.is_file() and candidate.stat().st_size > 16384:
+        return candidate.read_bytes(), True
+    return build_minimal_bootanimation_bytes(), False
 
 
-def stage_overlay_tree(stage_root: Path, apk_path: Path | None, self_test: bool) -> dict:
+def _find_android_build_tool(name: str) -> Path | None:
+    sdk = Path(os.environ.get("ANDROID_HOME") or (Path.home() / "Library" / "Android" / "sdk"))
+    bt = sdk / "build-tools"
+    if not bt.is_dir():
+        return None
+    hits = sorted(bt.glob(f"*/{name}"))
+    return hits[-1] if hits else None
+
+
+def repack_slim_privapp_apk(src_apk: Path, dst_apk: Path) -> dict:
+    """Strip lib/* and old META-INF signatures while preserving compress_type (resources.arsc STORED), zipalign, and re-sign with Canopy local key."""
+    zipalign = _find_android_build_tool("zipalign")
+    apksigner = _find_android_build_tool("apksigner")
+    if not zipalign or not apksigner or not LOCAL_KEYSTORE_P12.is_file():
+        shutil.copy2(src_apk, dst_apk)
+        return {"slimmed": False, "reason": "missing_build_tools_or_keystore", "bytes": dst_apk.stat().st_size}
+
+    unsig = dst_apk.with_suffix(".unsig.apk")
+    aligned = dst_apk.with_suffix(".aligned.apk")
+    sig_exts = (".SF", ".RSA", ".DSA", ".EC")
+    try:
+        stripped = 0
+        with zipfile.ZipFile(src_apk, "r") as zin, zipfile.ZipFile(unsig, "w") as zout:
+            for item in zin.infolist():
+                fn = item.filename
+                if fn.startswith("lib/"):
+                    stripped += 1
+                    continue
+                if fn.startswith("META-INF/") and (fn == "META-INF/MANIFEST.MF" or fn.upper().endswith(sig_exts)):
+                    continue
+                data = zin.read(fn)
+                zi = zipfile.ZipInfo(fn, date_time=item.date_time)
+                zi.compress_type = item.compress_type
+                zi.external_attr = item.external_attr
+                zi.create_system = item.create_system
+                zout.writestr(zi, data)
+        subprocess.run([str(zipalign), "-f", "-p", "4", str(unsig), str(aligned)], check=True, capture_output=True)
+        subprocess.run([
+            str(apksigner), "sign",
+            "--ks", str(LOCAL_KEYSTORE_P12),
+            "--ks-pass", "pass:senviaos-local-key",
+            "--ks-key-alias", "senvia-local",
+            "--key-pass", "pass:senviaos-local-key",
+            "--out", str(dst_apk),
+            str(aligned),
+        ], check=True, capture_output=True)
+        ver = subprocess.run([str(apksigner), "verify", "--print-certs", str(dst_apk)], check=True, capture_output=True, text=True)
+        return {
+            "slimmed": True,
+            "srcBytes": src_apk.stat().st_size,
+            "bytes": dst_apk.stat().st_size,
+            "strippedLibEntries": stripped,
+            "certVerifyLine": next((ln.strip() for ln in ver.stdout.splitlines() if "SHA-256" in ln), ""),
+        }
+    finally:
+        for p in (unsig, aligned, dst_apk.with_suffix(".apk.idsig")):
+            if p.exists():
+                p.unlink()
+
+
+def stage_overlay_tree(
+    stage_root: Path,
+    apk_path: Path | None,
+    self_test: bool,
+    bootanim_path: Path | None = None,
+    target_id: str = "universal_arm64",
+    soc_id: str = "arm64_treble",
+    rom_profile: str = "sovereign-lean",
+) -> dict:
     if stage_root.exists():
         shutil.rmtree(stage_root)
     priv_app_dir = stage_root / "system" / "priv-app" / "SenviaOS"
+    priv_lib_dir = priv_app_dir / "lib" / "arm64"
     perm_dir = stage_root / "system" / "etc" / "permissions"
     syscfg_dir = stage_root / "system" / "etc" / "sysconfig"
     init_dir = stage_root / "system" / "etc" / "init"
+    senvia_etc_dir = stage_root / "system" / "etc" / "senvia"
     bin_dir = stage_root / "system" / "bin"
     media_dir = stage_root / "product" / "media"
-    for d in (priv_app_dir, perm_dir, syscfg_dir, init_dir, bin_dir, media_dir):
+    for d in (priv_app_dir, priv_lib_dir, perm_dir, syscfg_dir, init_dir, senvia_etc_dir, bin_dir, media_dir):
         d.mkdir(parents=True, exist_ok=True)
 
     apk_source_kind = "placeholder_selftest"
+    extracted_libs: list[str] = []
+    slim_info: dict = {"slimmed": False}
     if apk_path and apk_path.is_file() and not self_test:
-        shutil.copy2(apk_path, priv_app_dir / "SenviaOS.apk")
         apk_source_kind = str(apk_path.relative_to(REPO_ROOT)) if apk_path.is_relative_to(REPO_ROOT) else str(apk_path)
+        with zipfile.ZipFile(apk_path, "r") as zf:
+            for member in sorted(zf.namelist()):
+                if member.startswith("lib/arm64-v8a/") and member.endswith(".so"):
+                    so_name = Path(member).name
+                    dst_so = priv_lib_dir / so_name
+                    dst_so.write_bytes(zf.read(member))
+                    os.chmod(dst_so, 0o755)
+                    extracted_libs.append(so_name)
+        slim_info = repack_slim_privapp_apk(apk_path, priv_app_dir / "SenviaOS.apk")
     else:
         (priv_app_dir / "SenviaOS.apk.placeholder").write_text(
             f"Placeholder generated for SenviaOS v{SENVIA_VERSION} (apk missing or --self-test).\n",
@@ -211,6 +300,7 @@ def stage_overlay_tree(stage_root: Path, apk_path: Path | None, self_test: bool)
     (syscfg_dir / "senviaos-default-workspace.xml").write_text(SYSCONFIG_XML, encoding="utf-8")
     (init_dir / "senviaos.rc").write_text(INIT_RC, encoding="utf-8")
 
+    # Copy senvia-ctl, llama wrappers & companion CLI helpers
     senvia_ctl_src = REPO_ROOT / "SenviaOS" / "app" / "src" / "main" / "assets" / "bin" / "senvia-ctl"
     ctl_dst = bin_dir / "senvia-ctl"
     if senvia_ctl_src.is_file():
@@ -219,18 +309,88 @@ def stage_overlay_tree(stage_root: Path, apk_path: Path | None, self_test: bool)
         ctl_dst.write_text(f"#!/system/bin/sh\necho senvia-ctl v{SENVIA_VERSION}\n", encoding="utf-8")
     os.chmod(ctl_dst, 0o755)
 
-    (media_dir / "bootanimation.zip").write_bytes(resolve_bootanimation_bytes())
-    return {"apkSource": apk_source_kind}
+    ext_bin_dir = REPO_ROOT / "magisk_module" / "system" / "system_ext" / "bin"
+    copied_helpers: list[str] = []
+    for helper in ("engine-ear-ctl", "senvia-workspace", "senvia-pack-installer", "llama-cli", "llama-server"):
+        hsrc = ext_bin_dir / helper
+        if hsrc.is_file():
+            hdst = bin_dir / helper
+            shutil.copy2(hsrc, hdst)
+            os.chmod(hdst, 0o755)
+            copied_helpers.append(helper)
+
+    # Seed SenviaOS ROM identity, profile & default root config
+    (senvia_etc_dir / "rom_profile.conf").write_text(f"{rom_profile}\n", encoding="utf-8")
+    rom_release = {
+        "version": SENVIA_VERSION,
+        "versionCode": SENVIA_VERSION_CODE,
+        "codename": "LivingCanopy",
+        "target": target_id,
+        "soc": soc_id,
+        "profile": rom_profile,
+        "extractedArm64Libs": extracted_libs,
+        "slimApk": slim_info,
+        "cliHelpers": copied_helpers,
+        "generatedAtEpoch": int(time.time()),
+    }
+    (senvia_etc_dir / "rom_release.json").write_text(json.dumps(rom_release, indent=2) + "\n", encoding="utf-8")
+    root_cfg_src = REPO_ROOT / "config" / "senvia_root.json"
+    if root_cfg_src.is_file():
+        shutil.copy2(root_cfg_src, senvia_etc_dir / "senvia_root.json")
+
+    boot_bytes, real_bootanim = resolve_bootanimation_bytes(bootanim_path)
+    (media_dir / "bootanimation.zip").write_bytes(boot_bytes)
+    return {
+        "apkSource": apk_source_kind,
+        "extractedArm64Libs": extracted_libs,
+        "slimApk": slim_info,
+        "cliHelpers": copied_helpers,
+        "realBootAnimation": real_bootanim,
+        "target": target_id,
+        "soc": soc_id,
+        "profile": rom_profile,
+    }
 
 
-def build_magisk_zip(stage_root: Path, out_zip: Path) -> None:
+def build_magisk_zip(
+    stage_root: Path,
+    out_zip: Path,
+    target_id: str = "universal_arm64",
+    soc_id: str = "arm64_treble",
+    include_bootanim: bool = False,
+    rom_profile: str = "sovereign-lean",
+) -> None:
+    system_prop = (
+        f"ro.senvia.rom.version={SENVIA_VERSION}\n"
+        f"ro.senvia.rom.version_code={SENVIA_VERSION_CODE}\n"
+        "ro.senvia.rom.codename=LivingCanopy\n"
+        f"ro.senvia.rom.target={target_id}\n"
+        f"ro.senvia.rom.soc={soc_id}\n"
+        f"ro.senvia.rom.profile={rom_profile}\n"
+    )
+    customize_sh = (
+        "#!/system/bin/sh\n"
+        f"ui_print \"Installing SenviaOS v{SENVIA_VERSION} Systemless ROM Overlay ({target_id} / {rom_profile})\"\n"
+        "set_perm_recursive \"$MODPATH/system/priv-app/SenviaOS\" 0 0 0755 0644 u:object_r:system_file:s0\n"
+        "if [ -d \"$MODPATH/system/priv-app/SenviaOS/lib\" ]; then\n"
+        "    set_perm_recursive \"$MODPATH/system/priv-app/SenviaOS/lib\" 0 0 0755 0755 u:object_r:system_file:s0\n"
+        "fi\n"
+        "if [ -d \"$MODPATH/system/priv-app/SenviaOS/oat\" ]; then\n"
+        "    set_perm_recursive \"$MODPATH/system/priv-app/SenviaOS/oat\" 0 0 0755 0644 u:object_r:system_file:s0\n"
+        "fi\n"
+        "set_perm_recursive \"$MODPATH/system/etc\" 0 0 0755 0644 u:object_r:system_file:s0\n"
+        "set_perm_recursive \"$MODPATH/system/bin\" 0 2000 0755 0755 u:object_r:system_file:s0\n"
+    )
     with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         zf.writestr("module.prop", MODULE_PROP)
+        zf.writestr("system.prop", system_prop)
         zf.writestr("service.sh", MAGISK_SERVICE_SH)
-        zf.writestr("customize.sh", "#!/system/bin/sh\nui_print \"Installing SenviaOS Systemless ROM Overlay\"\nset_perm_recursive $MODPATH/system/bin 0 2000 0755 0755\n")
+        zf.writestr("customize.sh", customize_sh)
         for f in sorted(stage_root.rglob("*")):
             if f.is_file():
                 rel = f.relative_to(stage_root).as_posix()
+                if rel.endswith("product/media/bootanimation.zip") and not include_bootanim:
+                    continue
                 arc = rel if rel.startswith("system/") else f"system/{rel}"
                 zf.write(f, arc)
 
@@ -251,18 +411,43 @@ def build_treble_gsi_tarball(stage_root: Path, out_tar: Path) -> None:
                 tf.add(f, arcname=f.relative_to(stage_root).as_posix())
 
 
-def stage_all(out_dir: Path, apk_path: Path, serial: str | None, self_test: bool) -> dict:
+def stage_all(
+    out_dir: Path,
+    apk_path: Path,
+    serial: str | None,
+    self_test: bool,
+    bootanim_path: Path | None = None,
+    target_id: str = "universal_arm64",
+    soc_id: str = "arm64_treble",
+    include_bootanim_in_magisk: bool = False,
+    rom_profile: str = "sovereign-lean",
+) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     disk = host_disk_audit(out_dir)
     device = probe_adb_device(serial) if not self_test else {"connected": False, "reason": "self_test"}
     overlay_dir = out_dir / "overlay_root"
-    tree_info = stage_overlay_tree(overlay_dir, apk_path, self_test)
+    tree_info = stage_overlay_tree(
+        overlay_dir,
+        apk_path,
+        self_test,
+        bootanim_path=bootanim_path,
+        target_id=target_id,
+        soc_id=soc_id,
+        rom_profile=rom_profile,
+    )
 
     magisk_zip = out_dir / f"SenviaOS-v{SENVIA_VERSION}-Magisk-Systemless-ROM.zip"
     ota_zip = out_dir / f"SenviaOS-v{SENVIA_VERSION}-Recovery-OTA-arm64.zip"
     gsi_tar = out_dir / f"SenviaOS-v{SENVIA_VERSION}-Treble-GSI-Overlay.tar.gz"
 
-    build_magisk_zip(overlay_dir, magisk_zip)
+    build_magisk_zip(
+        overlay_dir,
+        magisk_zip,
+        target_id=target_id,
+        soc_id=soc_id,
+        include_bootanim=include_bootanim_in_magisk,
+        rom_profile=rom_profile,
+    )
     build_recovery_ota_zip(overlay_dir, ota_zip)
     build_treble_gsi_tarball(overlay_dir, gsi_tar)
 
@@ -297,6 +482,7 @@ def stage_all(out_dir: Path, apk_path: Path, serial: str | None, self_test: bool
             "magisk-systemless-rom",
             "recovery-sideload-ota-arm64",
             "treble-gsi-overlay-arm64-ab",
+            "nuu-x7-s6601la-baked-ext4-fastbootd-rom",
             "aosp-external-ssd-case-sensitive-apfs-bootstrap",
         ],
         "hostFreeGiBAtLastAudit": disk["freeGiB"],
@@ -315,6 +501,10 @@ def main() -> int:
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--apk", type=Path, default=DEFAULT_APK)
     ap.add_argument("--serial", type=str, default=None)
+    ap.add_argument("--target-id", type=str, default="universal_arm64")
+    ap.add_argument("--soc-id", type=str, default="arm64_treble")
+    ap.add_argument("--bootanim", type=Path, default=None)
+    ap.add_argument("--include-bootanim-in-magisk", action="store_true")
     args = ap.parse_args()
 
     if args.audit_host_and_device:
@@ -328,11 +518,24 @@ def main() -> int:
             assert len(m["artifacts"]) == 3
             for a in m["artifacts"]:
                 assert a["bytes"] > 0 and len(a["sha256"]) == 64
+            with zipfile.ZipFile(Path(td) / f"SenviaOS-v{SENVIA_VERSION}-Magisk-Systemless-ROM.zip", "r") as zf:
+                names = set(zf.namelist())
+                assert "system.prop" in names
+                assert not any(n.endswith("bootanimation.zip") for n in names), "Placeholder bootanim must not be in Magisk zip"
         print("OK: rom_builder self-test passed (3 SHA-256 verified ROM overlay artifacts).")
         return 0
 
     if args.stage_all:
-        m = stage_all(args.out_dir, args.apk, args.serial, self_test=False)
+        m = stage_all(
+            args.out_dir,
+            args.apk,
+            args.serial,
+            self_test=False,
+            bootanim_path=args.bootanim,
+            target_id=args.target_id,
+            soc_id=args.soc_id,
+            include_bootanim_in_magisk=args.include_bootanim_in_magisk,
+        )
         print(json.dumps(m, indent=2))
         return 0
 

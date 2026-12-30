@@ -10,10 +10,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_DIR="$SCRIPT_DIR/SenviaOS"
 DEST_DIR="$SCRIPT_DIR/prebuilt"
 INSTALL=0
+ROM_BUILD=0
 GRADLE_EXTRA=()
 for a in "$@"; do
     case "$a" in
         --install) INSTALL=1 ;;
+        --rom) ROM_BUILD=1 ;;
         *) GRADLE_EXTRA+=("$a") ;;
     esac
 done
@@ -43,12 +45,19 @@ GRADLE_BIN="$(command -v gradle || true)"
 [[ -n "$GRADLE_BIN" ]] || { printf 'ERROR: gradle not found\n' >&2; exit 1; }
 
 VERSION_NAME="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' "$PROJECT_DIR/app/build.gradle.kts" | head -n1)"
-printf '[SenviaOS] Building debug APK %s with JAVA_HOME=%s\n' "$VERSION_NAME" "$JAVA_HOME"
-(cd "$PROJECT_DIR" && "$GRADLE_BIN" assembleDebug --console=plain "-Dorg.gradle.java.home=$JAVA_HOME" "${GRADLE_EXTRA[@]}")
-
-OUT_APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
-DEST_APK="$DEST_DIR/SenviaOS-${VERSION_NAME}-debug.apk"
-mkdir -p "$DEST_DIR"
+if [[ "$ROM_BUILD" -eq 1 ]]; then
+    printf '[SenviaOS] Building non-debuggable ARM64 -O3 ROM APK %s with JAVA_HOME=%s\n' "$VERSION_NAME" "$JAVA_HOME"
+    (cd "$PROJECT_DIR" && "$GRADLE_BIN" assembleRom -x lintVitalRom -x lintVitalAnalyzeRom --console=plain "-Dorg.gradle.java.home=$JAVA_HOME" "${GRADLE_EXTRA[@]}")
+    OUT_APK="$PROJECT_DIR/app/build/outputs/apk/rom/app-rom.apk"
+    DEST_APK="$DEST_DIR/rom_staging/SenviaOS-${VERSION_NAME}-arm64-rom.apk"
+    mkdir -p "$DEST_DIR/rom_staging"
+else
+    printf '[SenviaOS] Building debug APK %s with JAVA_HOME=%s\n' "$VERSION_NAME" "$JAVA_HOME"
+    (cd "$PROJECT_DIR" && "$GRADLE_BIN" assembleDebug --console=plain "-Dorg.gradle.java.home=$JAVA_HOME" "${GRADLE_EXTRA[@]}")
+    OUT_APK="$PROJECT_DIR/app/build/outputs/apk/debug/app-debug.apk"
+    DEST_APK="$DEST_DIR/SenviaOS-${VERSION_NAME}-debug.apk"
+    mkdir -p "$DEST_DIR"
+fi
 cp -f "$OUT_APK" "$DEST_APK"
 
 SDK_ROOT="${ANDROID_HOME:-$HOME/Library/Android/sdk}"

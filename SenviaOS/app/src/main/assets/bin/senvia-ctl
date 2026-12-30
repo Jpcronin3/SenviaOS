@@ -586,8 +586,107 @@ case "$cmd" in
         device_config put activity_manager max_phantom_processes 2147483647 2>/dev/null || true
         echo "Disabled Android phantom process killer limits."
         ;;
+    lean-profile)
+        SUB="${2:-status}"
+        STATE_DIR="/data/adb/senvia"
+        LIST_FILE="$STATE_DIR/lean_disabled_pkgs.list"
+        OPTOUT_FILE="$STATE_DIR/lean_opt_out"
+        mkdir -p "$STATE_DIR" 2>/dev/null || true
+        LEAN_PKGS="com.google.android.apps.wellbeing com.google.android.youtube com.google.android.apps.youtube.music com.google.android.videos com.google.android.apps.docs com.google.android.apps.tachyon com.google.android.gm com.google.android.googlequicksearchbox com.google.android.feedback com.google.android.partnersetup"
+        if pm path com.google.android.webview >/dev/null 2>&1; then
+            LEAN_PKGS="$LEAN_PKGS com.android.chrome"
+        fi
+        apply_lean() {
+            rm -f "$OPTOUT_FILE" 2>/dev/null || true
+            touch "$LIST_FILE" 2>/dev/null || true
+            CNT=0
+            for pkg in $LEAN_PKGS; do
+                if pm path "$pkg" >/dev/null 2>&1; then
+                    pm disable-user --user 0 "$pkg" >/dev/null 2>&1 || true
+                    am force-stop "$pkg" >/dev/null 2>&1 || true
+                    if ! grep -qxF "$pkg" "$LIST_FILE" 2>/dev/null; then
+                        echo "$pkg" >> "$LIST_FILE"
+                    fi
+                    CNT=$((CNT + 1))
+                fi
+            done
+            if cmd package resolve-activity -c android.intent.category.HOME -a android.intent.action.MAIN --brief 2>/dev/null | grep -q "com.senvia.workspace"; then
+                appops set com.android.launcher3 RUN_IN_BACKGROUND ignore >/dev/null 2>&1 || true
+                appops set com.android.launcher3 RUN_ANY_IN_BACKGROUND ignore >/dev/null 2>&1 || true
+                am force-stop com.android.launcher3 >/dev/null 2>&1 || true
+            fi
+            MEM_AVAIL="$(awk '/^MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+            echo "lean_profile=ACTIVE disabled=$CNT mem_avail_mb=$MEM_AVAIL"
+        }
+        restore_lean() {
+            touch "$OPTOUT_FILE" 2>/dev/null || true
+            CNT=0
+            if [ -f "$LIST_FILE" ]; then
+                while IFS= read -r pkg || [ -n "$pkg" ]; do
+                    [ -n "$pkg" ] || continue
+                    pm enable "$pkg" >/dev/null 2>&1 || true
+                    CNT=$((CNT + 1))
+                done < "$LIST_FILE"
+                rm -f "$LIST_FILE" 2>/dev/null || true
+            fi
+            appops set com.android.launcher3 RUN_IN_BACKGROUND allow >/dev/null 2>&1 || true
+            appops set com.android.launcher3 RUN_ANY_IN_BACKGROUND allow >/dev/null 2>&1 || true
+            MEM_AVAIL="$(awk '/^MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+            echo "lean_profile=STOCK restored=$CNT mem_avail_mb=$MEM_AVAIL"
+        }
+        case "$SUB" in
+            apply|on|enable) apply_lean ;;
+            restore|off|disable) restore_lean ;;
+            toggle)
+                if [ -s "$LIST_FILE" ]; then restore_lean; else apply_lean; fi
+                ;;
+            status|*)
+                CNT=0
+                [ -f "$LIST_FILE" ] && CNT="$(grep -c '.' "$LIST_FILE" 2>/dev/null || echo 0)"
+                MODE="STOCK"
+                [ "$CNT" -gt 0 ] && MODE="ACTIVE"
+                MEM_AVAIL="$(awk '/^MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+                echo "lean_profile=$MODE disabled=$CNT mem_avail_mb=$MEM_AVAIL"
+                ;;
+        esac
+        ;;
+    kernel-tune)
+        SUB="${2:-status}"
+        MEM_TOTAL_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
+        MEM_AVAIL_KB="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
+        if [ "$SUB" = "apply" ]; then
+            if [ "${MEM_TOTAL_KB:-0}" -gt 0 ] && [ "${MEM_TOTAL_KB:-0}" -le 4300000 ]; then
+                echo 60 > /proc/sys/vm/swappiness 2>/dev/null || true
+                echo 0 > /proc/sys/vm/page-cluster 2>/dev/null || true
+                echo 80 > /proc/sys/vm/vfs_cache_pressure 2>/dev/null || true
+                if [ -f /sys/block/zram0/comp_algorithm ] && grep -qw zstd /sys/block/zram0/comp_algorithm 2>/dev/null; then
+                    if ! grep -q '\[zstd\]' /sys/block/zram0/comp_algorithm 2>/dev/null; then
+                        ZRAM_USED_KB="$(awk '/\/dev\/block\/zram0/ {print $4}' /proc/swaps 2>/dev/null || echo 0)"
+                        NEED_KB=$(( ${ZRAM_USED_KB:-0} + 262144 ))
+                        if [ "${MEM_AVAIL_KB:-0}" -gt "$NEED_KB" ]; then
+                            ORIG_SZ="$(cat /sys/block/zram0/disksize 2>/dev/null || echo 0)"
+                            if [ "${ORIG_SZ:-0}" -gt 0 ]; then
+                                (swapoff /dev/block/zram0 && echo 1 > /sys/block/zram0/reset && echo zstd > /sys/block/zram0/comp_algorithm && echo "$ORIG_SZ" > /sys/block/zram0/disksize && mkswap /dev/block/zram0 >/dev/null 2>&1 && swapon -p 32758 /dev/block/zram0) 2>/dev/null || true
+                            fi
+                        fi
+                    fi
+                fi
+            fi
+            C0_MAX="$(cat /sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq 2>/dev/null || echo 0)"
+            C4_MAX="$(cat /sys/devices/system/cpu/cpu4/cpufreq/cpuinfo_max_freq 2>/dev/null || echo 0)"
+            if [ "${C0_MAX:-0}" -gt 0 ] && [ "${C4_MAX:-0}" -gt 0 ] && [ "$C0_MAX" -ne "$C4_MAX" ]; then
+                if [ "$C0_MAX" -gt "$C4_MAX" ]; then LITTLE="4-7"; else LITTLE="0-3"; fi
+                echo "$LITTLE" > /dev/cpuset/background/cpus 2>/dev/null || true
+                echo "$LITTLE" > /dev/cpuset/system-background/cpus 2>/dev/null || true
+            fi
+        fi
+        echo "mem_total_kb=$MEM_TOTAL_KB mem_avail_kb=$MEM_AVAIL_KB"
+        echo "zram_algo=$(cat /sys/block/zram0/comp_algorithm 2>/dev/null || echo n/a)"
+        echo "swappiness=$(cat /proc/sys/vm/swappiness 2>/dev/null || echo n/a) page_cluster=$(cat /proc/sys/vm/page-cluster 2>/dev/null || echo n/a) vfs_cache_pressure=$(cat /proc/sys/vm/vfs_cache_pressure 2>/dev/null || echo n/a)"
+        echo "cpuset_bg=$(cat /dev/cpuset/background/cpus 2>/dev/null || echo n/a) cpuset_sysbg=$(cat /dev/cpuset/system-background/cpus 2>/dev/null || echo n/a)"
+        ;;
     *)
-        echo "Usage: senvia-ctl {status|roles-status|update-check|webui-init|setup-llama|chat|start-llama [gguf] [ctx]|stop-llama|init-workspace|start|stop|import-gguf <gguf>|langs-status|install-langs|heritage-sources|obd-status|obd-logs|pickup-lock [off|on|status]|crash-log|clear-crash-log|tune-android}" >&2
+        echo "Usage: senvia-ctl {status|roles-status|update-check|webui-init|setup-llama|chat|start-llama [gguf] [ctx]|stop-llama|init-workspace|start|stop|import-gguf <gguf>|langs-status|install-langs|heritage-sources|obd-status|obd-logs|pickup-lock [off|on|status]|crash-log|clear-crash-log|tune-android|lean-profile [apply|restore|toggle|status]|kernel-tune [apply|status]}" >&2
         exit 1
         ;;
 esac

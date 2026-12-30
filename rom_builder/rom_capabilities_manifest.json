@@ -6,9 +6,10 @@
     "magisk-systemless-rom",
     "recovery-sideload-ota-arm64",
     "treble-gsi-overlay-arm64-ab",
+    "nuu-x7-s6601la-baked-ext4-fastbootd-rom",
     "aosp-external-ssd-case-sensitive-apfs-bootstrap"
   ],
-  "hostFreeGiBAtLastAudit": 130.1,
+  "hostFreeGiBAtLastAudit": 126.8,
   "fullAospRequiredGiB": 380.0,
   "fullAospFitsOnInternalDisk": false,
   "stagingOutDir": "prebuilt/rom_staging (gitignored)"

@@ -16,6 +16,9 @@ BIN=""
 if [ -n "${SENVIA_NATIVE_LIB_DIR:-}" ] && [ -x "${SENVIA_NATIVE_LIB_DIR}/libllama_cli.so" ]; then
     BIN="${SENVIA_NATIVE_LIB_DIR}/libllama_cli.so"
 fi
+if [ -z "$BIN" ] && [ -x "/system/priv-app/SenviaOS/lib/arm64/libllama_cli.so" ]; then
+    BIN="/system/priv-app/SenviaOS/lib/arm64/libllama_cli.so"
+fi
 if [ -z "$BIN" ]; then
     for apk_lib in /data/app/*/com.senvia.workspace-*/lib/arm64/libllama_cli.so /data/app/com.senvia.workspace-*/lib/arm64/libllama_cli.so; do
         if [ -x "$apk_lib" ]; then BIN="$apk_lib"; break; fi

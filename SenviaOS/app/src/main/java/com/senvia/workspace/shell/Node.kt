@@ -921,28 +921,39 @@ class Node(
         val uZ = rMat[8]
         val hXY = hypot(uX.toDouble(), uY.toDouble()).toFloat()
 
-        // 2D Canvas unit normal toward World Sky (+wUp -> +devX, -devY) and strictly orthogonal Horizon tangent:
-        val nSkyX = if (hXY > 0.025f) (uX / hXY) else 0f
-        val nSkyY = if (hXY > 0.025f) (-uY / hXY) else -1f
-        val tHorizX = if (hXY > 0.025f) (uY / hXY) else 1f
-        val tHorizY = if (hXY > 0.025f) (uX / hXY) else 0f
+        // Singularity-free continuous inclinometer angles (0 deg / 0 deg = flat level; never flips to +/-173 deg near flat!)
+        val levelPitchRad = atan2(uY.toDouble(), hypot(uX.toDouble(), uZ.toDouble()))
+        val levelRollRad = atan2((-uX).toDouble(), hypot(uY.toDouble(), uZ.toDouble()))
+        val levelPitchDeg = Math.toDegrees(levelPitchRad).toFloat()
+        val levelRollDeg = Math.toDegrees(levelRollRad).toFloat()
 
-        // Camera forward look ray `dev_look = (0, 0, -1)` elevation above the 3D `wUp == 0` horizon plane:
-        // 0 deg when held upright looking at the real horizon (`uZ == 0`), -90 deg when flat looking down at floor (`uZ == +1`).
+        // Upright horizon sighting angles (active when |uY| > |uZ|):
         val elevRad = atan2((-uZ).toDouble(), hXY.toDouble())
         val horizonElevDeg = Math.toDegrees(elevRad).toFloat()
-        val horizonRollDeg = if (hXY > 0.025f) {
-            Math.toDegrees(atan2((-uX).toDouble(), uY.toDouble())).toFloat()
-        } else {
-            t.rollDeg
-        }
+        val uprightRollDeg = Math.toDegrees(atan2((-uX).toDouble(), kotlin.math.abs(uY).toDouble().coerceAtLeast(1e-4))).toFloat()
+        val tabletopMode = kotlin.math.abs(uZ) >= kotlin.math.abs(uY)
+
+        // Blend green horizon / spirit-level chord smoothly between spirit-level normal (near flat) and 3D sky normal (upright)
+        val skyBlend = ((hXY - 0.35f) / 0.30f).coerceIn(0f, 1f)
+        val lvlNx = kotlin.math.sin(levelRollRad).toFloat()
+        val lvlNy = -kotlin.math.cos(levelRollRad).toFloat()
+        val skyNx = if (hXY > 0.05f) (uX / hXY) else lvlNx
+        val skyNy = if (hXY > 0.05f) (-uY / hXY) else lvlNy
+        var nSkyX = lvlNx * (1f - skyBlend) + skyNx * skyBlend
+        var nSkyY = lvlNy * (1f - skyBlend) + skyNy * skyBlend
+        val nLen = hypot(nSkyX.toDouble(), nSkyY.toDouble()).toFloat().coerceAtLeast(1e-4f)
+        nSkyX /= nLen
+        nSkyY /= nLen
+        val tHorizX = -nSkyY
+        val tHorizY = nSkyX
 
         stroke.strokeWidth = 1.4f
         stroke.color = (theme.secondary and 0x00FFFFFF) or 0x90000000.toInt()
         c.drawCircle(midX, midY, ringR, stroke)
 
         val hSpan = ringR * 0.92f
-        val shiftPx = ((elevRad / (Math.PI * 0.5)).toFloat() * ringR * 0.68f).coerceIn(-ringR * 0.76f, ringR * 0.76f)
+        val chordRad = (if (tabletopMode) levelPitchRad else elevRad)
+        val shiftPx = ((chordRad / (Math.PI * 0.5)).toFloat() * ringR * 0.68f).coerceIn(-ringR * 0.76f, ringR * 0.76f)
         val halfChord = sqrt(max(16f, hSpan * hSpan - shiftPx * shiftPx))
         val hx = midX - nSkyX * shiftPx
         val hy = midY - nSkyY * shiftPx
@@ -1012,17 +1023,18 @@ class Node(
         text.textAlign = Paint.Align.LEFT
         text.textSize = 14f * fs
         text.color = theme.primary
+        val srcTag = if (t.hasPhysicalMagnetometer) "" else " [${t.headingSourceTag}]"
         val baroSuffix = if (t.pressureHpa > 300f) " • ${"%.0f".format(t.pressureHpa)}hPa" else ""
-        c.drawText("HDG ${"%03d".format(hdgInt)}° $cardStr$baroSuffix", bounds.left + 18f, bounds.top + 27f, text)
+        c.drawText("HDG ${"%03d".format(hdgInt)}° $cardStr$srcTag$baroSuffix", bounds.left + 18f, bounds.top + 27f, text)
 
         text.textAlign = Paint.Align.RIGHT
         text.color = theme.accent
-        c.drawText(
-            "PITCH ${"%+d".format(horizonElevDeg.roundToInt())}°  ROLL ${"%+d".format(horizonRollDeg.roundToInt())}°",
-            bounds.right - 18f,
-            bounds.top + 27f,
-            text,
-        )
+        val poseReadout = if (tabletopMode) {
+            "LVL P${"%+d".format(levelPitchDeg.roundToInt())}°  R${"%+d".format(levelRollDeg.roundToInt())}°"
+        } else {
+            "PITCH ${"%+d".format(horizonElevDeg.roundToInt())}°  ROLL ${"%+d".format(uprightRollDeg.roundToInt())}°"
+        }
+        c.drawText(poseReadout, bounds.right - 18f, bounds.top + 27f, text)
 
         if (!SenviaPreferredAppsAndPermissionsManager.hasSeenDialerIntroCached) {
             // First-boot Help Icon (`?`) & Dialer Reveal Cue anchored directly on the Orientation Cube
@@ -1060,9 +1072,14 @@ class Node(
         } else {
             text.textAlign = Paint.Align.CENTER
             text.letterSpacing = 0.06f
-            text.textSize = 14f * fs
+            text.textSize = if (!t.hasPhysicalMagnetometer) 12.6f * fs else 14f * fs
             text.color = theme.text
-            c.drawText(localizedLabel(label), midX, bounds.bottom - 15f, text)
+            val footerText = if (!t.hasPhysicalMagnetometer) {
+                "TAP CUBE TO ALIGN N/E/S/W • TARE 0°"
+            } else {
+                localizedLabel(label)
+            }
+            c.drawText(footerText, midX, bounds.bottom - 15f, text)
         }
         text.letterSpacing = 0f
         text.textAlign = Paint.Align.LEFT

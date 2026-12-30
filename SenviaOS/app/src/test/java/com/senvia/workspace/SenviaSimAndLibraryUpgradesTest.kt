@@ -3449,4 +3449,135 @@ class SenviaSimAndLibraryUpgradesTest {
             EngineEarMastersWalkthrough.applyWalkthroughStage(0, context = null, startPlayback = false)
         }
     }
+
+    @Test
+    fun nuuX7CustomRomForgeAndAvbTopologyTest() {
+        val forge = com.senvia.workspace.core.SenviaCustomRomForge
+        val nuu = forge.classifyTopology(
+            model = "S6601L",
+            abi = "arm64-v8a",
+            androidRelease = "14",
+            trebleEnabled = true,
+            vndkVersion = "31",
+            dynamicPartitions = true,
+            slotSuffix = "_a",
+            bootloaderLocked = false,
+            verifiedBootState = "orange",
+            hasRootSu = true,
+            deviceCodename = "S6601LA",
+            socPlatform = "mt6765",
+            activeRomVersion = "1.8.5",
+            activeRomTarget = "nuu_x7_s6601la",
+            activeRomCodename = "LivingCanopy",
+        )
+        assertEquals("UNLOCKED_TREBLE_FULL_ROM_AND_MAGISK", nuu.recommendedPath)
+        assertEquals("S6601LA", nuu.deviceCodename)
+        assertEquals("mt6765", nuu.socPlatform)
+        val json = forge.statusJson(nuu, version = "1.8.5")
+        assertTrue(json.contains("\"device\":\"S6601LA\""))
+        assertTrue(json.contains("\"soc\":\"mt6765\""))
+        assertTrue(json.contains("\"activeRomVersion\":\"1.8.5\""))
+        assertTrue(json.contains("\"activeRomTarget\":\"nuu_x7_s6601la\""))
+        assertTrue(json.contains("\"activeRomCodename\":\"LivingCanopy\""))
+        assertTrue(json.contains("\"recommendedPath\":\"UNLOCKED_TREBLE_FULL_ROM_AND_MAGISK\""))
+        assertTrue(json.contains("\"nuuHostCommand\":\"python3 rom_builder/build_nuu_x7_rom.py --build-all\""))
+    }
+
+    @Test
+    fun nuuX7AllSixRomOptimizationsUnitTest() {
+        val forge = com.senvia.workspace.core.SenviaCustomRomForge
+        val nuu = forge.classifyTopology(
+            model = "S6601L",
+            abi = "arm64-v8a",
+            androidRelease = "14",
+            trebleEnabled = true,
+            vndkVersion = "31",
+            dynamicPartitions = true,
+            slotSuffix = "_a",
+            bootloaderLocked = false,
+            verifiedBootState = "orange",
+            hasRootSu = true,
+            deviceCodename = "S6601LA",
+            socPlatform = "mt6765",
+            activeRomVersion = "1.8.5",
+            activeRomTarget = "nuu_x7_s6601la",
+            activeRomCodename = "LivingCanopy",
+            activeRomProfile = "sovereign-lean",
+        )
+        assertEquals("sovereign-lean", nuu.activeRomProfile)
+        val json = forge.statusJson(nuu, version = "1.8.5")
+        assertTrue(json.contains("\"activeRomProfile\":\"sovereign-lean\""))
+
+        val tier = com.senvia.workspace.shell.SenviaAdaptiveFormFactorAndEcoGovernor.evaluateEcoTier(
+            totalRamMb = 2800L,
+            cpuCores = 8,
+            powerSaveMode = false,
+            sentiaCoreConnected = true,
+        )
+        assertEquals(com.senvia.workspace.shell.EcoPerformanceTier.COMPACT_LOW_RAM, tier)
+        assertEquals(0, tier.idleFps)
+    }
+
+    @Test
+    fun nuuX7OrientationCubeGravityYawAndDeadRotationVecTest() {
+        val m = FloatArray(9)
+        val poses = listOf(
+            Triple(0f, 0f, 9.81f),       // flat face-up
+            Triple(0f, 6.94f, 6.94f),    // tilted 45 deg
+            Triple(0f, 9.81f, 0f),       // upright portrait 90 deg
+            Triple(9.81f, 0f, 0f),       // sideways roll right
+            Triple(-9.81f, 0f, 0f),      // sideways roll left
+            Triple(0f, 0f, -9.81f),      // flat face-down
+        )
+        for ((ux, uy, uz) in poses) {
+            for (yaw in listOf(0f, 45f, 90f, 135f, 180f, 270f, 359f)) {
+                com.senvia.workspace.shell.SenviaTelemetry.buildGravityYawRotationMatrix(ux, uy, uz, yaw, m)
+                for (v in m) {
+                    assertTrue("Non-finite matrix entry for pose=($ux,$uy,$uz) yaw=$yaw", v.isFinite())
+                }
+                // Check R * R^T == I
+                for (r in 0..2) {
+                    for (c in 0..2) {
+                        val dot = m[r * 3] * m[c * 3] + m[r * 3 + 1] * m[c * 3 + 1] + m[r * 3 + 2] * m[c * 3 + 2]
+                        val expected = if (r == c) 1f else 0f
+                        assertEquals("Orthonormality ($r,$c) pose=($ux,$uy,$uz) yaw=$yaw", expected, dot, 1e-4f)
+                    }
+                }
+                // Check det(R) == +1 (proper SO(3))
+                val det =
+                    m[0] * (m[4] * m[8] - m[5] * m[7]) -
+                    m[1] * (m[3] * m[8] - m[5] * m[6]) +
+                    m[2] * (m[3] * m[7] - m[4] * m[6])
+                assertEquals("det(R) must be +1 for pose=($ux,$uy,$uz) yaw=$yaw", 1f, det, 1e-4f)
+                // Check World Up row matches normalized gravity input
+                val n = kotlin.math.sqrt((ux * ux + uy * uy + uz * uz).toDouble()).toFloat()
+                assertEquals(ux / n, m[6], 1e-4f)
+                assertEquals(uy / n, m[7], 1e-4f)
+                assertEquals(uz / n, m[8], 1e-4f)
+            }
+        }
+        // Check exact yaw heading round-trip for flat (0,0,1) and upright (0,1,0) including 90 & 270 deg
+        for (pose in listOf(Triple(0f, 0f, 1f), Triple(0f, 1f, 0f))) {
+            for (yaw in listOf(0f, 30f, 90f, 150f, 180f, 270f, 330f)) {
+                com.senvia.workspace.shell.SenviaTelemetry.buildGravityYawRotationMatrix(pose.first, pose.second, pose.third, yaw, m)
+                val uY = kotlin.math.abs(m[7])
+                val flatW = 1f - uY * 0.85f
+                val fwdE = m[1] * flatW - m[2] * uY
+                val fwdN = m[4] * flatW - m[5] * uY
+                val recovered = (Math.toDegrees(kotlin.math.atan2(fwdE.toDouble(), fwdN.toDouble())).toFloat() + 360f) % 360f
+                val err = kotlin.math.abs(((recovered - yaw + 540f) % 360f) - 180f)
+                assertTrue("Yaw round-trip failed pose=$pose yaw=$yaw got=$recovered (err=$err)", err < 0.25f)
+            }
+        }
+        // Check exact user pose on Nuu X7: near-level (0.88, 1.03, 9.95) aligned East (090 deg E)
+        com.senvia.workspace.shell.SenviaTelemetry.buildGravityYawRotationMatrix(0.88f, 1.03f, 9.95f, 90f, m)
+        val uX = m[6].toDouble(); val uY = m[7].toDouble(); val uZ = m[8].toDouble()
+        val lvlPitchDeg = Math.toDegrees(kotlin.math.atan2(uY, kotlin.math.hypot(uX, uZ))).toFloat()
+        val lvlRollDeg = Math.toDegrees(kotlin.math.atan2(-uX, kotlin.math.hypot(uY, uZ))).toFloat()
+        assertTrue("Near-level pitch must stay < 10 deg (got $lvlPitchDeg)", kotlin.math.abs(lvlPitchDeg) < 10f)
+        assertTrue("Near-level roll must stay < 10 deg (never +/-173 deg flip; got $lvlRollDeg)", kotlin.math.abs(lvlRollDeg) < 10f)
+        // At 090 deg East, World East row (m[0..2]) aligns with portrait top (+Y) and North row (m[3..5]) points left (-X)
+        assertTrue("East vector must align with device +Y (m[1]=${m[1]})", m[1] > 0.98f)
+        assertTrue("North vector must point left toward device -X (m[3]=${m[3]})", m[3] < -0.98f)
+    }
 }
