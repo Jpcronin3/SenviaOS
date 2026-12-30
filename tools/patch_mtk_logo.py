@@ -65,86 +65,96 @@ def _rgba(rgb: tuple[int, int, int], alpha: float) -> tuple[int, int, int, int]:
 
 
 def render_senvia_splash_rgb(width: int = 720, height: int = 1612) -> Image.Image:
-    """Render clean, calm SenviaOS initial boot splash matching Frame 0 of calm bootanimation."""
+    """Render Cognitive Architecture SenviaOS initial boot splash matching Frame 0 of bootanimation."""
     scale = width / 720.0
-    cx, cy = width * 0.5, height * 0.40
+    cx, cy = width * 0.5, height * 0.39
+    gold_circuit = (224, 190, 120)
+    ice_cyan_word = (124, 232, 248)
+    pure_ice_white = (240, 250, 252)
 
-    # Pure solid #030B0E canvas with smooth discrete vector halo rings (matches calm bootanimation, ultra-compact zlib)
+    # Pure solid #030B0E canvas (flat background keeps zlib splash well below 47 KB per slot)
     base = Image.new("RGBA", (width, height), (BG_ABYSS[0], BG_ABYSS[1], BG_ABYSS[2], 255))
-
-    # Supersample 2x for razor-sharp anti-aliased hex/rings
-    ss = 2
-    ov = Image.new("RGBA", (width * ss, height * ss), (0, 0, 0, 0))
+    ov = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    scx, scy = cx * ss, cy * ss
-    r_outer = width * 0.215 * ss
-    r_inner = r_outer * 0.72
-    r_core = r_outer * 0.16
-
-    # Soft layered teal halo behind emblem (compresses tightly in zlib)
-    for k in range(4, 0, -1):
-        hr = r_outer * (0.72 + 0.18 * k)
-        d.ellipse(
-            [scx - hr, scy - hr, scx + hr, scy + hr],
-            fill=_rgba((10, 34, 42), 0.14 if k == 1 else (0.10 if k == 2 else (0.06 if k == 3 else 0.03))),
-        )
+    scx, scy = cx, cy
+    r_outer = width * 0.225
+    r_outer_in = r_outer * 0.935
+    r_gold_hex = r_outer * 0.80
+    r_vernier = r_outer * 0.64
+    r_core = r_outer * 0.165
 
     def sw(px: float) -> int:
-        return max(1, int(round(px * scale * ss)))
+        return max(1, int(round(px * scale)))
 
-    # Soft outer halo circle
-    r_halo = r_outer * 1.18
-    d.ellipse(
-        [scx - r_halo, scy - r_halo, scx + r_halo, scy + r_halo],
-        outline=_rgba(BORDER_TEAL, 0.34),
-        width=sw(1.2),
-    )
+    # Corner reticle brackets matching bootanimation Frame 0
+    mx, my = width * 0.055, height * 0.032
+    arm = width * 0.058
+    for (x0, y0), (dx1, dy1), (dx2, dy2) in [
+        ((mx, my), (1, 0), (0, 1)),
+        ((width - mx, my), (-1, 0), (0, 1)),
+        ((mx, height - my), (1, 0), (0, -1)),
+        ((width - mx, height - my), (-1, 0), (0, -1)),
+    ]:
+        d.line([(x0, y0), (x0 + dx1 * arm, y0 + dy1 * arm)], fill=_rgba(BORDER_TEAL, 0.72), width=sw(2.0))
+        d.line([(x0, y0), (x0 + dx2 * arm, y0 + dy2 * arm)], fill=_rgba(BORDER_TEAL, 0.72), width=sw(2.0))
+        st = arm * 0.28
+        d.line([(x0, y0), (x0 + dx1 * st, y0 + dy1 * st)], fill=_rgba(PRIMARY_CYAN, 0.92), width=sw(2.4))
+        d.line([(x0, y0), (x0 + dx2 * st, y0 + dy2 * st)], fill=_rgba(PRIMARY_CYAN, 0.92), width=sw(2.4))
 
-    # Outer Hexagon (#63D5D8)
-    hex_pts = []
+    # Outer calm guide ring
+    r_halo = r_outer * 1.24
+    d.ellipse([scx - r_halo, scy - r_halo, scx + r_halo, scy + r_halo], outline=_rgba(BORDER_TEAL, 0.34), width=sw(1.1))
+
+    def hex_pts(rad: float):
+        return [(scx + math.cos(math.radians(60.0 * i - 90.0)) * rad, scy + math.sin(math.radians(60.0 * i - 90.0)) * rad) for i in range(6)]
+
+    h_out = hex_pts(r_outer)
+    h_in = hex_pts(r_outer_in)
+    h_gold = hex_pts(r_gold_hex)
+    d.polygon(h_out, outline=_rgba(PRIMARY_CYAN, 0.92), width=sw(2.4))
+    d.polygon(h_in, outline=_rgba(BORDER_TEAL, 0.72), width=sw(1.2))
     for i in range(6):
         ang = math.radians(60.0 * i - 90.0)
-        hex_pts.append((scx + math.cos(ang) * r_outer, scy + math.sin(ang) * r_outer))
-    d.polygon(hex_pts, outline=_rgba(PRIMARY_CYAN, 0.86), width=sw(2.4))
+        ca, sa = math.cos(ang), math.sin(ang)
+        p0 = (scx + ca * r_outer, scy + sa * r_outer)
+        p1 = (scx + ca * (r_outer * 1.18), scy + sa * (r_outer * 1.18))
+        d.line([p0, p1], fill=_rgba(PRIMARY_CYAN, 0.46), width=sw(1.2))
+        vr = 3.2 * scale
+        d.ellipse([p1[0] - vr, p1[1] - vr, p1[0] + vr, p1[1] + vr], fill=_rgba(PRIMARY_CYAN, 0.88))
 
-    # Inner Precision Ring (#D9C598)
-    d.ellipse(
-        [scx - r_inner, scy - r_inner, scx + r_inner, scy + r_inner],
-        outline=_rgba(ACCENT_GOLD, 0.62),
-        width=sw(1.8),
-    )
+    # Inner Warm-Gold Hexagon
+    d.polygon(h_gold, outline=_rgba(gold_circuit, 0.86), width=sw(2.0))
+    for i, (vx, vy) in enumerate(h_gold):
+        p_in = (scx + (vx - scx) * 0.82, scy + (vy - scy) * 0.82)
+        d.line([(vx, vy), p_in], fill=_rgba(gold_circuit, 0.50), width=sw(1.1))
+        vr = 4.0 * scale
+        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=_rgba(SPARK_CREAM if i % 2 == 0 else gold_circuit, 0.94))
 
-    # Subtle cardinal ticks on precision ring
+    # 24-Tick sharp Vernier Dial
+    d.ellipse([scx - r_vernier, scy - r_vernier, scx + r_vernier, scy + r_vernier], outline=_rgba(BORDER_TEAL, 0.62), width=sw(1.3))
+    for t_i in range(24):
+        ang = math.radians(t_i * 15.0 - 90.0)
+        is_major = (t_i % 2 == 0)
+        r0 = r_vernier * (0.91 if is_major else 0.95)
+        r1 = r_vernier * (1.03 if is_major else 1.01)
+        ca, sa = math.cos(ang), math.sin(ang)
+        d.line([(scx + ca * r0, scy + sa * r0), (scx + ca * r1, scy + sa * r1)], fill=_rgba(gold_circuit if is_major else PRIMARY_CYAN, 0.78 if is_major else 0.36), width=sw(1.5 if is_major else 1.0))
+
+    # 6 synaptic filaments & golden-cyan core
     for i in range(6):
         ang = math.radians(60.0 * i - 90.0)
-        p0 = (scx + math.cos(ang) * (r_inner * 1.06), scy + math.sin(ang) * (r_inner * 1.06))
-        p1 = (scx + math.cos(ang) * (r_outer * 0.94), scy + math.sin(ang) * (r_outer * 0.94))
-        d.line([p0, p1], fill=_rgba(BORDER_TEAL, 0.55), width=sw(1.2))
+        ca, sa = math.cos(ang), math.sin(ang)
+        d.line([(scx + ca * r_core * 1.38, scy + sa * r_core * 1.38), (scx + ca * r_vernier * 0.78, scy + sa * r_vernier * 0.78)], fill=_rgba(gold_circuit if i % 2 == 0 else PRIMARY_CYAN, 0.42), width=sw(1.1))
+    d.ellipse([scx - r_core * 1.25, scy - r_core * 1.25, scx + r_core * 1.25, scy + r_core * 1.25], outline=_rgba(PRIMARY_CYAN, 0.60), width=sw(1.4))
+    d.ellipse([scx - r_core, scy - r_core, scx + r_core, scy + r_core], fill=_rgba(gold_circuit, 0.88), outline=_rgba(SPARK_CREAM, 0.94), width=sw(1.5))
+    d.ellipse([scx - r_core * 0.44, scy - r_core * 0.44, scx + r_core * 0.44, scy + r_core * 0.44], fill=_rgba(SPARK_CREAM, 0.98))
 
-    # Luminous calm core node
-    d.ellipse(
-        [scx - r_core * 1.65, scy - r_core * 1.65, scx + r_core * 1.65, scy + r_core * 1.65],
-        fill=_rgba(PRIMARY_CYAN, 0.16),
-    )
-    d.ellipse(
-        [scx - r_core, scy - r_core, scx + r_core, scy + r_core],
-        fill=_rgba(PRIMARY_CYAN, 0.82),
-        outline=_rgba(SPARK_CREAM, 0.92),
-        width=sw(1.6),
-    )
-    d.ellipse(
-        [scx - r_core * 0.42, scy - r_core * 0.42, scx + r_core * 0.42, scy + r_core * 0.42],
-        fill=_rgba(SPARK_CREAM, 0.96),
-    )
+    for i, (vx, vy) in enumerate(h_out):
+        col = PRIMARY_CYAN if (i % 2 == 0) else gold_circuit
+        vr = (6.2 if i % 2 == 0 else 4.8) * scale
+        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=_rgba(col, 0.96))
 
-    # Outer hex vertex dots
-    for i, (vx, vy) in enumerate(hex_pts):
-        col = PRIMARY_CYAN if (i % 2 == 0) else ACCENT_GOLD
-        vr = (6.2 if i % 2 == 0 else 4.6) * scale * ss
-        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=_rgba(col, 0.95))
-
-    ov_down = ov.resize((width, height), Image.Resampling.LANCZOS)
-    composed = Image.alpha_composite(base, ov_down)
+    composed = Image.alpha_composite(base, ov)
 
     txt_ov = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     td = ImageDraw.Draw(txt_ov)
@@ -163,17 +173,21 @@ def render_senvia_splash_rgb(width: int = 720, height: int = 1612) -> Image.Imag
     font_sub = _load_font(mono_bold, max(10, round(15 * scale)))
     font_foot = _load_font(mono_bold, max(9, round(12 * scale)))
 
-    title_y = cy + (r_outer / ss) + height * 0.056
-    td.text((cx, title_y), "Senvia OS", font=font_title, fill=_rgba(TEXT_ICE, 0.98), anchor="mm")
+    title_y = cy + r_outer + height * 0.062
+    w_senvia = td.textlength("Senvia", font=font_title)
+    w_os = td.textlength(" OS", font=font_title)
+    tx0 = cx - (w_senvia + w_os) * 0.5
+    td.text((tx0, title_y), "Senvia", font=font_title, fill=_rgba(ice_cyan_word, 0.98), anchor="lm")
+    td.text((tx0 + w_senvia, title_y), " OS", font=font_title, fill=_rgba(pure_ice_white, 0.98), anchor="lm")
     td.text(
-        (cx, title_y + height * 0.030),
-        "LIVING CANOPY • SOVEREIGN WORKSPACE",
+        (cx, title_y + height * 0.032),
+        "C O G N I T I V E   A R C H I T E C T U R E",
         font=font_sub,
-        fill=_rgba(PRIMARY_CYAN, 0.88),
+        fill=_rgba(gold_circuit, 0.92),
         anchor="mm",
     )
     td.text(
-        (cx, height * 0.90),
+        (cx, height * 0.905),
         "SENVIA KERNEL • ARM64",
         font=font_foot,
         fill=_rgba(MUTED_SLATE, 0.78),

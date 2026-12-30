@@ -21,6 +21,7 @@ import com.senvia.workspace.obd.CognitiveCoreObdGaugeTileView
 import com.senvia.workspace.obd.SenviaObdDashboardOverlay
 import com.senvia.workspace.obd.SenviaObdEngine
 import com.senvia.workspace.ui.SenviaUiChrome
+import com.senvia.workspace.ui.reticlePanelDrawable
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.roundToInt
 
@@ -212,7 +213,15 @@ class CognitiveCoreHomeBarView(context: Context) : LinearLayout(context) {
         val card = LinearLayout(context).apply {
             orientation = VERTICAL
             val borderCol = if (obdSnap.milIlluminated) Color.parseColor("#F59E0B") else SenviaUiChrome.PRIMARY_CYAN
-            background = SenviaUiChrome.roundedPanel(0xEB071A1E.toInt(), borderCol, 16f, 2)
+            background = SenviaUiChrome.reticlePanelDrawable(
+                fillTopArgb = 0xEE0B2228.toInt(),
+                fillBotArgb = 0xF4061418.toInt(),
+                borderArgb = SenviaUiChrome.BORDER_TEAL,
+                accentArgb = borderCol,
+                cornerRadiusPx = 14f * d,
+                density = d,
+                topGlowBar = true,
+            )
             setPadding(if (hasVideoPopup) 0 else 14, 8, if (hasVideoPopup) 0 else 14, 8)
         }
         val hdrRow = LinearLayout(context).apply {

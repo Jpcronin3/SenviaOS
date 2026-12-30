@@ -121,7 +121,12 @@ object GroveSoundSynthesizer {
         lastToneAtMs = now
         val pm = pitchMul.coerceIn(0.80f, 1.25f)
         audioExec.execute {
-            val pcm = synthesizeFrogRibbitPcm(pm)
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                FaunaVoiceId.PACIFIC_CHORUS_FROG,
+                pitchRatio = pm,
+                distanceM = 4.5f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.ECOLOGY, true, pcm.size)
             playBuffer(pcm)
         }
@@ -137,7 +142,12 @@ object GroveSoundSynthesizer {
         }
         lastToneAtMs = now
         audioExec.execute {
-            val pcm = synthesizeBirdChirpPcm(variant)
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                birdVoiceForVariant(variant),
+                pitchRatio = 1.0f,
+                distanceM = 6.5f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(ch, true, pcm.size)
             playBuffer(pcm)
         }
@@ -202,7 +212,11 @@ object GroveSoundSynthesizer {
         }
         lastToneAtMs = now
         audioExec.execute {
-            val pcm = synthesizePantherPcm()
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                FaunaVoiceId.PANTHER_PUMA,
+                distanceM = 7.0f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.FAUNA, true, pcm.size)
             playBuffer(pcm)
         }
@@ -217,7 +231,11 @@ object GroveSoundSynthesizer {
         }
         lastToneAtMs = now
         audioExec.execute {
-            val pcm = synthesizeMonkeyChatterPcm()
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                FaunaVoiceId.JUNGLE_MONKEY,
+                distanceM = 7.5f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.FAUNA, true, pcm.size)
             playBuffer(pcm)
         }
@@ -232,7 +250,11 @@ object GroveSoundSynthesizer {
         }
         lastToneAtMs = now
         audioExec.execute {
-            val pcm = synthesizeParrotSquawkPcm()
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                FaunaVoiceId.JUNGLE_PARROT,
+                distanceM = 6.0f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.FAUNA, true, pcm.size)
             playBuffer(pcm)
         }
@@ -247,7 +269,11 @@ object GroveSoundSynthesizer {
         }
         lastToneAtMs = now
         audioExec.execute {
-            val pcm = synthesizeHummingbirdPcm()
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                FaunaVoiceId.HUMMINGBIRD,
+                distanceM = 2.6f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.ECOLOGY, true, pcm.size)
             playBuffer(pcm)
         }
@@ -356,21 +382,12 @@ object GroveSoundSynthesizer {
         val now = System.currentTimeMillis()
         if (now - lastSquirrelChatterAtMs < 10_500L) return
         lastSquirrelChatterAtMs = now
-        val atten = (1.0f / (1.0f + distM * 0.22f)).coerceIn(0.12f, 0.55f)
         audioExec.execute {
-            val sr = 22050
-            val durSec = 0.42f
-            val n = (sr * durSec).toInt()
-            val pcm = ShortArray(n)
-            for (i in 0 until n) {
-                val t = i.toDouble() / sr.toDouble()
-                val burst = ((t * 14.0) % 1.0)
-                val env = if (burst < 0.48) sin(burst / 0.48 * PI) else 0.0
-                val fade = (1.0 - t / durSec).coerceIn(0.0, 1.0)
-                val freq = 1480.0 - 260.0 * burst + 90.0 * sin(t * 48.0)
-                val sample = sin(2.0 * PI * freq * t) * 0.55 + sin(2.0 * PI * freq * 1.48 * t) * 0.25
-                pcm[i] = (sample * env * fade * atten * 6200.0 * SimProceduralSoundEngine.sanctuaryMasterVolumeScale).toInt().coerceIn(-24000, 24000).toShort()
-            }
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                FaunaVoiceId.DOUGLAS_SQUIRREL,
+                distanceM = distM,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.ECOLOGY, true, pcm.size)
             playBuffer(pcm)
         }
@@ -445,7 +462,11 @@ object GroveSoundSynthesizer {
         }
         lastToneAtMs = now
         audioExec.execute {
-            val pcm = synthesizeBirdChirpPcm(speciesVoiceVariant)
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                birdVoiceForVariant(speciesVoiceVariant),
+                distanceM = 8.0f,
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.ECOLOGY, true, pcm.size)
             playBuffer(pcm)
         }
@@ -644,26 +665,54 @@ object GroveSoundSynthesizer {
         lastAmbientAtMs = now
         val accentPhase = ((simTimeSec * 0.43f).toInt() and 7)
         audioExec.execute {
+            val ctx = GroveSimulationHub.simulation.hostContextRef
             val pcm: ShortArray = when (biome) {
                 GroveBiomeEnvironment.SONORAN_ARID_DESERT,
-                GroveBiomeEnvironment.RED_ROCK_CANYON_MESA -> if (accentPhase % 3 == 0) synthesizeBirdChirpPcm(5) else synthesizeDesertWindSighPcm()
-                GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE -> if (accentPhase % 2 == 0) synthesizeWindChimesPcm(0.30f) else synthesizeBirdChirpPcm(3)
-                GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> when (accentPhase % 4) {
-                    0 -> synthesizeParrotSquawkPcm()
-                    1 -> synthesizeMonkeyChatterPcm()
-                    2 -> synthesizeBirdChirpPcm(4)
-                    else -> synthesizeHummingbirdPcm()
+                GroveBiomeEnvironment.RED_ROCK_CANYON_MESA -> when (accentPhase % 3) {
+                    0 -> GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.CANYON_WREN, distanceM = 9f)
+                    1 -> GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.WOLF_COYOTE, distanceM = 16f)
+                    else -> synthesizeDesertWindSighPcm()
                 }
-                GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> synthesizeFrogRibbitPcm(if (sunDirY < 0.1f) 0.52f else 0.36f)
-                else -> if (sunDirY < 0.05f) {
-                    synthesizeFrogRibbitPcm(0.42f)
+                GroveBiomeEnvironment.KYOTO_BAMBOO_GROVE -> if (accentPhase % 2 == 0) {
+                    synthesizeWindChimesPcm(0.30f)
                 } else {
-                    val voicePool = intArrayOf(2, 4, 1, 0, 2, 4, 7, 1)
-                    synthesizeBirdChirpPcm(voicePool[accentPhase])
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.VARIED_THRUSH, distanceM = 8f)
+                }
+                GroveBiomeEnvironment.TROPICAL_JUNGLE_PYRAMID -> when (accentPhase % 4) {
+                    0 -> GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.JUNGLE_PARROT, distanceM = 8f)
+                    1 -> GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.JUNGLE_MONKEY, distanceM = 11f)
+                    2 -> GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.SONGBIRD_TANAGER, distanceM = 7f)
+                    else -> GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.HUMMINGBIRD, distanceM = 3.5f)
+                }
+                GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU -> if (accentPhase % 2 == 0) {
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.PACIFIC_CHORUS_FROG, distanceM = 6f)
+                } else {
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.GREAT_BLUE_HERON, distanceM = 10f)
+                }
+                GroveBiomeEnvironment.ALPINE_MOUNTAIN_RIVER -> if (accentPhase % 2 == 0) {
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.ELK_CERVID, distanceM = 14f)
+                } else {
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, FaunaVoiceId.RED_TAILED_HAWK, distanceM = 12f)
+                }
+                else -> if (sunDirY < 0.05f) {
+                    val nightVoice = if (accentPhase % 2 == 0) FaunaVoiceId.BARRED_OWL else FaunaVoiceId.PACIFIC_CHORUS_FROG
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, nightVoice, distanceM = 9f)
+                } else {
+                    val voicePool = arrayOf(
+                        FaunaVoiceId.VARIED_THRUSH,
+                        FaunaVoiceId.SONGBIRD_TANAGER,
+                        FaunaVoiceId.COMMON_RAVEN,
+                        FaunaVoiceId.GREAT_BLUE_HERON,
+                        FaunaVoiceId.RED_TAILED_HAWK,
+                        FaunaVoiceId.ELK_CERVID,
+                        FaunaVoiceId.CANYON_WREN,
+                        FaunaVoiceId.COMMON_RAVEN,
+                    )
+                    GroveAuthenticFaunaAudioBank.resolvePcm22k(ctx, voicePool[accentPhase], distanceM = 9.5f)
                 }
             }
             if (isAudibleInForeground()) {
-                val shotGain = if (biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU) 0.14f else 0.18f
+                val shotGain = if (biome == GroveBiomeEnvironment.CYPRESS_SWAMP_BAYOU) 0.24f else 0.34f
                 SimProceduralSoundEngine.enqueueOneShotPcm(pcm, gain = shotGain)
             }
         }
@@ -863,19 +912,50 @@ object GroveSoundSynthesizer {
 
     @Volatile private var lastOwlHootAudioAtMs: Long = 0L
 
-    /** Spatial Barred Owl ("Who cooks for you? Who cooks for you-all?") or Barn Owl screech/hiss tied to live tree perch. */
+    private fun birdVoiceForVariant(variant: Int): FaunaVoiceId = when (((variant % 8) + 8) % 8) {
+        1 -> FaunaVoiceId.COMMON_RAVEN
+        2 -> FaunaVoiceId.VARIED_THRUSH
+        3, 4 -> FaunaVoiceId.SONGBIRD_TANAGER
+        5 -> FaunaVoiceId.CANYON_WREN
+        6 -> FaunaVoiceId.GREAT_BLUE_HERON
+        7 -> FaunaVoiceId.RED_TAILED_HAWK
+        else -> FaunaVoiceId.VARIED_THRUSH
+    }
+
+    fun triggerCervidOrCanidCall(isCanid: Boolean, distM: Float) {
+        if (!enabled || distM > 28.0f) return
+        val now = System.currentTimeMillis()
+        if (now - lastAmbientAtMs < 16_000L) return
+        lastAmbientAtMs = now
+        audioExec.execute {
+            val voice = if (isCanid) FaunaVoiceId.WOLF_COYOTE else FaunaVoiceId.ELK_CERVID
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                voice,
+                distanceM = distM.coerceAtLeast(2.0f),
+            )
+            GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.FAUNA, true, pcm.size)
+            playBuffer(pcm)
+        }
+    }
+
+    /** Spatial Barred Owl ("Who cooks for you?") or Barn Owl call tied to live tree perch using authentic field recordings. */
     fun triggerBarredOwlHoot(distM: Float, treeX: Float, treeY: Float, treeZ: Float, isBarnOwl: Boolean = false) {
         if (!enabled || distM > 26.0f) return
         val now = System.currentTimeMillis()
-        if (now - lastOwlHootAudioAtMs < 36_000L) return
+        if (now - lastOwlHootAudioAtMs < 22_000L) return
         lastOwlHootAudioAtMs = now
         GroveWalkableStairsAndPerchedOwl.lastOwlCallTreeX = treeX
         GroveWalkableStairsAndPerchedOwl.lastOwlCallTreeY = treeY
         GroveWalkableStairsAndPerchedOwl.lastOwlCallTreeZ = treeZ
         GroveWalkableStairsAndPerchedOwl.lastOwlHootAtMs = now
-        val atten = (1.0f / (1.0f + distM * 0.12f)).coerceIn(0.14f, 0.62f)
         audioExec.execute {
-            val pcm = synthesizeBarredOwlHootPcm(isBarnOwl, atten)
+            val voice = if (isBarnOwl) FaunaVoiceId.BARN_OWL else FaunaVoiceId.BARRED_OWL
+            val pcm = GroveAuthenticFaunaAudioBank.resolvePcm22k(
+                GroveSimulationHub.simulation.hostContextRef,
+                voice,
+                distanceM = distM.coerceAtLeast(1.5f),
+            )
             GroveSelfObserverBridge.notifyGlobalAudioAttempt(SoundscapeChannel.ECOLOGY, true, pcm.size)
             playBuffer(pcm)
         }

@@ -851,19 +851,59 @@ def write_zipaligned_stored_zip(out_zip_path: Path, entries: list[tuple[str, byt
     out_zip_path.write_bytes(bytes(buf))
 
 
+GOLD_CIRCUIT = (224, 190, 120) # #E0BE78 Warm gold hex (Cognitive Architecture)
+ICE_CYAN_WORD = (124, 232, 248) # #7CE8F8 "Senvia" dual-tone wordmark
+PURE_ICE_WHITE = (240, 250, 252)# #F0FAFC "OS" dual-tone wordmark
+
+
+def _draw_corner_reticles(draw: ImageDraw.ImageDraw, w: int, h: int, alpha: float = 0.72) -> None:
+    """Crisp architectural `[ ]` viewport corner brackets on pure #030B0E."""
+    mx = w * 0.055
+    my = h * 0.032
+    arm = w * 0.058
+    lw = sw(2.0)
+    col_outer = rgba(BORDER_TEAL, alpha)
+    col_tip = rgba(PRIMARY_CYAN, alpha * 0.96)
+    corners = [
+        ((mx, my), (1, 0), (0, 1)),
+        ((w - mx, my), (-1, 0), (0, 1)),
+        ((mx, h - my), (1, 0), (0, -1)),
+        ((w - mx, h - my), (-1, 0), (0, -1)),
+    ]
+    for (x0, y0), (dx1, dy1), (dx2, dy2) in corners:
+        draw.line([(x0, y0), (x0 + dx1 * arm, y0 + dy1 * arm)], fill=col_outer, width=lw)
+        draw.line([(x0, y0), (x0 + dx2 * arm, y0 + dy2 * arm)], fill=col_outer, width=lw)
+        stub = arm * 0.28
+        draw.line([(x0, y0), (x0 + dx1 * stub, y0 + dy1 * stub)], fill=col_tip, width=sw(2.6))
+        draw.line([(x0, y0), (x0 + dx2 * stub, y0 + dy2 * stub)], fill=col_tip, width=sw(2.6))
+    # Subtle side mid-horizon tick marks mirroring Cognitive Architecture poster
+    mid_y = h * 0.50
+    draw.line([(mx * 0.55, mid_y), (mx * 0.98, mid_y)], fill=rgba(PRIMARY_CYAN, alpha * 0.55), width=sw(1.4))
+    draw.line([(w - mx * 0.98, mid_y), (w - mx * 0.55, mid_y)], fill=rgba(PRIMARY_CYAN, alpha * 0.55), width=sw(1.4))
+
+
+def _hex_points(cx: float, cy: float, radius: float, rot_deg: float = -90.0) -> list[tuple[float, float]]:
+    pts = []
+    for i in range(6):
+        ang = math.radians(60.0 * i + rot_deg)
+        pts.append((cx + math.cos(ang) * radius, cy + math.sin(ang) * radius))
+    return pts
+
+
 def build_calm_backdrop(w: int, h: int) -> Image.Image:
-    """Pure solid #030B0E backdrop with subtle concentric vector halo matching logo_senvia.img."""
-    cx, cy = w * 0.5, h * 0.40
-    r_outer = w * 0.215
+    """Pure solid #030B0E backdrop with subtle concentric vector halo & corner reticles matching logo_senvia.img."""
+    cx, cy = w * 0.5, h * 0.39
+    r_outer = w * 0.225
     base = Image.new("RGBA", (w, h), (BG_ABYSS[0], BG_ABYSS[1], BG_ABYSS[2], 255))
     ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
     for k in range(4, 0, -1):
-        hr = r_outer * (0.72 + 0.18 * k)
+        hr = r_outer * (0.72 + 0.20 * k)
         d.ellipse(
             [cx - hr, cy - hr, cx + hr, cy + hr],
-            fill=rgba((10, 34, 42), 0.14 if k == 1 else (0.10 if k == 2 else (0.06 if k == 3 else 0.03))),
+            fill=rgba((9, 32, 40), 0.16 if k == 1 else (0.11 if k == 2 else (0.06 if k == 3 else 0.03))),
         )
+    _draw_corner_reticles(d, w, h, alpha=0.68)
     return Image.alpha_composite(base, ov).convert("RGB")
 
 
@@ -880,55 +920,67 @@ def _draw_calm_cube(
 ) -> None:
     if appear <= 0.01:
         return
-    # Subtle outer compass circle & emerald horizon chord
+    # Subtle diminishing horizontal dotted signal wings (Cognitive Architecture poster motif)
+    wing_span = comp_r * 1.92
+    for side in (-1, 1):
+        for k in range(7):
+            frac = (k + 1) / 7.0
+            wx = cx + side * (comp_r * 1.12 + wing_span * frac * 0.52)
+            dot_r = max(1.0, (2.6 - 1.4 * frac) * SCALE_FACTOR)
+            dot_a = (0.58 * (1.0 - 0.72 * frac)) * appear
+            draw.ellipse([wx - dot_r, cy - dot_r, wx + dot_r, cy + dot_r], fill=rgba(PRIMARY_CYAN, dot_a))
+
+    # Outer compass circle & subtle axis crosshair
     draw.ellipse(
         [cx - comp_r, cy - comp_r, cx + comp_r, cy + comp_r],
-        outline=rgba(BORDER_TEAL, 0.52 * appear),
-        width=sw(1.6),
-    )
-    hz_off = math.sin(pitch_rad) * (comp_r * 0.14)
-    hz_tilt = math.sin(roll_rad) * (comp_r * 0.14)
-    draw.line(
-        [(cx - comp_r * 0.80, cy + hz_off - hz_tilt), (cx + comp_r * 0.80, cy + hz_off + hz_tilt)],
-        fill=rgba(VINE_EMERALD, 0.44 * appear),
-        width=sw(1.4),
+        outline=rgba(BORDER_TEAL, 0.42 * appear),
+        width=sw(1.3),
     )
 
     cyw, syw = math.cos(yaw_rad), math.sin(yaw_rad)
     cp, sp = math.cos(pitch_rad), math.sin(pitch_rad)
     cr, sr = math.cos(roll_rad), math.sin(roll_rad)
-    cube_size = comp_r * 0.44
-
     verts_3d = [
         (-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1),
         (-1, -1,  1), (1, -1,  1), (1, 1,  1), (-1, 1,  1),
     ]
-    proj = []
-    for vx, vy, vz in verts_3d:
-        x1 = vx * cyw + vz * syw
-        z1 = -vx * syw + vz * cyw
-        y1 = vy
-        y2 = y1 * cp - z1 * sp
-        z2 = y1 * sp + z1 * cp
-        x3 = x1 * cr - y2 * sr
-        y3 = x1 * sr + y2 * cr
-        persp = 3.6 / (3.6 + z2 * 0.52)
-        proj.append((cx + x3 * cube_size * persp, cy + y3 * cube_size * persp, z2))
-
-    # Bottom face (y == +1 -> indices 2,3,6,7) tinted accent gold, upper edges primary cyan
     edges = [
         (0, 1), (1, 2), (2, 3), (3, 0),
         (4, 5), (5, 6), (6, 7), (7, 4),
         (0, 4), (1, 5), (2, 6), (3, 7),
     ]
     ground_set = {(2, 3), (6, 7), (2, 6), (3, 7)}
+
+    def project_cube(cube_size: float):
+        proj = []
+        for vx, vy, vz in verts_3d:
+            x1 = vx * cyw + vz * syw
+            z1 = -vx * syw + vz * cyw
+            y2 = vy * cp - z1 * sp
+            z2 = vy * sp + z1 * cp
+            x3 = x1 * cr - y2 * sr
+            y3 = x1 * sr + y2 * cr
+            persp = 3.8 / (3.8 + z2 * 0.50)
+            proj.append((cx + x3 * cube_size * persp, cy + y3 * cube_size * persp, z2))
+        return proj
+
+    # Outer cyan wireframe envelope cube
+    outer_proj = project_cube(comp_r * 0.50)
     for a_i, b_i in edges:
-        p_a, p_b = proj[a_i], proj[b_i]
+        p_a, p_b = outer_proj[a_i], outer_proj[b_i]
         is_ground = (a_i, b_i) in ground_set
         front = (p_a[2] + p_b[2]) * 0.5 < 0.0
-        col = ACCENT_GOLD if is_ground else (PRIMARY_CYAN if not (lock_flash > 0.25 and front) else SPARK_CREAM)
-        alpha = (0.86 if front else 0.48) * appear
-        draw.line([(p_a[0], p_a[1]), (p_b[0], p_b[1])], fill=rgba(col, alpha), width=sw(2.2 if front else 1.5))
+        col = GOLD_CIRCUIT if is_ground else (SPARK_CREAM if (lock_flash > 0.25 and front) else PRIMARY_CYAN)
+        alpha = (0.88 if front else 0.44) * appear
+        draw.line([(p_a[0], p_a[1]), (p_b[0], p_b[1])], fill=rgba(col, alpha), width=sw(2.0 if front else 1.3))
+
+    # Nested inner warm-gold core envelope cube (0.54x scale)
+    inner_proj = project_cube(comp_r * 0.27)
+    for a_i, b_i in edges:
+        p_a, p_b = inner_proj[a_i], inner_proj[b_i]
+        front = (p_a[2] + p_b[2]) * 0.5 < 0.0
+        col = VINE_EMERALD if lock_flash > 0.35 else GOLD_CIRCUIT
+        draw.line([(p_a[0], p_a[1]), (p_b[0], p_b[1])], fill=rgba(col, (0.76 if front else 0.34) * appear), width=sw(1.3))
 
 
 def render_calm_frame(
@@ -937,21 +989,20 @@ def render_calm_frame(
     frame_idx: int,
     total_frames: int,
 ) -> Image.Image:
-    """Minimal, silky-smooth 30 FPS Sovereign Emblem frame matching logo_senvia.img Frame 0."""
+    """Cognitive Architecture 30 FPS Sovereign Emblem frame matching logo_senvia.img Frame 0."""
     w, h = backdrop_rgb.size
     scale = w / 720.0
     t_norm = frame_idx / float(max(1, total_frames))
 
     if part_idx == 0:
-        # Start at exact logo_senvia.img state (t=0) and gently awaken the cube + hairline bar
         breath = 0.0
         orbit_deg = t_norm * 360.0
-        cube_appear = smoothstep(0.18, 0.92, t_norm)
+        cube_appear = smoothstep(0.16, 0.90, t_norm)
         bar_prog = smoothstep(0.0, 0.96, t_norm)
         lock_flash = 0.0
-        yaw_rad = lerp(-0.55, 0.0, smoothstep(0.15, 1.0, t_norm))
-        pitch_rad = 0.34
-        roll_rad = 0.08 * (1.0 - smoothstep(0.0, 1.0, t_norm))
+        yaw_rad = lerp(-0.62, 0.0, smoothstep(0.15, 1.0, t_norm))
+        pitch_rad = 0.38
+        roll_rad = 0.06 * (1.0 - smoothstep(0.0, 1.0, t_norm))
     elif part_idx == 1:
         loop_phase = 2.0 * math.pi * t_norm
         breath = 0.5 - 0.5 * math.cos(loop_phase)
@@ -960,8 +1011,8 @@ def render_calm_frame(
         bar_prog = 1.0
         lock_flash = 0.0
         yaw_rad = loop_phase
-        pitch_rad = 0.34 + 0.06 * math.sin(loop_phase)
-        roll_rad = 0.07 * math.cos(loop_phase)
+        pitch_rad = 0.38 + 0.06 * math.sin(loop_phase)
+        roll_rad = 0.06 * math.cos(loop_phase)
     else:
         breath = 0.5 * (1.0 - t_norm)
         orbit_deg = t_norm * 90.0
@@ -969,94 +1020,142 @@ def render_calm_frame(
         bar_prog = 1.0
         lock_flash = math.sin(math.pi * clamp01((frame_idx + 1) / float(total_frames)))
         yaw_rad = 0.25 * t_norm
-        pitch_rad = 0.34
+        pitch_rad = 0.38
         roll_rad = 0.0
 
-    cx, cy = w * 0.5, h * 0.40
-    r_outer = w * 0.215
-    r_inner = r_outer * (0.72 + 0.025 * breath)
-    r_core = r_outer * (0.16 + 0.018 * breath)
-    r_halo = r_outer * 1.18
+    cx, cy = w * 0.5, h * 0.39
+    r_outer = w * 0.225
+    r_outer_in = r_outer * 0.935
+    r_gold_hex = r_outer * 0.80
+    r_vernier = r_outer * (0.64 + 0.015 * breath)
+    r_core = r_outer * (0.165 + 0.018 * breath)
+    r_halo = r_outer * 1.24
 
     ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
 
-    # Outer calm halo ring
+    # Outer calm guide circle
     halo_col = VINE_EMERALD if lock_flash > 0.3 else BORDER_TEAL
     d.ellipse(
         [cx - r_halo, cy - r_halo, cx + r_halo, cy + r_halo],
-        outline=rgba(halo_col, 0.34 + 0.14 * breath + 0.22 * lock_flash),
-        width=sw(1.2),
+        outline=rgba(halo_col, 0.30 + 0.14 * breath + 0.22 * lock_flash),
+        width=sw(1.1),
     )
 
-    # Outer hexagon (#63D5D8) — exact match to logo_senvia.img
-    hex_pts = []
+    # Outer Cyan Double-Circuit Hexagon + PCB radial trace spurs
+    hex_out = _hex_points(cx, cy, r_outer, -90.0)
+    hex_in = _hex_points(cx, cy, r_outer_in, -90.0)
+    hex_col = mix_rgb(PRIMARY_CYAN, SPARK_CREAM, 0.32 * lock_flash)
+    d.polygon(hex_out, outline=rgba(hex_col, 0.90 + 0.08 * breath), width=sw(2.5))
+    d.polygon(hex_in, outline=rgba(BORDER_TEAL, 0.72), width=sw(1.2))
     for i in range(6):
         ang = math.radians(60.0 * i - 90.0)
-        hex_pts.append((cx + math.cos(ang) * r_outer, cy + math.sin(ang) * r_outer))
-    hex_col = mix_rgb(PRIMARY_CYAN, SPARK_CREAM, 0.35 * lock_flash)
-    d.polygon(hex_pts, outline=rgba(hex_col, 0.86 + 0.10 * breath), width=sw(2.4))
+        ca, sa = math.cos(ang), math.sin(ang)
+        p0 = (cx + ca * r_outer, cy + sa * r_outer)
+        p1 = (cx + ca * (r_outer * 1.18), cy + sa * (r_outer * 1.18))
+        d.line([p0, p1], fill=rgba(PRIMARY_CYAN, 0.42 + 0.22 * breath), width=sw(1.2))
+        vr = 3.2 * scale
+        d.ellipse([p1[0] - vr, p1[1] - vr, p1[0] + vr, p1[1] + vr], fill=rgba(PRIMARY_CYAN, 0.85))
+        # Subtle flanking PCB dog-leg traces
+        for sgn in (-1, 1):
+            ang_s = ang + sgn * 0.22
+            q0 = (cx + math.cos(ang_s) * r_outer_in, cy + math.sin(ang_s) * r_outer_in)
+            q1 = (cx + math.cos(ang_s) * (r_outer * 1.07), cy + math.sin(ang_s) * (r_outer * 1.07))
+            d.line([q0, q1], fill=rgba(BORDER_TEAL, 0.62), width=sw(1.0))
 
-    # Inner breathing precision ring (#D9C598)
+    # Inner Warm-Gold Hexagon (#E0BE78)
+    hex_gold = _hex_points(cx, cy, r_gold_hex, -90.0)
+    gold_col = mix_rgb(GOLD_CIRCUIT, VINE_EMERALD, lock_flash * 0.42)
+    d.polygon(hex_gold, outline=rgba(gold_col, 0.82 + 0.14 * breath), width=sw(2.0))
+    for i, (vx, vy) in enumerate(hex_gold):
+        p_in = (cx + (vx - cx) * 0.82, cy + (vy - cy) * 0.82)
+        d.line([(vx, vy), p_in], fill=rgba(gold_col, 0.50), width=sw(1.1))
+        vr = 4.0 * scale
+        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=rgba(SPARK_CREAM if i % 2 == 0 else gold_col, 0.92))
+
+    # 60-Tick Precision Vernier Dial Ring
     d.ellipse(
-        [cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner],
-        outline=rgba(ACCENT_GOLD, 0.62 + 0.22 * breath),
-        width=sw(1.8),
+        [cx - r_vernier, cy - r_vernier, cx + r_vernier, cy + r_vernier],
+        outline=rgba(BORDER_TEAL, 0.62),
+        width=sw(1.3),
     )
-
-    # Smooth orbital arc gliding around the precision ring (only subtle motion in part0/1/2)
-    arc_alpha = (0.85 if part_idx == 1 else (smoothstep(0.05, 0.45, t_norm) * 0.85 if part_idx == 0 else (1.0 - t_norm) * 0.85))
-    if arc_alpha > 0.02:
-        start_a = -90.0 + orbit_deg
-        d.arc(
-            [cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner],
-            start=start_a,
-            end=start_a + 68.0,
-            fill=rgba(PRIMARY_CYAN, arc_alpha),
-            width=sw(3.0),
+    for t_i in range(60):
+        ang = math.radians(t_i * 6.0 - 90.0)
+        is_major = (t_i % 5 == 0)
+        r0 = r_vernier * (0.91 if is_major else 0.945)
+        r1 = r_vernier * (1.03 if is_major else 1.01)
+        ca, sa = math.cos(ang), math.sin(ang)
+        d.line(
+            [(cx + ca * r0, cy + sa * r0), (cx + ca * r1, cy + sa * r1)],
+            fill=rgba(gold_col if is_major else PRIMARY_CYAN, 0.78 if is_major else 0.36),
+            width=sw(1.6 if is_major else 0.9),
         )
 
-    # Subtle radial ticks connecting precision ring and hex
+    # Dual counter-rotating segmented telemetry arcs gliding smoothly at 30 FPS
+    arc_alpha = 0.88 if part_idx == 1 else (smoothstep(0.04, 0.45, t_norm) * 0.88 if part_idx == 0 else (1.0 - t_norm) * 0.88)
+    if arc_alpha > 0.02:
+        r_arc_c = r_vernier * 1.08
+        start_a = -90.0 + orbit_deg
+        d.arc([cx - r_arc_c, cy - r_arc_c, cx + r_arc_c, cy + r_arc_c], start=start_a, end=start_a + 64.0, fill=rgba(PRIMARY_CYAN, arc_alpha), width=sw(2.8))
+        d.arc([cx - r_arc_c, cy - r_arc_c, cx + r_arc_c, cy + r_arc_c], start=start_a + 180.0, end=start_a + 244.0, fill=rgba(PRIMARY_CYAN, arc_alpha * 0.82), width=sw(2.8))
+        r_arc_g = r_vernier * 0.84
+        start_g = 40.0 - orbit_deg
+        d.arc([cx - r_arc_g, cy - r_arc_g, cx + r_arc_g, cy + r_arc_g], start=start_g, end=start_g + 56.0, fill=rgba(gold_col, arc_alpha * 0.85), width=sw(2.2))
+
+    # 6 delicate radial synaptic filaments connecting core to vernier ring
     for i in range(6):
         ang = math.radians(60.0 * i - 90.0)
-        p0 = (cx + math.cos(ang) * (r_inner * 1.06), cy + math.sin(ang) * (r_inner * 1.06))
-        p1 = (cx + math.cos(ang) * (r_outer * 0.94), cy + math.sin(ang) * (r_outer * 0.94))
-        d.line([p0, p1], fill=rgba(BORDER_TEAL, 0.55), width=sw(1.2))
+        ca, sa = math.cos(ang), math.sin(ang)
+        d.line(
+            [(cx + ca * r_core * 1.38, cy + sa * r_core * 1.38), (cx + ca * r_vernier * 0.78, cy + sa * r_vernier * 0.78)],
+            fill=rgba(gold_col if i % 2 == 0 else PRIMARY_CYAN, 0.36 + 0.16 * breath),
+            width=sw(1.1),
+        )
 
-    # Luminous calm core node
+    # Luminous Golden-Cyan Synaptic Core
     d.ellipse(
-        [cx - r_core * 1.65, cy - r_core * 1.65, cx + r_core * 1.65, cy + r_core * 1.65],
-        fill=rgba(PRIMARY_CYAN, 0.14 + 0.10 * breath + 0.12 * lock_flash),
+        [cx - r_core * 1.80, cy - r_core * 1.80, cx + r_core * 1.80, cy + r_core * 1.80],
+        fill=rgba(GOLD_CIRCUIT, 0.12 + 0.08 * breath),
+    )
+    d.ellipse(
+        [cx - r_core * 1.25, cy - r_core * 1.25, cx + r_core * 1.25, cy + r_core * 1.25],
+        outline=rgba(PRIMARY_CYAN, 0.56 + 0.24 * breath),
+        width=sw(1.4),
     )
     d.ellipse(
         [cx - r_core, cy - r_core, cx + r_core, cy + r_core],
-        fill=rgba(mix_rgb(PRIMARY_CYAN, VINE_EMERALD, lock_flash * 0.5), 0.82 + 0.12 * breath),
-        outline=rgba(SPARK_CREAM, 0.92),
+        fill=rgba(mix_rgb(GOLD_CIRCUIT, VINE_EMERALD, lock_flash * 0.5), 0.84 + 0.10 * breath),
+        outline=rgba(SPARK_CREAM, 0.94),
         width=sw(1.6),
     )
     d.ellipse(
-        [cx - r_core * 0.42, cy - r_core * 0.42, cx + r_core * 0.42, cy + r_core * 0.42],
-        fill=rgba(SPARK_CREAM, 0.96),
+        [cx - r_core * 0.44, cy - r_core * 0.44, cx + r_core * 0.44, cy + r_core * 0.44],
+        fill=rgba(SPARK_CREAM, 0.98),
     )
 
-    # Hex vertex dots
-    for i, (vx, vy) in enumerate(hex_pts):
-        col = PRIMARY_CYAN if (i % 2 == 0) else ACCENT_GOLD
-        vr = (6.2 if i % 2 == 0 else 4.6) * scale
-        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=rgba(col, 0.95))
+    # Outer cyan hex vertex pin nodes
+    for i, (vx, vy) in enumerate(hex_out):
+        col = PRIMARY_CYAN if (i % 2 == 0) else GOLD_CIRCUIT
+        vr = (6.2 if i % 2 == 0 else 4.8) * scale
+        d.ellipse([vx - vr, vy - vr, vx + vr, vy + vr], fill=rgba(col, 0.96))
 
-    # Crisp Typography matching logo_senvia.img exact vertical anchors
-    title_y = cy + r_outer + h * 0.056
-    d.text((cx, title_y), "Senvia OS", font=FONT_TITLE, fill=rgba(TEXT_ICE, 0.98), anchor="mm")
-    sub_text = "SOVEREIGN WORKSPACE • READY" if lock_flash > 0.25 else "LIVING CANOPY • SOVEREIGN WORKSPACE"
-    sub_col = VINE_EMERALD if lock_flash > 0.25 else PRIMARY_CYAN
-    d.text((cx, title_y + h * 0.030), sub_text, font=FONT_SUB, fill=rgba(sub_col, 0.88), anchor="mm")
+    # Dual-Tone Typography: "Senvia" (ice-cyan) + " OS" (ice-white) & wide-tracked gold subtitle
+    title_y = cy + r_outer + h * 0.062
+    w_senvia = d.textlength("Senvia", font=FONT_TITLE)
+    w_os = d.textlength(" OS", font=FONT_TITLE)
+    tx0 = cx - (w_senvia + w_os) * 0.5
+    d.text((tx0, title_y), "Senvia", font=FONT_TITLE, fill=rgba(ICE_CYAN_WORD, 0.98), anchor="lm")
+    d.text((tx0 + w_senvia, title_y), " OS", font=FONT_TITLE, fill=rgba(PURE_ICE_WHITE, 0.98), anchor="lm")
 
-    # Minimalist rotating 3D Orientation Cube anchored calmly in the lower third
+    sub_text = "COGNITIVE ARCHITECTURE • READY" if lock_flash > 0.25 else "C O G N I T I V E   A R C H I T E C T U R E"
+    sub_col = VINE_EMERALD if lock_flash > 0.25 else GOLD_CIRCUIT
+    d.text((cx, title_y + h * 0.032), sub_text, font=FONT_SUB, fill=rgba(sub_col, 0.92), anchor="mm")
+
+    # Nested 3D Isometric Envelope Cube with dotted horizon signal wings
     _draw_calm_cube(
         d,
         cx=cx,
-        cy=h * 0.77,
+        cy=h * 0.775,
         comp_r=w * 0.132,
         yaw_rad=yaw_rad,
         pitch_rad=pitch_rad,
@@ -1065,16 +1164,16 @@ def render_calm_frame(
         lock_flash=lock_flash,
     )
 
-    # Razor-thin 2px calm progress hairline (no noisy boxes or flashing pills)
-    bar_w = w * 0.34
+    # Razor-thin 2px calm progress hairline
+    bar_w = w * 0.36
     bar_h = max(2, sw(2.0))
     bx0 = cx - bar_w * 0.5
-    by0 = h * 0.90
+    by0 = h * 0.905
     d.line([(bx0, by0), (bx0 + bar_w, by0)], fill=rgba(BORDER_TEAL, 0.48), width=bar_h)
     fill_w = bar_w * clamp01(bar_prog)
     if fill_w > 1.0:
         b_col = VINE_EMERALD if lock_flash > 0.25 else PRIMARY_CYAN
-        d.line([(bx0, by0), (bx0 + fill_w, by0)], fill=rgba(b_col, 0.90), width=bar_h)
+        d.line([(bx0, by0), (bx0 + fill_w, by0)], fill=rgba(b_col, 0.92), width=bar_h)
 
     return Image.alpha_composite(backdrop_rgb.convert("RGBA"), ov).convert("RGB")
 

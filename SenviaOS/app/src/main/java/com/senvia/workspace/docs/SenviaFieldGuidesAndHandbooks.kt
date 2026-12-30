@@ -3,18 +3,27 @@ package com.senvia.workspace.docs
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.util.LruCache
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -24,6 +33,8 @@ import com.senvia.workspace.grove.GroveBiomeEnvironment
 import com.senvia.workspace.grove.SenviaBiomeStructuresAndWorldHeritage
 import com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager
 import com.senvia.workspace.ui.SenviaUiChrome
+import com.senvia.workspace.ui.provenanceStatusPill
+import com.senvia.workspace.ui.reticlePanelDrawable
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -37,6 +48,8 @@ data class FieldGuideEntry(
     val cabArchetypeId: String? = null,
     val targetBiomeId: String? = null,
     val targetHeritageId: String? = null,
+    val imageAssetPath: String = "field_guides/$id.jpg",
+    val photoCaption: String = subtitle,
 )
 
 data class FieldGuideVolume(
@@ -192,80 +205,223 @@ object SenviaFieldGuidesAndHandbooks {
         ),
     )
 
+    private val plateCache = object : LruCache<String, Bitmap>(24) {}
+
+    private fun loadPlateBitmap(context: Context, assetPath: String): Bitmap? {
+        if (assetPath.isBlank()) return null
+        plateCache.get(assetPath)?.let { if (!it.isRecycled) return it }
+        val bmp = runCatching {
+            context.assets.open(assetPath).use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+        if (bmp != null) plateCache.put(assetPath, bmp)
+        return bmp
+    }
+
+    private fun showPhotoLightbox(activity: Activity, tf: Typeface, entry: FieldGuideEntry, bmp: Bitmap) {
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val dm = activity.resources.displayMetrics
+        val lb = Dialog(activity)
+        lb.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        lb.window?.setBackgroundDrawable(ColorDrawable(0xEE02080B.toInt()))
+        val box = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            background = SenviaUiChrome.reticlePanelDrawable(
+                0xF406151B.toInt(), 0xF8030B0E.toInt(),
+                SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.ACCENT_GOLD,
+                14f * d, d, topGlowBar = true,
+            )
+            val p = (12 * d).roundToInt(); setPadding(p, p, p, p)
+        }
+        val top = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(TextView(activity).apply {
+            text = entry.title
+            typeface = Typeface.create(tf, Typeface.BOLD); textSize = 12.2f
+            setTextColor(SenviaUiChrome.SPECULAR_CYAN)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        top.addView(Button(activity).apply {
+            text = "✕ Close"; isAllCaps = false; textSize = 10.5f
+            minHeight = 0; minimumHeight = 0
+            setPadding((10 * d).roundToInt(), (5 * d).roundToInt(), (10 * d).roundToInt(), (5 * d).roundToInt())
+            background = SenviaUiChrome.roundedPanel(0xFF281216.toInt(), 0xFFEF4444.toInt(), 8f * d, 1)
+            setTextColor(Color.WHITE)
+            setOnClickListener { lb.dismiss() }
+        })
+        box.addView(top)
+        box.addView(ImageView(activity).apply {
+            setImageBitmap(bmp)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.42f).roundToInt()).apply {
+                topMargin = (8 * d).roundToInt(); bottomMargin = (6 * d).roundToInt()
+            }
+        })
+        box.addView(TextView(activity).apply {
+            text = entry.photoCaption
+            typeface = Typeface.MONOSPACE; textSize = 9.4f
+            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+        })
+        box.addView(ScrollView(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (dm.heightPixels * 0.22f).roundToInt()).apply {
+                topMargin = (6 * d).roundToInt()
+            }
+            addView(TextView(activity).apply {
+                text = entry.bodyText
+                typeface = Typeface.MONOSPACE; textSize = 9.4f
+                setTextColor(SenviaUiChrome.TEXT_ICE)
+                setTextIsSelectable(true)
+            })
+        })
+        lb.setContentView(box)
+        lb.window?.setLayout((dm.widthPixels * 0.95f).roundToInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        lb.show()
+    }
+
     private class FieldPlateCanvasView(context: Context) : View(context) {
         var plateKind: String = "LEAF"
             set(value) { field = value; invalidate() }
+        var imageAssetPath: String = ""
+            set(value) { field = value; photoBitmap = loadPlateBitmap(context, value); invalidate() }
+        var photoCaption: String = ""
+            set(value) { field = value; invalidate() }
+        var showDiagramOverlay: Boolean = false
+            set(value) { field = value; invalidate() }
+        var photoBitmap: Bitmap? = null
+            private set
+
         private val bg = Paint().apply { color = 0xFF0A1D24.toInt() }
+        private val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.4f; color = SenviaUiChrome.ACCENT_GOLD }
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFF2B6B70.toInt() }
+        private val capPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE; color = 0xFFF2FAFB.toInt() }
         private val path = Path()
+        private val clipPath = Path()
+        private val srcRect = Rect()
+        private val dstRect = RectF()
 
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat().coerceAtLeast(10f)
             val h = height.toFloat().coerceAtLeast(10f)
             val d = resources.displayMetrics.density.coerceAtLeast(1f)
             val cx = w * 0.5f; val cy = h * 0.5f
-            canvas.drawRoundRect(0f, 0f, w, h, 10f * d, 10f * d, bg)
-            line.strokeWidth = 1.2f * d
-            line.color = SenviaUiChrome.BORDER_TEAL
-            canvas.drawRoundRect(1f, 1f, w - 1f, h - 1f, 10f * d, 10f * d, line)
-            line.strokeWidth = 2.1f * d
+            val r = 10f * d
+            dstRect.set(0f, 0f, w, h)
+            clipPath.reset(); clipPath.addRoundRect(dstRect, r, r, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(clipPath)
+            canvas.drawRect(dstRect, bg)
 
-            when (plateKind) {
-                "LEAF" -> {
-                    path.reset()
-                    path.moveTo(cx - 48f * d, cy + 28f * d)
-                    path.quadTo(cx - 14f * d, cy - 38f * d, cx + 52f * d, cy - 26f * d)
-                    path.quadTo(cx + 22f * d, cy + 36f * d, cx - 48f * d, cy + 28f * d)
-                    fill.color = 0xFF2E6B47.toInt(); canvas.drawPath(path, fill)
-                    line.color = 0xFFA7F3D0.toInt(); canvas.drawPath(path, line)
-                    canvas.drawLine(cx - 48f * d, cy + 28f * d, cx + 44f * d, cy - 20f * d, line)
+            val bmp = photoBitmap
+            if (bmp != null && !bmp.isRecycled) {
+                val bmpRatio = bmp.width.toFloat() / bmp.height.coerceAtLeast(1).toFloat()
+                val viewRatio = w / h
+                if (bmpRatio > viewRatio) {
+                    val cropW = (bmp.height * viewRatio).roundToInt().coerceIn(1, bmp.width)
+                    val sx = (bmp.width - cropW) / 2
+                    srcRect.set(sx, 0, sx + cropW, bmp.height)
+                } else {
+                    val cropH = (bmp.width / viewRatio).roundToInt().coerceIn(1, bmp.height)
+                    val sy = ((bmp.height - cropH) * 0.38f).roundToInt().coerceIn(0, bmp.height - cropH)
+                    srcRect.set(0, sy, bmp.width, sy + cropH)
                 }
-                "ADOBE_BOND" -> {
-                    val bw = 36f * d; val bh = 16f * d
-                    for (r in 0..3) {
-                        val off = if ((r and 1) == 1) bw * 0.5f else 0f
-                        for (c in -2..2) {
-                            val lx = cx + c * (bw + 3f * d) + off - bw * 0.5f
-                            val ty = cy - 34f * d + r * (bh + 3f * d)
-                            fill.color = if ((r + c) % 2 == 0) 0xFFB8764C.toInt() else 0xFFA3623D.toInt()
-                            canvas.drawRect(lx, ty, lx + bw, ty + bh, fill)
-                            line.color = 0xFF6B4128.toInt(); canvas.drawRect(lx, ty, lx + bw, ty + bh, line)
-                        }
-                    }
-                }
-                "TRACK" -> {
-                    fill.color = 0xFFD9A66A.toInt()
-                    canvas.drawOval(cx - 20f * d, cy + 2f * d, cx + 20f * d, cy + 30f * d, fill)
-                    val toes = listOf(-24f to -14f, -8f to -28f, 10f to -28f, 24f to -14f)
-                    for ((tx, ty) in toes) {
-                        canvas.drawCircle(cx + tx * d, cy + ty * d, 8.5f * d, fill)
-                    }
-                }
-                "SOLSTICE" -> {
-                    line.color = SenviaUiChrome.ACCENT_GOLD
-                    canvas.drawCircle(cx, cy + 4f * d, 32f * d, line)
-                    val azRad = -Math.toRadians(51.2)
-                    canvas.drawLine(cx, cy + 4f * d, cx + (cos(azRad) * 44f * d).toFloat(), cy + 4f * d + (sin(azRad) * 44f * d).toFloat(), line)
-                    fill.color = 0xFFFACC15.toInt()
-                    canvas.drawCircle(cx + (cos(azRad) * 44f * d).toFloat(), cy + 4f * d + (sin(azRad) * 44f * d).toFloat(), 5.5f * d, fill)
-                }
-                "COMPASS" -> {
-                    line.color = SenviaUiChrome.PRIMARY_CYAN
-                    canvas.drawCircle(cx, cy, 30f * d, line)
-                    canvas.drawLine(cx, cy - 36f * d, cx, cy + 36f * d, line)
-                    canvas.drawLine(cx - 36f * d, cy, cx + 36f * d, cy, line)
-                    fill.color = 0xFFEF4444.toInt()
-                    path.reset(); path.moveTo(cx, cy - 26f * d); path.lineTo(cx - 7f * d, cy); path.lineTo(cx + 7f * d, cy); path.close()
-                    canvas.drawPath(path, fill)
-                }
-                else -> {
-                    fill.color = 0xFFD99B26.toInt()
-                    canvas.drawRoundRect(cx - 14f * d, cy + 2f * d, cx + 14f * d, cy + 30f * d, 4f * d, 4f * d, fill)
-                    fill.color = 0xFFFACC15.toInt()
-                    canvas.drawOval(cx - 8f * d, cy - 28f * d, cx + 8f * d, cy + 4f * d, fill)
+                canvas.drawBitmap(bmp, srcRect, dstRect, imgPaint)
+                // Dim slightly if user toggles schematic overlay
+                if (showDiagramOverlay) {
+                    fill.shader = null
+                    fill.color = 0xAA041116.toInt()
+                    canvas.drawRect(dstRect, fill)
                 }
             }
+
+            // Vector diagram shown either when image missing OR when user toggles [Overlay]
+            if (bmp == null || bmp.isRecycled || showDiagramOverlay) {
+                line.strokeWidth = 2.1f * d
+                when (plateKind) {
+                    "LEAF" -> {
+                        path.reset()
+                        path.moveTo(cx - 48f * d, cy + 28f * d)
+                        path.quadTo(cx - 14f * d, cy - 38f * d, cx + 52f * d, cy - 26f * d)
+                        path.quadTo(cx + 22f * d, cy + 36f * d, cx - 48f * d, cy + 28f * d)
+                        fill.color = 0xBB2E6B47.toInt(); canvas.drawPath(path, fill)
+                        line.color = 0xFFA7F3D0.toInt(); canvas.drawPath(path, line)
+                        canvas.drawLine(cx - 48f * d, cy + 28f * d, cx + 44f * d, cy - 20f * d, line)
+                    }
+                    "ADOBE_BOND" -> {
+                        val bw = 36f * d; val bh = 16f * d
+                        for (row in 0..3) {
+                            val off = if ((row and 1) == 1) bw * 0.5f else 0f
+                            for (c in -2..2) {
+                                val lx = cx + c * (bw + 3f * d) + off - bw * 0.5f
+                                val ty = cy - 34f * d + row * (bh + 3f * d)
+                                fill.color = if ((row + c) % 2 == 0) 0xCCB8764C.toInt() else 0xCCA3623D.toInt()
+                                canvas.drawRect(lx, ty, lx + bw, ty + bh, fill)
+                                line.color = 0xFF6B4128.toInt(); canvas.drawRect(lx, ty, lx + bw, ty + bh, line)
+                            }
+                        }
+                    }
+                    "TRACK" -> {
+                        fill.color = 0xCCD9A66A.toInt()
+                        canvas.drawOval(cx - 20f * d, cy + 2f * d, cx + 20f * d, cy + 30f * d, fill)
+                        for ((tx, ty) in listOf(-24f to -14f, -8f to -28f, 10f to -28f, 24f to -14f)) {
+                            canvas.drawCircle(cx + tx * d, cy + ty * d, 8.5f * d, fill)
+                        }
+                    }
+                    "SOLSTICE" -> {
+                        line.color = SenviaUiChrome.ACCENT_GOLD
+                        canvas.drawCircle(cx, cy + 4f * d, 32f * d, line)
+                        val azRad = -Math.toRadians(51.2)
+                        canvas.drawLine(cx, cy + 4f * d, cx + (cos(azRad) * 44f * d).toFloat(), cy + 4f * d + (sin(azRad) * 44f * d).toFloat(), line)
+                        fill.color = 0xFFFACC15.toInt()
+                        canvas.drawCircle(cx + (cos(azRad) * 44f * d).toFloat(), cy + 4f * d + (sin(azRad) * 44f * d).toFloat(), 5.5f * d, fill)
+                    }
+                    "COMPASS" -> {
+                        line.color = SenviaUiChrome.PRIMARY_CYAN
+                        canvas.drawCircle(cx, cy, 30f * d, line)
+                        canvas.drawLine(cx, cy - 36f * d, cx, cy + 36f * d, line)
+                        canvas.drawLine(cx - 36f * d, cy, cx + 36f * d, cy, line)
+                        fill.color = 0xFFEF4444.toInt()
+                        path.reset(); path.moveTo(cx, cy - 26f * d); path.lineTo(cx - 7f * d, cy); path.lineTo(cx + 7f * d, cy); path.close()
+                        canvas.drawPath(path, fill)
+                    }
+                    else -> {
+                        fill.color = 0xFFD99B26.toInt()
+                        canvas.drawRoundRect(cx - 14f * d, cy + 2f * d, cx + 14f * d, cy + 30f * d, 4f * d, 4f * d, fill)
+                        fill.color = 0xFFFACC15.toInt()
+                        canvas.drawOval(cx - 8f * d, cy - 28f * d, cx + 8f * d, cy + 4f * d, fill)
+                    }
+                }
+            }
+
+            // Bottom gradient scrim + caption / provenance indicator
+            fill.shader = LinearGradient(0f, h * 0.58f, 0f, h, 0x00000000, 0xDA030D12.toInt(), Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, h * 0.58f, w, h, fill)
+            fill.shader = null
+            capPaint.textSize = 8.4f * d
+            capPaint.color = if (bmp != null) 0xFF7CE8F8.toInt() else SenviaUiChrome.ACCENT_GOLD
+            val badge = if (bmp != null) "● AUTHENTIC PLATE  •  TAP TO ZOOM" else "◆ SCHEMATIC PLATE"
+            canvas.drawText(badge, 9f * d, h - 18f * d, capPaint)
+            capPaint.textSize = 8.8f * d
+            capPaint.color = 0xFFEAF8FA.toInt()
+            val trimmed = if (photoCaption.length > 52) photoCaption.take(51) + "…" else photoCaption
+            canvas.drawText(trimmed, 9f * d, h - 6.5f * d, capPaint)
+
+            canvas.restore()
+
+            // Outer frame + Cognitive Architecture `[ ]` corner reticle ticks
+            line.strokeWidth = 1.2f * d
+            line.color = SenviaUiChrome.BORDER_TEAL
+            canvas.drawRoundRect(1f, 1f, w - 1f, h - 1f, r, r, line)
+            val tk = 9f * d
+            line.color = SenviaUiChrome.ACCENT_GOLD
+            line.strokeWidth = 1.6f * d
+            canvas.drawLine(3f * d, 3f * d, 3f * d + tk, 3f * d, line)
+            canvas.drawLine(3f * d, 3f * d, 3f * d, 3f * d + tk, line)
+            canvas.drawLine(w - 3f * d, 3f * d, w - 3f * d - tk, 3f * d, line)
+            canvas.drawLine(w - 3f * d, 3f * d, w - 3f * d, 3f * d + tk, line)
+            canvas.drawLine(3f * d, h - 3f * d, 3f * d + tk, h - 3f * d, line)
+            canvas.drawLine(3f * d, h - 3f * d, 3f * d, h - 3f * d - tk, line)
+            canvas.drawLine(w - 3f * d, h - 3f * d, w - 3f * d - tk, h - 3f * d, line)
+            canvas.drawLine(w - 3f * d, h - 3f * d, w - 3f * d, h - 3f * d - tk, line)
         }
     }
 
@@ -284,15 +440,27 @@ object SenviaFieldGuidesAndHandbooks {
 
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = SenviaUiChrome.roundedPanel(0xF606151B.toInt(), SenviaUiChrome.ACCENT_GOLD, 14f * d, 2)
+            background = SenviaUiChrome.reticlePanelDrawable(
+                0xF6081A22.toInt(), 0xFA040E13.toInt(),
+                SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.ACCENT_GOLD,
+                14f * d, d, topGlowBar = true,
+            )
             val p = (10f * d).roundToInt(); setPadding(p, p, p, p)
         }
         val hdr = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        hdr.addView(TextView(activity).apply {
-            text = "📖 FIELD GUIDES & HANDBOOKS"
-            typeface = Typeface.create(tf, Typeface.BOLD); textSize = 12.6f
-            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+        hdr.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            addView(TextView(activity).apply {
+                text = "📖 FIELD GUIDES & HANDBOOKS"
+                typeface = Typeface.create(tf, Typeface.BOLD); textSize = 12.2f
+                setTextColor(SenviaUiChrome.ACCENT_GOLD)
+            })
+            addView(SenviaUiChrome.provenanceStatusPill(activity, "GROUNDED FIELD ARCHIVE", 0xFF34D399.toInt(), tf).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = (2 * d).roundToInt()
+                }
+            })
         })
         hdr.addView(Button(activity).apply {
             text = "✕ Done"; isAllCaps = false; textSize = 11f
@@ -317,12 +485,33 @@ object SenviaFieldGuidesAndHandbooks {
         entryScroll.addView(entryRow)
         root.addView(entryScroll)
 
-        val plate = FieldPlateCanvasView(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (96 * d).roundToInt()).apply {
+        val plateHost = FrameLayout(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (154 * d).roundToInt()).apply {
                 bottomMargin = (6 * d).roundToInt()
             }
         }
-        root.addView(plate)
+        val plate = FieldPlateCanvasView(activity).apply {
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        val overlayToggle = Button(activity).apply {
+            text = "📐 Overlay"
+            typeface = tf; textSize = 8.4f; isAllCaps = false
+            minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
+            setPadding((7 * d).roundToInt(), (3 * d).roundToInt(), (7 * d).roundToInt(), (3 * d).roundToInt())
+            background = SenviaUiChrome.roundedPanel(0xCC061820.toInt(), SenviaUiChrome.PRIMARY_CYAN, 7f * d, 1)
+            setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply {
+                topMargin = (7 * d).roundToInt(); rightMargin = (7 * d).roundToInt()
+            }
+            setOnClickListener {
+                plate.showDiagramOverlay = !plate.showDiagramOverlay
+                text = if (plate.showDiagramOverlay) "📷 Photo" else "📐 Overlay"
+                setTextColor(if (plate.showDiagramOverlay) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.PRIMARY_CYAN)
+            }
+        }
+        plateHost.addView(plate)
+        plateHost.addView(overlayToggle)
+        root.addView(plateHost)
 
         val bodyTv = TextView(activity).apply {
             typeface = Typeface.MONOSPACE; textSize = 9.8f
@@ -349,6 +538,12 @@ object SenviaFieldGuidesAndHandbooks {
 
         val actRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, (8 * d).roundToInt(), 0, 0) }
         root.addView(actRow)
+        root.addView(TextView(activity).apply {
+            text = "OBSERVE  •  UNDERSTAND  •  CONNECT  •  BUILD  •  PRESERVE"
+            typeface = Typeface.MONOSPACE; textSize = 7.4f; gravity = Gravity.CENTER
+            setTextColor(SenviaUiChrome.MUTED_SLATE)
+            setPadding(0, (7 * d).roundToInt(), 0, (1 * d).roundToInt())
+        })
 
         fun render() {
             val vol = VOLUMES[volIdx]
@@ -361,7 +556,11 @@ object SenviaFieldGuidesAndHandbooks {
                     text = v.title; typeface = tf; textSize = 9.8f; isAllCaps = false
                     minHeight = 0; minimumHeight = 0
                     setPadding((9 * d).roundToInt(), (6 * d).roundToInt(), (9 * d).roundToInt(), (6 * d).roundToInt())
-                    background = SenviaUiChrome.roundedPanel(if (sel) 0xFF174A54.toInt() else 0xFF0A1D24.toInt(), if (sel) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.BORDER_TEAL, 9f * d, if (sel) 2 else 1)
+                    background = if (sel) {
+                        SenviaUiChrome.reticlePanelDrawable(0xFF174A54.toInt(), 0xFF0A242B.toInt(), SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.ACCENT_GOLD, 9f * d, d, topGlowBar = true)
+                    } else {
+                        SenviaUiChrome.roundedPanel(0xFF0A1D24.toInt(), SenviaUiChrome.BORDER_TEAL, 9f * d, 1)
+                    }
                     setTextColor(if (sel) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.TEXT_ICE)
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = (4 * d).roundToInt() }
                     setOnClickListener { volIdx = idx; entryIdx = 0; render() }
@@ -374,13 +573,22 @@ object SenviaFieldGuidesAndHandbooks {
                     text = e.title.substringBefore(" ("); typeface = tf; textSize = 9.0f; isAllCaps = false
                     minHeight = 0; minimumHeight = 0
                     setPadding((8 * d).roundToInt(), (5 * d).roundToInt(), (8 * d).roundToInt(), (5 * d).roundToInt())
-                    background = SenviaUiChrome.roundedPanel(if (sel) 0xFF143C42.toInt() else 0xFF07161C.toInt(), if (sel) SenviaUiChrome.PRIMARY_CYAN else SenviaUiChrome.BORDER_TEAL, 8f * d, 1)
+                    background = if (sel) {
+                        SenviaUiChrome.reticlePanelDrawable(0xFF143C42.toInt(), 0xFF082026.toInt(), SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.PRIMARY_CYAN, 8f * d, d, topGlowBar = true)
+                    } else {
+                        SenviaUiChrome.roundedPanel(0xFF07161C.toInt(), SenviaUiChrome.BORDER_TEAL, 8f * d, 1)
+                    }
                     setTextColor(if (sel) SenviaUiChrome.PRIMARY_CYAN else SenviaUiChrome.MUTED_SLATE)
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = (4 * d).roundToInt() }
                     setOnClickListener { entryIdx = idx; render() }
                 })
             }
             plate.plateKind = entry.plateKind
+            plate.photoCaption = entry.photoCaption
+            plate.imageAssetPath = entry.imageAssetPath
+            plate.setOnClickListener {
+                plate.photoBitmap?.let { bmp -> showPhotoLightbox(activity, tf, entry, bmp) }
+            }
             titleTv.text = entry.title
             subTv.text = entry.subtitle
             bodyTv.text = entry.bodyText

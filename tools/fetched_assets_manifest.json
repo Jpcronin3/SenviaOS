@@ -1,0 +1,487 @@
+{
+  "audio_count": 16,
+  "audio_total_kb": 175.0,
+  "image_count": 37,
+  "image_total_kb": 1057.5,
+  "audio": [
+    {
+      "asset": "grove_audio/barred_owl.ogg",
+      "source_title": "File:Barred Owl, Yellowstone National Park.oga",
+      "artist": "National Park Service",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Barred_Owl,_Yellowstone_National_Park.oga",
+      "bytes": 9461,
+      "duration_s": 2.6
+    },
+    {
+      "asset": "grove_audio/barn_owl.ogg",
+      "source_title": "File:Barn Owl (Tyto alba) (W TYTO ALBA R1 C16).ogg",
+      "artist": "Wikimedia Commons contributor",
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Barn_Owl_(Tyto_alba)_(W_TYTO_ALBA_R1_C16).ogg",
+      "bytes": 11552,
+      "duration_s": 1.8
+    },
+    {
+      "asset": "grove_audio/pacific_chorus_frog.ogg",
+      "source_title": "File:Pseudacris triseriata chorus.wav",
+      "artist": "Dawn VanDeman",
+      "license": "CC0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pseudacris_triseriata_chorus.wav",
+      "bytes": 11595,
+      "duration_s": 1.7
+    },
+    {
+      "asset": "grove_audio/common_raven.ogg",
+      "source_title": "File:Common Raven (Corvus corax) (W1CDR0001449 BD6).ogg",
+      "artist": "Wikimedia Commons contributor",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Common_Raven_(Corvus_corax)_(W1CDR0001449_BD6).ogg",
+      "bytes": 11865,
+      "duration_s": 1.7
+    },
+    {
+      "asset": "grove_audio/varied_thrush.ogg",
+      "source_title": "File:Catharus ustulatus - Swainson's Thrush XC142624.ogg",
+      "artist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Catharus_ustulatus_-_Swainson%27s_Thrush_XC142624.ogg",
+      "bytes": 13960,
+      "duration_s": 2.2
+    },
+    {
+      "asset": "grove_audio/canyon_wren.ogg",
+      "source_title": "File:Troglodytes hiemalis - Winter Wren XC139381.ogg",
+      "artist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Troglodytes_hiemalis_-_Winter_Wren_XC139381.ogg",
+      "bytes": 14570,
+      "duration_s": 2.2
+    },
+    {
+      "asset": "grove_audio/songbird_tanager.ogg",
+      "source_title": "File:Setophaga petechia - Mangrove Warbler XC243087.mp3",
+      "artist": "Niels Krabbe",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Setophaga_petechia_-_Mangrove_Warbler_XC243087.mp3",
+      "bytes": 13754,
+      "duration_s": 2.0
+    },
+    {
+      "asset": "grove_audio/great_blue_heron.ogg",
+      "source_title": "File:Ardea cinerea - Grey Heron XC432231.mp3",
+      "artist": "Joost van Bruggen",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ardea_cinerea_-_Grey_Heron_XC432231.mp3",
+      "bytes": 11878,
+      "duration_s": 1.8
+    },
+    {
+      "asset": "grove_audio/douglas_squirrel.ogg",
+      "source_title": "File:2006, Murmeldjur BHW 2006.ogg",
+      "artist": "Holger.Ellgaard 07:58, 30 May 2008 (UTC)",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2006,_Murmeldjur_BHW_2006.ogg",
+      "bytes": 9019,
+      "duration_s": 1.8
+    },
+    {
+      "asset": "grove_audio/wolf_coyote.ogg",
+      "source_title": "File:11wolf.wav",
+      "artist": "Data Clock",
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:11wolf.wav",
+      "bytes": 8943,
+      "duration_s": 2.5
+    },
+    {
+      "asset": "grove_audio/jungle_monkey.ogg",
+      "source_title": "File:Enduring-voice-recognition-in-bonobos-srep22046-s3.oga",
+      "artist": "Keenan S, Mathevon N, Stevens J, Gu\u00e9ry J, Zuberb\u00fchler K, Levr\u00e9ro F",
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Enduring-voice-recognition-in-bonobos-srep22046-s3.oga",
+      "bytes": 11133,
+      "duration_s": 2.1
+    },
+    {
+      "asset": "grove_audio/jungle_parrot.ogg",
+      "source_title": "File:Amazona farinosa - Mealy Amazon XC250466.mp3",
+      "artist": "Niels Krabbe",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Amazona_farinosa_-_Mealy_Amazon_XC250466.mp3",
+      "bytes": 13110,
+      "duration_s": 1.9
+    },
+    {
+      "asset": "grove_audio/hummingbird.ogg",
+      "source_title": "File:Calypte anna - Anna's Hummingbird - XC109651.ogg",
+      "artist": "Jonathon Jongsma",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Calypte_anna_-_Anna%27s_Hummingbird_-_XC109651.ogg",
+      "bytes": 10809,
+      "duration_s": 1.6
+    },
+    {
+      "asset": "grove_audio/red_tailed_hawk.ogg",
+      "source_title": "File:Buteo buteo warning the fledglings 7643.ogg",
+      "artist": "T.Voekler",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Buteo_buteo_warning_the_fledglings_7643.ogg",
+      "bytes": 5081,
+      "duration_s": 0.81
+    },
+    {
+      "asset": "grove_audio/panther_puma.ogg",
+      "source_title": "File:Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-(Acinonyx-pone.0158546.s001.oga",
+      "artist": "Smirnova D, Volodin I, Demina T, Volodina E",
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-(Acinonyx-pone.0158546.s001.oga",
+      "bytes": 11661,
+      "duration_s": 2.2
+    },
+    {
+      "asset": "grove_audio/elk_cervid.ogg",
+      "source_title": "File:American Elk Bugling.ogg",
+      "artist": "Jim Pisarowicz",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:American_Elk_Bugling.ogg",
+      "bytes": 10816,
+      "duration_s": 2.4
+    }
+  ],
+  "images": [
+    {
+      "asset": "field_guides/fauna_pnw_forest.jpg",
+      "source_title": "IMG_20261122_150625814_HDR.jpg",
+      "artist": "John / Senvia Field Archive (Nov\u2013Dec 2026)",
+      "license": "Project Owner Original Photograph",
+      "source_url": "local://cam_thumbs/IMG_20261122_150625814_HDR.jpg",
+      "caption": "Senvia Field Archive \u2022 Cascadia Winter Raptor in Alder Canopy (Nov 2026)",
+      "bytes": 35415
+    },
+    {
+      "asset": "field_guides/fauna_coastal_estuary.jpg",
+      "source_title": "IMG_20261205_111703545_HDR_AE.jpg",
+      "artist": "John / Senvia Field Archive (Nov\u2013Dec 2026)",
+      "license": "Project Owner Original Photograph",
+      "source_url": "local://cam_thumbs/IMG_20261205_111703545_HDR_AE.jpg",
+      "caption": "Senvia Field Archive \u2022 Salish Black-Tailed Doe & Fawn (Dec 2026)",
+      "bytes": 28242
+    },
+    {
+      "asset": "field_guides/magnus_mist.jpg",
+      "source_title": "IMG_20261225_160724584_HDR_AE.jpg",
+      "artist": "John / Senvia Field Archive (Nov\u2013Dec 2026)",
+      "license": "Project Owner Original Photograph",
+      "source_url": "local://cam_thumbs/IMG_20261225_160724584_HDR_AE.jpg",
+      "caption": "Senvia Field Archive \u2022 Cascadia Crepuscular Rays & Winter Horizon (Dec 2026)",
+      "bytes": 16227
+    },
+    {
+      "asset": "field_guides/thuja_plicata.jpg",
+      "source_title": "File:Thuja plicata Vancouver.jpg",
+      "artist": "abdallahh from Montr\u00e9al, Canada",
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Thuja_plicata_Vancouver.jpg",
+      "caption": "Western Red Cedar (Thuja plicata)",
+      "bytes": 33670
+    },
+    {
+      "asset": "field_guides/pseudotsuga_menziesii.jpg",
+      "source_title": "File:Pseudotsuga menziesii 4584.JPG",
+      "artist": "Walter Siegmund (talk)",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pseudotsuga_menziesii_4584.JPG",
+      "caption": "Douglas-Fir (Pseudotsuga menziesii)",
+      "bytes": 27868
+    },
+    {
+      "asset": "field_guides/carnegiea_gigantea.jpg",
+      "source_title": "File:Carnegiea gigantea in Saguaro National Park near Tucson, Arizona during November (58).jpg",
+      "artist": "WClarke",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Carnegiea_gigantea_in_Saguaro_National_Park_near_Tucson,_Arizona_during_November_(58).jpg",
+      "caption": "Sonoran Saguaro (Carnegiea gigantea)",
+      "bytes": 26033
+    },
+    {
+      "asset": "field_guides/phyllostachys_edulis.jpg",
+      "source_title": "File:Bamboo forest.jpg",
+      "artist": "Kamakura",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bamboo_forest.jpg",
+      "caption": "Moso Bamboo Grove, Arashiyama",
+      "bytes": 35422
+    },
+    {
+      "asset": "field_guides/adobe_masonry.jpg",
+      "source_title": "File:Adobe wall (detail) 1.jpg",
+      "artist": "Climent Sostres",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Adobe_wall_(detail)_1.jpg",
+      "caption": "Sun-Dried Adobe Mudbrick Masonry",
+      "bytes": 22486
+    },
+    {
+      "asset": "field_guides/salish_plankhouse.jpg",
+      "source_title": "File:Yurok-Plank-house2.jpg",
+      "artist": "Taken by Scott D. Sullivan This image has been released for use worldwide under the licensing specified below. If you require different licensing (e.g., for com",
+      "license": "CC BY 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Yurok-Plank-house2.jpg",
+      "caption": "Coast Salish Cedar Plankhouse",
+      "bytes": 37283
+    },
+    {
+      "asset": "field_guides/dry_stone_batter.jpg",
+      "source_title": "File:Dry stone fences in the Yorkshire Dales, England.jpg",
+      "artist": "Peter K Burian",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dry_stone_fences_in_the_Yorkshire_Dales,_England.jpg",
+      "caption": "Traditional Dry-Stone Battered Wall",
+      "bytes": 38294
+    },
+    {
+      "asset": "field_guides/paleolithic_cave_fresco.jpg",
+      "source_title": "File:Lascaux painting.jpg",
+      "artist": "EU",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg",
+      "caption": "Paleolithic Mineral Ochre Cave Art",
+      "bytes": 40659
+    },
+    {
+      "asset": "field_guides/stonehenge_sarsen_trilithon.jpg",
+      "source_title": "File:Stonehenge2007 07 30.jpg",
+      "artist": "garethwiscombe",
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg",
+      "caption": "Stonehenge Sarsen Circle & Trilithons",
+      "bytes": 21287
+    },
+    {
+      "asset": "field_guides/giza_pyramid_complex.jpg",
+      "source_title": "File:Pyramids of the Giza Necropolis.jpg",
+      "artist": "KennyOMG",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg",
+      "caption": "Great Pyramids at Giza Plateau",
+      "bytes": 19372
+    },
+    {
+      "asset": "field_guides/gobekli_tepe_enclosure.jpg",
+      "source_title": "File:G\u00f6bekli Tepe, Urfa.jpg",
+      "artist": "Teomancimit",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:G%C3%B6bekli_Tepe,_Urfa.jpg",
+      "caption": "G\u00f6bekli Tepe Monolithic T-Pillars",
+      "bytes": 34499
+    },
+    {
+      "asset": "field_guides/maya_solstice_pyramid.jpg",
+      "source_title": "File:Chichen Itza 3.jpg",
+      "artist": "Daniel Schwen",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+      "caption": "Maya Solstice Pyramid (Chich\u00e9n Itz\u00e1)",
+      "bytes": 24509
+    },
+    {
+      "asset": "field_guides/classical_doric_sanctuary.jpg",
+      "source_title": "File:The Parthenon in Athens.jpg",
+      "artist": "Steve Swayne",
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg",
+      "caption": "Classical Doric Sanctuary (Parthenon)",
+      "bytes": 30412
+    },
+    {
+      "asset": "field_guides/ellora_kailasa_rock_temple.jpg",
+      "source_title": "File:Kailash temple (Ellora cave no 15) at Verul.png",
+      "artist": "Wikimedia Commons contributor",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kailash_temple_(Ellora_cave_no_15)_at_Verul.png",
+      "caption": "Ellora Kailasa Rock-Cut Basalt Temple",
+      "bytes": 31333
+    },
+    {
+      "asset": "field_guides/meghalaya_living_root_sanctuary.jpg",
+      "source_title": "File:Living root bridges, Nongriat village, Meghalaya2.jpg",
+      "artist": "Arshiya Urveeja Bose",
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Living_root_bridges,_Nongriat_village,_Meghalaya2.jpg",
+      "caption": "Khasi Living Root Bridge, Meghalaya",
+      "bytes": 39482
+    },
+    {
+      "asset": "field_guides/jiangnan_woodblock_scriptorium.jpg",
+      "source_title": "File:Jingangjing.jpg",
+      "artist": "The colophon, at the inner end, reads: Reverently [caused to be] made for universal free distribution by Wang Jie on behalf of his two parents on the 13th of th",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jingangjing.jpg",
+      "caption": "Huizhou Timber & Print Courtyard",
+      "bytes": 37733
+    },
+    {
+      "asset": "field_guides/fauna_sonoran_desert.jpg",
+      "source_title": "File:2009-Coyote-Yosemite.jpg",
+      "artist": "Yathin S Krishnappa",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2009-Coyote-Yosemite.jpg",
+      "caption": "Sonoran Coyote (Canis latrans)",
+      "bytes": 24175
+    },
+    {
+      "asset": "field_guides/fauna_red_rock_mesa.jpg",
+      "source_title": "File:Desert Bighorn Barna Cropped.jpg",
+      "artist": "Photo by Andrew Barna Original upload and crop by Adodge",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Desert_Bighorn_Barna_Cropped.jpg",
+      "caption": "Desert Bighorn Sheep (Ovis canadensis)",
+      "bytes": 32917
+    },
+    {
+      "asset": "field_guides/fauna_alpine_river.jpg",
+      "source_title": "File:Mountain Goat, Enchantments Basin.jpg",
+      "artist": "Adam Schneider",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mountain_Goat,_Enchantments_Basin.jpg",
+      "caption": "Cascade Mountain Goat (Oreamnos americanus)",
+      "bytes": 37455
+    },
+    {
+      "asset": "field_guides/fauna_patagonia_fjord.jpg",
+      "source_title": "File:Guanaco (Lama guanicoe) Leona Amarga.jpg",
+      "artist": "Charles J. Sharp",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Guanaco_(Lama_guanicoe)_Leona_Amarga.jpg",
+      "caption": "Patagonian Guanaco (Lama guanicoe)",
+      "bytes": 24725
+    },
+    {
+      "asset": "field_guides/fauna_kyoto_bamboo.jpg",
+      "source_title": "File:Japanese Snow Monkey (Macaque) Mother Grooms Her Young.jpg",
+      "artist": "Rocktendo &amp; Adam Gman",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Japanese_Snow_Monkey_(Macaque)_Mother_Grooms_Her_Young.jpg",
+      "caption": "Japanese Macaque (Macaca fuscata)",
+      "bytes": 22287
+    },
+    {
+      "asset": "field_guides/fauna_cypress_swamp.jpg",
+      "source_title": "File:Roseate Spoonbill - Myakka River State Park.jpg",
+      "artist": "User:Mwanner",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Roseate_Spoonbill_-_Myakka_River_State_Park.jpg",
+      "caption": "Bayou Roseate Spoonbill (Platalea ajaja)",
+      "bytes": 28020
+    },
+    {
+      "asset": "field_guides/fauna_tropical_jungle.jpg",
+      "source_title": "File:Standing jaguar.jpg",
+      "artist": "USFWS",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Standing_jaguar.jpg",
+      "caption": "Mesoamerican Jaguar (Panthera onca)",
+      "bytes": 38018
+    },
+    {
+      "asset": "field_guides/fauna_african_savanna.jpg",
+      "source_title": "File:Common impala (Aepyceros melampus melampus) male Serengeti.jpg",
+      "artist": "Charles J. Sharp",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Common_impala_(Aepyceros_melampus_melampus)_male_Serengeti.jpg",
+      "caption": "Savanna Impala (Aepyceros melampus)",
+      "bytes": 28487
+    },
+    {
+      "asset": "field_guides/fauna_india_root_bridge.jpg",
+      "source_title": "File:066 Chital in Ranthambore National Park Photo by Giles Laurent.jpg",
+      "artist": "Giles Laurent",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:066_Chital_in_Ranthambore_National_Park_Photo_by_Giles_Laurent.jpg",
+      "caption": "Indian Chital Deer (Axis axis)",
+      "bytes": 22738
+    },
+    {
+      "asset": "field_guides/fauna_india_carved_temple.jpg",
+      "source_title": "File:Peacock on tree (52077240794).jpg",
+      "artist": "Kandukuru Nagarjun from Bangalore, India",
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Peacock_on_tree_(52077240794).jpg",
+      "caption": "Indian Peafowl (Pavo cristatus)",
+      "bytes": 25762
+    },
+    {
+      "asset": "field_guides/fauna_nile_giza_plateau.jpg",
+      "source_title": "File:Grey crowned crane (Balearica regulorum gibbericeps).jpg",
+      "artist": "Charles J. Sharp",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grey_crowned_crane_(Balearica_regulorum_gibbericeps).jpg",
+      "caption": "Grey Crowned Crane (Balearica regulorum)",
+      "bytes": 42470
+    },
+    {
+      "asset": "field_guides/fauna_anatolian_steppe.jpg",
+      "source_title": "File:Vulpes macrotis mutica sitting.jpg",
+      "artist": "B. Peterson",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vulpes_macrotis_mutica_sitting.jpg",
+      "caption": "Desert Fox (Vulpes macrotis)",
+      "bytes": 21012
+    },
+    {
+      "asset": "field_guides/fauna_aegean_headland.jpg",
+      "source_title": "File:Portrait of a red fox in Rautas fj\u00e4llurskog (4\u00d73).jpg",
+      "artist": "ClaudiaTen",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_red_fox_in_Rautas_fj%C3%A4llurskog_(4%C3%973).jpg",
+      "caption": "Red Fox (Vulpes vulpes)",
+      "bytes": 20179
+    },
+    {
+      "asset": "field_guides/fauna_salisbury_downs.jpg",
+      "source_title": "File:Cervus elaphus Luc Viatour 6.jpg",
+      "artist": "Lviatour",
+      "license": "CC BY-SA 3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cervus_elaphus_Luc_Viatour_6.jpg",
+      "caption": "Downland Cervid (Cervus elaphus)",
+      "bytes": 25028
+    },
+    {
+      "asset": "field_guides/fauna_dordogne_karst.jpg",
+      "source_title": "File:Roe deer (Capreolus capreolus) young male Cumnor.jpg",
+      "artist": "Charles J. Sharp",
+      "license": "CC BY-SA 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Roe_deer_(Capreolus_capreolus)_young_male_Cumnor.jpg",
+      "caption": "Karst Valley Deer (Capreolus capreolus)",
+      "bytes": 47464
+    },
+    {
+      "asset": "field_guides/fauna_jiangnan_mulberry.jpg",
+      "source_title": "File:Alcedo atthis -England-8 (cropped).jpg",
+      "artist": "Tony Wood",
+      "license": "CC BY 2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-England-8_(cropped).jpg",
+      "caption": "Jiangnan Riparian Bird",
+      "bytes": 16818
+    },
+    {
+      "asset": "field_guides/s3_celestial.jpg",
+      "source_title": "File:ESO-VLT-Laser-phot-33a-07.jpg",
+      "artist": "ESO/Y. Beletsky",
+      "license": "CC BY 4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:ESO-VLT-Laser-phot-33a-07.jpg",
+      "caption": "Milky Way Night Sky Over Earth",
+      "bytes": 21609
+    },
+    {
+      "asset": "field_guides/predicate_field_notes.jpg",
+      "source_title": "File:Table of Natural History, Cyclopaedia, Volume 2.jpg",
+      "artist": "Wikimedia Commons contributor",
+      "license": "Public domain",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Table_of_Natural_History,_Cyclopaedia,_Volume_2.jpg",
+      "caption": "Botanical Field Notes & Specimen Plate",
+      "bytes": 23457
+    }
+  ]
+}

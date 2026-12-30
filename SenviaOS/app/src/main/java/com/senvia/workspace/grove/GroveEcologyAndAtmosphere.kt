@@ -1621,7 +1621,11 @@ object GroveEcologyViewportRenderer {
         while (relSunAz < -PI.toFloat()) relSunAz += 2.0f * PI.toFloat()
 
         // Render 260-star 3D Night Sky Starfield, Milky Way, Constellations & 8-Phase Synodic Moon!
-        val effHorizonY = if (horizonScreenY > 18f * d) horizonScreenY else (h * 0.38f)
+        val effHorizonY = if (!horizonScreenY.isNaN() && horizonScreenY > -h) {
+            horizonScreenY.coerceIn(0f, h + 32f * d)
+        } else {
+            h * 0.38f
+        }
         val effHorizFocalPx = if (horizFocalPx > 64f) horizFocalPx else (w * 0.56f)
         val overcast01 = sky.effectivePrecipitationOvercast01()
         val realSnap = solar.chronometer.skySnapshot
@@ -1689,17 +1693,23 @@ object GroveEcologyViewportRenderer {
                 val ovG = ((if (isSnowOvercast) 178f else 110f) * ovDayScale).toInt().coerceIn(32, 214)
                 val ovB = ((if (isSnowOvercast) 192f else 128f) * ovDayScale).toInt().coerceIn(44, 224)
                 val ovRgb = (ovR shl 16) or (ovG shl 8) or ovB
-                val upperBandH = (effHorizonY * 0.62f).coerceAtLeast(36f * d)
-                DetailedCloudArtist.drawSoftAtmosphericFogVeil(
-                    canvas = canvas,
-                    cx = w * 0.5f,
-                    cy = upperBandH * 0.45f,
-                    halfW = w * 0.72f,
-                    halfH = upperBandH * 0.85f,
-                    rgb = ovRgb,
-                    alpha = (overcast01 * 188f).toInt().coerceIn(32, 206),
+                val deckBotY = (effHorizonY + 26f * d).coerceIn(24f * d, h)
+                val topOvAlpha = (overcast01 * 196f).toInt().coerceIn(36, 214)
+                val midOvAlpha = (topOvAlpha * 0.82f).toInt().coerceIn(24, 192)
+                fillPaint.shader = android.graphics.LinearGradient(
+                    0f, 0f, 0f, deckBotY,
+                    intArrayOf(
+                        Color.argb(topOvAlpha, ovR, ovG, ovB),
+                        Color.argb(midOvAlpha, ovR, ovG, ovB),
+                        Color.argb(0, ovR, ovG, ovB),
+                    ),
+                    floatArrayOf(0f, 0.72f, 1f),
+                    android.graphics.Shader.TileMode.CLAMP,
                 )
-                // World-azimuth-anchored anvil ribs so turning the camera pans past them instead of dragging clouds!
+                fillPaint.color = 0xFFFFFFFF.toInt()
+                canvas.drawRect(0f, 0f, w, deckBotY, fillPaint)
+                fillPaint.shader = null
+                // World-azimuth-anchored anvil ribs spanning from zenith (0f) to horizon so upper ribs never leave a gap!
                 val ribRgb = (((ovR * 0.80f).toInt() shl 16) or ((ovG * 0.82f).toInt() shl 8) or (ovB * 0.86f).toInt())
                 for (band in 0..5) {
                     val worldBandAz = sky.synopticFrontAzimuthRad + band * (PI.toFloat() / 3.0f) + sky.cloudDriftPhase * 0.35f
@@ -1709,13 +1719,13 @@ object GroveEcologyViewportRenderer {
                     val cosBandAz = cos(relBandAz)
                     if (cosBandAz <= 0.14f) continue
                     val bX = w * 0.5f + (sin(relBandAz) / cosBandAz.coerceAtLeast(0.20f)) * effHorizFocalPx
-                    val bY = (effHorizonY * (0.22f + (band % 3) * 0.22f)).coerceIn(14f * d, effHorizonY - 8f * d)
+                    val bY = (effHorizonY * ((band % 3) * 0.34f)).coerceIn(0f, (effHorizonY * 0.78f).coerceAtLeast(1f))
                     DetailedCloudArtist.drawSoftAtmosphericFogVeil(
                         canvas = canvas,
                         cx = bX,
                         cy = bY,
                         halfW = w * (0.36f + 0.07f * (band % 3)),
-                        halfH = (26f + 11f * (band % 3)) * d,
+                        halfH = (32f + 14f * (band % 3)) * d,
                         rgb = ribRgb,
                         alpha = (overcast01 * 118f).toInt().coerceIn(22, 138),
                     )

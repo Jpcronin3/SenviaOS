@@ -925,6 +925,7 @@ class GroveViewportCanvasView(
         badgePaint.textSize = 9.0f * resources.displayMetrics.scaledDensity * fs
         if (sim.hostContextRef == null) {
             sim.hostContextRef = context.applicationContext
+            GroveAuthenticFaunaAudioBank.bindContext(context.applicationContext)
         }
         if (sim.consumeBoardSalishBoatFromDockRequest()) {
             post { launchSalishBoatAndDiveOverlay() }
@@ -1064,6 +1065,7 @@ class GroveViewportCanvasView(
 
         if (sim.hostContextRef == null) {
             sim.hostContextRef = context.applicationContext
+            GroveAuthenticFaunaAudioBank.bindContext(context.applicationContext)
         }
         val solver = sim.solver
         val extX = solver.worldExtentX().coerceAtLeast(1f)
@@ -1088,7 +1090,7 @@ class GroveViewportCanvasView(
             linePaint = linePaint,
             orbitViewAzRad = camWorldAz,
             simTimeSec = sim.solver.simTimeSec,
-            horizonScreenY = lockedHorizonY,
+            horizonScreenY = opticalHorizonY,
             cleanViewMode = cleanViewMode,
             horizFocalPx = currentSkyHorizontalFocalPx(w, h),
             skyCam = buildRealSkyCamera(w, h),
@@ -1863,9 +1865,10 @@ class GroveViewportCanvasView(
         val baseB = if (isNight) 22 else (18 + (10 * ov01).toInt()).coerceIn(18, 32)
         val ambientCol = Color.argb(darkAlpha, baseR, baseG, baseB)
 
-        // On clear/calm nights leave the upper sky un-darkened so real stars, constellations & Milky Way stay crisp,
-        // feathering smoothly across the horizon band (`horizonTop - 16dp .. horizonTop + 28dp`).
-        val leaveSkyClear = isNight && !isHeavyStorm && cameraMode != GroveCameraMode.TOP_DOWN_ORTHO
+        // On crystal-clear calm nights leave the upper sky un-darkened so real stars, constellations & Milky Way stay crisp,
+        // widening the horizon feather (`horizonTop - 48dp .. horizonTop + 36dp`). When mist or overcast is active,
+        // darken uniformly from y=0 so there is zero horizontal band step across the upper viewport!
+        val leaveSkyClear = isNight && !isHeavyStorm && !sim.fogEngine.cinematicMistEnabled && ov01 < 0.32f && cameraMode != GroveCameraMode.TOP_DOWN_ORTHO
         val horizonTop = if (leaveSkyClear) {
             when (cameraMode) {
                 GroveCameraMode.THIRD_PERSON -> sim.thirdPersonRig.computeHorizonScreenY(w, h, cameraZoom)
@@ -1875,8 +1878,8 @@ class GroveViewportCanvasView(
         } else {
             0f
         }
-        val skyTopY = if (leaveSkyClear) (horizonTop - 16f * d).coerceIn(0f, h) else 0f
-        val skyFullY = if (leaveSkyClear) (horizonTop + 28f * d).coerceIn(skyTopY + 1f, h) else 0f
+        val skyTopY = if (leaveSkyClear) (horizonTop - 48f * d).coerceIn(0f, h) else 0f
+        val skyFullY = if (leaveSkyClear) (horizonTop + 36f * d).coerceIn(skyTopY + 1f, h) else 0f
 
         // Carve warm local relief over Steward Lantern, Sanctuary Candle, or nearest glowing wisp!
         val lanternOn = StewardLanternLighting.lanternEnabled
@@ -1965,6 +1968,16 @@ class GroveViewportCanvasView(
         linePaint.color = if (cleanViewMode) 0xFFFDE047.toInt() else SenviaUiChrome.PRIMARY_CYAN
         linePaint.strokeWidth = 1.5f * d
         canvas.drawRoundRect(cleanViewBtnRect, 9f * d, 9f * d, linePaint)
+        run {
+            val rk = 3.5f * d
+            linePaint.color = if (cleanViewMode) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.SPECULAR_CYAN
+            linePaint.strokeWidth = 1.2f * d
+            canvas.drawLine(cleanViewBtnRect.left + 6f * d, cleanViewBtnRect.top + 1.0f * d, cleanViewBtnRect.right - 6f * d, cleanViewBtnRect.top + 1.0f * d, linePaint)
+            canvas.drawLine(cleanViewBtnRect.left + 1.5f * d, cleanViewBtnRect.top + 1.5f * d, cleanViewBtnRect.left + 1.5f * d + rk, cleanViewBtnRect.top + 1.5f * d, linePaint)
+            canvas.drawLine(cleanViewBtnRect.left + 1.5f * d, cleanViewBtnRect.top + 1.5f * d, cleanViewBtnRect.left + 1.5f * d, cleanViewBtnRect.top + 1.5f * d + rk, linePaint)
+            canvas.drawLine(cleanViewBtnRect.right - 1.5f * d, cleanViewBtnRect.bottom - 1.5f * d, cleanViewBtnRect.right - 1.5f * d - rk, cleanViewBtnRect.bottom - 1.5f * d, linePaint)
+            canvas.drawLine(cleanViewBtnRect.right - 1.5f * d, cleanViewBtnRect.bottom - 1.5f * d, cleanViewBtnRect.right - 1.5f * d, cleanViewBtnRect.bottom - 1.5f * d - rk, linePaint)
+        }
         badgePaint.color = if (cleanViewMode) 0xFFFDE047.toInt() else 0xFFF8FAFC.toInt()
         val clnLbl = if (cleanViewMode) "✦ Clean" else "✦ Labels ON"
         canvas.drawText(
@@ -1982,6 +1995,14 @@ class GroveViewportCanvasView(
             linePaint.color = if (active) 0xFFFDE047.toInt() else SenviaUiChrome.BORDER_TEAL
             linePaint.strokeWidth = 1.4f * d
             canvas.drawRoundRect(rect, 9f * d, 9f * d, linePaint)
+            val rk = 3.5f * d
+            linePaint.color = if (active) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.PRIMARY_CYAN
+            linePaint.strokeWidth = 1.15f * d
+            canvas.drawLine(rect.left + 6f * d, rect.top + 1.0f * d, rect.right - 6f * d, rect.top + 1.0f * d, linePaint)
+            canvas.drawLine(rect.left + 1.5f * d, rect.top + 1.5f * d, rect.left + 1.5f * d + rk, rect.top + 1.5f * d, linePaint)
+            canvas.drawLine(rect.left + 1.5f * d, rect.top + 1.5f * d, rect.left + 1.5f * d, rect.top + 1.5f * d + rk, linePaint)
+            canvas.drawLine(rect.right - 1.5f * d, rect.bottom - 1.5f * d, rect.right - 1.5f * d - rk, rect.bottom - 1.5f * d, linePaint)
+            canvas.drawLine(rect.right - 1.5f * d, rect.bottom - 1.5f * d, rect.right - 1.5f * d, rect.bottom - 1.5f * d - rk, linePaint)
             badgePaint.color = if (active) 0xFFFDE047.toInt() else 0xFFF8FAFC.toInt()
             canvas.drawText(label, rect.centerX() - badgePaint.measureText(label) * 0.5f, rect.centerY() + 4.2f * d * fsHud, badgePaint)
         }

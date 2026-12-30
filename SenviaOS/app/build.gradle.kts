@@ -181,6 +181,10 @@ android {
         }
     }
 
+    androidResources {
+        noCompress += listOf("ogg", "wav")
+    }
+
     lint {
         baseline = file("lint-baseline.xml")
         checkReleaseBuilds = true

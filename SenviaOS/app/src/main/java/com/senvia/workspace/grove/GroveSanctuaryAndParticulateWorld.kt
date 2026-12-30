@@ -7,9 +7,12 @@ import android.graphics.Color
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.LightingColorFilter
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -2764,10 +2767,17 @@ object GroveCornerLockedGroundAndParticulates {
         ColorMatrixColorFilter(cm)
     }
 
+    private val waterShimmerMatrix = Matrix()
+    private val waterContactShimmer40 = RadialGradient(
+        0f, 0f, 1f,
+        intArrayOf(Color.argb(38, 38, 138, 168), Color.argb(17, 52, 158, 184), 0x00000000),
+        floatArrayOf(0f, 0.58f, 1f),
+        Shader.TileMode.CLAMP,
+    )
+
     /**
-     * Renders a 3D world-projected translucent pond-water surface refraction veil & concentric wading meniscus ring
-     * at `y = groundY + waterDepthM` OVER the submerged lower boots/ankles/paws `[syWaterSurface .. syGroundFoot]`
-     * of a wading Steward or wading animal, so characters visibly walk ON THE SOLID GROUND *underneath* the water layer!
+     * Renders perspective-foreshortened water-plane meniscus ripples and a soft radial contact sheen
+     * at `y = groundY + waterDepthM` around a wading Steward or wading animal — zero rectangular box edges!
      */
     fun drawWadingWaterSubmersionOverlay(
         canvas: Canvas,
@@ -2790,26 +2800,46 @@ object GroveCornerLockedGroundAndParticulates {
 
         val sc = pSurfSub[2].coerceIn(0.12f, 8.0f)
         val halfW = max(5.5f * d, bodyRadiusM * 34f * d * sc)
-        val topY = min(pSurfSub[1], pFootSub[1] - 1.5f * d)
-        val botY = max(pFootSub[1] + 3.0f * d * sc.coerceAtMost(1.8f), topY + 2.5f * d)
-
-        fillPaint.shader = null
-        fillPaint.colorFilter = null
-        // Semi-transparent Beer-Lambert cyan-emerald water column occluding submerged boots/feet below `surfY`!
-        val subAlpha = (108 + (waterDepthM * 145f).toInt()).coerceIn(96, 174)
-        subVeilRect.set(pSurfSub[0] - halfW, topY, pSurfSub[0] + halfW, botY)
-        fillPaint.color = Color.argb(subAlpha, 26, 134, 172)
-        canvas.drawRoundRect(subVeilRect, halfW * 0.35f, halfW * 0.28f, fillPaint)
-
-        // Glistening 3D water-surface intersection meniscus ellipse + animated wading ripple around legs at `surfY`!
-        val pulse = 1.0f + 0.12f * sin(simTimeSec * 4.2f + worldX * 1.7f)
+        val pulse = 1.0f + 0.10f * sin(simTimeSec * 4.2f + worldX * 1.7f)
         val menRx = halfW * 0.96f * pulse
-        val menRy = max(2.0f * d, menRx * 0.32f)
+        val menRy = max(1.8f * d, menRx * 0.30f)
+
+        // Soft radial water-contact shimmer fading smoothly to 0 at the ellipse rim (no box/roundRect!)
+        val contactAlpha = (20 + (waterDepthM * 48f).toInt()).coerceIn(16, 40)
+        fillPaint.colorFilter = null
+        fillPaint.color = Color.argb((contactAlpha * 255) / 38, 255, 255, 255).let { 0xFFFFFFFF.toInt() }
+        fillPaint.alpha = ((contactAlpha / 38f) * 255f).roundToInt().coerceIn(80, 255)
+        waterShimmerMatrix.setScale(menRx * 1.15f, menRy * 1.25f)
+        waterShimmerMatrix.postTranslate(pSurfSub[0], pSurfSub[1])
+        waterContactShimmer40.setLocalMatrix(waterShimmerMatrix)
+        fillPaint.shader = waterContactShimmer40
+        subVeilRect.set(
+            pSurfSub[0] - menRx * 1.15f,
+            pSurfSub[1] - menRy * 1.25f,
+            pSurfSub[0] + menRx * 1.15f,
+            pSurfSub[1] + menRy * 1.25f,
+        )
+        canvas.drawOval(subVeilRect, fillPaint)
+        fillPaint.shader = null
+        fillPaint.alpha = 255
+
+        // Inner water-surface meniscus ring + expanding phase-faded outer ripple ring
         linePaint.style = Paint.Style.STROKE
-        linePaint.strokeWidth = max(1.0f, 1.35f * d)
-        linePaint.color = Color.argb(176, 186, 244, 255)
+        linePaint.strokeWidth = max(0.95f, 1.25f * d)
+        linePaint.color = Color.argb(148, 176, 238, 252)
         subVeilRect.set(pSurfSub[0] - menRx, pSurfSub[1] - menRy, pSurfSub[0] + menRx, pSurfSub[1] + menRy)
         canvas.drawOval(subVeilRect, linePaint)
+
+        val phase = ((simTimeSec * 0.85f + worldX * 0.37f + worldZ * 0.29f) % 1.0f + 1.0f) % 1.0f
+        val outerRx = menRx * (1.05f + 0.75f * phase)
+        val outerRy = max(1.8f * d, outerRx * 0.30f)
+        val outerAlpha = ((1.0f - phase) * 112f).roundToInt().coerceIn(0, 112)
+        if (outerAlpha > 6) {
+            linePaint.strokeWidth = max(0.75f, 1.0f * d)
+            linePaint.color = Color.argb(outerAlpha, 168, 232, 248)
+            subVeilRect.set(pSurfSub[0] - outerRx, pSurfSub[1] - outerRy, pSurfSub[0] + outerRx, pSurfSub[1] + outerRy)
+            canvas.drawOval(subVeilRect, linePaint)
+        }
     }
 
     /**

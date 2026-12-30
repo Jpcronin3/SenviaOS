@@ -4109,49 +4109,33 @@ class GrovePsychrometricFogEngine {
             val bandHalfH = (42.0f + 108.0f * effFogDens) * d * (if (mistOn) 1.65f else 1.0f)
             val peakAlpha = (effFogDens * clearNightAtten * (if (mistOn) 176.0f else 116.0f)).toInt().coerceIn(0, if (mistOn) 182 else 124)
 
-            // Continuous full-viewport ambient mist veil guarantees no background strip is ever missed while looking up/down
-            if (mistOn || effFogDens >= 0.18f) {
-                val baseVeilAlpha = ((if (mistOn) 38f else 14f) * effFogDens).toInt().coerceIn(4, 48)
-                fillPaint.color = Color.argb(baseVeilAlpha, fogColorR, fogColorG, fogColorB)
+            // Continuous full-viewport atmospheric mist/fog gradient anchored from y=0 all the way down to y=h
+            // (eliminates the mid-sky horizontal cutoff strip when mist or overcast fog is active at any camera pitch).
+            val horizonFrac = (hY / h.coerceAtLeast(1.0f)).coerceIn(0.10f, 0.86f)
+            val upperStop = (horizonFrac * 0.55f).coerceIn(0.05f, 0.48f)
+            val effectivePeak = peakAlpha.coerceAtLeast(if (mistOn) 68 else 0)
+            if (mistOn || effFogDens >= 0.14f || effectivePeak >= 4) {
+                val zenithAlpha = (effectivePeak * (if (mistOn) 0.58f else 0.36f)).toInt()
+                    .coerceIn(if (mistOn) 28 else 6, 128)
+                val upperMidAlpha = (effectivePeak * (if (mistOn) 0.78f else 0.62f)).toInt()
+                    .coerceIn(zenithAlpha, 168)
+                val groundAlpha = (if (mistOn) max(64, (effectivePeak * 0.52f).toInt()) else (effectivePeak * 0.24f).toInt())
+                    .coerceIn(0, 110)
+                fillPaint.shader = android.graphics.LinearGradient(
+                    0.0f, 0.0f, 0.0f, h,
+                    intArrayOf(
+                        Color.argb(zenithAlpha, fogColorR, fogColorG, fogColorB),
+                        Color.argb(upperMidAlpha, fogColorR, fogColorG, fogColorB),
+                        Color.argb(effectivePeak.coerceIn(0, 182), fogColorR, fogColorG, fogColorB),
+                        Color.argb(groundAlpha, fogColorR, fogColorG, fogColorB),
+                    ),
+                    floatArrayOf(0.0f, upperStop, horizonFrac, 1.0f),
+                    android.graphics.Shader.TileMode.CLAMP,
+                )
+                fillPaint.color = 0xFFFFFFFF.toInt()
                 mistRect.set(0.0f, 0.0f, w, h)
                 canvas.drawRect(mistRect, fillPaint)
-            }
-
-            if (peakAlpha >= 4) {
-                val rawYTop = hY - bandHalfH * 0.90f
-                val rawYBot = hY + bandHalfH * 1.15f
-                val drawTop = rawYTop.coerceIn(0.0f, h)
-                val drawBot = rawYBot.coerceIn(0.0f, h)
-                if (drawBot > drawTop + 1.0f) {
-                    val midFogCol = Color.argb(peakAlpha, fogColorR, fogColorG, fogColorB)
-                    fillPaint.shader = android.graphics.LinearGradient(
-                        0.0f, rawYTop, 0.0f, rawYBot,
-                        intArrayOf(0x00000000, midFogCol, 0x00000000),
-                        floatArrayOf(0.0f, 0.46f, 1.0f),
-                        android.graphics.Shader.TileMode.CLAMP,
-                    )
-                    fillPaint.color = 0xFFFFFFFF.toInt()
-                    mistRect.set(0.0f, drawTop, w, drawBot)
-                    canvas.drawRect(mistRect, fillPaint)
-                    fillPaint.shader = null
-                }
-            }
-            if (mistOn) {
-                val rawWashTop = hY - bandHalfH * 0.45f
-                val rawWashBot = kotlin.math.max(h, hY + h * 0.80f)
-                val drawWashTop = rawWashTop.coerceIn(0.0f, h)
-                if (h > drawWashTop + 1.0f) {
-                    fillPaint.shader = android.graphics.LinearGradient(
-                        0.0f, rawWashTop, 0.0f, rawWashBot,
-                        intArrayOf(0x00000000, Color.argb(56, fogColorR, fogColorG, fogColorB)),
-                        floatArrayOf(0.0f, 0.55f),
-                        android.graphics.Shader.TileMode.CLAMP,
-                    )
-                    fillPaint.color = 0xFFFFFFFF.toInt()
-                    mistRect.set(0.0f, drawWashTop, w, h)
-                    canvas.drawRect(mistRect, fillPaint)
-                    fillPaint.shader = null
-                }
+                fillPaint.shader = null
             }
         } else if (mistOn) {
             fillPaint.color = Color.argb(54, fogColorR, fogColorG, fogColorB)

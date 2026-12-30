@@ -826,3 +826,109 @@ class SenviaWrapFlowLayout(
     }
 }
 
+/**
+ * Cognitive Architecture corner-reticle card drawable inspired by SenviaOS design studies:
+ * renders an abyssal-teal rounded panel with crisp corner L-brackets (`[ ]`) and an optional
+ * top specular accent hairline for active tabs and telemetry headers.
+ */
+class SenviaReticlePanelDrawable(
+    private val fillTopArgb: Int,
+    private val fillBotArgb: Int,
+    private val borderArgb: Int,
+    private val accentArgb: Int,
+    private val cornerRadiusPx: Float,
+    private val density: Float,
+    private val topGlowBar: Boolean = false,
+) : android.graphics.drawable.Drawable() {
+    private val fillPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.STROKE
+    }
+    private val rect = android.graphics.RectF()
+    private var cachedShaderH = -1
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        val b = bounds
+        val w = b.width().toFloat()
+        val h = b.height().toFloat()
+        if (w <= 2f || h <= 2f) return
+        val ins = 1.0f * density
+        rect.set(b.left + ins, b.top + ins, b.right - ins, b.bottom - ins)
+
+        if (cachedShaderH != b.height() || fillPaint.shader == null) {
+            cachedShaderH = b.height()
+            fillPaint.shader = android.graphics.LinearGradient(
+                0f, rect.top, 0f, rect.bottom,
+                fillTopArgb, fillBotArgb, android.graphics.Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, fillPaint)
+
+        strokePaint.color = borderArgb
+        strokePaint.strokeWidth = 1.1f * density
+        canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, strokePaint)
+
+        if (topGlowBar) {
+            val barInset = (cornerRadiusPx * 0.85f).coerceAtLeast(8f * density)
+            if (rect.right - rect.left > barInset * 2f + 4f) {
+                strokePaint.color = accentArgb
+                strokePaint.strokeWidth = 2.1f * density
+                canvas.drawLine(rect.left + barInset, rect.top + 0.8f * density, rect.right - barInset, rect.top + 0.8f * density, strokePaint)
+            }
+        }
+
+        // Architectural `[ ]` corner reticle ticks
+        val tk = (6.5f * density).coerceAtMost(min(w, h) * 0.24f)
+        val pad = 2.0f * density
+        strokePaint.color = accentArgb
+        strokePaint.strokeWidth = 1.35f * density
+        val lx = b.left + pad
+        val rx = b.right - pad
+        val ty = b.top + pad
+        val by = b.bottom - pad
+        canvas.drawLine(lx, ty, lx + tk, ty, strokePaint)
+        canvas.drawLine(lx, ty, lx, ty + tk, strokePaint)
+        canvas.drawLine(rx, ty, rx - tk, ty, strokePaint)
+        canvas.drawLine(rx, ty, rx, ty + tk, strokePaint)
+        canvas.drawLine(lx, by, lx + tk, by, strokePaint)
+        canvas.drawLine(lx, by, lx, by - tk, strokePaint)
+        canvas.drawLine(rx, by, rx - tk, by, strokePaint)
+        canvas.drawLine(rx, by, rx, by - tk, strokePaint)
+    }
+
+    override fun setAlpha(alpha: Int) { fillPaint.alpha = alpha; strokePaint.alpha = alpha }
+    override fun setColorFilter(cf: android.graphics.ColorFilter?) { fillPaint.colorFilter = cf; strokePaint.colorFilter = cf }
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+}
+
+fun SenviaUiChrome.reticlePanelDrawable(
+    fillTopArgb: Int,
+    fillBotArgb: Int,
+    borderArgb: Int,
+    accentArgb: Int,
+    cornerRadiusPx: Float,
+    density: Float,
+    topGlowBar: Boolean = false,
+): android.graphics.drawable.Drawable = SenviaReticlePanelDrawable(
+    fillTopArgb, fillBotArgb, borderArgb, accentArgb, cornerRadiusPx, density, topGlowBar,
+)
+
+fun SenviaUiChrome.provenanceStatusPill(
+    context: Context,
+    label: String,
+    dotArgb: Int,
+    tf: Typeface,
+): TextView {
+    val d = context.resources.displayMetrics.density.coerceAtLeast(1f)
+    return TextView(context).apply {
+        text = "● $label"
+        typeface = Typeface.create(tf, Typeface.BOLD)
+        textSize = 8.4f
+        setTextColor(dotArgb)
+        setPadding((7 * d).roundToInt(), (2.5f * d).roundToInt(), (7 * d).roundToInt(), (2.5f * d).roundToInt())
+        val bgCol = Color.argb(46, Color.red(dotArgb), Color.green(dotArgb), Color.blue(dotArgb))
+        background = roundedPanel(bgCol, dotArgb, 99f * d, 1)
+    }
+}
+
