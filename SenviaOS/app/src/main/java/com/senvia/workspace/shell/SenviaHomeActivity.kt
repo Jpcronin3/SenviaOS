@@ -683,6 +683,7 @@ class SenviaHomeActivity : Activity() {
         safeOrientationListener = object : OrientationEventListener(this, SensorManager.SENSOR_DELAY_UI) {
             override fun onOrientationChanged(orientation: Int) {
                 if (orientation == ORIENTATION_UNKNOWN || !resumed) return
+                if (com.senvia.workspace.sims.SenviaSimulatorsStudioOverlay.isOverlayOpen(this@SenviaHomeActivity)) return
                 val mode = SenviaPreferences.shellOrientationMode(this@SenviaHomeActivity)
                 if (mode != SenviaPreferences.ORIENT_AUTO) return
                 val sysAutoRotateOn = runCatching {
@@ -1255,6 +1256,7 @@ class SenviaHomeActivity : Activity() {
     }
 
     private fun applyShellOrientation() {
+        if (com.senvia.workspace.sims.SenviaSimulatorsStudioOverlay.isOverlayOpen(this)) return
         val mode = SenviaPreferences.shellOrientationMode(this)
         if (mode != SenviaPreferences.ORIENT_AUTO) {
             rootCanopyStack?.setVirtualDeckRotation(0f)

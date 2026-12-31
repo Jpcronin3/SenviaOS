@@ -29,9 +29,7 @@ object GroveTerminalChapter0 {
         onOut: (String) -> Unit,
     ): Int {
         val sub = args.firstOrNull()?.lowercase(Locale.US) ?: "status"
-        val lang = SenviaLocaleManager.activeLanguageCode(context).let {
-            if (it == SenviaLocaleManager.LANG_AUTO) "en" else it
-        }
+        val lang = SenviaLocaleManager.effectiveLanguageCode(context)
         return when (sub) {
             "status", "intro" -> {
                 onOut(formatDepartureBanner(lang))
@@ -117,7 +115,7 @@ object GroveTerminalChapter0 {
             appendLine("Your actual place is your Origin — $originLine.")
             appendLine("Local clock:    $now")
             appendLine("Sky elevation:  ${String.format(Locale.US, "%.1f°", solar.solarElevationDeg)} (${if (solar.sunAboveHorizon) "daylight" else "night sky"})")
-            appendLine("Environment:    ${biome.displayName}")
+            appendLine("Environment:    ${biome.title}")
             appendLine("Sector:         (${SenviaNoaaBiomeAndWorldManager.sectorX}, ${SenviaNoaaBiomeAndWorldManager.sectorZ})")
             appendLine("Diurnal tone:   ${seg + 1}/12 • ${GroveOriginAndDodecagramSanctuary.virtueTitle(seg)}")
             appendLine()

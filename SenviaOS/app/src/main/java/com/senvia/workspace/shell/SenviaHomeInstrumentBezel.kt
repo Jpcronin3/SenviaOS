@@ -58,6 +58,7 @@ object SenviaHomeInstrumentBezel {
 
         val dialR = radius * 1.20f
         val segR = radius * 1.285f
+        val sc = (radius / 170f).coerceIn(0.45f, 1.15f)
         val dimSecondary = (secondary and 0x00FFFFFF) or 0x55000000
         val faintPrimary = (primary and 0x00FFFFFF) or 0x3A000000
 
@@ -71,7 +72,7 @@ object SenviaHomeInstrumentBezel {
             val ca = cos(a).toFloat()
             val sa = sin(a).toFloat()
             val major = i % 5 == 0
-            val len = if (major) 11f else 5f
+            val len = (if (major) 11f else 5f) * sc
             stroke.strokeWidth = if (major) 1.6f else 1.0f
             stroke.color = if (major) faintPrimary else dimSecondary
             c.drawLine(cx + ca * dialR, cy + sa * dialR, cx + ca * (dialR - len), cy + sa * (dialR - len), stroke)
@@ -100,7 +101,7 @@ object SenviaHomeInstrumentBezel {
             val sa = sin(a).toFloat()
             val behind = (seg - k + 12) % 12
             val isActive = behind == 0
-            val size = if (isActive) 10.5f else 5.5f
+            val size = (if (isActive) 10.5f else 5.5f) * sc
             val col = when (behind) {
                 0 -> if (coreReady) accent else textColor
                 1 -> (accent and 0x00FFFFFF) or 0x99000000.toInt()
@@ -139,7 +140,8 @@ object SenviaHomeInstrumentBezel {
             c.drawText(QUADRIVIUM[q], qx, qy + text.textSize * 0.35f, text)
         }
         val captionBlocked = brandingVisible && seg in 5..7
-        if (!captionBlocked) {
+        val showVirtueCaption = !captionBlocked && radius >= 140f
+        if (showVirtueCaption) {
             val a = Math.toRadians(30.0 * seg - 90.0 + 15.0)
             val capR = radius * 1.43f
             text.textSize = 11.5f * fs

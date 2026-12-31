@@ -888,9 +888,7 @@ class SenviaGroveActivity : Activity() {
                     }
                 }.start()
             })
-            val activeLangCode = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageCode(this).let {
-                if (it == com.senvia.workspace.config.SenviaLocaleManager.LANG_AUTO) "en" else it
-            }
+            val activeLangCode = com.senvia.workspace.config.SenviaLocaleManager.effectiveLanguageCode(this)
             pagerRow.addView(pillBtn("⚖ 36 Proofs & Open Refs", SenviaUiChrome.ACCENT_GOLD) {
                 val laws = GroveAxiomOrderAndProofs.CANONICAL_LAWS_WITH_PROOFS
                 val items = laws.map { e ->

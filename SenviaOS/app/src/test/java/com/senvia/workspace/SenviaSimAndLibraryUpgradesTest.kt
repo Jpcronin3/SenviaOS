@@ -132,7 +132,7 @@ class SenviaSimAndLibraryUpgradesTest {
                 assertTrue("Work $id englishBody blank", loc.englishBody.isNotBlank())
             }
         }
-        assertEquals("r8_world_atlas_cartography_navigation_comms_simple_machines", GroveCanonicalLibraryExpansion.EXPANSION_META_REV)
+        assertEquals("r9_ordered_18k_proofs_open_source_lotus_canon", GroveCanonicalLibraryExpansion.EXPANSION_META_REV)
     }
 
     @Test

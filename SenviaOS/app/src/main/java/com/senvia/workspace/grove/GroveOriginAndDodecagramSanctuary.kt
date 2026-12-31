@@ -166,38 +166,39 @@ object GroveOriginAndDodecagramSanctuary {
     @Volatile private var cachedOriginZ: Float = 0f
 
     /**
-     * Computes The Origin's world (X, Z) in the NW mossy glade overlooking the Reflecting Pond.
-     * The orb must stand in open glade: it steps outward (rings of 0.6 m) until it is on dry ground,
-     * at least 1.9 m from every tree trunk and clear of basalt boulders and the Pavilion plinth.
+     * Computes The Origin's world (X, Z) in the dry western mossy glade overlooking the Reflecting Pond
+     * and facing east toward the Sanctuary Pavilion.
+     * The orb must stand in open glade: it steps outward (rings of 0.75 m up to 15.0 m) until it is on
+     * dry ground, clear of tree trunks, basalt boulders, the Pavilion plinth, the Library, and the Teahouse.
      * The result is cached per sector / world size / tree count, so it costs nothing per frame.
      */
-    fun originWorldXZ(reg: GroveFieldRegistry, outXZ: FloatArray) {
+    fun originWorldXZ(reg: GroveFieldRegistry, outXZ: FloatArray, explicitSim: SanctuaryGroveSimulation? = null) {
         val wx = reg.worldExtentX()
         val wz = reg.worldExtentZ()
-        val sim = GroveSimulationHub.simulation
-        val trees = sim.treeEntities
-        val boulders = sim.volumetricCycle.basaltBoulders
+        val sim = explicitSim
+        val trees = sim?.treeEntities
+        val boulders = sim?.volumetricCycle?.basaltBoulders
         val key = (wx * 1000f).toLong() * 31L + (wz * 1000f).toLong() * 17L +
-            trees.size * 7L + boulders.size * 3L +
+            (trees?.size ?: -1) * 7L + (boulders?.size ?: -1) * 3L +
             SenviaNoaaBiomeAndWorldManager.sectorX * 131L + SenviaNoaaBiomeAndWorldManager.sectorZ * 197L
         if (key == cachedOriginKey) {
             outXZ[0] = cachedOriginX
             outXZ[1] = cachedOriginZ
             return
         }
-        val rawX = wx * 0.19f
-        val rawZ = wz * 0.21f
+        val rawX = wx * 0.28f
+        val rawZ = wz * 0.54f
         var ox = rawX
         var oz = rawZ
-        var found = isOpenGladeSpot(reg, sim, rawX, rawZ)
+        var found = isOpenGladeSpot(reg, sim, rawX, rawZ, minTreeClearM = 2.6f)
         if (!found) {
-            for (ring in 1..9) {
-                val r = ring * 0.6f
+            for (ring in 1..20) {
+                val r = ring * 0.75f
                 for (k in 0 until 16) {
                     val a = k * (TWO_PI_F / 16.0f)
                     val cx = (rawX + cos(a) * r).coerceIn(1.2f, wx - 1.2f)
                     val cz = (rawZ + sin(a) * r).coerceIn(1.2f, wz - 1.2f)
-                    if (isOpenGladeSpot(reg, sim, cx, cz)) {
+                    if (isOpenGladeSpot(reg, sim, cx, cz, minTreeClearM = 2.6f)) {
                         ox = cx
                         oz = cz
                         found = true
@@ -207,19 +208,45 @@ object GroveOriginAndDodecagramSanctuary {
                 if (found) break
             }
         }
-        cachedOriginX = ox
-        cachedOriginZ = oz
-        cachedOriginKey = key
+        if (!found) {
+            for (ring in 1..20) {
+                val r = ring * 0.75f
+                for (k in 0 until 16) {
+                    val a = k * (TWO_PI_F / 16.0f)
+                    val cx = (rawX + cos(a) * r).coerceIn(1.2f, wx - 1.2f)
+                    val cz = (rawZ + sin(a) * r).coerceIn(1.2f, wz - 1.2f)
+                    if (isOpenGladeSpot(reg, sim, cx, cz, minTreeClearM = 1.8f)) {
+                        ox = cx
+                        oz = cz
+                        found = true
+                        break
+                    }
+                }
+                if (found) break
+            }
+        }
+        if (sim != null) {
+            cachedOriginX = ox
+            cachedOriginZ = oz
+            cachedOriginKey = key
+        }
         outXZ[0] = ox
         outXZ[1] = oz
     }
 
-    private fun isOpenGladeSpot(reg: GroveFieldRegistry, sim: SanctuaryGroveSimulation, x: Float, z: Float): Boolean {
+    private fun isOpenGladeSpot(
+        reg: GroveFieldRegistry,
+        sim: SanctuaryGroveSimulation?,
+        x: Float,
+        z: Float,
+        minTreeClearM: Float = 2.6f,
+    ): Boolean {
         if (reg.waterDepthAt(x, z) > 0.02f) return false
+        if (sim == null) return true
         val trees = sim.treeEntities
         for (i in 0 until trees.size) {
             val tr = trees.getOrNull(i) ?: continue
-            if (hypot(tr.baseX - x, tr.baseZ - z) < 1.9f) return false
+            if (hypot(tr.baseX - x, tr.baseZ - z) < minTreeClearM) return false
         }
         val boulders = sim.volumetricCycle.basaltBoulders
         for (i in 0 until boulders.size) {
@@ -228,6 +255,10 @@ object GroveOriginAndDodecagramSanctuary {
         }
         val sanct = sim.sanctuaryArchitecture
         if (hypot(sanct.centerX - x, sanct.centerZ - z) < GroveSanctuaryArchitecture.OUTER_PLINTH_RADIUS_M + 1.2f) return false
+        val lib = sim.stoneGroveLibrary
+        if (lib.presentInSector && hypot(lib.centerX - x, lib.centerZ - z) < 3.6f) return false
+        val tea = sim.kyotoTeahouse
+        if (tea.presentInSector && hypot(tea.centerX - x, tea.centerZ - z) < 3.6f) return false
         return true
     }
 
@@ -300,7 +331,7 @@ object GroveOriginAndDodecagramSanctuary {
 
         val reg = sim.fieldRegistry
         val st = sim.steward
-        originWorldXZ(reg, swXZ)
+        originWorldXZ(reg, swXZ, sim)
         val distOrigin = hypot(st.x - swXZ[0], st.z - swXZ[1])
         if (distOrigin <= 2.15f && originChimeCooldownSec <= 0f) {
             originChimeCooldownSec = 8.0f
@@ -355,7 +386,7 @@ object GroveOriginAndDodecagramSanctuary {
         lastLabelRevealUntilSimSec = sim.solver.simTimeSec + 4.2f
         GroveSoundSynthesizer.triggerDodecagramTone(0, 0.80f)
         GroveSoundSynthesizer.triggerDodecagramTone(7, 0.56f)
-        originWorldXZ(sim.fieldRegistry, swXZ)
+        originWorldXZ(sim.fieldRegistry, swXZ, sim)
         GroveSoundSynthesizer.triggerBarredOwlHoot(
             distM = 8.5f,
             treeX = swXZ[0],
@@ -372,7 +403,7 @@ object GroveOriginAndDodecagramSanctuary {
         tapWz: Float,
     ): String? {
         val reg = sim.fieldRegistry
-        originWorldXZ(reg, swXZ)
+        originWorldXZ(reg, swXZ, sim)
         if (hypot(tapWx - swXZ[0], tapWz - swXZ[1]) <= 1.65f) {
             val stewD = hypot(sim.steward.x - swXZ[0], sim.steward.z - swXZ[1])
             originPulseWave01 = 0f
@@ -536,7 +567,7 @@ object GroveOriginAndDodecagramSanctuary {
         val activeIdx = ((sim.activeDodecagramSegment % VERTEX_COUNT) + VERTEX_COUNT) % VERTEX_COUNT
         val showLabels = !cleanViewMode || tSec <= lastLabelRevealUntilSimSec
 
-        originWorldXZ(reg, swXZ)
+        originWorldXZ(reg, swXZ, sim)
         val ox = swXZ[0]
         val oz = swXZ[1]
         val oGround = reg.terrainHeightAt(ox, oz)
@@ -831,7 +862,7 @@ object GroveOriginAndDodecagramSanctuary {
         val sanct = sim.sanctuaryArchitecture
         val activeIdx = ((sim.activeDodecagramSegment % VERTEX_COUNT) + VERTEX_COUNT) % VERTEX_COUNT
 
-        originWorldXZ(reg, glXZ)
+        originWorldXZ(reg, glXZ, sim)
         val ox = glXZ[0]
         val oz = glXZ[1]
         val oGround = reg.terrainHeightAt(ox, oz)
@@ -1087,7 +1118,7 @@ object GroveOriginAndDodecagramSanctuary {
      */
     fun statusSummaryJson(sim: SanctuaryGroveSimulation): String {
         val reg = sim.fieldRegistry
-        originWorldXZ(reg, swXZ)
+        originWorldXZ(reg, swXZ, sim)
         dodecagramShrineWorldXZ(reg, swXZ2)
         val activeIdx = ((sim.activeDodecagramSegment % VERTEX_COUNT) + VERTEX_COUNT) % VERTEX_COUNT
         return String.format(

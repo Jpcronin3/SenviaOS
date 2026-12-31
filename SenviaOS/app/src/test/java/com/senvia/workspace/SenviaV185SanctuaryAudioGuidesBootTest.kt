@@ -84,6 +84,26 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
         val dEnd = kotlin.math.hypot(tx[tx.lastIndex] - 10.0f, tz[tz.lastIndex] - 10.0f)
         assertTrue("Trail start should originate near Origin orb ($dStart)", dStart < 0.8f)
         assertTrue("Trail end should meet Pavilion medallion perimeter ($dEnd)", dEnd in 1.2f..2.0f)
+
+        // Verify Origin lands in dry open western mossy glade clear of pond, trees, boulders, and Pavilion plinth
+        val sim = com.senvia.workspace.grove.SanctuaryGroveSimulation()
+        val oXZ = FloatArray(2)
+        obj.originWorldXZ(sim.fieldRegistry, oXZ, sim)
+        val wd = sim.fieldRegistry.waterDepthAt(oXZ[0], oXZ[1])
+        assertTrue("Origin must be on dry ground (waterDepth=$wd at ${oXZ[0]},${oXZ[1]})", wd <= 0.02f)
+        for (tr in sim.treeEntities) {
+            val dt = kotlin.math.hypot(tr.baseX - oXZ[0], tr.baseZ - oXZ[1])
+            assertTrue("Origin too close to tree #${tr.entityIndex}: $dt m", dt >= 2.2f)
+        }
+        for (rk in sim.volumetricCycle.basaltBoulders) {
+            val dr = kotlin.math.hypot(rk.x - oXZ[0], rk.z - oXZ[1])
+            assertTrue("Origin too close to boulder #${rk.id}: $dr m", dr >= rk.radiusX + 0.85f)
+        }
+        val dSanct = kotlin.math.hypot(sim.sanctuaryArchitecture.centerX - oXZ[0], sim.sanctuaryArchitecture.centerZ - oXZ[1])
+        assertTrue(
+            "Origin too close to Pavilion plinth: $dSanct m",
+            dSanct >= com.senvia.workspace.grove.GroveSanctuaryArchitecture.OUTER_PLINTH_RADIUS_M + 1.1f,
+        )
     }
 
     @Test
@@ -157,8 +177,9 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
 
         val assetsDir = resolveAppAssetsDir()
         assertTrue("Missing visual_heritage.7.txt manpage", File(assetsDir, "docs/man/visual_heritage.7.txt").isFile)
-        val repoRoot = assetsDir.parentFile.parentFile.parentFile.parentFile
-        assertTrue("Missing docs/VISUAL_HERITAGE_ARCHIVE.md", File(repoRoot, "docs/VISUAL_HERITAGE_ARCHIVE.md").isFile)
+        val repoRoot = assetsDir.canonicalFile.parentFile?.parentFile?.parentFile?.parentFile?.parentFile
+            ?: error("Could not resolve repo root from ${assetsDir.canonicalPath}")
+        assertTrue("Missing docs/VISUAL_HERITAGE_ARCHIVE.md at ${repoRoot.absolutePath}", File(repoRoot, "docs/VISUAL_HERITAGE_ARCHIVE.md").isFile)
 
         // Verify Chapter 0 help & departure avoid coercive quest phrasing
         val help = com.senvia.workspace.grove.GroveTerminalChapter0.formatHelp("en")

@@ -402,7 +402,7 @@ object SenviaQuickNavAndAdbStream {
                 com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX = 0
                 com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ = 0
                 val xz = FloatArray(2)
-                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, xz)
+                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, xz, sim)
                 sim.steward.hasTapTarget = false; sim.steward.vx = 0f; sim.steward.vz = 0f
                 sim.steward.x = (xz[0] + 2.3f).coerceIn(1.2f, sim.solver.worldExtentX() - 1.2f)
                 sim.steward.z = (xz[1] + 2.1f).coerceIn(1.2f, sim.solver.worldExtentZ() - 1.2f)

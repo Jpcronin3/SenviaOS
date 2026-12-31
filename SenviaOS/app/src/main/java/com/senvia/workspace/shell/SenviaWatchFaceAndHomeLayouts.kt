@@ -29,6 +29,7 @@ import com.senvia.workspace.hardware.SenviaBrailleTranslationCore
 import com.senvia.workspace.sky.SenviaSkyEphemeris
 import com.senvia.workspace.ui.SenviaThemePreset
 import com.senvia.workspace.ui.SenviaUiChrome
+import com.senvia.workspace.ui.reticlePanelDrawable
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -307,6 +308,13 @@ object SenviaWatchFaceAndHomeLayouts {
         })
         targetCol.addView(pillRow)
 
+        val controlsMaxW = min(activity.resources.displayMetrics.widthPixels - (24 * d).roundToInt(), (290 * d).roundToInt())
+            .coerceAtLeast((180 * d).roundToInt())
+        val controlsCol = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(controlsMaxW, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
         val tiles = listOf(
             "🌿 Grove" to "grove",
             "📐 CAD" to "cad",
@@ -336,9 +344,9 @@ object SenviaWatchFaceAndHomeLayouts {
                     }
                 })
             }
-            targetCol.addView(row)
+            controlsCol.addView(row)
         }
-        targetCol.addView(Button(activity).apply {
+        controlsCol.addView(Button(activity).apply {
             text = "↺ Auto Form Factor"
             typeface = tf; textSize = 9.8f; isAllCaps = false
             minHeight = 0; minimumHeight = 0
@@ -350,6 +358,7 @@ object SenviaWatchFaceAndHomeLayouts {
                 onExitWatch()
             }
         })
+        targetCol.addView(controlsCol)
     }
 
     /**
@@ -985,6 +994,8 @@ object SenviaWatchFaceAndHomeLayouts {
 
         targetCol.removeAllViews()
         targetCol.gravity = Gravity.CENTER_HORIZONTAL
+        val cardMaxW = min(activity.resources.displayMetrics.widthPixels - (24 * d).roundToInt(), (350 * d).roundToInt())
+            .coerceAtLeast((200 * d).roundToInt())
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -994,7 +1005,7 @@ object SenviaWatchFaceAndHomeLayouts {
                 16f * d, d, topGlowBar = true,
             )
             val p = (12 * d).roundToInt(); setPadding(p, p, p, p)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            layoutParams = LinearLayout.LayoutParams(cardMaxW, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
         card.addView(TextView(activity).apply {
             text = timeStr
@@ -1006,7 +1017,7 @@ object SenviaWatchFaceAndHomeLayouts {
             typeface = Typeface.MONOSPACE; textSize = 9.0f
             setTextColor(SenviaUiChrome.ACCENT_GOLD)
         })
-        val bezelSz = (min(activity.resources.displayMetrics.widthPixels, (210 * d).roundToInt())).coerceAtLeast((136 * d).roundToInt())
+        val bezelSz = (min(cardMaxW, (186 * d).roundToInt())).coerceAtLeast((130 * d).roundToInt())
         card.addView(buildCompactInstrumentBezelView(activity, tf, tel).apply {
             layoutParams = LinearLayout.LayoutParams(bezelSz, bezelSz).apply {
                 topMargin = (6 * d).roundToInt(); bottomMargin = (6 * d).roundToInt()

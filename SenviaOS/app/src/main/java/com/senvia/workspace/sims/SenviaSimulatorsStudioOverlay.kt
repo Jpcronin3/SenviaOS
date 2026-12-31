@@ -117,6 +117,16 @@ class SimStudioAdaptiveRootLayout(
         if (stageDeck.rotation != targetRot) {
             stageDeck.rotation = targetRot
         }
+        val dm = resources.displayMetrics
+        val minDispPx = min(dm.widthPixels, dm.heightPixels)
+        if (fullW > fullH && fullH < minDispPx * 0.62f) {
+            post {
+                val act = context as? Activity
+                if (act != null && !act.isFinishing && !act.isDestroyed) {
+                    runCatching { act.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+                }
+            }
+        }
         if (fullW > 120 && fullH > 120) {
             val nowLand = (fullW > fullH) || useVirtual90
             if (lastReportedLandscape != nowLand) {
@@ -559,7 +569,7 @@ object SenviaSimulatorsStudioOverlay {
             if (forcedLandscapeSavedOrientation == null) {
                 forcedLandscapeSavedOrientation = activity.requestedOrientation
             }
-            runCatching { activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE }
+            runCatching { activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR }
         } else if (activity.requestedOrientation == ActivityInfo.SCREEN_ORIENTATION_NOSENSOR) {
             // Allow smooth physical portrait <-> widescreen landscape rotation while Simulators Studio is open!
             if (forcedLandscapeSavedOrientation == null) {
@@ -579,12 +589,14 @@ object SenviaSimulatorsStudioOverlay {
         var rootRef: SimStudioAdaptiveRootLayout? = null
 
         fun detectLandscapeNow(): Boolean {
-            if (canopyStack != null) return canopyStack.isCurrentlyLandscapeDeck()
             val r = rootRef
-            if (r != null) return r.isEffectiveDeckLandscape(hostContainer.width, hostContainer.height)
+            if (r != null && r.width > 120 && r.height > 120) {
+                return r.isEffectiveDeckLandscape(r.width, r.height)
+            }
             val hw = hostContainer.width
             val hh = hostContainer.height
-            if (hw > 100 && hh > 100) return hw > hh
+            if (hw > 120 && hh > 120) return hw > hh
+            if (canopyStack != null) return canopyStack.isCurrentlyLandscapeDeck()
             val dm = activity.resources.displayMetrics
             return dm.widthPixels > dm.heightPixels
         }

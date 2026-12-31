@@ -5180,7 +5180,7 @@ class GroveSimulationPanel(
                             closeOnSelect = true,
                         ) {
                             val xz = FloatArray(2)
-                            GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, xz)
+                            GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, xz, sim)
                             sim.steward.targetX = xz[0] + 1.15f
                             sim.steward.targetZ = xz[1] + 1.05f
                             sim.steward.hasTapTarget = true
@@ -5723,7 +5723,7 @@ fun detectStewardProximityMathTopics(sim: SanctuaryGroveSimulation): List<Stewar
     // 5B. The Origin (0·1·φ·π) & 12-Point {12/5} Dodecagram Resonance Lattice
     run {
         val oXZ = FloatArray(2)
-        GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, oXZ)
+        GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, oXZ, sim)
         val distO = hypot(oXZ[0] - st.x, oXZ[1] - st.z)
         if (distO <= 5.5f) {
             val oSb = StringBuilder()
