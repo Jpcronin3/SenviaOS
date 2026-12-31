@@ -142,8 +142,14 @@ object SenviaHomeInstrumentBezel {
         val captionBlocked = brandingVisible && seg in 5..7
         val showVirtueCaption = !captionBlocked && radius >= 140f
         if (showVirtueCaption) {
-            val a = Math.toRadians(30.0 * seg - 90.0 + 15.0)
-            val capR = radius * 1.43f
+            // Nudge caption off the 45°/135°/225°/315° Quadrivium diagonals (0·1·φ·π) so labels never cross marks.
+            val diagNudgeDeg = when (seg) {
+                1, 4, 7, 10 -> 13.0
+                11 -> -14.0
+                else -> 0.0
+            }
+            val a = Math.toRadians(30.0 * seg - 90.0 + 15.0 + diagNudgeDeg)
+            val capR = radius * 1.46f
             text.textSize = 11.5f * fs
             text.letterSpacing = 0.14f
             text.color = (accent and 0x00FFFFFF) or 0xCC000000.toInt()

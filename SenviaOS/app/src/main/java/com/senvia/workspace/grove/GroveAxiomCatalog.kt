@@ -709,6 +709,15 @@ object GroveEngineeringAndMaterialsTables {
         mRow("mat:gfrp", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "E-Glass / Epoxy Laminate (FR-4 / G-10)", "NEMA G-10", "1850", "22.0", "4.8", "0.25", "280", "320", "0.29", "900", "11.0", "135 (Tg)", "Electrical insulation plates, PCB substrates, low-cost marine hulls."),
         mRow("mat:si", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Monocrystalline Silicon (100)", "Semiconductor", "2329", "130", "79.6", "0.278", "6900 (ind)", "170–300", "149", "705", "2.6", "1414 (melt)", "Logic ICs, MEMS accelerometers, PV cells (Bandgap E_g = 1.12 eV @300K)."),
         mRow("mat:gan", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Gallium Nitride (GaN) Wurtzite", "Wide-Bandgap Semi", "6150", "295", "115", "0.25", "—", "100–200", "130–230", "490", "5.6", "E_g = 3.40 eV", "High-frequency GaN FET power inverters, LiDAR laser diodes, RF PAs."),
+        mRow("mat:basalt", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Cut Basalt Ashlar Masonry", "ASTM C616 / Volcanic", "2900", "62.0", "25.0", "0.24", "180 (comp)", "14 (flex)", "1.70", "840", "5.4", "1150 (solidus)", "Citadel terraces, foundation plinths, monolith stairs, thermal mass."),
+        mRow("mat:granite", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Architectural Granite (Dressed)", "ASTM C615", "2700", "52.0", "21.0", "0.23", "150 (comp)", "12 (flex)", "2.80", "790", "7.5", "1215 (solidus)", "Sanctuary lanterns, load-bearing piers, monumental steps."),
+        mRow("mat:sarsen", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Silicified Sarsen Sandstone", "Quartz Arenite", "2620", "44.0", "18.0", "0.21", "115 (comp)", "10 (flex)", "2.50", "820", "10.0", "1500 (refractory)", "Rotunda columns, cloister galleries, megalithic trilithon lintels."),
+        mRow("mat:limestone", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Dressed Oolitic Limestone", "ASTM C568", "2420", "32.0", "13.0", "0.25", "65 (comp)", "7.5 (flex)", "1.30", "908", "6.2", "825 (calcine)", "Library scriptorium vaults, courtyard peristyles, Giza ashlar courses."),
+        mRow("mat:adobe", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Sun-Dried Adobe Mudbrick", "Earthen Clay/Straw", "1720", "0.45", "0.18", "0.25", "2.8 (comp)", "0.5 (flex)", "0.62", "1000", "6.0", "400 (bake)", "Desert thermal-mass walls (10-12h lag), parapets, baking hornos."),
+        mRow("mat:ochre", EngReferenceSection.CERAMICS_COMPOSITES_SEMI, "Hematite Red Ochre Mineral Wash", "Fe₂O₃ / Karst Clay", "2150", "12.0", "4.8", "0.24", "18 (comp)", "2.2 (flex)", "1.10", "880", "8.0", "1350 (oxide)", "Archival inorganic mineral fresco pigments & cave alcove panels."),
+        mRow("mat:cedar", EngReferenceSection.POLYMERS_TIMBER, "Western Red Cedar (Thuja plicata)", "NDS Softwood (//)", "370", "7.7", "0.55", "0.36", "31 (comp //)", "52 (MOR)", "0.11", "1400", "3.4 //", "Natural rot resist", "Split longhouse planks, roof rafters, pine vigas, carved posts."),
+        mRow("mat:salish", EngReferenceSection.POLYMERS_TIMBER, "Adzed Split-Cedar Plank Cladding", "Thuja plicata Rain Screen", "380", "7.8", "0.56", "0.36", "32 (comp //)", "54 (MOR)", "0.11", "1400", "3.4 //", "Coastal rot resist", "Coast Salish longhouse horizontal siding & overlapping shed roofs."),
+        mRow("mat:oak", EngReferenceSection.POLYMERS_TIMBER, "Seasoned Red/White Oak Timber", "NDS Hardwood (//)", "720", "12.1", "0.88", "0.38", "48 (comp //)", "99 (MOR)", "0.17", "1380", "4.0 //", "Exterior joinery", "Grove benches, tables, footbridges, boat frames, mallet handles."),
 
         // ── 4. Fluids & Thermo ────────────────────────────────────────────────────────
         formulaRow("fld:water20", EngReferenceSection.FLUIDS_THERMO, "Pure Liquid Water (20°C, 1 atm)", "NIST H₂O", "ρ=998.2 kg/m³  |  μ=1.002 mPa·s  |  k=0.598 W/m·K  |  Pr=7.01", "Density ρ = 998.2 kg/m³\nDynamic Viscosity μ = 1.0016 × 10⁻³ Pa·s\nKinematic Viscosity ν = 1.004 × 10⁻⁶ m²/s\nSpecific Heat c_p = 4184 J/(kg·K)\nThermal Conductivity k = 0.598 W/(m·K)\nPrandtl Number Pr = 7.01\nSpeed of Sound c = 1482 m/s\nVapor Pressure P_sat(20°C) = 2.339 kPa\nBulk Modulus K = 2.15 GPa", "Liquid cooling loops, buoyancy/hydrostatics, ultrasonic sonar baseline."),
@@ -993,8 +1002,16 @@ PREFERRED LIMITS & FITS (ISO 286-1 Hole-Basis ↔ ANSI B4.1):
                 0.27f to 0xFFEAB308.toInt() // Machined gold-brass
             entry.section == EngReferenceSection.METALS_ALLOYS ->
                 0.30f to 0xFF7E8B98.toInt() // Structural steel
-            n.contains("fir") || n.contains("oak") || n.contains("cedar") || n.contains("birch") || n.contains("wood") || n.contains("balsa") ->
+            n.contains("fir") || n.contains("oak") || n.contains("cedar") || n.contains("salish") || n.contains("birch") || n.contains("wood") || n.contains("balsa") ->
                 0.42f to 0xFFA6784B.toInt() // Natural structural timber
+            id == "mat:basalt" || id == "mat:granite" ->
+                0.38f to 0xFF525E69.toInt() // Cut volcanic basalt / granite
+            id == "mat:sarsen" || id == "mat:limestone" ->
+                0.38f to 0xFFCDBFA3.toInt() // Dressed warm limestone / sarsen
+            id == "mat:adobe" ->
+                0.42f to 0xFFC2825A.toInt() // Sun-dried terracotta adobe
+            id == "mat:ochre" ->
+                0.40f to 0xFFB45339.toInt() // Hematite mineral ochre
             n.contains("glass") ->
                 0.21f to 0xFF38BDF8.toInt() // Vivid optical borosilicate cyan
             entry.section == EngReferenceSection.CERAMICS_COMPOSITES_SEMI ->

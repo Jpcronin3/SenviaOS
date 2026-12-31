@@ -447,6 +447,70 @@ object SenviaQuickNavAndAdbStream {
             cmd == "grove_origin_status" -> {
                 com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.statusSummaryJson(sim)
             }
+            cmd == "grove_citadel" -> {
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX = 0
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ = 0
+                val (fx, fz) = com.senvia.workspace.grove.GroveSanctuaryCitadelComplex.wingAnchorXZ(sim, "forecourt")
+                sim.steward.hasTapTarget = false; sim.steward.vx = 0f; sim.steward.vz = 0f
+                sim.steward.x = fx.coerceIn(1.2f, sim.solver.worldExtentX() - 1.2f)
+                sim.steward.z = (fz + 5.8f).coerceIn(1.2f, sim.solver.worldExtentZ() - 1.2f)
+                sim.steward.y = sim.fieldRegistry.terrainHeightAt(sim.steward.x, sim.steward.z)
+                sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.5f
+                sim.thirdPersonRig.yawOffsetRad = 0f
+                sim.thirdPersonRig.pitchRad = 0.22f
+                com.senvia.workspace.grove.GroveWorldInspectorAndMicroEcology.inspectTargetByKind(sim, "citadel")
+                "grove_citadel=OK"
+            }
+            cmd.startsWith("grove_hour:") -> {
+                val off = cmdRaw.trim().substringAfter(':').trim().toFloatOrNull() ?: 0f
+                sim.solarTracker.chronometer.manualHourOffset = off
+                sim.solarTracker.updateFromDiurnalAndSeason(sim.diurnalPhase, sim.microEcology.currentSeason)
+                "grove_hour_offset=$off"
+            }
+            cmd == "grove_ortho" -> {
+                val panel = com.senvia.workspace.grove.GroveWorldInspectorAndMicroEcology.activePanelRef?.get()
+                com.senvia.workspace.grove.GroveWorldInspectorAndMicroEcology.activeInspection = null
+                if (panel != null) {
+                    panel.post {
+                        val lib = sim.stoneGroveLibrary
+                        panel.applyOrthoFocusFromCmd(lib.centerX, lib.centerZ + 1.0f, 1.35f)
+                    }
+                }
+                "grove_ortho=OK"
+            }
+            cmd.startsWith("grove_inspect:") -> {
+                val kind = cmdRaw.trim().substringAfter(':').trim()
+                val rec = com.senvia.workspace.grove.GroveWorldInspectorAndMicroEcology.inspectTargetByKind(sim, kind)
+                val panel = com.senvia.workspace.grove.GroveWorldInspectorAndMicroEcology.activePanelRef?.get()
+                if (rec != null && panel != null) {
+                    panel.post { panel.applyOrthoFocusFromCmd(rec.worldX, rec.worldZ, rec.lookCloserZoom) }
+                }
+                if (rec != null) "grove_inspect=OK ${rec.title} (${rec.worldX},${rec.worldZ})" else "grove_inspect=MISS:$kind"
+            }
+            cmd == "cab_citadel" -> {
+                val act = context as? android.app.Activity
+                if (act != null) {
+                    val tf = SenviaPreferences.activeTypeface(act)
+                    act.runOnUiThread {
+                        com.senvia.workspace.cad.SenviaCabGenerativeAssemblyDesigner.showDesignerWalkthroughDialog(
+                            act, tf, initialArchetypeId = "sanctuary_citadel_complex", initialPhaseIdx = 3,
+                        ) { asm ->
+                            com.senvia.workspace.cad.SenviaWavefrontObjCadStudioOverlay.applyCabAssemblyToActiveStudio(asm)
+                        }
+                    }
+                    "cab_citadel=OK"
+                } else "cab_citadel=NO_ACTIVITY"
+            }
+            cmd.startsWith("circuit_mode:") -> {
+                val arg = cmdRaw.trim().substringAfter(':').trim()
+                val parts = arg.split(",")
+                val m = com.senvia.workspace.cad.SenviaCircuitProcessFlowRenderer.CircuitViewMode.fromId(parts[0])
+                com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.pendingViewMode = m
+                val sel = parts.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
+                com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.pendingSelectedRefDes = sel
+                com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab.pendingSelectedNet = null
+                "circuit_mode=${m.id} sel=${sel ?: "none"}"
+            }
             cmd.startsWith("enter_building:") -> {
                 val mode = cmdRaw.trim().substringAfter(':').trim().lowercase(Locale.US)
                 val fp = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.computePlacement(

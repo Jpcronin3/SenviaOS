@@ -437,6 +437,34 @@ object SenviaCircuitDesignAndCalloutLab {
                 Triple(halfW / norm, 0.045f, halfH / norm),
             ) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) },
         )
+        val traceSegs = SenviaCircuitProcessFlowRenderer.routeNetTraces(design, lastSolveReport)
+        traceSegs.forEachIndexed { ti, seg ->
+            val x0 = ((seg.x0Mm - halfW) / norm).coerceIn(-0.92f, 0.92f)
+            val z0 = ((seg.y0Mm - halfH) / norm).coerceIn(-0.92f, 0.92f)
+            val x1 = ((seg.x1Mm - halfW) / norm).coerceIn(-0.92f, 0.92f)
+            val z1 = ((seg.y1Mm - halfH) / norm).coerceIn(-0.92f, 0.92f)
+            val mx = (x0 + x1) * 0.5f
+            val mz = (z0 + z1) * 0.5f
+            val hw = (abs(x1 - x0) * 0.5f).coerceAtLeast(0.014f)
+            val hd = (abs(z1 - z0) * 0.5f).coerceAtLeast(0.014f)
+            val ribbonW = (seg.widthMm / norm).coerceAtLeast(0.014f)
+            specs.add(
+                SenviaCabGenerativeAssemblyDesigner.CabAssemblyComponentSpec(
+                    "TRC-${ti + 1}", "Trace_${seg.netName}_${ti + 1}", "PCB > Copper > ${seg.domain.label}",
+                    "Routed ${seg.netName} copper ribbon (${"%.2f".format(Locale.US, seg.widthMm)} mm)", "mat:cu110",
+                    "1oz Cu Etch + Mask", "IPC-2221 +10°C",
+                    Triple(mx, 0.048f, z0), Triple(mx, 0.09f, z0), Triple(hw, 0.012f, ribbonW),
+                ) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) },
+            )
+            specs.add(
+                SenviaCabGenerativeAssemblyDesigner.CabAssemblyComponentSpec(
+                    "TRC-${ti + 1}V", "Trace_${seg.netName}_V${ti + 1}", "PCB > Copper > ${seg.domain.label}",
+                    "Routed ${seg.netName} vertical run", "mat:cu110",
+                    "1oz Cu Etch + Mask", "IPC-2221 +10°C",
+                    Triple(x1, 0.048f, mz), Triple(x1, 0.09f, mz), Triple(ribbonW, 0.012f, hd),
+                ) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) },
+            )
+        }
         design.components.forEachIndexed { i, c ->
             val nx = ((c.xMm - halfW) / norm).coerceIn(-0.92f, 0.92f)
             val nz = ((c.yMm - halfH) / norm).coerceIn(-0.92f, 0.92f)
@@ -527,98 +555,50 @@ object SenviaCircuitDesignAndCalloutLab {
         return mdFile
     }
 
+    @Volatile var pendingViewMode: SenviaCircuitProcessFlowRenderer.CircuitViewMode = SenviaCircuitProcessFlowRenderer.CircuitViewMode.PCB_TRACES
+    @Volatile var pendingSelectedRefDes: String? = null
+    @Volatile var pendingSelectedNet: String? = null
+
     class CircuitCalloutCanvasView(context: Context) : View(context) {
         var board: CircuitBoardDesign = activeDesign
         var solveReport: CircuitSolveReport? = null
-        var pcbMode: Boolean = false
-
-        private val bgPaint = Paint()
-        private val tracePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF22D3EE.toInt(); strokeWidth = 3f }
-        private val boardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0E3A2B.toInt(); style = Paint.Style.FILL }
-        private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF34D399.toInt(); style = Paint.Style.STROKE; strokeWidth = 3f }
-        private val partPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1E293B.toInt(); style = Paint.Style.FILL }
-        private val padPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFACC15.toInt(); style = Paint.Style.FILL }
-        private val balloonPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF59E0B.toInt(); style = Paint.Style.FILL }
-        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 18f; typeface = Typeface.MONOSPACE }
-        private val darkText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 16f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        var viewMode: SenviaCircuitProcessFlowRenderer.CircuitViewMode = pendingViewMode
+        var zoomLevel: Float = 1.0f
+        var selectedRefDes: String? = pendingSelectedRefDes
+        var selectedNet: String? = pendingSelectedNet
+        var onSelectionChanged: ((String?, String?) -> Unit)? = null
+        var pcbMode: Boolean
+            get() = viewMode == SenviaCircuitProcessFlowRenderer.CircuitViewMode.PCB_TRACES
+            set(value) {
+                viewMode = if (value) SenviaCircuitProcessFlowRenderer.CircuitViewMode.PCB_TRACES
+                else SenviaCircuitProcessFlowRenderer.CircuitViewMode.SCHEMATIC_FLOW
+            }
 
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat().coerceAtLeast(100f)
             val h = height.toFloat().coerceAtLeast(100f)
-            bgPaint.color = if (pcbMode) 0xFF050F12.toInt() else 0xFF071921.toInt()
-            canvas.drawRect(0f, 0f, w, h, bgPaint)
+            SenviaCircuitProcessFlowRenderer.drawCircuitProcessCanvas(
+                canvas = canvas, w = w, h = h, design = board, solve = solveReport,
+                viewMode = viewMode, zoom = zoomLevel,
+                selectedRefDes = selectedRefDes, selectedNet = selectedNet,
+            )
+        }
 
-            val pad = 34f
-            val scale = kotlin.math.min((w - pad * 2f) / board.widthMm, (h - pad * 2f) / board.heightMm)
-            val ox = (w - board.widthMm * scale) * 0.5f
-            val oy = (h - board.heightMm * scale) * 0.5f
-
-            if (pcbMode) {
-                canvas.drawRoundRect(ox, oy, ox + board.widthMm * scale, oy + board.heightMm * scale, 14f, 14f, boardPaint)
-                canvas.drawRoundRect(ox, oy, ox + board.widthMm * scale, oy + board.heightMm * scale, 14f, 14f, borderPaint)
-            } else {
-                tracePaint.color = 0x2263D5D8
-                tracePaint.strokeWidth = 1f
-                var gx = ox; while (gx <= ox + board.widthMm * scale) { canvas.drawLine(gx, oy, gx, oy + board.heightMm * scale, tracePaint); gx += 24f }
-                var gy = oy; while (gy <= oy + board.heightMm * scale) { canvas.drawLine(ox, gy, ox + board.widthMm * scale, gy, tracePaint); gy += 24f }
+        override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+            if (event.actionMasked == android.view.MotionEvent.ACTION_UP) {
+                val (ref, net) = SenviaCircuitProcessFlowRenderer.hitTestComponentOrNet(
+                    board, solveReport, width.toFloat().coerceAtLeast(100f), height.toFloat().coerceAtLeast(100f),
+                    event.x, event.y, zoomLevel,
+                )
+                selectedRefDes = ref
+                selectedNet = net
+                pendingSelectedRefDes = ref
+                pendingSelectedNet = net
+                onSelectionChanged?.invoke(ref, net)
+                invalidate()
+                return true
             }
-
-            // Connect components sharing any non-GND/NC node with visual traces/nets
-            tracePaint.color = if (pcbMode) 0xAA34D399.toInt() else 0xCC38BDF8.toInt()
-            tracePaint.strokeWidth = if (pcbMode) 4f else 2.5f
-            for (i in board.components.indices) {
-                val a = board.components[i]
-                if (a.kind == CircuitPartKind.MOUNTING_HOLE_M3) continue
-                for (j in i + 1 until board.components.size) {
-                    val b = board.components[j]
-                    if (b.kind == CircuitPartKind.MOUNTING_HOLE_M3) continue
-                    val shared = setOf(a.nodeA, a.nodeB, a.nodeC).intersect(setOf(b.nodeA, b.nodeB, b.nodeC)).any { it.isNotBlank() && it != "GND" && it != "NC" }
-                    if (shared) {
-                        val ax = ox + a.xMm * scale; val ay = oy + a.yMm * scale
-                        val bx = ox + b.xMm * scale; val by = oy + b.yMm * scale
-                        canvas.drawLine(ax, ay, bx, ay, tracePaint)
-                        canvas.drawLine(bx, ay, bx, by, tracePaint)
-                    }
-                }
-            }
-
-            // Draw components + callout balloons
-            val sr = solveReport
-            for (c in board.components) {
-                val cx = ox + c.xMm * scale
-                val cy = oy + c.yMm * scale
-                if (c.kind == CircuitPartKind.MOUNTING_HOLE_M3) {
-                    canvas.drawCircle(cx, cy, 10f, padPaint)
-                    canvas.drawCircle(cx, cy, 5f, bgPaint)
-                } else {
-                    canvas.drawRoundRect(cx - 22f, cy - 12f, cx + 22f, cy + 12f, 5f, 5f, partPaint)
-                    canvas.drawRoundRect(cx - 22f, cy - 12f, cx + 22f, cy + 12f, 5f, 5f, borderPaint)
-                    canvas.drawCircle(cx - 20f, cy, 3.5f, padPaint)
-                    canvas.drawCircle(cx + 20f, cy, 3.5f, padPaint)
-                }
-                textPaint.textSize = 11.5f
-                textPaint.color = Color.WHITE
-                canvas.drawText(c.refDes, cx - 12f, cy - 16f, textPaint)
-                if (c.kind == CircuitPartKind.TEST_POINT && sr != null) {
-                    val v = sr.nodeVoltages[c.nodeA] ?: 0f
-                    textPaint.color = 0xFF34D399.toInt()
-                    canvas.drawText(String.format(Locale.US, "%.2fV", v), cx - 18f, cy + 26f, textPaint)
-                }
-                if (c.calloutNumber in 1..8) {
-                    val bx = cx + 24f; val by = cy - 24f
-                    tracePaint.color = 0xAAFFB020.toInt()
-                    tracePaint.strokeWidth = 1.8f
-                    canvas.drawLine(cx, cy, bx, by, tracePaint)
-                    canvas.drawCircle(bx, by, 10f, balloonPaint)
-                    darkText.textSize = 11f
-                    canvas.drawText(c.calloutNumber.toString(), bx, by + 4f, darkText)
-                }
-            }
-
-            textPaint.textSize = 12f
-            textPaint.color = 0xFF67E8F9.toInt()
-            val modeLbl = if (pcbMode) "PCB & CALLOUT VIEW" else "SCHEMATIC NET VIEW"
-            canvas.drawText("$modeLbl • ${board.widthMm.roundToInt()}×${board.heightMm.roundToInt()}mm • ${board.layerCount}-Layer ${board.copperOz.roundToInt()}oz", 10f, 18f, textPaint)
+            return true
         }
     }
 
@@ -631,44 +611,92 @@ object SenviaCircuitDesignAndCalloutLab {
         var tplIdx = TEMPLATE_OPTIONS.indexOfFirst { it.first == activeDesign.id }.coerceAtLeast(0)
         var design = activeDesign
         val cv = CircuitCalloutCanvasView(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (235 * d).roundToInt())
+            viewMode = pendingViewMode
+            selectedRefDes = pendingSelectedRefDes
+            selectedNet = pendingSelectedNet
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (275 * d).roundToInt())
+        }
+        val inspectTv = TextView(activity).apply {
+            typeface = Typeface.MONOSPACE; textSize = 8.4f; setTextColor(0xFFFDE047.toInt())
+            background = SenviaUiChrome.roundedPanel(0xFF0A1D24.toInt(), SenviaUiChrome.BORDER_TEAL, 8f * d, 1)
+            setPadding((8 * d).roundToInt(), (5 * d).roundToInt(), (8 * d).roundToInt(), (5 * d).roundToInt())
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = (5 * d).roundToInt()
+            }
         }
         val reportTv = TextView(activity).apply {
-            typeface = Typeface.MONOSPACE; textSize = 8.6f; setTextColor(SenviaUiChrome.TEXT_ICE)
+            typeface = Typeface.MONOSPACE; textSize = 8.4f; setTextColor(SenviaUiChrome.TEXT_ICE)
             setTextIsSelectable(true)
             setPadding(0, (6 * d).roundToInt(), 0, (4 * d).roundToInt())
         }
 
+        fun refreshInspect() {
+            inspectTv.text = SenviaCircuitProcessFlowRenderer.formatInspectionBanner(
+                design, cv.solveReport, cv.selectedRefDes, cv.selectedNet,
+            )
+        }
         fun refresh() {
             val sr = solveCircuitAndAuditErc(design)
             activeDesign = design
             cv.board = design
             cv.solveReport = sr
             cv.invalidate()
+            refreshInspect()
             reportTv.text = sr.formatReportText()
             reportTv.setTextColor(if (sr.ercPassed) SenviaUiChrome.TEXT_ICE else 0xFFFCD34D.toInt())
         }
+        cv.onSelectionChanged = { _, _ -> refreshInspect() }
 
         val btnScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false }
         val btnRow = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val modeButtons = ArrayList<Pair<SenviaCircuitProcessFlowRenderer.CircuitViewMode, Button>>()
+        fun updateModeStyle() {
+            for ((m, b) in modeButtons) {
+                val act = cv.viewMode == m
+                b.setTextColor(if (act) 0xFFFDE047.toInt() else SenviaUiChrome.TEXT_ICE)
+            }
+        }
+        for (m in SenviaCircuitProcessFlowRenderer.CircuitViewMode.values()) {
+            val b = Button(activity).apply {
+                text = m.label; typeface = tf; textSize = 8.4f; isAllCaps = false
+                setOnClickListener {
+                    cv.viewMode = m
+                    pendingViewMode = m
+                    updateModeStyle()
+                    cv.invalidate()
+                }
+            }
+            modeButtons.add(m to b)
+            btnRow.addView(b)
+        }
+        updateModeStyle()
         btnRow.addView(Button(activity).apply {
-            text = "Template ↻"; typeface = tf; textSize = 8.6f; isAllCaps = false
+            text = "Zoom 1×"; typeface = tf; textSize = 8.4f; isAllCaps = false
+            setOnClickListener {
+                cv.zoomLevel = when {
+                    cv.zoomLevel < 1.3f -> 1.6f
+                    cv.zoomLevel < 2.0f -> 2.3f
+                    else -> 1.0f
+                }
+                text = "Zoom ${"%.1f".format(Locale.US, cv.zoomLevel)}×"
+                cv.invalidate()
+            }
+        })
+        btnRow.addView(Button(activity).apply {
+            text = "Template ↻"; typeface = tf; textSize = 8.4f; isAllCaps = false
             setOnClickListener {
                 tplIdx = (tplIdx + 1) % TEMPLATE_OPTIONS.size
                 design = loadTemplate(TEMPLATE_OPTIONS[tplIdx].first)
+                cv.selectedRefDes = null; cv.selectedNet = null
                 refresh()
             }
         })
         btnRow.addView(Button(activity).apply {
-            text = "PCB / Schematic"; typeface = tf; textSize = 8.6f; isAllCaps = false
-            setOnClickListener { cv.pcbMode = !cv.pcbMode; cv.invalidate() }
-        })
-        btnRow.addView(Button(activity).apply {
-            text = "Inject ERC Fault"; typeface = tf; textSize = 8.6f; isAllCaps = false
+            text = "ERC Fault"; typeface = tf; textSize = 8.4f; isAllCaps = false
             setOnClickListener { design = injectDemoFault(design); refresh() }
         })
         btnRow.addView(Button(activity).apply {
-            text = "Reset Clean"; typeface = tf; textSize = 8.6f; isAllCaps = false
+            text = "Reset"; typeface = tf; textSize = 8.4f; isAllCaps = false
             setOnClickListener { design = loadTemplate(TEMPLATE_OPTIONS[tplIdx].first); refresh() }
         })
         btnScroll.addView(btnRow)
@@ -679,15 +707,16 @@ object SenviaCircuitDesignAndCalloutLab {
             val p = (10 * d).roundToInt(); setPadding(p, p, p, p)
             addView(btnScroll)
             addView(cv)
+            addView(inspectTv)
             addView(ScrollView(activity).apply {
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (235 * d).roundToInt())
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (200 * d).roundToInt())
                 addView(reportTv)
             })
         }
         refresh()
 
         AlertDialog.Builder(activity)
-            .setTitle("⚡ Circuit Design Lab & Manufacturing Callouts")
+            .setTitle("⚡ Circuit Process Flow & Manufacturing Callouts")
             .setView(root)
             .setPositiveButton("Export Callout Pkg") { _, _ ->
                 val md = exportManufacturingCalloutPackage(activity, design)
@@ -696,7 +725,7 @@ object SenviaCircuitDesignAndCalloutLab {
             .setNeutralButton("Send 3D PCB → CAD") { _, _ ->
                 val pcbAsm = build3dPcbAssembly(design)
                 onBuild3dPcbInCad(pcbAsm)
-                Toast.makeText(activity, "Staged 3D PCB (${pcbAsm.components.size} parts) in CAD Studio", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "Staged 3D PCB (${pcbAsm.components.size} parts incl. Cu traces) in CAD Studio", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Close", null)
             .show()

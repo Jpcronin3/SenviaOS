@@ -1317,7 +1317,12 @@ class SenviaSimAndLibraryUpgradesTest {
         val lab = com.senvia.workspace.cad.SenviaCircuitDesignAndCalloutLab
         val clean = lab.loadTemplate("cellbot_power_and_estop")
         val pcbAsm = lab.build3dPcbAssembly(clean)
-        assertEquals("3D PCB assembly must contain FR-4 board plus all components", 1 + clean.components.size, pcbAsm.components.size)
+        val traceCount = com.senvia.workspace.cad.SenviaCircuitProcessFlowRenderer.routeNetTraces(clean, lab.lastSolveReport).size
+        assertEquals(
+            "3D PCB assembly must contain FR-4 board, all components, and H/V routed copper trace ribbons",
+            1 + clean.components.size + traceCount * 2,
+            pcbAsm.components.size,
+        )
 
         val obd = com.senvia.workspace.obd.SenviaObdEngine
         obd.setSimulatorFaults(true)

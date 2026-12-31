@@ -117,6 +117,7 @@ object SenviaCabGenerativeAssemblyDesigner {
         "stonehenge_sarsen_trilithon" to "Stonehenge Sarsen Trilithon (Heritage L2)",
         "giza_pyramid_complex" to "Great Pyramid at Giza (Heritage L2)",
         "paleolithic_cave_fresco" to "Paleolithic Cave Paintings Alcove (Heritage L1)",
+        "sanctuary_citadel_complex" to "Sanctuary Citadel & Library Cloister (L3/L4 Architecture)",
     )
 
     private val MATERIAL_CYCLE = listOf("mat:6061", "mat:304", "mat:316l", "mat:174ph", "mat:c360", "mat:cu110", "mat:boroglass", "mat:gfrp", "mat:cfqi", "mat:4140")
@@ -131,6 +132,7 @@ object SenviaCabGenerativeAssemblyDesigner {
         if (brief.sealedOrOptical) score += 1
         if (brief.targetLoadN >= 120f) score += 1
         if (brief.sketchComplexity >= 3) score += 1
+        if (brief.envelopeMm >= 4000f) score += 2
         if (brief.includeAssemblyJig) score += 2
         return when {
             brief.includeAssemblyJig && score >= 5 -> GenerativeHierarchyLevel.L4_SYSTEM_WITH_TOOLING
@@ -215,6 +217,13 @@ object SenviaCabGenerativeAssemblyDesigner {
             movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
             envelopeMm = 6500f, targetLoadN = 400f, sketchComplexity = 2,
         )
+        "sanctuary_citadel_complex" -> CabDesignBrief(
+            ideaTitle = "Sanctuary_Citadel_Complex",
+            archetypeId = "sanctuary_citadel_complex",
+            problemStatement = "Three-wing Sanctuary Citadel unifying the West Observatory Rotunda, Central Stone Library Scriptorium, East Botanical Conservatory Arcade, covered cloisters, and south processional forecourt.",
+            movingParts = false, hasElectronics = false, sealedOrOptical = true, includeAssemblyJig = false,
+            envelopeMm = 26000f, targetLoadN = 680f, sketchComplexity = 3,
+        )
         else -> CabDesignBrief(
             ideaTitle = "CellBot_Rover_Mk1",
             archetypeId = "cell_phone_robot_rover",
@@ -259,14 +268,14 @@ object SenviaCabGenerativeAssemblyDesigner {
                 specs.add(part("CAB-201", "Weighted_Footing", "Sys > Base > Footing", "Low CoM tipping stability", "mat:c360", "CNC Turn + Chamfer", "M6 base boss", Triple(0f, -0.66f, 0f), Triple(0f, -0.55f, 0f), Triple(0.52f, 0.10f, 0.52f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-202", "Fuel_Cell_Reservoir", "Sys > Base > Body", "Core battery/fuel chamber", "mat:6061", "Lathe Spin + Anodize", "ISO H7/g6 slip cap", Triple(0f, -0.34f, 0f), Triple(0f, -0.25f, 0f), Triple(0.42f, 0.22f, 0.42f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-203", "LED_Driver_Ring", "Sys > Electronics > Driver", "Constant-current ring PCB", "mat:gfrp", "FR-4 1.6mm ENIG", "3× M2.5 brass standoffs", Triple(0f, -0.05f, 0f), Triple(0f, 0.02f, 0f), Triple(0.36f, 0.04f, 0.36f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
-                specs.add(part("CAB-204", "Borosilicate_Chimney", "Sys > Optics > Globe", "Diffusive optical enclosure", "mat:boroglass", "Blown / Annealed Glass", "EPDM seat cushion", Triple(0f, 0.26f, 0f), Triple(0f, 0.30f, 0f), Triple(0.38f, 0.28f, 0.38f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.HOLLOW_TUBE) })
+                specs.add(part("CAB-204", "Borosilicate_Chimney", "Sys > Optics > Globe", "Diffusive optical enclosure + 6-strut brass guard cage", "mat:boroglass", "Blown Glass + Turned Cage", "EPDM seat cushion", Triple(0f, 0.26f, 0f), Triple(0f, 0.30f, 0f), Triple(0.38f, 0.28f, 0.38f)) { SenviaCabArchitecturalComponents.buildDetailedLanternCageMesh() })
                 specs.add(part("CAB-205", "Vented_Crown_Cap", "Sys > Top > Cap", "Rain-shedding thermal vent", "mat:c360", "Press-Form + Deburr", "3× radial tie rods", Triple(0f, 0.62f, 0f), Triple(0f, 0.65f, 0f), Triple(0.46f, 0.12f, 0.46f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
                 specs.add(part("CAB-206", "Swept_Bail_Handle", "Sys > Carry > Bail", "Balanced carrying arc", "mat:304", "CNC Wire Bend", "2× clevis pins Ø4 mm", Triple(0f, 0.80f, 0f), Triple(0f, 0.96f, 0f), Triple(0.46f, 0.26f, 0.12f)) {
                     SenviaCadSketchAndLatheStudio.buildSweptTubeMesh("Bail_Handle", listOf(-0.6f to -0.2f, -0.45f to 0.45f, 0f to 0.68f, 0.45f to 0.45f, 0.6f to -0.2f), 0.08f, 12, 1)
                 })
             }
             "micro_hydro_pelton_unit" -> {
-                specs.add(part("CAB-301", "Volute_Lower_Case", "Sys > Housing > Lower", "Splash containment & drain", "mat:316l", "5-Axis CNC / Weld", "Datum A flange ±0.08mm", Triple(0f, -0.34f, 0f), Triple(0f, -0.48f, 0f), Triple(0.76f, 0.22f, 0.62f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.HOLLOW_TUBE) })
+                specs.add(part("CAB-301", "Volute_Lower_Case", "Sys > Housing > Lower", "Split flanged splash containment & mount foot", "mat:316l", "5-Axis CNC / Weld", "Datum A flange ±0.08mm", Triple(0f, -0.34f, 0f), Triple(0f, -0.48f, 0f), Triple(0.76f, 0.22f, 0.62f)) { SenviaCabArchitecturalComponents.buildDetailedPeltonVoluteMesh() })
                 specs.add(part("CAB-302", "Pelton_Runner_Wheel", "Sys > Rotor > Runner", "Impulse bucket wheel", "mat:174ph", "CNC Mill / Balance G2.5", "Keyed bore H7/k6", Triple(0f, 0.0f, 0f), Triple(0f, 0.05f, 0f), Triple(0.46f, 0.18f, 0.46f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.SPUR_GEAR) })
                 specs.add(part("CAB-303", "Main_Drive_Shaft", "Sys > Rotor > Shaft", "Torque transmission", "mat:174ph", "Precision Turn + Grind", "Bearing journal 6001-2RS", Triple(0f, 0.02f, 0f), Triple(0f, 0.30f, 0.35f), Triple(0.09f, 0.56f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
                 specs.add(part("CAB-304", "Nozzle_Jet_Boss", "Sys > Hydraulics > Nozzle", "High-velocity jet inlet", "mat:316l", "CNC Turn + Bore", "1/2\" NPT thread + seal", Triple(-0.78f, -0.18f, 0f), Triple(-0.62f, 0f, 0f), Triple(0.28f, 0.16f, 0.16f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CONE) })
@@ -311,11 +320,14 @@ object SenviaCabGenerativeAssemblyDesigner {
                 specs.add(part("CAV-03", "Travertine_Overhang", "Site > Alcove > Ceiling", "Reflective smoke-shielding arch", "mat:basalt", "Karst Limestone Dome", "Draft clears tallow smoke", Triple(0f, 0.56f, 0.08f), Triple(0f, 0.78f, 0.10f), Triple(0.98f, 0.14f, 0.64f)) { com.senvia.workspace.render.SenviaProceduralSurfaceTextures.buildTexturedSubdividedBoxMesh("Travertine_Overhang", 6) })
                 specs.add(part("CAV-04", "Carved_Tallow_Lamp", "Light > Hearth > Lamp", "Limestone fat-burning wick dish", "mat:c360", "Pecked Stone Hollow", "Warm ~1900K firelight", Triple(0.28f, -0.26f, 0.28f), Triple(0.22f, -0.05f, 0.36f), Triple(0.16f, 0.08f, 0.16f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.TORUS) })
             }
+            "sanctuary_citadel_complex" -> {
+                specs.addAll(SenviaCabArchitecturalComponents.buildSanctuaryCitadelSpecs(asp))
+            }
             else -> {
-                // cell_phone_robot_rover (L3 8-part assembly with physically accurate contrasting materials)
-                specs.add(part("CAB-401", "Chassis_Base_Deck", "Sys > Chassis > Deck", "Primary rigid sensor/motor deck", "mat:6061", "CNC Waterjet / Laser Cut", "Datum A flat | M3 grid 20 mm", Triple(0f, -0.22f, 0f), Triple(0f, -0.18f, 0f), Triple(0.78f * asp, 0.08f, 0.58f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
-                specs.add(part("CAB-402", "Left_Drive_Pod", "Sys > Drive > Left", "Geared motor + wheel pod", "mat:cfqi", "CFRP / 3D Print PETG-CF", "4× M3×8 SHCS @ 0.9 N·m", Triple(-0.78f * asp, -0.34f, 0f), Triple(-0.52f, -0.22f, 0f), Triple(0.20f, 0.28f, 0.28f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
-                specs.add(part("CAB-403", "Right_Drive_Pod", "Sys > Drive > Right", "Geared motor + wheel pod", "mat:cfqi", "CFRP / 3D Print PETG-CF", "4× M3×8 SHCS @ 0.9 N·m", Triple(0.78f * asp, -0.34f, 0f), Triple(0.52f, -0.22f, 0f), Triple(0.20f, 0.28f, 0.28f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CYLINDER) })
+                // cell_phone_robot_rover (L3 8-part assembly with detailed compound sub-meshes & contrasting materials)
+                specs.add(part("CAB-401", "Chassis_Base_Deck", "Sys > Chassis > Deck", "Stiffened rigid sensor/motor deck with side rails & bosses", "mat:6061", "CNC Waterjet / Mill", "Datum A flat | M3 grid 20 mm", Triple(0f, -0.22f, 0f), Triple(0f, -0.18f, 0f), Triple(0.78f * asp, 0.14f, 0.58f)) { SenviaCabArchitecturalComponents.buildDetailedChassisDeckMesh() })
+                specs.add(part("CAB-402", "Left_Drive_Pod", "Sys > Drive > Left", "Geared motor barrel + hub + tread ring", "mat:cfqi", "CFRP / 3D Print PETG-CF", "4× M3×8 SHCS @ 0.9 N·m", Triple(-0.78f * asp, -0.34f, 0f), Triple(-0.52f, -0.22f, 0f), Triple(0.24f, 0.30f, 0.30f)) { SenviaCabArchitecturalComponents.buildDetailedDrivePodMesh() })
+                specs.add(part("CAB-403", "Right_Drive_Pod", "Sys > Drive > Right", "Geared motor barrel + hub + tread ring", "mat:cfqi", "CFRP / 3D Print PETG-CF", "4× M3×8 SHCS @ 0.9 N·m", Triple(0.78f * asp, -0.34f, 0f), Triple(0.52f, -0.22f, 0f), Triple(0.24f, 0.30f, 0.30f)) { SenviaCabArchitecturalComponents.buildDetailedDrivePodMesh() })
                 specs.add(part("CAB-404", "Reflex_Spine_PCB", "Sys > Electronics > Spine", "High-Z boot MCU + E-Stop board", "mat:gfrp", "FR-4 1.6mm ENIG PCB", "4× M3 brass standoffs 10 mm", Triple(0f, 0.04f, -0.06f), Triple(0f, 0.16f, -0.22f), Triple(0.56f * asp, 0.04f, 0.38f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
                 specs.add(part("CAB-405", "Phone_Tilt_Cradle", "Sys > Payload > Cradle", "Cushioned Android cortex mount", "mat:304", "Sheet Bend + Foam Pad", "Tool-less thumbscrew tilt", Triple(0f, 0.36f, -0.18f), Triple(0f, 0.56f, -0.25f), Triple(0.46f, 0.28f, 0.10f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.WEDGE) })
                 specs.add(part("CAB-406", "Bumper_Cliff_Bar", "Sys > Safety > EStop", "Hardware NC bumper & cliff bar", "mat:cu110", "CNC Bend + Microswitch", "Active-LOW <2 ms override", Triple(0f, -0.22f, 0.72f), Triple(0f, -0.12f, 0.56f), Triple(0.72f * asp, 0.08f, 0.09f)) { SenviaWavefrontObjIo.buildStandardPrimitive(CadStandardPrimitive.CUBE) })
@@ -602,17 +614,27 @@ object SenviaCabGenerativeAssemblyDesigner {
     fun showDesignerWalkthroughDialog(
         activity: Activity,
         tf: Typeface,
+        initialArchetypeId: String? = null,
+        initialPhaseIdx: Int = 0,
         onApplyToCadStudio: (CabGeneratedAssembly) -> Unit,
     ) {
         val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
-        var phaseIdx = 0
-        var archIdx = 3 // default cell_phone_robot_rover
+        var phaseIdx = initialPhaseIdx.coerceIn(0, 5)
+        var archIdx = if (initialArchetypeId != null) {
+            ARCHETYPE_OPTIONS.indexOfFirst { it.first.equals(initialArchetypeId, ignoreCase = true) }.coerceAtLeast(0)
+        } else 3
+        var selectedCompIdx = 0
         var brief = defaultBriefForArchetype(ARCHETYPE_OPTIONS[archIdx].first)
         var workingSpecs: MutableList<CabAssemblyComponentSpec> = buildComponentSpecs(brief, decideHierarchyLevel(brief)).toMutableList()
-        var explode01 = 0.08f
+        var explode01 = if (initialArchetypeId == "sanctuary_citadel_complex") 0.35f else 0.08f
         var activeAsm = synthesizeAssembly(brief, explode01, workingSpecs, "Rev A", emptyList(), activity)
         val napkinView = NapkinSketchCanvasView(activity).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (170 * d).roundToInt())
+        }
+        val blueprintPreview = SenviaCabArchitecturalComponents.CabAssemblyBlueprintPreviewView(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (185 * d).roundToInt())
+            assembly = activeAsm
+            selectedIndex = selectedCompIdx
         }
 
         val root = LinearLayout(activity).apply {
@@ -636,7 +658,10 @@ object SenviaCabGenerativeAssemblyDesigner {
         }
 
         fun rebuildAsm(revTag: String = activeAsm.revisionTag) {
-            brief = brief.copy(sketchAspectXY = napkinView.estimatedAspectXY(), sketchComplexity = max(1, napkinView.strokeCount()))
+            brief = brief.copy(
+                sketchAspectXY = napkinView.estimatedAspectXY(),
+                sketchComplexity = max(brief.sketchComplexity, napkinView.strokeCount()),
+            )
             activeAsm = synthesizeAssembly(brief, explode01, workingSpecs, revTag, activeAsm.revisionLog.dropLast(1), activity)
         }
 
@@ -703,20 +728,60 @@ object SenviaCabGenerativeAssemblyDesigner {
                 }
                 3 -> {
                     bodyCol.addView(mono("=== PHASE 4: ${activeAsm.hierarchyLevel.code} — ${activeAsm.hierarchyLevel.title} ===", SenviaUiChrome.ACCENT_GOLD))
-                    bodyCol.addView(mono(activeAsm.levelRationale, SenviaUiChrome.PRIMARY_CYAN))
-                    bodyCol.addView(mono("Exploded View: ${(explode01 * 100f).roundToInt()}%"))
+                    (blueprintPreview.parent as? ViewGroup)?.removeView(blueprintPreview)
+                    blueprintPreview.assembly = activeAsm
+                    blueprintPreview.selectedIndex = selectedCompIdx.coerceIn(0, (activeAsm.components.size - 1).coerceAtLeast(0))
+                    blueprintPreview.invalidate()
+                    bodyCol.addView(blueprintPreview)
+                    val selDetailTv = mono(
+                        activeAsm.components.getOrNull(blueprintPreview.selectedIndex)?.let {
+                            SenviaCabArchitecturalComponents.formatComponentInspectionCard(it, activeAsm.brief.envelopeMm)
+                        }.orEmpty(),
+                        SenviaUiChrome.PRIMARY_CYAN,
+                    )
+                    blueprintPreview.onSelectComponent = { idx ->
+                        selectedCompIdx = idx
+                        activeAsm.components.getOrNull(idx)?.let {
+                            selDetailTv.text = SenviaCabArchitecturalComponents.formatComponentInspectionCard(it, activeAsm.brief.envelopeMm)
+                        }
+                    }
+                    bodyCol.addView(mono("Exploded View: ${(explode01 * 100f).roundToInt()}%  (drag slider, tap blueprint or card)"))
                     bodyCol.addView(SeekBar(activity).apply {
                         max = 100; progress = (explode01 * 100f).roundToInt()
                         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) { explode01 = p / 100f; rebuildAsm() }
+                            override fun onProgressChanged(s: SeekBar?, p: Int, fromUser: Boolean) {
+                                explode01 = p / 100f; rebuildAsm()
+                                blueprintPreview.assembly = activeAsm; blueprintPreview.invalidate()
+                            }
                             override fun onStartTrackingTouch(s: SeekBar?) = Unit
                             override fun onStopTrackingTouch(s: SeekBar?) { renderPhase() }
                         })
                     })
-                    bodyCol.addView(mono(activeAsm.components.joinToString("\n") { "• ${it.partNumber} [${it.subsystemPath}] ${it.name} — ${it.role}\n  Fit/Fastener: ${it.fitAndFastenerCallout}" }))
+                    bodyCol.addView(selDetailTv)
+                    activeAsm.components.forEachIndexed { idx, sp ->
+                        val isSel = idx == blueprintPreview.selectedIndex
+                        bodyCol.addView(Button(activity).apply {
+                            text = "${sp.partNumber}  ${sp.name}  [${sp.subsystemPath}]"
+                            typeface = tf; textSize = 8.2f; isAllCaps = false; minHeight = 0; minimumHeight = 0
+                            setPadding((8 * d).roundToInt(), (5 * d).roundToInt(), (8 * d).roundToInt(), (5 * d).roundToInt())
+                            background = SenviaUiChrome.roundedPanel(
+                                if (isSel) 0xFF174A54.toInt() else 0xFF0A1D24.toInt(),
+                                if (isSel) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.BORDER_TEAL,
+                                7f * d, if (isSel) 2 else 1,
+                            )
+                            setTextColor(if (isSel) 0xFFFDE047.toInt() else SenviaUiChrome.TEXT_ICE)
+                            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                                bottomMargin = (3 * d).roundToInt()
+                            }
+                            setOnClickListener {
+                                selectedCompIdx = idx
+                                renderPhase()
+                            }
+                        })
+                    }
                 }
                 4 -> {
-                    bodyCol.addView(mono(activeAsm.manufacturePlanMd + "\n\n=== BOM CSV ===\n" + activeAsm.bomCsv))
+                    bodyCol.addView(mono(SenviaCabArchitecturalComponents.formatProcessArchitectureMatrix(activeAsm) + "\n\n" + activeAsm.manufacturePlanMd + "\n\n=== BOM CSV ===\n" + activeAsm.bomCsv))
                 }
                 5 -> {
                     bodyCol.addView(mono("=== PHASE 6: REFINE & ITERATE (${activeAsm.revisionTag}) ===", SenviaUiChrome.ACCENT_GOLD))

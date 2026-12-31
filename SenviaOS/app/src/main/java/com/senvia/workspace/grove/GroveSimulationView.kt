@@ -285,7 +285,7 @@ class GroveViewportCanvasView(
     )
 
     fun setCameraZoomLevel(targetZoom: Float) {
-        cameraZoom = targetZoom.coerceIn(0.55f, 16.0f)
+        cameraZoom = targetZoom.coerceIn(0.55f, 24.0f)
         targetCameraZoom = cameraZoom
         sim.resolutionHierarchy.activeCameraZoom = cameraZoom
         if (cameraZoom <= 1.04f) {
@@ -296,9 +296,25 @@ class GroveViewportCanvasView(
     }
 
     fun animateCameraZoomTo(targetZoom: Float) {
-        targetCameraZoom = targetZoom.coerceIn(0.55f, 16.0f)
+        targetCameraZoom = targetZoom.coerceIn(0.55f, 24.0f)
         invalidate()
     }
+
+    fun focusOrthoOnWorldXZ(wx: Float, wz: Float, targetZoom: Float) {
+        cameraMode = GroveCameraMode.TOP_DOWN_ORTHO
+        val clampedZ = targetZoom.coerceIn(0.8f, 24.0f)
+        val anchorX = if (clampedZ > 1.15f) sim.steward.x else sim.solver.worldExtentX() * 0.5f
+        val anchorZ = if (clampedZ > 1.15f) sim.steward.z else sim.solver.worldExtentZ() * 0.5f
+        orthoPanWorldX = (wx - anchorX).coerceIn(-sim.solver.worldExtentX(), sim.solver.worldExtentX())
+        orthoPanWorldZ = (wz - anchorZ).coerceIn(-sim.solver.worldExtentZ(), sim.solver.worldExtentZ())
+        cameraZoom = clampedZ
+        targetCameraZoom = clampedZ
+        sim.resolutionHierarchy.activeCameraZoom = clampedZ
+        invalidate()
+    }
+
+    val activeOrthoPanX: Float get() = orthoPanWorldX
+    val activeOrthoPanZ: Float get() = orthoPanWorldZ
 
     fun isUserDraggingLookGesture(): Boolean =
         lookPointerId != -1 && lookDragged && brushMode == GroveSimBrushMode.ORBIT
@@ -307,7 +323,7 @@ class GroveViewportCanvasView(
         val zoomDiff = targetCameraZoom - cameraZoom
         if (abs(zoomDiff) > 0.0015f) {
             val alpha = (1.0f - exp(-11.5f * dtSec)).coerceIn(0.06f, 1.0f)
-            cameraZoom = (cameraZoom + zoomDiff * alpha).coerceIn(0.55f, 16.0f)
+            cameraZoom = (cameraZoom + zoomDiff * alpha).coerceIn(0.55f, 24.0f)
             sim.resolutionHierarchy.activeCameraZoom = cameraZoom
         } else if (cameraZoom != targetCameraZoom) {
             cameraZoom = targetCameraZoom
@@ -439,7 +455,7 @@ class GroveViewportCanvasView(
         extZ: Float,
         out: FloatArray,
     ) {
-        val zFactor = cameraZoom.coerceIn(0.55f, 16.0f)
+        val zFactor = cameraZoom.coerceIn(0.55f, 24.0f)
         val dens = (resources.displayMetrics.density * activeRenderScale).coerceAtLeast(0.35f)
         when (cameraMode) {
             GroveCameraMode.TOP_DOWN_ORTHO -> {
@@ -534,6 +550,25 @@ class GroveViewportCanvasView(
                     onCleanViewToggled?.invoke()
                     invalidate()
                     return true
+                }
+                if (GroveWorldInspectorAndMicroEcology.activeInspection != null) {
+                    val rec = GroveWorldInspectorAndMicroEcology.activeInspection!!
+                    if (GroveWorldInspectorAndMicroEcology.cardCloseBtnRect.contains(px, py)) {
+                        GroveWorldInspectorAndMicroEcology.activeInspection = null
+                        invalidate()
+                        return true
+                    }
+                    if (GroveWorldInspectorAndMicroEcology.cardCloserBtnRect.contains(px, py)) {
+                        focusOrthoOnWorldXZ(rec.worldX, rec.worldZ, rec.lookCloserZoom)
+                        onCleanViewToggled?.invoke()
+                        return true
+                    }
+                    if (GroveWorldInspectorAndMicroEcology.cardWalkBtnRect.contains(px, py)) {
+                        sim.commandStewardWalkTo(rec.worldX, rec.worldZ)
+                        Toast.makeText(context, "Walking to ${rec.title}…", Toast.LENGTH_SHORT).show()
+                        invalidate()
+                        return true
+                    }
                 }
                 if (fullScreenBtnRect.contains(px, py) && onToggleFullScreenRequested != null) {
                     onToggleFullScreenRequested?.invoke()
@@ -674,8 +709,8 @@ class GroveViewportCanvasView(
                                         val availW = (w - 32f * d).coerceAtLeast(20f)
                                         val availH = (h - 58f * d).coerceAtLeast(20f)
                                         val scale = min(availW / extX, availH / extZ) * cameraZoom
-                                        orthoPanWorldX = (orthoPanWorldX - dx / scale).coerceIn(-extX * 0.45f, extX * 0.45f)
-                                        orthoPanWorldZ = (orthoPanWorldZ - dy / scale).coerceIn(-extZ * 0.45f, extZ * 0.45f)
+                                        orthoPanWorldX = (orthoPanWorldX - dx / scale).coerceIn(-extX, extX)
+                                        orthoPanWorldZ = (orthoPanWorldZ - dy / scale).coerceIn(-extZ, extZ)
                                     } else if (lookDragged) {
                                         handleTapToWalkScreen(px, py, w, h, allowEntitySelect = false)
                                     }
@@ -822,6 +857,13 @@ class GroveViewportCanvasView(
             return
         }
         if (allowEntitySelect) {
+            if (GroveWorldInspectorAndMicroEcology.inspectModeEnabled || cameraZoom >= 3.5f) {
+                val rec = GroveWorldInspectorAndMicroEcology.inspectNearestAtWorldXZ(sim, tapWx, tapWz, cameraZoom)
+                if (rec != null && (GroveWorldInspectorAndMicroEcology.inspectModeEnabled || rec.id.startsWith("bug:"))) {
+                    invalidate()
+                    return
+                }
+            }
             val propMsg = com.senvia.workspace.cad.SenviaGroveObjStudioBridge.interactWithPropNear(sim, tapWx, tapWz, maxRadiusM = 1.15f)
             if (propMsg != null) {
                 Toast.makeText(context, propMsg, Toast.LENGTH_SHORT).show()
@@ -982,6 +1024,14 @@ class GroveViewportCanvasView(
             }
             drawRightCameraPillsAndTelemetry(screenCanvas, screenW, screenH, screenD, isOpenGlMode = true)
             drawCompassRoseAndZoneBannerHud(screenCanvas, screenW, screenH, screenD)
+            projW = screenW; projH = screenH
+            projExtX = sim.solver.worldExtentX()
+            projExtY = sim.solver.worldExtentY()
+            projExtZ = sim.solver.worldExtentZ()
+            GroveWorldInspectorAndMicroEcology.drawOrthoScaleAndInspectionHudSw(
+                canvas = screenCanvas, sim = sim, w = screenW, h = screenH, d = screenD,
+                cameraMode = cameraMode, cameraZoom = cameraZoom, tf = tf, projector = activeProjector,
+            )
             return
         }
         GroveFrameProfiler.mark("init")
@@ -1690,6 +1740,10 @@ class GroveViewportCanvasView(
         GroveFrameProfiler.mark("thumbstick")
         drawRightCameraPillsAndTelemetry(canvas, w, h, d, isOpenGlMode = false)
         drawCompassRoseAndZoneBannerHud(canvas, w, h, d)
+        GroveWorldInspectorAndMicroEcology.drawOrthoScaleAndInspectionHudSw(
+            canvas = canvas, sim = sim, w = w, h = h, d = d,
+            cameraMode = cameraMode, cameraZoom = cameraZoom, tf = tf, projector = activeProjector,
+        )
         GroveFrameProfiler.mark("hudCompass"); GroveFrameProfiler.end()
     }
 
@@ -4226,6 +4280,19 @@ class GroveSimulationPanel(
         rebuildControlRows()
     }
 
+    fun applyOrthoFocusFromCmd(wx: Float, wz: Float, targetZoom: Float) {
+        viewportView.focusOrthoOnWorldXZ(wx, wz, targetZoom)
+        syncOpenGlStageMode()
+        rebuildControlRows()
+        openGlSurfaceView?.requestRender()
+        viewportView.invalidate()
+        postDelayed({
+            syncOpenGlStageMode()
+            openGlSurfaceView?.requestRender()
+            viewportView.invalidate()
+        }, 160L)
+    }
+
     private fun applyCleanViewPanelVisibility() {
         val hideChrome = isFullScreen || viewportView.cleanViewMode
         sparklineView.visibility = if (hideChrome) View.GONE else View.VISIBLE
@@ -4265,6 +4332,8 @@ class GroveSimulationPanel(
                 showCanopy = viewportView.showCanopyTrees,
                 showTapRoots = viewportView.showTapRootsXRay,
                 showStreamlines = viewportView.showStreamlines,
+                orthoPanX = viewportView.activeOrthoPanX,
+                orthoPanZ = viewportView.activeOrthoPanZ,
             )
             glView.requestRender()
         } else if (glView != null && glSurfaceResumed) {
@@ -4366,6 +4435,8 @@ class GroveSimulationPanel(
                             showCanopy = viewportView.showCanopyTrees,
                             showTapRoots = viewportView.showTapRootsXRay,
                             showStreamlines = viewportView.showStreamlines,
+                            orthoPanX = viewportView.activeOrthoPanX,
+                            orthoPanZ = viewportView.activeOrthoPanZ,
                         )
                     }
                 }
@@ -4500,6 +4571,7 @@ class GroveSimulationPanel(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        GroveWorldInspectorAndMicroEcology.activePanelRef = java.lang.ref.WeakReference(this)
         attached = true
         panelWindowVisible = (this.windowVisibility == View.VISIBLE)
         updateForegroundAudioRegistration(panelWindowVisible)
@@ -4890,6 +4962,46 @@ class GroveSimulationPanel(
                             accentArgb = SenviaUiChrome.ACCENT_GOLD,
                             closeOnSelect = true,
                         ) { showStewardMathematicalFieldExplorerDialog() },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🗺 Orthographic Map" },
+                            activeProvider = { viewportView.cameraMode == GroveCameraMode.TOP_DOWN_ORTHO },
+                            accentArgb = SenviaUiChrome.PRIMARY_CYAN,
+                            closeOnSelect = true,
+                        ) {
+                            viewportView.cameraMode = GroveCameraMode.TOP_DOWN_ORTHO
+                            viewportView.setCameraZoomLevel(1.25f)
+                            syncOpenGlStageMode()
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🔍 Inspect Mode: ${if (GroveWorldInspectorAndMicroEcology.inspectModeEnabled) "ON" else "OFF"}" },
+                            activeProvider = { GroveWorldInspectorAndMicroEcology.inspectModeEnabled },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                        ) {
+                            GroveWorldInspectorAndMicroEcology.inspectModeEnabled = !GroveWorldInspectorAndMicroEcology.inspectModeEnabled
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🐛 Find Millipede / 🕷 Spider" },
+                            accentArgb = 0xFF34D399.toInt(),
+                            closeOnSelect = true,
+                        ) {
+                            val nextKind = if (GroveWorldInspectorAndMicroEcology.activeInspection?.id?.startsWith("bug:") == true &&
+                                GroveWorldInspectorAndMicroEcology.activeInspection?.title?.contains("Millipede") == true
+                            ) "spider" else "millipede"
+                            GroveWorldInspectorAndMicroEcology.inspectTargetByKind(sim, nextKind)?.let { rec ->
+                                viewportView.focusOrthoOnWorldXZ(rec.worldX, rec.worldZ, rec.lookCloserZoom)
+                                syncOpenGlStageMode()
+                            }
+                        },
+                        SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "🏛 View Sanctuary Citadel" },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                            closeOnSelect = true,
+                        ) {
+                            GroveWorldInspectorAndMicroEcology.inspectTargetByKind(sim, "citadel")?.let { rec ->
+                                viewportView.focusOrthoOnWorldXZ(rec.worldX, rec.worldZ, 2.8f)
+                                syncOpenGlStageMode()
+                            }
+                        },
                         SenviaTwoLayerToolboxPopup.ToolboxItem(
                             labelProvider = { "📷 Camera: ${viewportView.cameraMode.label}" },
                             activeProvider = { true },

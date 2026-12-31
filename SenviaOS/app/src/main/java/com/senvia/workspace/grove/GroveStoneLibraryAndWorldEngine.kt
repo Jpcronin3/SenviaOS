@@ -446,23 +446,10 @@ class GroveStoneLibraryStructure {
         val roofPeakH = 4.15f
 
         if (cameraMode == GroveCameraMode.TOP_DOWN_ORTHO) {
-            projector(centerX - halfW, baseGroundY + 0.1f, centerZ - halfD, p0)
-            projector(centerX + halfW, baseGroundY + 0.1f, centerZ + halfD, p2)
-            if (p0[3] <= 0f || p2[3] <= 0f) return
-            val l = min(p0[0], p2[0]); val r = max(p0[0], p2[0])
-            val t = min(p0[1], p2[1]); val b = max(p0[1], p2[1])
-            fillPaint.shader = null
-            fillPaint.color = 0xEE525E66.toInt()
-            canvas.drawRoundRect(l - 4f * d, t - 4f * d, r + 4f * d, b + 4f * d, 4f * d, 4f * d, fillPaint)
-            fillPaint.color = 0xEE37474F.toInt()
-            canvas.drawRect(l, t, r, b, fillPaint)
-            linePaint.color = SenviaUiChrome.ACCENT_GOLD
-            linePaint.strokeWidth = 1.6f * d
-            canvas.drawRect(l, t, r, b, linePaint)
-            if (!cleanViewMode) {
-                badgePaint.color = SenviaUiChrome.ACCENT_GOLD
-                canvas.drawText("🏛 GROVE LIBRARY", l + 4f * d, (t + b) * 0.5f + 3f * d, badgePaint)
-            }
+            GroveSanctuaryCitadelComplex.drawCitadelOrthoFloorplanSw(
+                canvas = canvas, lib = this, reg = reg, d = d, projector = projector,
+                fillPaint = fillPaint, linePaint = linePaint, badgePaint = badgePaint, cleanViewMode = cleanViewMode,
+            )
             return
         }
 
@@ -840,6 +827,10 @@ class GroveStoneLibraryStructure {
                 canvas.drawText(title, p0[0] - 36f * d, p0[1] + mr + 10f * d, badgePaint)
             }
         }
+        GroveSanctuaryCitadelComplex.drawCitadelComplexWingsSw(
+            canvas = canvas, lib = this, reg = reg, d = d, projector = projector,
+            fillPaint = fillPaint, linePaint = linePaint, badgePaint = badgePaint, cleanViewMode = cleanViewMode,
+        )
     }
 }
 

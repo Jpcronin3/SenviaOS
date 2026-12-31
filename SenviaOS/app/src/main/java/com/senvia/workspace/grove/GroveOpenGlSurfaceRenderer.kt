@@ -64,6 +64,8 @@ class GroveOpenGlSurfaceView(
         showCanopy: Boolean,
         showTapRoots: Boolean,
         showStreamlines: Boolean = false,
+        orthoPanX: Float = 0f,
+        orthoPanZ: Float = 0f,
     ) {
         glRenderer.cameraMode = cameraMode
         glRenderer.cameraZoom = cameraZoom
@@ -73,6 +75,8 @@ class GroveOpenGlSurfaceView(
         glRenderer.showCanopyTrees = showCanopy
         glRenderer.showTapRoots = showTapRoots
         glRenderer.showStreamlines = showStreamlines
+        glRenderer.orthoPanX = orthoPanX
+        glRenderer.orthoPanZ = orthoPanZ
     }
 }
 
@@ -455,6 +459,8 @@ class GroveOpenGlRenderer(
     @Volatile var cameraZoom: Float = 1.0f
     @Volatile var orbitYawRad: Float = 0.68f
     @Volatile var orbitPitchRad: Float = 0.48f
+    @Volatile var orthoPanX: Float = 0f
+    @Volatile var orthoPanZ: Float = 0f
     @Volatile var anatomyMode: AnimalAnatomyDisplayMode = AnimalAnatomyDisplayMode.COAT_FUR_FEATHERS
     @Volatile var showCanopyTrees: Boolean = true
     @Volatile var showTapRoots: Boolean = false
@@ -829,7 +835,7 @@ class GroveOpenGlRenderer(
         val extX = reg.worldExtentX().coerceAtLeast(1f)
         val extY = reg.worldExtentY().coerceAtLeast(1f)
         val extZ = reg.worldExtentZ().coerceAtLeast(1f)
-        val zoom = cameraZoom.coerceIn(0.55f, 16.0f)
+        val zoom = cameraZoom.coerceIn(0.55f, 24.0f)
 
         when (cameraMode) {
             GroveCameraMode.THIRD_PERSON -> {
@@ -872,9 +878,11 @@ class GroveOpenGlRenderer(
                 frustumCullActive = true
             }
             GroveCameraMode.TOP_DOWN_ORTHO -> {
-                val cx = if (zoom > 1.15f) sim.steward.x else extX * 0.5f
-                val cz = if (zoom > 1.15f) sim.steward.z else extZ * 0.5f
-                val halfSpanZ = (extZ * 0.54f) / zoom
+                val anchorX = if (zoom > 1.15f) sim.steward.x else extX * 0.5f
+                val anchorZ = if (zoom > 1.15f) sim.steward.z else extZ * 0.5f
+                val cx = (anchorX + orthoPanX).coerceIn(0.5f, extX - 0.5f)
+                val cz = (anchorZ + orthoPanZ).coerceIn(0.5f, extZ - 0.5f)
+                val halfSpanZ = (extZ * 0.54f) / zoom.coerceIn(0.55f, 24.0f)
                 val halfSpanX = halfSpanZ * aspect
                 eyeX = cx
                 eyeY = 42.0f
@@ -1388,6 +1396,13 @@ class GroveOpenGlRenderer(
             )
             pushTriAutoNormal(!libCutGl, lx - eaveOverW, yLibEave, lz + hd, gableCol, lx + eaveOverW, yLibEave, lz + hd, gableCol, lx, yLibRidge, lz + hd, gableCol)
             pushTriAutoNormal(!libCutGl, lx + eaveOverW, yLibEave, lz - hd, gableCol, lx - eaveOverW, yLibEave, lz - hd, gableCol, lx, yLibRidge, lz - hd, gableCol)
+            GroveSanctuaryCitadelComplex.emitCitadelComplexWingsGl(
+                sim = sim, reg = reg, isDay = isDay, tSec = sim.solver.simTimeSec,
+                emitBox = { op, cx, cy, cz, hx, hy, hz, col -> pushBox3D(op, cx, cy, cz, hx, hy, hz, col) },
+                emitPrism = { op, x0, y0, z0, x1, y1, z1, r0, r1, col -> pushTaperedPrism3D(op, x0, y0, z0, x1, y1, z1, r0, r1, col) },
+                emitQuad = { op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc, dx, dy, dz, cd -> pushQuadAutoNormal(op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc, dx, dy, dz, cd) },
+                emitPoint = { x, y, z, col, sz -> pushPoint(x, y, z, col, sz) },
+            )
         }
 
         // 2B. Arashiyama Kyoto Bamboo Teahouse (`Chashitsu`) with Engawa, Tatami, Shoji, Kettle Steam & Cutaway Hipped Roof
@@ -4702,6 +4717,12 @@ class GroveOpenGlRenderer(
 
     private fun buildBouldersBushesPondLifeAndLeaves3D(reg: GroveFieldRegistry) {
         buildFaunaShelters3D(reg)
+        GroveWorldInspectorAndMicroEcology.emitForestFloorMicroFaunaGl(
+            sim = sim, reg = reg,
+            emitEllipsoid = { op, cx, cy, cz, rx, ry, rz, col, lon, lat -> pushEllipsoid3DGl(op, cx, cy, cz, rx, ry, rz, col, lon, lat) },
+            emitPrism = { op, x0, y0, z0, x1, y1, z1, r0, r1, col -> pushTaperedPrism3D(op, x0, y0, z0, x1, y1, z1, r0, r1, col) },
+            emitPoint = { x, y, z, col, sz -> pushPoint(x, y, z, col, sz) },
+        )
         // 1. 3D Sculpted Faceted Basalt Outcrop Boulders + North-Side Bryophyte Moss / Snow Accumulation Caps
         val boulderSnow = if (SenviaNoaaBiomeAndWorldManager.canExperienceWinterSnow()) {
             SenviaNoaaBiomeAndWorldManager.dynamicSnowAccumulation01

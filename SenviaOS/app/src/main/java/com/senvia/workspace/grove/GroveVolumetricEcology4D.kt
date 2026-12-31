@@ -103,6 +103,7 @@ enum class ForestArthropodKind(val label: String, val bodyLengthM: Float, val bo
     CARABUS_GROUND_BEETLE("Emerald Ground Beetle", 0.028f, 0.85f),
     WOODLAND_PILLBUG_ISOPOD("Woodland Isopod", 0.016f, 0.32f),
     LITTER_MILLIPEDE("Humus Millipede", 0.036f, 0.64f),
+    TINY_WOODLAND_SPIDER("Tiny Woodland Spider", 0.018f, 0.14f),
 }
 
 data class ForestArthropodBug(
@@ -488,9 +489,9 @@ class VolumetricMatterAndTrophicSystem {
         micro.bunchgrasses.clear()
         micro.bunchgrasses.addAll(validGrasses)
 
-        // 4) Seed 28 Active Forest-Floor Decomposer Bugs around decaying wood, leaf litter & humus soil
+        // 4) Seed 36 Active Forest-Floor Decomposer Bugs + Tiny Woodland Spiders (guaranteed discoverable pair in western mossy glade!)
         val kinds = ForestArthropodKind.values()
-        for (bIdx in 0 until 28) {
+        for (bIdx in 0 until 36) {
             val hostBranch = micro.fallenBranches.getOrNull(bIdx % max(1, micro.fallenBranches.size))
             val ang = bIdx * BotanicalFractalConstants.GOLDEN_ANGLE_RAD
             val rad = 0.18f + 0.55f * ((bIdx % 7) / 7.0f)
@@ -513,6 +514,13 @@ class VolumetricMatterAndTrophicSystem {
                     targetDetritusZ = cz,
                 )
             )
+        }
+        // Guaranteed dry mossy-glade pair so both Humus Millipede and Tiny Woodland Spider are always discoverable
+        if (forestBugs.none { it.kind == ForestArthropodKind.LITTER_MILLIPEDE }) {
+            forestBugs.add(ForestArthropodBug(101, ForestArthropodKind.LITTER_MILLIPEDE, wx * 0.34f, wz * 0.56f, 0.4f, 0.09f, 0.2f, wx * 0.36f, wz * 0.58f))
+        }
+        if (forestBugs.none { it.kind == ForestArthropodKind.TINY_WOODLAND_SPIDER }) {
+            forestBugs.add(ForestArthropodBug(102, ForestArthropodKind.TINY_WOODLAND_SPIDER, wx * 0.38f, wz * 0.58f, 1.2f, 0.06f, 0.8f, wx * 0.40f, wz * 0.56f))
         }
 
         // 5) Initialize exact volumetric mass audit & lock closed-cycle total mass baseline
@@ -1761,32 +1769,21 @@ object GroveBotanicalAndTopographyArtist {
             }
         }
 
-        // 4) Active Crawling Forest-Floor Decomposer Bugs (Beetles, Isopods, Millipedes shredding Detritus -> Fungi -> Dirt!)
+        // 4) Active Crawling Forest-Floor Decomposer Bugs & Tiny Woodland Spiders (articulated macro->micro detail!)
         fillPaint.shader = null
         for (bug in vol.forestBugs) {
             val by = reg.terrainHeightAt(bug.x, bug.z) + 0.025f
             projectFn(bug.x, by, bug.z, projA)
             if (projA[3] <= 0f) continue
-            val sc = projA[2].coerceIn(0.08f, 20.0f)
+            val sc = projA[2].coerceIn(0.08f, 24.0f)
             if (sc * cameraZoom < 0.36f && cameraMode != GroveCameraMode.TOP_DOWN_ORTHO) continue
-            val halfPx = (bug.kind.bodyLengthM * 32f * d * sc).coerceIn(1.8f * d, 28f * d)
-            val frame = ((bug.legPhase / (0.5f * PI.toFloat())).toInt() and 3)
-            val rotDeg = Math.toDegrees(bug.headingRad.toDouble()).toFloat() + 90f
-            if (bugSprite != null && halfPx >= 3.2f * d) {
-                fillPaint.color = 0xFFFFFFFF.toInt()
-                bugSprite.drawFrame(canvas, frame, projA[0], projA[1], halfPx, halfPx, spriteRect, fillPaint, rotDeg)
-            } else {
-                fillPaint.color = when (bug.kind) {
-                    ForestArthropodKind.CARABUS_GROUND_BEETLE -> 0xFF2E8B57.toInt()
-                    ForestArthropodKind.WOODLAND_PILLBUG_ISOPOD -> 0xFF78909C.toInt()
-                    ForestArthropodKind.LITTER_MILLIPEDE -> 0xFF8D5524.toInt()
-                }
-                canvas.drawCircle(projA[0], projA[1], halfPx * 0.6f, fillPaint)
-            }
-            if (includeLabels && sc * cameraZoom >= 3.2f) {
-                badgePaint.color = 0xDDA5D6A7.toInt()
-                canvas.drawText(bug.kind.label, projA[0] + halfPx + 2f * d, projA[1] + 2f * d, badgePaint)
-            }
+            if (cameraMode == GroveCameraMode.TOP_DOWN_ORTHO && cameraZoom < 2.0f) continue
+            val halfPx = (bug.kind.bodyLengthM * 36f * d * sc).coerceIn(2.0f * d, 32f * d)
+            GroveWorldInspectorAndMicroEcology.drawArticulatedArthropodSw(
+                canvas = canvas, bug = bug, sx = projA[0], sy = projA[1], halfPx = halfPx,
+                d = d, cameraZoom = cameraZoom, fillPaint = fillPaint, linePaint = linePaint,
+                badgePaint = badgePaint, includeLabels = includeLabels,
+            )
         }
     }
 

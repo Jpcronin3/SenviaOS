@@ -1063,8 +1063,9 @@ object SenviaWatchFaceAndHomeLayouts {
             for (c in 0..1) {
                 val (lbl, route) = tiles[r * 2 + c]
                 row.addView(Button(activity).apply {
-                    text = lbl; typeface = tf; textSize = 11.4f; isAllCaps = false
-                    minHeight = (46 * d).roundToInt()
+                    text = lbl; typeface = tf; textSize = 11.0f; isAllCaps = false
+                    minHeight = 0; minimumHeight = 0
+                    setPadding((4 * d).roundToInt(), (10 * d).roundToInt(), (4 * d).roundToInt(), (10 * d).roundToInt())
                     background = SenviaUiChrome.reticlePanelDrawable(
                         SenviaUiChrome.CARD_TOP, SenviaUiChrome.BG_DEEP,
                         if (c == 0) SenviaUiChrome.PRIMARY_CYAN else SenviaUiChrome.ACCENT_GOLD,
@@ -1072,7 +1073,7 @@ object SenviaWatchFaceAndHomeLayouts {
                         12f * d, d, topGlowBar = false,
                     )
                     setTextColor(SenviaUiChrome.TEXT_ICE)
-                    layoutParams = LinearLayout.LayoutParams(0, (46 * d).roundToInt(), 1f).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                         setMargins((3 * d).roundToInt(), 0, (3 * d).roundToInt(), 0)
                     }
                     setOnClickListener { SenviaQuickNavAndAdbStream.dispatchRoute(activity, route) }
