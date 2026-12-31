@@ -1,6 +1,6 @@
-# SenviaOS v1.8.5 — User Guide & Operating Instructions
+# SenviaOS v1.8.6 — User Guide & Operating Instructions
 
-> **Active Package:** `SenviaOS/` (`versionName = "1.8.5"`, `versionCode = 215`, `minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11)
+> **Active Package:** `SenviaOS/` (`versionName = "1.8.6"`, `versionCode = 216`, `minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11)
 > **Legacy Fallback:** `SenviaShellApp/` (`v1.7.8-universal`, `versionCode = 208`) remains untouched in-tree for rollback safety.
 
 ---
@@ -18,7 +18,7 @@
 # Or install the prebuilt APK manually
 ./install_any_android_adb.sh
 ```
-The build script automatically locates JDK 17–21 and Gradle 8.9 (`~/.senvia-android-sdk/gradle-8.9/bin/gradle`), emits `prebuilt/SenviaOS-1.8.5-debug.apk`, and verifies SHA-256 integrity.
+The build script automatically locates JDK 17–21 and Gradle 8.9 (`~/.senvia-android-sdk/gradle-8.9/bin/gradle`), emits `prebuilt/SenviaOS-1.8.6-debug.apk`, and verifies SHA-256 integrity.
 
 ## 1b. New v1.8.5 Operator Controls
 - **Sentia Core Mind Triad State Space & Key/Legend:** Home Panoramic Core Tile expanded to `206dp` with an integrated bottom Key/Legend strip, radial attention-certainty arc ring, larger `16×7` Braille / `26×20` pixel Heart & QRS-T ECG trace. Tap the tile (or open `QuickNav -> World & Guides -> Sentia Triad State Space & Key` / `sentia_mind`) for the `232dp` Deep Inspector with `S_env[6D]`, `S_user[10D]`, `S_sys[6D]` vector banks, `32`-step trajectory sparkline, full Key/Legend cards, and 6 deterministic self-test scenarios. Zero-screenshot CLI: `./tools/senvia_adb_ctl.sh mind {status|scenario <id>}`.
@@ -124,7 +124,7 @@ Both dual decks (Deck A & Deck B) use a 4-tier decoder stack shared with `Senvia
 ## 7. Sentia AI, RAG & Heritage Library
 - **WebUI (`sentia`):** Persistent chat sessions, unsent draft saving, optional Thinking cards, and Phase 0 provider routing (local llama.cpp / LAN Ollama / optional web providers under Guard trust boundaries).
 - **QuickNav RAG Map:** `SenviaQuickNavAndAdbStream.buildSentiaRagSystemMap()` exposes live routes, manuals, lantern fuel, MIDI RMS/peak/underruns, active `.sf2` pack, and cluster node count directly to Sentia.
-- **In-App Manuals:** Open Docs to read `MAN(1) SENVIA`, `USER GUIDE (v1.8.5)`, `MAN(1) EAR/MIDI`, `MAN(7) MUSIC MASTERS`, `MAN(7) CAD & DESIGN MASTERS`, `MAN(8) GUARD`, `CREDITS`, and the Heritage Covenant.
+- **In-App Manuals:** Open Docs to read `MAN(1) SENVIA`, `USER GUIDE (v1.8.6)`, `MAN(1) EAR/MIDI`, `MAN(7) MUSIC MASTERS`, `MAN(7) CAD & DESIGN MASTERS`, `MAN(8) GUARD`, `CREDITS`, and the Heritage Covenant.
 
 ---
 

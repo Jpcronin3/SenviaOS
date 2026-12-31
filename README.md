@@ -1,8 +1,16 @@
-# SenviaOS (`v1.8.5`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
+# SenviaOS (`v1.8.6`) — Sovereign Android, Magisk/KernelSU & Multi-Platform Suite
 
 Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -Wextra -Werror -O2`) + modular Magisk/KernelSU systemless runtime & on-demand multi-resolution boot-animation suite supporting **Motorola Moto G Stylus (2025) (`1220x2712` Super HD 1.5K pOLED)**, **NUU X7 (`720x1612` HD+)**, foldable dual-pane displays, and compact watch/wearable layouts.
 
 > **Documentation:** [`docs/USER_GUIDE_AND_INSTRUCTIONS.md`](docs/USER_GUIDE_AND_INSTRUCTIONS.md) • [`docs/ARCHITECTURE_AND_ROADMAP.md`](docs/ARCHITECTURE_AND_ROADMAP.md) • [`rom_builder/README.md`](rom_builder/README.md) • In-app `MAN(7) WORLD ATLAS & NAV` (`docs/man/world_atlas_navigation.7.txt`) • `MAN(7) FIELD GUIDES & HERITAGE` (`docs/man/field_guides.7.txt`)
+
+## What's New in `v1.8.6` (`versionCode = 216`)
+
+- **True 3D Volumetric Dodecagram Star Polyhedron & Open-Glade Origin (`GroveOriginAndDodecagramSanctuary.kt`):** Preserves the `{12/5}` + `{12/4}` Pavilion floor medallion beneath the Hearth while elevating the floating Sanctuary Dodecagram to a true 3D golden-ratio icosahedral-dodecagram star polyhedron (`12` vertices on `S²`, `30` outer cage edges + `30` internal golden star chords + `12` radial Origin rays) in both Software 3D+ and OpenGL ES 2.0, with automatic open-glade Origin placement avoiding trees, boulders, water, and the plinth.
+- **Chapter 0 — Actual SenviaOS Terminal Departure (`GroveTerminalChapter0.kt`, `SenviaLocalShell.kt`):** Adds the non-coercive `grove` terminal command (`grove`, `grove look`, `grove whereami`, `grove enter`, `grove library [open]`, `grove help`) honoring the principle that your actual location and terminal remain your Origin and no path is imposed.
+- **Ordered 18,000+ Axiom Proofs, Open-Source Lotus Canon & 33-Language Consistency (`GroveAxiomOrderAndProofs.kt`, `GroveOpenSourceCanonPack.kt`, `GroveCanonicalLibraryExpansion.kt`, `SenviaGroveActivity.kt`):** Organizes all 18,000+ axioms across 8 canonical operational strata (`OP_01..OP_08`), adds 36 theorem/law proofs with open public references, expands the Stone Grove Library by 26 public-domain & universal wisdom works (including Bhagavad Gita 5.10 Lotus principle, Euclid, Archimedes, Al-Khwarizmi, Aryabhata, Brahmagupta, Noether, Maxwell, Einstein, Shannon, Darwin, Muir), and localizes terminology consistently across all 33 `SenviaLocaleManager` languages.
+- **Futuristic Home Instrument Bezel, Watch & Foldable Dual-Pane / Outer Cover Home Screens (`SenviaHomeInstrumentBezel.kt`, `Node.kt`, `SenviaWatchFaceAndHomeLayouts.kt`, `SenviaAdaptiveFormFactorAndEcoGovernor.kt`, `SenviaHomeLayoutPatch.kt`):** Adds the 60-step hairline minute dial, 12-segment diurnal Dodecagram ring, CPU/MEM load arcs, and Quadrivium `0·1·φ·π` marks across Phone Home, Watch Chrono/Celestial faces, Foldable Inner Dual-Pane Deck, and the new Foldable Outer / Cover home screen (`HomeFormFactorMode.FOLDABLE_OUTER_COVER`).
+- **Visual Heritage & Developmental History Archive (`docs/VISUAL_HERITAGE_ARCHIVE.md`, `visual_heritage.7.txt`):** Establishes explicit 4-category attribution rules, 6 historical layers, the Oct 18 – Dec 31, 2025 Google Photos catalog, and the OneDrive document index.
 
 ## What's New in `v1.8.5` (`versionCode = 215`)
 
@@ -95,9 +103,9 @@ Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -W
 - **Sanctuary Grove 4D SI Physics, Curved 3D `drawBitmapMesh` Surface Texturing & Biomechanical Fauna (`com.senvia.workspace.grove`):** True-to-scale `36.0 m x 20.0 m x 36.0 m` (`1.0 m == 32.0f * density * out[2]`) Bellingham (`48.75°N`) ecosystem with explicit Earth gravity (`g = 9.80665 m/s²`), Newtonian `F = m*a`, world-planted 2-bone/3-bone limb IK, 4-leg Cottontail Bunny bounce force partitioning, spatial-context Cascade Red Fox gaits (`CAREFUL_WALK` / `DIAGONAL_TROT` / `ROTARY_RUN`), 5-state Avian Flight FSM (`PERCHED` / `STANDING` / `TAKEOFF` / `IN_FLIGHT` / `LANDING`), curved cylindrical/dome mesh texturing, non-wrapping unit-cell terrain + shoreline-clipped pond water, 2-level BVH ray tracer, and 8 WGSL/GLSL/HLSL shaders.
 - **Full Sovereign Workspace Suite:** Clean stationary-vine Canopy Home (`PLAYER` & `SYS STATUS`), Bluetooth OBD-II ECU Cockpit, Multi-Voice Deep House MIDI Studio & Engine Ear Q15.16 optical confirm, File Browser Multi-Codec Audio/Video Player with `f(x)` DSP Equation Visualizer, 3D Wavefront `.OBJ` CAD & CAM G-Code Modeler, Dual-Surface Guard CIDR firewall, **49-work (`57`-volume with First-Principles Encyclopedia) Grove Canonical Library** / Dictionary / Offline Translate Hub, and 23 unabridged POTOS Heritage documents.
 
-## Verify, Build & Install (`v1.8.5` Primary Suite & Preserved `v1.7.8` Fallback)
+## Verify, Build & Install (`v1.8.6` Primary Suite & Preserved `v1.7.8` Fallback)
 
-### Primary `SenviaOS/` Android Suite (`v1.8.5`, `versionCode = 215`)
+### Primary `SenviaOS/` Android Suite (`v1.8.6`, `versionCode = 216`)
 ```bash
 # 1. Run JVM unit tests (includes README-to-source integrity audit, <100-decl guard,
 #    squarified cushion treemap, CPU freq heartbeat, ROM forge, building collisions & DSP checks)
@@ -106,7 +114,7 @@ Universal Android (`minSdk = 28`, `compileSdk = 34..36`, ARM64 NDK C11 `-Wall -W
 # 2. Build debug APK (signed with persistent local key) & install directly over ADB
 ./build_senviaos_debug.sh --install
 
-# 3. Or install prebuilt/SenviaOS-1.8.5-debug.apk directly
+# 3. Or install prebuilt/SenviaOS-1.8.6-debug.apk directly
 ./install_any_android_adb.sh
 ```
 

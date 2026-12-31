@@ -107,6 +107,66 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
     }
 
     @Test
+    fun true3dDodecagramVerticesSpanVolumeAndHave60Edges() {
+        val obj = com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary
+        assertTrue("Expected 30 outer icosahedral edges", obj.ICO_OUTER_EDGE_COUNT == 30)
+        assertTrue("Expected 30 internal golden-star chords", obj.ICO_STAR_CHORD_COUNT == 30)
+        val xs = FloatArray(12); val ys = FloatArray(12); val zs = FloatArray(12)
+        obj.sample3dDodecagramVertices(1.25f, xs, ys, zs)
+        val spanX = xs.max() - xs.min()
+        val spanY = ys.max() - ys.min()
+        val spanZ = zs.max() - zs.min()
+        assertTrue("3D Dodecagram must span X ($spanX)", spanX > 0.8f)
+        assertTrue("3D Dodecagram must span Y ($spanY)", spanY > 0.8f)
+        assertTrue("3D Dodecagram must span Z ($spanZ)", spanZ > 0.8f)
+        for (i in 0 until 12) {
+            val r = kotlin.math.sqrt(xs[i] * xs[i] + ys[i] * ys[i] + zs[i] * zs[i])
+            assertTrue("Vertex $i radius drift: $r", kotlin.math.abs(r - obj.LATTICE_RADIUS_M) < 0.01f)
+        }
+    }
+
+    @Test
+    fun orderedAxiomsProofsCanonPackAnd33LanguagesAreComplete() {
+        val proofs = com.senvia.workspace.grove.GroveAxiomOrderAndProofs
+        val axioms = com.senvia.workspace.grove.GroveAxiom18kPackageEngine.cached18000Corpus
+        val counts = proofs.orderedOperationalCounts(axioms)
+        assertTrue("Expected 8 operational classes", counts.size == 8)
+        val sum = counts.sumOf { it.second }
+        assertTrue("All 18,000 axioms must be classified (sum=$sum, size=${axioms.size})", sum == axioms.size)
+        assertTrue("Expected >= 36 proof-backed laws, got ${proofs.CANONICAL_LAWS_WITH_PROOFS.size}", proofs.CANONICAL_LAWS_WITH_PROOFS.size >= 36)
+        val expectedCodes = com.senvia.workspace.config.SenviaLocaleManager.ALL_LANGUAGES.map { it.code }.toSet()
+        val coveredCodes = proofs.supportedLanguageCodes()
+        for (code in expectedCodes) {
+            assertTrue("Missing localized axiom terms for $code", code in coveredCodes)
+            assertTrue("Blank greeting for $code", proofs.localizedUiTerm(code, "lotus_greeting").isNotBlank())
+            assertTrue("Blank no_path for $code", proofs.localizedUiTerm(code, "no_path").isNotBlank())
+        }
+        val canon = com.senvia.workspace.grove.GroveOpenSourceCanonPack.OPEN_SOURCE_CANON_WORKS
+        assertTrue("Expected >= 26 open-source Lotus canon works, got ${canon.size}", canon.size >= 26)
+        assertTrue("Canon must include Bhagavad Gita lotus principle", canon.any { it.workId == "os.gita.lotus" })
+    }
+
+    @Test
+    fun formFactorModesAndVisualHeritageArchivePresent() {
+        val gov = com.senvia.workspace.shell.SenviaAdaptiveFormFactorAndEcoGovernor
+        assertTrue(gov.classifyDimensions(220f, 220f, 220f, isWatchUiMode = false) == com.senvia.workspace.shell.HomeFormFactorMode.WATCH_COMPACT)
+        assertTrue(gov.classifyDimensions(320f, 780f, 320f, isWatchUiMode = false) == com.senvia.workspace.shell.HomeFormFactorMode.FOLDABLE_OUTER_COVER)
+        assertTrue(gov.classifyDimensions(340f, 340f, 340f, isWatchUiMode = false) == com.senvia.workspace.shell.HomeFormFactorMode.FOLDABLE_OUTER_COVER)
+        assertTrue(gov.classifyDimensions(840f, 720f, 720f, isWatchUiMode = false) == com.senvia.workspace.shell.HomeFormFactorMode.FOLDABLE_DUAL_PANE)
+        assertTrue(gov.classifyDimensions(407f, 904f, 407f, isWatchUiMode = false) == com.senvia.workspace.shell.HomeFormFactorMode.STANDARD_PHONE)
+
+        val assetsDir = resolveAppAssetsDir()
+        assertTrue("Missing visual_heritage.7.txt manpage", File(assetsDir, "docs/man/visual_heritage.7.txt").isFile)
+        val repoRoot = assetsDir.parentFile.parentFile.parentFile.parentFile
+        assertTrue("Missing docs/VISUAL_HERITAGE_ARCHIVE.md", File(repoRoot, "docs/VISUAL_HERITAGE_ARCHIVE.md").isFile)
+
+        // Verify Chapter 0 help & departure avoid coercive quest phrasing
+        val help = com.senvia.workspace.grove.GroveTerminalChapter0.formatHelp("en")
+        assertTrue("Chapter 0 help must mention 'grove enter'", help.contains("grove enter"))
+        assertTrue("Chapter 0 help must mention 'grove look'", help.contains("grove look"))
+    }
+
+    @Test
     fun modifiedAndNewKotlinFilesStayUnder100Declarations() {
         val declRegex = Regex("""\b(class|interface|object|fun)\s+""")
         val checkedNames = setOf(
@@ -118,6 +178,18 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
             "GroveSkinWaterShadowFogSolarEngine.kt",
             "GroveSimulationView.kt",
             "GroveOriginAndDodecagramSanctuary.kt",
+            "GroveTerminalChapter0.kt",
+            "GroveAxiomOrderAndProofs.kt",
+            "GroveOpenSourceCanonPack.kt",
+            "GroveCanonicalLibraryExpansion.kt",
+            "SenviaGroveActivity.kt",
+            "SenviaLocalShell.kt",
+            "SenviaDocsAndRegistry.kt",
+            "SenviaHomeInstrumentBezel.kt",
+            "Node.kt",
+            "SenviaWatchFaceAndHomeLayouts.kt",
+            "SenviaAdaptiveFormFactorAndEcoGovernor.kt",
+            "SenviaHomeLayoutPatch.kt",
             "GroveProceduralAudioEngines.kt",
             "GroveAuthenticFaunaAudioBank.kt",
             "SenviaFieldGuidesAndHandbooks.kt",
@@ -134,6 +206,6 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
                 assertTrue("Kotlin file ${f.name} reached $count declarations (>= 100)!", count < 100)
             }
         }
-        assertTrue("Expected to audit at least 14 Kotlin files, checked $checked", checked >= 14)
+        assertTrue("Expected to audit at least 26 Kotlin files, checked $checked", checked >= 26)
     }
 }

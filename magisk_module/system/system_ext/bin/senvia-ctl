@@ -594,7 +594,7 @@ case "$cmd" in
         UPD_DIR="$SHARED_SENVIA/Updates"
         mkdir -p "$UPD_DIR" 2>/dev/null || true
         STAGED_CNT="$(ls -1 "$UPD_DIR"/*.apk "$UPD_DIR"/*.zip 2>/dev/null | wc -l | tr -d ' ')"
-        echo "senvia_cli_release=v1.8.5"
+        echo "senvia_cli_release=v1.8.6"
         echo "magisk_module_version=$MOD_VER"
         echo "updates_dir=$UPD_DIR"
         echo "staged_update_packages=$STAGED_CNT"

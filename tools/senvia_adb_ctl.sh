@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# SenviaOS v1.8.5 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
+# SenviaOS v1.8.6 Zero-Screenshot ADB QuickNav & Live Telemetry Stream Controller
 # Usage:
 #   ./tools/senvia_adb_ctl.sh nav <route> [cmd]
 #   ./tools/senvia_adb_ctl.sh cmd <cmd>

@@ -1,14 +1,14 @@
 SENVIA(1)                   SenviaOS System Manual                   SENVIA(1)
 
 NAME
-  senvia - SenviaOS v1.8.5 Canopy, Sanctuary Grove 4D, World Heritage, Live CAB,
+  senvia - SenviaOS v1.8.6 Canopy, Sanctuary Grove 4D, World Heritage, Live CAB,
            Field Guides, Engine Ear MIDI/.SF2, Cluster Mesh & Sentia AI Suite
 
 SYNOPSIS
   com.senvia.workspace [Home | Grove | CAD | Ear | Sim | Cluster | Web | Files | Guard | Cfg]
 
 DESCRIPTION
-  SenviaOS v1.8.5 (versionCode = 215) unifies the widescreen Canopy shell with
+  SenviaOS v1.8.6 (versionCode = 216) unifies the widescreen Canopy shell with
   Foldable Dual-Pane & Watch Compact modes, 0-Hz SentiaCore eco pause,
   Sanctuary Grove 9-biome open world with earthen/timber vernacular structures,
   World Heritage monuments (Cave Paintings, Stonehenge, Giza, Gobekli Tepe),

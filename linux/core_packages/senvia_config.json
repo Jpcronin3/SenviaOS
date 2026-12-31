@@ -1,7 +1,7 @@
 {
   "project_metadata": {
     "name": "SenviaOS",
-    "version": "1.8.5",
+    "version": "1.8.6",
     "architect": "John Patrick Cronin III",
     "description": "Unified cyber-physical real-time operating system and co-processing suite (integrated core packages synced to v1.8.5)."
   },

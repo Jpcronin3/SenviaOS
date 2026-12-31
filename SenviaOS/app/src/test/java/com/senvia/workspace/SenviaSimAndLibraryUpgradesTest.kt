@@ -338,7 +338,7 @@ class SenviaSimAndLibraryUpgradesTest {
         assertTrue("Unified launcher script must exist", java.io.File(repoRoot, "linux/build_linux_distros.sh").isFile)
         assertTrue("Unified ISO/ZIP builder must exist", java.io.File(repoRoot, "linux/os_builder/build_all_isos_and_zip.py").isFile)
         val manifest = java.io.File(repoRoot, "linux/os_builder/senvia_os_manifest.json").readText(Charsets.UTF_8)
-        assertTrue("Manifest must target version 1.8.5", manifest.contains("\"version\": \"1.8.5\""))
+        assertTrue("Manifest must target version 1.8.6", manifest.contains("\"version\": \"1.8.6\""))
         for (tid in listOf("rpi-arm64", "macmini-lts-x64", "x86_64-l64-601", "x86-lhpup-503")) {
             assertTrue("Manifest missing Linux distro target: $tid", manifest.contains("\"$tid\""))
         }
@@ -2014,7 +2014,7 @@ class SenviaSimAndLibraryUpgradesTest {
         val sentiaSrc = java.io.File("src/main/java/com/senvia/workspace/webui/SentiaNavigableBackendAndCreativity.kt").readText()
         assertTrue("Sentia must expose integrated_core_verify_or_ingest", sentiaSrc.contains(".put(\"name\", \"integrated_core_verify_or_ingest\")"))
         val cfgJson = java.io.File("../linux/core_packages/senvia_config.json").let { if (it.isFile) it else java.io.File("../../linux/core_packages/senvia_config.json") }.readText()
-        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.5", cfgJson.contains("\"version\": \"1.8.5\""))
+        assertTrue("linux/core_packages/senvia_config.json must be synced to 1.8.6", cfgJson.contains("\"version\": \"1.8.6\""))
     }
 
     @Test
@@ -3466,17 +3466,17 @@ class SenviaSimAndLibraryUpgradesTest {
             hasRootSu = true,
             deviceCodename = "S6601LA",
             socPlatform = "mt6765",
-            activeRomVersion = "1.8.5",
+            activeRomVersion = "1.8.6",
             activeRomTarget = "nuu_x7_s6601la",
             activeRomCodename = "LivingCanopy",
         )
         assertEquals("UNLOCKED_TREBLE_FULL_ROM_AND_MAGISK", nuu.recommendedPath)
         assertEquals("S6601LA", nuu.deviceCodename)
         assertEquals("mt6765", nuu.socPlatform)
-        val json = forge.statusJson(nuu, version = "1.8.5")
+        val json = forge.statusJson(nuu, version = "1.8.6")
         assertTrue(json.contains("\"device\":\"S6601LA\""))
         assertTrue(json.contains("\"soc\":\"mt6765\""))
-        assertTrue(json.contains("\"activeRomVersion\":\"1.8.5\""))
+        assertTrue(json.contains("\"activeRomVersion\":\"1.8.6\""))
         assertTrue(json.contains("\"activeRomTarget\":\"nuu_x7_s6601la\""))
         assertTrue(json.contains("\"activeRomCodename\":\"LivingCanopy\""))
         assertTrue(json.contains("\"recommendedPath\":\"UNLOCKED_TREBLE_FULL_ROM_AND_MAGISK\""))
@@ -3499,13 +3499,13 @@ class SenviaSimAndLibraryUpgradesTest {
             hasRootSu = true,
             deviceCodename = "S6601LA",
             socPlatform = "mt6765",
-            activeRomVersion = "1.8.5",
+            activeRomVersion = "1.8.6",
             activeRomTarget = "nuu_x7_s6601la",
             activeRomCodename = "LivingCanopy",
             activeRomProfile = "sovereign-lean",
         )
         assertEquals("sovereign-lean", nuu.activeRomProfile)
-        val json = forge.statusJson(nuu, version = "1.8.5")
+        val json = forge.statusJson(nuu, version = "1.8.6")
         assertTrue(json.contains("\"activeRomProfile\":\"sovereign-lean\""))
 
         val tier = com.senvia.workspace.shell.SenviaAdaptiveFormFactorAndEcoGovernor.evaluateEcoTier(

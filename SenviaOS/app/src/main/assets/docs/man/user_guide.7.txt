@@ -1,7 +1,7 @@
-USER_GUIDE(7)           SenviaOS Operator Manual (v1.8.5)       USER_GUIDE(7)
+USER_GUIDE(7)           SenviaOS Operator Manual (v1.8.6)       USER_GUIDE(7)
 
 NAME
-  user_guide - Operating Instructions for SenviaOS v1.8.5 (versionCode = 215)
+  user_guide - Operating Instructions for SenviaOS v1.8.6 (versionCode = 216)
 
 QUICK NAVIGATION
   Tap [QuickNav] (Home top-right pill), [Nav] (Simple Home dock), or
@@ -36,7 +36,7 @@ SIMULATORS
   - Space ISS: 2-DOF sun-tracking solar wings anchored laterally to Milky Way.
   - MechWarrior: extended terrain inside dense fog (no starfield bleed).
 
-ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.5)
+ENGINE EAR, MIDI DSP & .SF2 INSTRUMENT PACKS (v1.8.6)
   - Fast-LUT DSP eliminates CPU-starvation underruns, fixes 413 kHz rimshot
     aliasing, smooths handclap bursts, and auto-sleeps after 20 silent blocks.
   - Tap [Packs] in MIDI Studio (next to All 18 Specs...) to switch between:

@@ -1,9 +1,9 @@
-# SenviaOS v1.8.5 — Architecture, Maturity Matrix & Roadmap
+# SenviaOS v1.8.6 — Architecture, Maturity Matrix & Roadmap
 
 ## 1. Repository Layout
 ```text
 SenviaOS-v1.7.8/
-├── SenviaOS/                  # Primary Android Studio / Gradle module (v1.8.5, versionCode 215)
+├── SenviaOS/                  # Primary Android Studio / Gradle module (v1.8.6, versionCode 216)
 │   └── app/src/main/java/com/senvia/workspace/
 │       ├── audio/             # Engine Ear, MIDI DSP, Fast-LUT, LR2 limiter, SF2 Pack Manager, Player
 │       ├── cad/               # Wavefront .OBJ Studio, Sketch/Lathe, Paint/Texture Suite, Masters
@@ -20,10 +20,10 @@ SenviaOS-v1.7.8/
 ├── linux/                     # 4-distro Linux OS builder (rpi-arm64, macmini-lts-x64, l64-601, lhpup-503),
 │                              #   C11 tools & senvia_cluster_mesh.py (:8105)
 ├── docs/                      # External operator documentation & roadmap
-├── config/                    # Shared config schemas (instrument_pack.json v1.8.5)
+├── config/                    # Shared config schemas (instrument_pack.json v1.8.6)
 ├── tools/                     # Developer CLI helpers (senvia_adb_ctl.sh)
 ├── scripts/legacy_patches/    # Archived historical patch scripts
-└── prebuilt/                  # Staging dir (SenviaOS-1.8.5-debug.apk + sha256 + untouched 1.7.8 fallback)
+└── prebuilt/                  # Staging dir (SenviaOS-1.8.6-debug.apk + sha256 + untouched 1.7.8 fallback)
 ```
 
 ---
@@ -36,7 +36,7 @@ SenviaOS-v1.7.8/
 
 ---
 
-## 3. Honest Maturity Matrix (`v1.8.5`)
+## 3. Honest Maturity Matrix (`v1.8.6`)
 
 | Subsystem | Status | Notes / Verification Basis |
 | :--- | :--- | :--- |

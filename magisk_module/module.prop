@@ -1,6 +1,6 @@
 id=senvia_os_runtime
-name=SenviaOS v1.8.5 Magisk Runtime, LivingCanopy ROM & Studio Kit
-version=v1.8.5
-versionCode=215
+name=SenviaOS v1.8.6 Magisk Runtime, LivingCanopy ROM & Studio Kit
+version=v1.8.6
+versionCode=216
 author=John Patrick Cronin III
-description=SenviaOS v1.8.5 Android Magisk runtime: LivingCanopy ROM identity, 128-bar MIDI/GM Wavetable + AV Cymatic Instrument, Sentia Triad Mind, Guard SQL/WHOIS, Sovereign Cluster Mesh, QuickNav & NDK ARMv8.0 LLM.
+description=SenviaOS v1.8.6 Android Magisk runtime: LivingCanopy ROM identity, 128-bar MIDI/GM Wavetable + AV Cymatic Instrument, Sentia Triad Mind, Guard SQL/WHOIS, Sovereign Cluster Mesh, QuickNav & NDK ARMv8.0 LLM.
