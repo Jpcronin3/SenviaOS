@@ -258,6 +258,10 @@ object SenviaLocalShellServer {
             onOut("${cwd.absolutePath}\n")
             return 0
         }
+        if (trimmed == "grove" || trimmed.startsWith("grove ")) {
+            val parts = tokenizeCommand(trimmed)
+            return com.senvia.workspace.grove.GroveTerminalChapter0.executeGroveTerminalCommand(context, parts.drop(1), onOut)
+        }
         if (trimmed == "grove-sim" || trimmed.startsWith("grove-sim ")) {
             val parts = tokenizeCommand(trimmed)
             val sub = parts.getOrNull(1)?.lowercase() ?: "status"

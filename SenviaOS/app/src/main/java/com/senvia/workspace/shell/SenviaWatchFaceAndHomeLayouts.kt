@@ -694,6 +694,36 @@ object SenviaWatchFaceAndHomeLayouts {
             val batPct = telSnap?.batteryPercent ?: 100
             val cpuFreqTag = telSnap?.formatCpuFreqHeartbeatTag() ?: "--"
 
+            // 12-segment diurnal Dodecagram chevron ring + peripheral CPU/MEM arcs around watch bezel
+            val seg = SenviaHomeInstrumentBezel.currentDiurnalSegment(nowMs)
+            val cpuFrac = ((telSnap?.cpu ?: 0) / 1000f).coerceIn(0f, 1f)
+            val memFrac = ((telSnap?.memory ?: 0) / 1000f).coerceIn(0f, 1f)
+            val arcR = r * 0.72f
+            val arcRect = RectF(cx - arcR, cy - arcR, cx + arcR, cy + arcR)
+            p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.022f; p.strokeCap = Paint.Cap.ROUND
+            p.color = primary
+            if (cpuFrac > 0.02f) canvas.drawArc(arcRect, 210f, -60f * cpuFrac, false, p)
+            p.color = gold
+            if (memFrac > 0.02f) canvas.drawArc(arcRect, 330f, 60f * memFrac, false, p)
+            for (k in 0 until 12) {
+                val a = ((k * 30.0) - 90.0 + 15.0) * PI / 180.0
+                val active = (k == seg)
+                val dotR = r * (if (active) 0.026f else 0.012f)
+                val ringPos = r * 0.80f
+                p.style = Paint.Style.FILL
+                p.color = if (active) gold else (border and 0x00FFFFFF) or 0xAA000000.toInt()
+                canvas.drawCircle(cx + cos(a).toFloat() * ringPos, cy + sin(a).toFloat() * ringPos, dotR, p)
+            }
+            val qSyms = arrayOf("0", "1", "φ", "π")
+            p.style = Paint.Style.FILL; p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.create(tf, Typeface.BOLD)
+            p.textSize = r * 0.088f
+            for (q in 0..3) {
+                val qa = (q * 90.0 - 45.0) * PI / 180.0
+                p.color = if (q % 2 == 0) (SenviaUiChrome.TEXT_ICE and 0x00FFFFFF) or 0xBB000000.toInt() else (gold and 0x00FFFFFF) or 0xBB000000.toInt()
+                canvas.drawText(qSyms[q], cx + cos(qa).toFloat() * r * 0.65f, cy + sin(qa).toFloat() * r * 0.65f + r * 0.03f, p)
+            }
+            val virtueNow = com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.virtueTitle(seg)
+
             when (style) {
                 WatchFaceStyle.CHRONO_HEX_RESONANCE -> {
                     p.style = Paint.Style.STROKE
@@ -715,15 +745,17 @@ object SenviaWatchFaceAndHomeLayouts {
                     // Dark translucent pill keeps digital readout & SYS tag strictly inside the gold hex (inradius 0.389r)
                     p.style = Paint.Style.FILL
                     p.color = (SenviaUiChrome.BG_ABYSS and 0x00FFFFFF) or 0xCC000000.toInt()
-                    val pillRect = RectF(cx - r * 0.29f, cy - r * 0.18f, cx + r * 0.29f, cy + r * 0.24f)
+                    val pillRect = RectF(cx - r * 0.29f, cy - r * 0.18f, cx + r * 0.29f, cy + r * 0.26f)
                     canvas.drawRoundRect(pillRect, r * 0.08f, r * 0.08f, p)
 
                     p.textAlign = Paint.Align.CENTER
                     p.typeface = Typeface.create(tf, Typeface.BOLD)
                     p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.22f
-                    canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.04f, p)
-                    p.color = gold; p.textSize = r * 0.082f
-                    canvas.drawText("$heartMode • $batPct% • $cpuFreqTag", cx, cy + r * 0.19f, p)
+                    canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.03f, p)
+                    p.color = gold; p.textSize = r * 0.078f
+                    canvas.drawText("$heartMode • $batPct% • $cpuFreqTag", cx, cy + r * 0.15f, p)
+                    p.color = primary; p.textSize = r * 0.068f
+                    canvas.drawText(virtueNow.uppercase(Locale.US), cx, cy + r * 0.23f, p)
                 }
                 WatchFaceStyle.SANCTUARY_CELESTIAL_DIAL -> {
                     val sky = celestialDialAngles(nowMs)
@@ -731,10 +763,8 @@ object SenviaWatchFaceAndHomeLayouts {
                     val sunFrac = (0.56 + (sky[1].coerceIn(-30.0, 90.0) + 30.0) / 120.0 * 0.11).toFloat()
                     val moonAzRad = (sky[2] - 90.0) * PI / 180.0
                     val moonFrac = (0.56 + (sky[3].coerceIn(-30.0, 90.0) + 30.0) / 120.0 * 0.11).toFloat()
-                    // Inner text separator ring keeps all centered labels strictly inside 0.47r
                     p.style = Paint.Style.STROKE; p.strokeWidth = r * 0.015f; p.color = border
                     canvas.drawCircle(cx, cy, r * 0.47f, p)
-                    // Outer Sun & Moon orbital track strictly in 0.56r..0.67r annular band (zero label overlap)
                     p.color = (border and 0x00FFFFFF) or 0x66000000
                     canvas.drawCircle(cx, cy, r * 0.615f, p)
                     p.style = Paint.Style.FILL; p.color = 0xFFFCD34D.toInt()
@@ -742,12 +772,14 @@ object SenviaWatchFaceAndHomeLayouts {
                     p.color = 0xFFE2E8F0.toInt()
                     canvas.drawCircle(cx + cos(moonAzRad).toFloat() * r * moonFrac, cy + sin(moonAzRad).toFloat() * r * moonFrac, r * 0.046f, p)
                     p.textAlign = Paint.Align.CENTER; p.typeface = Typeface.create(tf, Typeface.BOLD)
-                    p.color = 0xFF6EE7B7.toInt(); p.textSize = r * 0.095f
-                    canvas.drawText(breathLabel, cx, cy - r * 0.19f, p)
+                    p.color = 0xFF6EE7B7.toInt(); p.textSize = r * 0.092f
+                    canvas.drawText("$breathLabel • ${seg + 1}/12", cx, cy - r * 0.19f, p)
                     p.color = SenviaUiChrome.TEXT_ICE; p.textSize = r * 0.25f
                     canvas.drawText(timeFmt.format(Date(nowMs)), cx, cy + r * 0.06f, p)
-                    p.color = primary; p.textSize = r * 0.095f
-                    canvas.drawText("SUN ${sky[1].roundToInt()}° • PH ${(sky[4] * 100).roundToInt()}%", cx, cy + r * 0.23f, p)
+                    p.color = primary; p.textSize = r * 0.088f
+                    canvas.drawText("SUN ${sky[1].roundToInt()}° • PH ${(sky[4] * 100).roundToInt()}%", cx, cy + r * 0.21f, p)
+                    p.color = gold; p.textSize = r * 0.072f
+                    canvas.drawText(virtueNow.uppercase(Locale.US), cx, cy + r * 0.32f, p)
                 }
                 WatchFaceStyle.FIELD_TACTICAL_BRAILLE -> {
                     val braille = formatBrailleTime(hr, mn)
@@ -904,6 +936,160 @@ object SenviaWatchFaceAndHomeLayouts {
             p.typeface = tf; p.color = SenviaUiChrome.MUTED_SLATE; p.textSize = baseR * 0.19f
             canvas.drawText("4s Inhale • 4s Hold • 6s Exhale", cx, h - 10f, p)
         }
+    }
+
+    /** Reusable compact Hex Core + Instrument Bezel view shared by Watch, Outer Cover, and Foldable Deck. */
+    fun buildCompactInstrumentBezelView(context: Context, tf: Typeface, tel: SenviaTelemetry): View =
+        object : View(context) {
+            private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+            private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+            private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(tf, Typeface.BOLD) }
+            private val hexPath = Path()
+            override fun onDraw(canvas: Canvas) {
+                val w = width.toFloat().coerceAtLeast(10f)
+                val h = height.toFloat().coerceAtLeast(10f)
+                val cx = w * 0.5f; val cy = h * 0.5f
+                val r = min(w, h) * 0.34f
+                val coreOn = SenviaPreferences.sentiaCoreActiveCached
+                val pri = SenviaUiChrome.PRIMARY_CYAN
+                val gold = SenviaUiChrome.ACCENT_GOLD
+                SenviaHomeInstrumentBezel.draw(
+                    c = canvas, cx = cx, cy = cy, radius = r,
+                    cpuPermille = tel.cpu, memPermille = tel.memory,
+                    primary = pri, accent = gold, secondary = SenviaUiChrome.BORDER_TEAL,
+                    textColor = SenviaUiChrome.TEXT_ICE, coreReady = coreOn,
+                    brandingVisible = false, stroke = stroke, fill = fill, text = text,
+                    fs = (r / 92f).coerceIn(0.45f, 1.15f),
+                )
+                hexPath.reset()
+                drawHex(canvas, cx, cy, r, stroke.apply { strokeWidth = 2.4f; color = if (coreOn) pri else SenviaUiChrome.MUTED_SLATE })
+                drawHex(canvas, cx, cy, r * 0.66f, stroke.apply { strokeWidth = 1.6f; color = if (coreOn) gold else SenviaUiChrome.MUTED_SLATE })
+                fill.color = if (coreOn) gold else SenviaUiChrome.MUTED_SLATE
+                canvas.drawCircle(cx, cy, r * 0.16f, fill)
+            }
+        }
+
+    /** Purpose-built futuristic Foldable Outer / Cover display home screen. */
+    fun populateFoldableOuterCoverHome(
+        activity: Activity,
+        targetCol: LinearLayout,
+        tf: Typeface,
+        onRefresh: () -> Unit,
+    ) {
+        val d = activity.resources.displayMetrics.density.coerceAtLeast(1f)
+        val tel = SenviaWorkspaceRoot.get(activity).telemetry
+        val coreOn = SenviaPreferences.sentiaCoreActiveCached
+        val seg = SenviaHomeInstrumentBezel.currentDiurnalSegment()
+        val virtue = com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.virtueTitle(seg)
+        val timeStr = SimpleDateFormat("HH:mm", Locale.US).format(Date())
+
+        targetCol.removeAllViews()
+        targetCol.gravity = Gravity.CENTER_HORIZONTAL
+        val card = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = SenviaUiChrome.reticlePanelDrawable(
+                0xF406161E.toInt(), 0xFA030B10.toInt(),
+                SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.ACCENT_GOLD,
+                16f * d, d, topGlowBar = true,
+            )
+            val p = (12 * d).roundToInt(); setPadding(p, p, p, p)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        card.addView(TextView(activity).apply {
+            text = timeStr
+            typeface = Typeface.create(tf, Typeface.BOLD); textSize = 26f
+            setTextColor(SenviaUiChrome.TEXT_ICE)
+        })
+        card.addView(TextView(activity).apply {
+            text = "SENVIA COVER  •  ${seg + 1}/12 ${virtue.uppercase(Locale.US)}"
+            typeface = Typeface.MONOSPACE; textSize = 9.0f
+            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+        })
+        val bezelSz = (min(activity.resources.displayMetrics.widthPixels, (210 * d).roundToInt())).coerceAtLeast((136 * d).roundToInt())
+        card.addView(buildCompactInstrumentBezelView(activity, tf, tel).apply {
+            layoutParams = LinearLayout.LayoutParams(bezelSz, bezelSz).apply {
+                topMargin = (6 * d).roundToInt(); bottomMargin = (6 * d).roundToInt()
+            }
+            setOnClickListener {
+                SenviaAdaptiveFormFactorAndEcoGovernor.toggleSentiaCoreEverywhere(activity)
+                onRefresh()
+            }
+        })
+        // Telemetry strip
+        val statsRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = (8 * d).roundToInt()
+            }
+        }
+        for ((lbl, valStr, col) in listOf(
+            Triple("CPU", "${tel.cpu / 10}%", SenviaUiChrome.PRIMARY_CYAN),
+            Triple("RAM", "${tel.memory / 10}%", SenviaUiChrome.ACCENT_GOLD),
+            Triple("BAT", "${tel.batteryPercent}%", if (coreOn) 0xFF34D399.toInt() else 0xFFFCD34D.toInt()),
+        )) {
+            statsRow.addView(TextView(activity).apply {
+                text = "$lbl $valStr"
+                typeface = Typeface.MONOSPACE; textSize = 9.6f; gravity = Gravity.CENTER
+                setTextColor(col)
+                background = SenviaUiChrome.roundedPanel(SenviaUiChrome.BG_DEEP, col, 10f * d, 1)
+                setPadding((4 * d).roundToInt(), (5 * d).roundToInt(), (4 * d).roundToInt(), (5 * d).roundToInt())
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    setMargins((3 * d).roundToInt(), 0, (3 * d).roundToInt(), 0)
+                }
+            })
+        }
+        card.addView(statsRow)
+
+        val tiles = listOf("🌿 Grove" to "grove", "📚 Library" to "library", "🧠 Sentia" to "sentia", "⌨ Terminal" to "terminal")
+        for (r in 0..1) {
+            val row = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = (6 * d).roundToInt()
+                }
+            }
+            for (c in 0..1) {
+                val (lbl, route) = tiles[r * 2 + c]
+                row.addView(Button(activity).apply {
+                    text = lbl; typeface = tf; textSize = 11.4f; isAllCaps = false
+                    minHeight = (46 * d).roundToInt()
+                    background = SenviaUiChrome.reticlePanelDrawable(
+                        SenviaUiChrome.CARD_TOP, SenviaUiChrome.BG_DEEP,
+                        if (c == 0) SenviaUiChrome.PRIMARY_CYAN else SenviaUiChrome.ACCENT_GOLD,
+                        if (c == 0) SenviaUiChrome.ACCENT_GOLD else SenviaUiChrome.PRIMARY_CYAN,
+                        12f * d, d, topGlowBar = false,
+                    )
+                    setTextColor(SenviaUiChrome.TEXT_ICE)
+                    layoutParams = LinearLayout.LayoutParams(0, (46 * d).roundToInt(), 1f).apply {
+                        setMargins((3 * d).roundToInt(), 0, (3 * d).roundToInt(), 0)
+                    }
+                    setOnClickListener { SenviaQuickNavAndAdbStream.dispatchRoute(activity, route) }
+                })
+            }
+            card.addView(row)
+        }
+        val foot = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL; layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
+        foot.addView(Button(activity).apply {
+            text = if (coreOn) "● Core ON" else "○ Eco Sleep"
+            typeface = tf; textSize = 9.8f; isAllCaps = false; minHeight = 0; minimumHeight = 0
+            setPadding((8 * d).roundToInt(), (7 * d).roundToInt(), (8 * d).roundToInt(), (7 * d).roundToInt())
+            background = SenviaUiChrome.roundedPanel(SenviaUiChrome.BG_DEEP, if (coreOn) 0xFF34D399.toInt() else SenviaUiChrome.ACCENT_GOLD, 12f * d, 1)
+            setTextColor(if (coreOn) 0xFF6EE7B7.toInt() else SenviaUiChrome.ACCENT_GOLD)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = (4 * d).roundToInt() }
+            setOnClickListener { SenviaAdaptiveFormFactorAndEcoGovernor.toggleSentiaCoreEverywhere(activity); onRefresh() }
+        })
+        foot.addView(Button(activity).apply {
+            text = "↩ Auto Home"
+            typeface = tf; textSize = 9.8f; isAllCaps = false; minHeight = 0; minimumHeight = 0
+            setPadding((8 * d).roundToInt(), (7 * d).roundToInt(), (8 * d).roundToInt(), (7 * d).roundToInt())
+            background = SenviaUiChrome.roundedPanel(SenviaUiChrome.BG_DEEP, SenviaUiChrome.BORDER_TEAL, 12f * d, 1)
+            setTextColor(SenviaUiChrome.TEXT_ICE)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(activity, HomeFormFactorMode.AUTO); onRefresh() }
+        })
+        card.addView(foot)
+        targetCol.addView(card)
     }
 
     /** Convenience helper to cycle theme presets by ID from ADB. */

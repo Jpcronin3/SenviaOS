@@ -888,7 +888,59 @@ class SenviaGroveActivity : Activity() {
                     }
                 }.start()
             })
+            val activeLangCode = com.senvia.workspace.config.SenviaLocaleManager.activeLanguageCode(this).let {
+                if (it == com.senvia.workspace.config.SenviaLocaleManager.LANG_AUTO) "en" else it
+            }
+            pagerRow.addView(pillBtn("⚖ 36 Proofs & Open Refs", SenviaUiChrome.ACCENT_GOLD) {
+                val laws = GroveAxiomOrderAndProofs.CANONICAL_LAWS_WITH_PROOFS
+                val items = laws.map { e ->
+                    "[${e.opClass.code}] ${e.title}\n${e.formula}"
+                }.toTypedArray()
+                AlertDialog.Builder(this)
+                    .setTitle(GroveAxiomOrderAndProofs.localizedUiTerm(activeLangCode, "ordered_axioms"))
+                    .setItems(items) { _, which ->
+                        val picked = laws[which]
+                        AlertDialog.Builder(this)
+                            .setTitle(picked.title)
+                            .setMessage(GroveAxiomOrderAndProofs.formatLocalizedLawCard(activeLangCode, picked))
+                            .setPositiveButton("Translate") { _, _ ->
+                                translateSourceText = "${picked.title}. ${picked.formula}. ${picked.proofSketch}"
+                                translateSrcLang = "en"
+                                translateAttachedNodeId = null
+                                translateAttachedLabel = picked.title
+                                activateGroveHubMode("TRANSLATE")
+                            }
+                            .setNegativeButton("Close", null)
+                            .show()
+                    }
+                    .setNegativeButton("Close", null)
+                    .show()
+            })
             pagerCard.addView(pagerRow)
+            // 8 Operational Order Summary Chips (Pedagogical 01..08 ordering across 18,000+ axioms)
+            val opStrip = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; setPadding(0, 6, 0, 0) }
+            val opRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val opCounts = GroveAxiomOrderAndProofs.orderedOperationalCounts(GroveAxiom18kPackageEngine.cached18000Corpus)
+            for ((op, cnt) in opCounts) {
+                opRow.addView(pillBtn("${GroveAxiomOrderAndProofs.localizedOpClassName(activeLangCode, op)} ($cnt)", SenviaUiChrome.BORDER_TEAL) {
+                    val orderedPage = GroveAxiomOrderAndProofs.queryOrderedAxioms(
+                        opClass = op,
+                        query = currentSearch,
+                        pageIndex = 0,
+                        pageSize = 30,
+                    )
+                    val msg = orderedPage.items.take(8).joinToString("\n\n") { a ->
+                        "${a.title}\n  ${a.symbolicRepr}"
+                    }
+                    AlertDialog.Builder(this)
+                        .setTitle("${GroveAxiomOrderAndProofs.localizedOpClassName(activeLangCode, op)} — ${orderedPage.matchedCount} Axioms")
+                        .setMessage("${op.operationsSummary}\n\n$msg")
+                        .setNegativeButton("Close", null)
+                        .show()
+                })
+            }
+            opStrip.addView(opRow)
+            pagerCard.addView(opStrip)
             listColumn.addView(pagerCard)
 
             val dbById = rawAccepted.associateBy { it.id.value }

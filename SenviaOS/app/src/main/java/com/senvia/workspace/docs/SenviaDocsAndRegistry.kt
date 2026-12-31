@@ -252,7 +252,7 @@ object SenviaDocsAndRegistry {
 
     private val DOC_TABS = listOf(
         "MAN(1) SENVIA" to "docs/man/senvia.1.txt",
-        "USER GUIDE (v1.8.5)" to "docs/man/user_guide.7.txt",
+        "USER GUIDE (v1.8.6)" to "docs/man/user_guide.7.txt",
         "MAN(7) WORLD ATLAS & NAV" to DOC_MAN_WORLD_ATLAS,
         "HERITAGE COVENANT" to DOC_ASSET_HERITAGE_COVENANT,
         "HERITAGE SOURCES" to DOC_ASSET_HERITAGE_SOURCES,
@@ -266,6 +266,7 @@ object SenviaDocsAndRegistry {
         "MAN(7) CAD & DESIGN MASTERS" to "docs/man/cad_masters.7.txt",
         "MAN(7) ARTS, SCIENCES & ENG" to "docs/man/masters_arts_sciences.7.txt",
         "MAN(7) FIELD GUIDES & HERITAGE" to "docs/man/field_guides.7.txt",
+        "MAN(7) VISUAL HERITAGE ARCHIVE" to "docs/man/visual_heritage.7.txt",
         "MAN(7) SHINBASHIRA & CORE VM" to "docs/man/shinbashira_core.7.txt",
         "MAN(7) REGISTRY" to "docs/man/senvia_registry.7.txt",
         "LANGUAGES" to "docs/man/languages_reference.txt",

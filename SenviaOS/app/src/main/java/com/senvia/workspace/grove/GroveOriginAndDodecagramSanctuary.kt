@@ -29,10 +29,51 @@ object GroveOriginAndDodecagramSanctuary {
     const val STAR_STEP_INNER_HEX: Int = 4
     const val TRAIL_NODE_COUNT: Int = 24
     const val PAVILION_MEDALLION_RADIUS_M: Float = 1.56f
-    const val LATTICE_RADIUS_M: Float = 0.66f
+    const val LATTICE_RADIUS_M: Float = 0.72f
     /** Lattice floats above Steward head height (~1.62 m) so it reads clearly over the shoulder. */
     const val LATTICE_CENTER_HEIGHT_M: Float = 1.72f
+    const val ICO_OUTER_EDGE_COUNT: Int = 30
+    const val ICO_STAR_CHORD_COUNT: Int = 30
     private const val TWO_PI_F: Float = (2.0 * PI).toFloat()
+
+    // Exact 12 unit icosahedron vertices on S^2 using golden ratio phi = (1 + sqrt(5)) / 2
+    private val ICO_BASE_X: FloatArray
+    private val ICO_BASE_Y: FloatArray
+    private val ICO_BASE_Z: FloatArray
+    // 30 nearest-neighbor icosahedral hull edges (dot ~= +1/sqrt(5))
+    private val ICO_OUTER_EDGES: IntArray
+    // 30 internal golden-star diagonals (dot ~= -1/sqrt(5)) forming the 3D Dodecagram star solid
+    private val ICO_STAR_CHORDS: IntArray
+
+    init {
+        val phi = ((1.0 + kotlin.math.sqrt(5.0)) * 0.5).toFloat()
+        val invN = 1.0f / kotlin.math.sqrt(1.0 + phi * phi).toFloat()
+        val raw = arrayOf(
+            floatArrayOf(0f, 1f, phi), floatArrayOf(0f, 1f, -phi),
+            floatArrayOf(0f, -1f, phi), floatArrayOf(0f, -1f, -phi),
+            floatArrayOf(1f, phi, 0f), floatArrayOf(1f, -phi, 0f),
+            floatArrayOf(-1f, phi, 0f), floatArrayOf(-1f, -phi, 0f),
+            floatArrayOf(phi, 0f, 1f), floatArrayOf(phi, 0f, -1f),
+            floatArrayOf(-phi, 0f, 1f), floatArrayOf(-phi, 0f, -1f),
+        )
+        ICO_BASE_X = FloatArray(12) { raw[it][0] * invN }
+        ICO_BASE_Y = FloatArray(12) { raw[it][1] * invN }
+        ICO_BASE_Z = FloatArray(12) { raw[it][2] * invN }
+        val outer = ArrayList<Int>(60)
+        val star = ArrayList<Int>(60)
+        for (i in 0 until 12) {
+            for (j in i + 1 until 12) {
+                val dot = ICO_BASE_X[i] * ICO_BASE_X[j] + ICO_BASE_Y[i] * ICO_BASE_Y[j] + ICO_BASE_Z[i] * ICO_BASE_Z[j]
+                if (dot > 0.25f) {
+                    outer.add(i); outer.add(j)
+                } else if (dot < -0.25f && dot > -0.85f) {
+                    star.add(i); star.add(j)
+                }
+            }
+        }
+        ICO_OUTER_EDGES = outer.toIntArray()
+        ICO_STAR_CHORDS = star.toIntArray()
+    }
 
     val VIRTUE_TITLES: Array<String> = arrayOf(
         "Trust",
@@ -622,7 +663,7 @@ object GroveOriginAndDodecagramSanctuary {
                 linePaint.strokeWidth = 2.0f * d
                 canvas.drawLine(swP1[0], swP1[1], swP2[0], swP2[1], linePaint)
             }
-            // Compute 12 precessing tilted 3D lattice vertices
+            // Compute true 3D golden-ratio icosahedral-dodecagram star polyhedron vertices
             computeLatticeVertices3D(sx, latCy, sz, tSec, swVertX, swVertY, swVertZ)
             for (m in 0 until VERTEX_COUNT) {
                 projector(swVertX[m], swVertY[m], swVertZ[m], swP3)
@@ -630,23 +671,38 @@ object GroveOriginAndDodecagramSanctuary {
                 swScrX[m] = swP3[0]
                 swScrY[m] = swP3[1]
             }
-            // {12/4} inner harmonic golden-cyan edges
-            linePaint.color = Color.argb(138, 250, 204, 21)
-            linePaint.strokeWidth = 1.05f * d
+            // Subtle equatorial golden {12/5} halo ring framing the 3D volume
+            drawWorldHorizontalRingSw(canvas, sx, latCy, sz, LATTICE_RADIUS_M * 1.06f, 24, Color.argb(95, 250, 204, 21), 0.95f * d, projector, linePaint)
+            // 12 radial Origin-to-vertex rays meeting at the central nucleus
+            linePaint.color = Color.argb(105, 165, 243, 252)
+            linePaint.strokeWidth = 0.85f * d
             for (m in 0 until VERTEX_COUNT) {
-                val tgt = starChordTarget(m, STAR_STEP_INNER_HEX)
-                if (swScrVis[m] && swScrVis[tgt]) {
-                    canvas.drawLine(swScrX[m], swScrY[m], swScrX[tgt], swScrY[tgt], linePaint)
+                if (swScrVis[m]) {
+                    canvas.drawLine(swP0[0], swP0[1], swScrX[m], swScrY[m], linePaint)
                 }
             }
-            // {12/5} primary cyan star chords
-            for (m in 0 until VERTEX_COUNT) {
-                val tgt = starChordTarget(m, STAR_STEP_DODECAGRAM)
-                if (!swScrVis[m] || !swScrVis[tgt]) continue
-                val isHot = (m == activeIdx || tgt == activeIdx)
-                linePaint.color = if (isHot) 0xFFFEF08A.toInt() else Color.argb((190 + 55 * latticeResonance01).toInt().coerceIn(160, 248), 56, 248, 255)
-                linePaint.strokeWidth = (if (isHot) 2.15f else 1.45f) * d
-                canvas.drawLine(swScrX[m], swScrY[m], swScrX[tgt], swScrY[tgt], linePaint)
+            // 30 outer icosahedral cage edges (teal-cyan framing the true 3D solid)
+            linePaint.color = Color.argb(148, 56, 198, 224)
+            linePaint.strokeWidth = 1.0f * d
+            var ei = 0
+            while (ei + 1 < ICO_OUTER_EDGES.size) {
+                val a = ICO_OUTER_EDGES[ei]; val b = ICO_OUTER_EDGES[ei + 1]
+                if (swScrVis[a] && swScrVis[b]) {
+                    canvas.drawLine(swScrX[a], swScrY[a], swScrX[b], swScrY[b], linePaint)
+                }
+                ei += 2
+            }
+            // 30 internal golden-ratio 3D star chords (Great Dodecahedron / 3D Dodecagram)
+            var si = 0
+            while (si + 1 < ICO_STAR_CHORDS.size) {
+                val a = ICO_STAR_CHORDS[si]; val b = ICO_STAR_CHORDS[si + 1]
+                if (swScrVis[a] && swScrVis[b]) {
+                    val isHot = (a == activeIdx || b == activeIdx)
+                    linePaint.color = if (isHot) 0xFFFEF08A.toInt() else Color.argb((185 + 58 * latticeResonance01).toInt().coerceIn(155, 248), 56, 248, 255)
+                    linePaint.strokeWidth = (if (isHot) 2.1f else 1.35f) * d
+                    canvas.drawLine(swScrX[a], swScrY[a], swScrX[b], swScrY[b], linePaint)
+                }
+                si += 2
             }
             // 12 vertex spheres + central Origin nucleus
             for (m in 0 until VERTEX_COUNT) {
@@ -837,25 +893,40 @@ object GroveOriginAndDodecagramSanctuary {
             val al = ((1.0f - ph * 0.76f) * (120f + 95f * latticeResonance01)).toInt().coerceIn(30, 225)
             emitFlatRingGl(sx, sGround + 0.036f, sz, rIn, rIn + 0.030f, 22, Color.argb(al, 56, 248, 255), false, emitQuad)
         }
-        emitPrism(false, sx, sGround + 0.12f, sz, sx, latCy + 0.62f, sz, 0.015f, 0.011f, 0xAA38F8FF.toInt())
+        emitPrism(false, sx, sGround + 0.12f, sz, sx, latCy + LATTICE_RADIUS_M * 0.92f, sz, 0.015f, 0.011f, 0xAA38F8FF.toInt())
+        // Equatorial golden {12/5} halo ring framing the true 3D star polyhedron
+        emitFlatRingGl(sx, latCy, sz, LATTICE_RADIUS_M * 1.04f, LATTICE_RADIUS_M * 1.07f, 24, 0x99FACC15.toInt(), false, emitQuad)
         computeLatticeVertices3D(sx, latCy, sz, tSec, glVertX, glVertY, glVertZ)
-        for (m in 0 until VERTEX_COUNT) {
-            val t4 = starChordTarget(m, STAR_STEP_INNER_HEX)
-            emitPrism(false, glVertX[m], glVertY[m], glVertZ[m], glVertX[t4], glVertY[t4], glVertZ[t4], 0.008f, 0.008f, 0xAAFACD15.toInt())
-            val t5 = starChordTarget(m, STAR_STEP_DODECAGRAM)
-            val isHot = (m == activeIdx || t5 == activeIdx)
+        // 30 outer icosahedral cage edges (teal-cyan polyhedral hull)
+        var glOe = 0
+        while (glOe + 1 < ICO_OUTER_EDGES.size) {
+            val a = ICO_OUTER_EDGES[glOe]; val b = ICO_OUTER_EDGES[glOe + 1]
+            emitPrism(false, glVertX[a], glVertY[a], glVertZ[a], glVertX[b], glVertY[b], glVertZ[b], 0.0075f, 0.0075f, 0x9938C8E0.toInt())
+            glOe += 2
+        }
+        // 30 internal golden-ratio 3D star chords (Great Dodecahedron / 3D Dodecagram)
+        var glSc = 0
+        while (glSc + 1 < ICO_STAR_CHORDS.size) {
+            val a = ICO_STAR_CHORDS[glSc]; val b = ICO_STAR_CHORDS[glSc + 1]
+            val isHot = (a == activeIdx || b == activeIdx)
             emitPrism(
-                false, glVertX[m], glVertY[m], glVertZ[m], glVertX[t5], glVertY[t5], glVertZ[t5],
+                false, glVertX[a], glVertY[a], glVertZ[a], glVertX[b], glVertY[b], glVertZ[b],
                 if (isHot) 0.015f else 0.011f, if (isHot) 0.015f else 0.011f,
                 if (isHot) 0xFFFEF08A.toInt() else 0xDD38F8FF.toInt(),
             )
+            glSc += 2
+        }
+        // 12 radial Origin rays & 12 true 3D vertex spheres
+        for (m in 0 until VERTEX_COUNT) {
+            val isHot = (m == activeIdx)
+            emitPrism(false, sx, latCy, sz, glVertX[m], glVertY[m], glVertZ[m], 0.0055f, 0.0045f, 0x77A5F3FC)
             emitEllipsoid(
                 true, glVertX[m], glVertY[m], glVertZ[m],
-                if (isHot) 0.044f else 0.028f, if (isHot) 0.044f else 0.028f, if (isHot) 0.044f else 0.028f,
+                if (isHot) 0.048f else 0.030f, if (isHot) 0.048f else 0.030f, if (isHot) 0.048f else 0.030f,
                 if (isHot) 0xFFFFF59D.toInt() else 0xFFA5F3FC.toInt(), 6, 3,
             )
         }
-        emitEllipsoid(true, sx, latCy, sz, 0.078f, 0.078f, 0.078f, 0xFFFFFFFF.toInt(), 8, 4)
+        emitEllipsoid(true, sx, latCy, sz, 0.082f, 0.082f, 0.082f, 0xFFFFFFFF.toInt(), 8, 4)
         emitPoint(sx, latCy, sz, 0xEE38F8FF.toInt(), 9.5f)
     }
 
@@ -897,6 +968,14 @@ object GroveOriginAndDodecagramSanctuary {
         }
     }
 
+    /** Public sampler exposing the true 3D icosahedral-dodecagram vertex cloud (for unit tests & tools). */
+    fun sample3dDodecagramVertices(
+        tSec: Float,
+        outX: FloatArray,
+        outY: FloatArray,
+        outZ: FloatArray,
+    ) = computeLatticeVertices3D(0f, 0f, 0f, tSec, outX, outY, outZ)
+
     private fun computeLatticeVertices3D(
         cx: Float,
         cy: Float,
@@ -906,20 +985,19 @@ object GroveOriginAndDodecagramSanctuary {
         outY: FloatArray,
         outZ: FloatArray,
     ) {
-        val yaw = tSec * 0.28f
-        val tilt = 0.28f
+        val yaw = tSec * 0.30f
+        val pitch = 0.34f + 0.14f * sin(tSec * 0.42f)
         val cY = cos(yaw); val sY = sin(yaw)
-        val cT = cos(tilt); val sT = sin(tilt)
+        val cP = cos(pitch); val sP = sin(pitch)
         for (m in 0 until VERTEX_COUNT) {
-            val a = m * (TWO_PI_F / VERTEX_COUNT.toFloat()) - (PI.toFloat() * 0.5f)
-            val lx = cos(a) * LATTICE_RADIUS_M
-            val ly = sin(a) * LATTICE_RADIUS_M
-            val lz = (if ((m and 1) == 0) 0.14f else -0.14f)
-            val ty = ly * cT - lz * sT
-            val tz = ly * sT + lz * cT
-            outX[m] = cx + lx * cY + tz * sY
-            outY[m] = cy + ty
-            outZ[m] = cz - lx * sY + tz * cY
+            val bx = ICO_BASE_X[m] * LATTICE_RADIUS_M
+            val by = ICO_BASE_Y[m] * LATTICE_RADIUS_M
+            val bz = ICO_BASE_Z[m] * LATTICE_RADIUS_M
+            val ry = by * cP - bz * sP
+            val rz = by * sP + bz * cP
+            outX[m] = cx + bx * cY + rz * sY
+            outY[m] = cy + ry
+            outZ[m] = cz - bx * sY + rz * cY
         }
     }
 

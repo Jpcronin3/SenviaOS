@@ -1271,6 +1271,15 @@ class SimpleShellHomeView(
             invalidate()
             return
         }
+        if (formFactor == HomeFormFactorMode.FOLDABLE_OUTER_COVER) {
+            topBar.visibility = View.GONE
+            dockRow.visibility = View.GONE
+            SenviaWatchFaceAndHomeLayouts.populateFoldableOuterCoverHome(
+                hostActivity, gridCol, tf
+            ) { refreshHomeGrid() }
+            invalidate()
+            return
+        }
         topBar.visibility = View.VISIBLE
         dockRow.visibility = View.VISIBLE
         val activeAltLayout = SenviaWatchFaceAndHomeLayouts.homeLayoutMode(hostActivity)
@@ -1360,6 +1369,7 @@ class SimpleShellHomeView(
             addFoldDockBtn("Phone", SenviaUiChrome.PRIMARY_CYAN) { onOpenDialer?.invoke() }
             addFoldDockBtn("Sentia", SenviaUiChrome.PRIMARY_CYAN) { onOpenSentia?.invoke() }
             addFoldDockBtn("🧭 Nav", SenviaUiChrome.ACCENT_GOLD) { btn -> SenviaQuickNavAndAdbStream.showQuickNavDialog(hostActivity, tf, btn) }
+            addFoldDockBtn("Cover", SenviaUiChrome.PRIMARY_CYAN) { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.FOLDABLE_OUTER_COVER); refreshHomeGrid() }
             addFoldDockBtn("Auto Mode", SenviaUiChrome.BORDER_TEAL) { SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.AUTO); refreshHomeGrid() }
             invalidate()
             return
@@ -1593,6 +1603,8 @@ class SimpleShellHomeView(
         labels.add("✦ Layout: Steward Console Altar")
         labels.add("▦ Layout: Simple Tile Grid")
         labels.add("⌚ Layout: Watch Chrono Face")
+        labels.add("📱 Layout: Foldable Outer Cover")
+        labels.add("📖 Layout: Foldable Dual-Pane")
         AlertDialog.Builder(hostActivity)
             .setTitle("Quick Theme & Shell Home")
             .setItems(labels.toTypedArray()) { _, which ->
@@ -1635,8 +1647,18 @@ class SimpleShellHomeView(
                         SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
                         refreshHomeGrid()
                     }
-                    else -> {
+                    presets.size + 5 -> {
                         SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.WATCH_COMPACT)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
+                        refreshHomeGrid()
+                    }
+                    presets.size + 6 -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.FOLDABLE_OUTER_COVER)
+                        SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
+                        refreshHomeGrid()
+                    }
+                    else -> {
+                        SenviaAdaptiveFormFactorAndEcoGovernor.setConfiguredMode(hostActivity, HomeFormFactorMode.FOLDABLE_DUAL_PANE)
                         SenviaWatchFaceAndHomeLayouts.setHomeLayoutMode(hostActivity, AlternateHomeLayoutMode.SIMPLE_TILE_GRID)
                         refreshHomeGrid()
                     }

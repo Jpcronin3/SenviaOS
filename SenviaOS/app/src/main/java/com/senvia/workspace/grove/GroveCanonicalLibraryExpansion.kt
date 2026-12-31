@@ -17,7 +17,12 @@ import java.util.Locale
 object GroveCanonicalLibraryExpansion {
 
     const val EXPANSION_META_KEY = "locus_library_expansion_rev"
-    const val EXPANSION_META_REV = "r8_world_atlas_cartography_navigation_comms_simple_machines"
+    const val EXPANSION_META_REV = "r9_ordered_18k_proofs_open_source_lotus_canon"
+
+    /** Full expanded work list including the 26 open-source & Lotus canon works. */
+    val ALL_EXPANDED_WORKS: List<ExpandedWorkSeed> by lazy {
+        EXPANDED_WORKS + GroveOpenSourceCanonPack.OPEN_SOURCE_CANON_WORKS
+    }
 
     data class ExpandedLocusSeed(
         val locusSuffix: String,
@@ -1401,7 +1406,7 @@ object GroveCanonicalLibraryExpansion {
             }
         }.getOrDefault(0L)
 
-        if (curRev == EXPANSION_META_REV && currentWorks >= (17L + EXPANDED_WORKS.size)) {
+        if (curRev == EXPANSION_META_REV && currentWorks >= (17L + ALL_EXPANDED_WORKS.size)) {
             return
         }
 
@@ -1414,7 +1419,7 @@ object GroveCanonicalLibraryExpansion {
                 }
             }.getOrDefault(2001L)
 
-            for (w in EXPANDED_WORKS) {
+            for (w in ALL_EXPANDED_WORKS) {
                 val wCv = ContentValues()
                 wCv.put("work_id", w.workId)
                 wCv.put("domain_code", w.domainCode)

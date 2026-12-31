@@ -1,0 +1,39 @@
+VISUAL_HERITAGE(7)      SenviaOS Archive (v1.8.6)      VISUAL_HERITAGE(7)
+
+NAME
+  visual_heritage - Sanctuary Grove & SenviaOS Visual Heritage Archive
+
+ATTRIBUTION RULES
+  1. John originated        Direct statement or earlier attributable record
+  2. Copilot suggested      Assistant proposal preceding adoption
+  3. Collaboratively dev.   Traceable dialogue showing evolution
+  4. Origin unresolved      Source record not yet verified
+
+CHAPTER 0 — THE TERMINAL DEPARTURE
+  The player's actual SenviaOS terminal and real-world location remain their
+  Origin. Type 'grove' in Terminal:
+    grove            Show Chapter 0 arrival (Destination: Unspecified)
+    grove look       Observe surroundings without imposed quests
+    grove whereami   Real-time clock, sky elevation, and sector state
+    grove enter      Enter unfamiliar ground at the clearing edge
+    grove library    Ordered 18,000-axiom breakdown ('open' launches UI)
+
+KEY RECOVERED VISUAL MOTIFS (OCT 18 – DEC 31, 2025)
+  Oct 20      Black-and-gold {12/5} Dodecagram medallion -> Pavilion floor
+  Oct 21-23   Quadrivium (0 · 1 · phi · pi) & spiral r = a*e^(b*theta)
+  Oct 24-25   Velmira map placing ORIGIN in open NW mossy glade
+  Oct 25      Bioluminescent cyan Origin orb + 24-node moss-rune trail
+  Oct 25      True 3D icosahedral-dodecagram star polyhedron (12v/30+30e)
+  Oct 25      Barn Owl acoustic triangulation (authentic field audio)
+  Oct 30      Droplet crown splash & damped surface-tension ripples
+  Dec 7-9     Bellingham winter twilight & forest floor sprouts
+
+ONEDRIVE DOCUMENTS PENDING INGESTION
+  - Senvia OS - Concept Specification Document.docx (July 2026)
+  - senvia-os-concept-pitch-deck-document-2026-07-29
+  - senvia-lineage-map-2026-07-08
+  - Core_Design_Principles_SenviaOS_AlpheuVision_Grove.docx
+  - grove_textures/ & grove_shaders/
+
+FULL MARKDOWN ARCHIVE
+  docs/VISUAL_HERITAGE_ARCHIVE.md

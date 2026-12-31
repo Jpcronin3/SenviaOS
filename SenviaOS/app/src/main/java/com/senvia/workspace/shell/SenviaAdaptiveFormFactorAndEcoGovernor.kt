@@ -31,6 +31,7 @@ import kotlin.math.roundToInt
 enum class HomeFormFactorMode(val id: String, val label: String) {
     AUTO("auto", "Auto"),
     STANDARD_PHONE("phone", "Phone"),
+    FOLDABLE_OUTER_COVER("cover", "Foldable Cover / Outer"),
     FOLDABLE_DUAL_PANE("foldable", "Foldable Dual-Pane"),
     WATCH_COMPACT("watch", "Watch Compact"),
 }
@@ -73,6 +74,7 @@ object SenviaAdaptiveFormFactorAndEcoGovernor {
         val aspect = widthDp / heightDp.coerceAtLeast(1f)
         return when {
             isWatchUiMode || minDim <= 290f -> HomeFormFactorMode.WATCH_COMPACT
+            minDim in 291f..375f && (aspect < 0.45f || aspect in 0.80f..1.25f) -> HomeFormFactorMode.FOLDABLE_OUTER_COVER
             smallestWidthDp >= 580f || (widthDp >= 540f && aspect in 0.78f..1.38f) || (widthDp >= 720f && maxDim >= 600f) ->
                 HomeFormFactorMode.FOLDABLE_DUAL_PANE
             else -> HomeFormFactorMode.STANDARD_PHONE
@@ -170,45 +172,78 @@ object SenviaAdaptiveFormFactorAndEcoGovernor {
         val col = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             val p = (10 * d).roundToInt(); setPadding(p, p, p, p)
-            background = SenviaUiChrome.roundedPanel(0xFF07161C.toInt(), SenviaUiChrome.BORDER_TEAL, 14f * d, 1)
+            background = SenviaUiChrome.reticlePanelDrawable(
+                0xF2081B23.toInt(), 0xF6041016.toInt(),
+                SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.ACCENT_GOLD,
+                14f * d, d, topGlowBar = true,
+            )
         }
-        col.addView(TextView(activity).apply {
-            text = "FOLDABLE DUAL-PANE DECK"
-            typeface = Typeface.create(tf, Typeface.BOLD); textSize = 11.2f
-            setTextColor(SenviaUiChrome.ACCENT_GOLD)
+        val bezelSize = (118 * d).roundToInt()
+        val telSnap = SenviaWorkspaceRoot.get(activity).telemetry
+        val seg = SenviaHomeInstrumentBezel.currentDiurnalSegment()
+        val virtue = com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.virtueTitle(seg)
+        val hdrRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (6 * d).roundToInt())
+        }
+        hdrRow.addView(SenviaWatchFaceAndHomeLayouts.buildCompactInstrumentBezelView(activity, tf, telSnap).apply {
+            layoutParams = LinearLayout.LayoutParams(bezelSize, bezelSize).apply { rightMargin = (10 * d).roundToInt() }
         })
-        col.addView(TextView(activity).apply {
-            text = "Governor: ${tier.label} (${tier.textureRes}px tex) • SentiaCore: ${if (coreOn) "ACTIVE" else "ECO PAUSED (0 Hz)"}"
-            typeface = Typeface.MONOSPACE; textSize = 8.6f
-            setTextColor(if (coreOn) 0xFF6EE7B7.toInt() else 0xFFFCD34D.toInt())
-            setPadding(0, (4 * d).roundToInt(), 0, (6 * d).roundToInt())
+        hdrRow.addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            addView(TextView(activity).apply {
+                text = "FOLDABLE DUAL-PANE DECK"
+                typeface = Typeface.create(tf, Typeface.BOLD); textSize = 11.4f
+                setTextColor(SenviaUiChrome.ACCENT_GOLD)
+            })
+            addView(TextView(activity).apply {
+                text = "Hour ${seg + 1}/12 • $virtue"
+                typeface = tf; textSize = 9.4f
+                setTextColor(SenviaUiChrome.PRIMARY_CYAN)
+            })
+            addView(TextView(activity).apply {
+                text = "CPU ${telSnap.cpu / 10}% • RAM ${telSnap.memory / 10}% • BAT ${telSnap.batteryPercent}%"
+                typeface = Typeface.MONOSPACE; textSize = 8.4f
+                setTextColor(SenviaUiChrome.TEXT_ICE)
+            })
+            addView(TextView(activity).apply {
+                text = "${tier.label} • Core ${if (coreOn) "ACTIVE" else "ECO 0Hz"}"
+                typeface = Typeface.MONOSPACE; textSize = 8.2f
+                setTextColor(if (coreOn) 0xFF6EE7B7.toInt() else 0xFFFCD34D.toInt())
+            })
         })
+        col.addView(hdrRow)
         val biome = SenviaNoaaBiomeAndWorldManager.activeBiome
         val cards = listOf(
+            Triple("⌨ Chapter 0: Terminal -> Grove", "Start at actual SenviaOS terminal (Origin = your own)", "chapter0_term"),
             Triple("🌿 Sanctuary Grove", SenviaBiomeStructuresAndWorldHeritage.activeStructureSummary(biome), "grove"),
-            Triple("📖 Field Guides & Handbooks", "6 volumes: Flora, 9-Biome Fauna, Adobe/Salish, Heritage", "field_guides"),
-            Triple("🏗 Live CAB Build (Adobe Hut)", "Animated sketch -> texture -> 3D assembly", "cab_live_adobe"),
-            Triple("🏛 World Heritage Locales", "Cave Paintings • Stonehenge • Giza • Göbekli Tepe", "world_heritage"),
-            Triple("🎹 Engine-Ear MIDI & VDJ", "Multi-tap polyphonic pads + expressive dynamics", "audio"),
+            Triple("⚖ 18k Ordered Axioms & Proofs", "8 operational classes • 36 proofs • 33 languages", "library"),
+            Triple("📖 Field Guides & Handbooks", "6 volumes: Flora, Fauna, Heritage, Origin, Dodecagram", "field_guides"),
+            Triple("🏛 Visual Heritage Archive", "Oct–Dec 2025 plates, attribution & lineage", "docs"),
+            Triple("📱 Switch to Outer Cover", "Compact futuristic cover/flip display layout", "switch_cover"),
             Triple("⚡ Toggle SentiaCore Eco", if (coreOn) "Tap to pause ALL background loops" else "Tap to resume SentiaCore telemetry", "toggle_eco"),
         )
         for ((title, sub, action) in cards) {
             col.addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                background = SenviaUiChrome.roundedPanel(SenviaUiChrome.CARD_TOP, SenviaUiChrome.BORDER_TEAL, 11f * d, 1)
+                background = SenviaUiChrome.reticlePanelDrawable(
+                    SenviaUiChrome.CARD_TOP, SenviaUiChrome.BG_DEEP,
+                    SenviaUiChrome.BORDER_TEAL, SenviaUiChrome.PRIMARY_CYAN,
+                    11f * d, d, topGlowBar = false,
+                )
                 setPadding((10 * d).roundToInt(), (8 * d).roundToInt(), (10 * d).roundToInt(), (8 * d).roundToInt())
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     bottomMargin = (6 * d).roundToInt()
                 }
-                addView(TextView(activity).apply { text = title; typeface = Typeface.create(tf, Typeface.BOLD); textSize = 10.8f; setTextColor(SenviaUiChrome.PRIMARY_CYAN) })
-                addView(TextView(activity).apply { text = sub; typeface = tf; textSize = 8.8f; setTextColor(SenviaUiChrome.MUTED_SLATE) })
+                addView(TextView(activity).apply { text = title; typeface = Typeface.create(tf, Typeface.BOLD); textSize = 10.6f; setTextColor(SenviaUiChrome.PRIMARY_CYAN) })
+                addView(TextView(activity).apply { text = sub; typeface = tf; textSize = 8.6f; setTextColor(SenviaUiChrome.MUTED_SLATE) })
                 setOnClickListener {
                     when (action) {
-                        "toggle_eco" -> {
-                            toggleSentiaCoreEverywhere(activity)
-                            onRefresh()
-                        }
-                        "cab_live_adobe" -> SenviaQuickNavAndAdbStream.executeDebugCommand(activity, "cab_live_build:sonoran_desert_adobe_hut")
+                        "toggle_eco" -> { toggleSentiaCoreEverywhere(activity); onRefresh() }
+                        "switch_cover" -> { setConfiguredMode(activity, HomeFormFactorMode.FOLDABLE_OUTER_COVER); onRefresh() }
+                        "chapter0_term" -> SenviaQuickNavAndAdbStream.dispatchRoute(activity, "terminal")
                         else -> SenviaQuickNavAndAdbStream.dispatchRoute(activity, action)
                     }
                 }
