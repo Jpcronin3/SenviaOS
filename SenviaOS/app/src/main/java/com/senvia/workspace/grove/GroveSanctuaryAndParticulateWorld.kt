@@ -1183,25 +1183,23 @@ class GroveSanctuaryArchitecture {
             }
         }
 
-        // 3) Inner Golden-Teal Pi-Dodecagram Compass Sanctuary Mosaic Medallion (`r = 1.48 m`)
-        val floorY = baseGroundY + FLOOR_RISE_M + 0.008f
-        projector(centerX, floorY, centerZ, pC)
-        if (pC[3] > 0f) {
-            val mosaicGold = GrovePiTessellationMath.scaleColorRgb(0xFFC8A24E.toInt(), shade, 224)
-            val mosaicTeal = GrovePiTessellationMath.scaleColorRgb(0xFF1F5D66.toInt(), shade, 228)
-            for (m in 0 until 12) {
-                val a0 = m * (GrovePiTessellationMath.TWO_PI_F / 12.0f)
-                val a1 = (m + 1) * (GrovePiTessellationMath.TWO_PI_F / 12.0f)
-                projector(centerX + cos(a0) * 1.45f, floorY, centerZ + sin(a0) * 1.45f, pA)
-                projector(centerX + cos(a1) * 1.45f, floorY, centerZ + sin(a1) * 1.45f, pB)
-                if (pA[3] > 0f && pB[3] > 0f) {
-                    val mCol = if (m % 2 == 0) mosaicTeal else mosaicGold
-                    GrovePiTessellationMath.pushTriangle(pC[0], pC[1], mosaicGold, pA[0], pA[1], mCol, pB[0], pB[1], mCol)
-                }
-            }
-        }
+        // 3) Inner Obsidian-Teal & Burnished-Gold {12/5} + {12/4} Dodecagram Sanctuary Medallion (`r = 1.56 m`)
+        val floorY = baseGroundY + FLOOR_RISE_M + 0.009f
         GrovePiTessellationMath.flushTriangleBatch(
             canvas, fillPaint, true, 0x55A7D8DE, 0.85f * d, linePaint,
+        )
+        GroveOriginAndDodecagramSanctuary.drawPavilionDodecagramMedallionSw(
+            canvas = canvas,
+            centerX = centerX,
+            floorY = floorY,
+            centerZ = centerZ,
+            shade = shade,
+            activeSegment = GroveSimulationHub.simulation.activeDodecagramSegment,
+            simTimeSec = GroveSimulationHub.simulation.solver.simTimeSec,
+            d = d,
+            projector = projector,
+            fillPaint = fillPaint,
+            linePaint = linePaint,
         )
     }
 

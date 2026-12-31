@@ -802,6 +802,18 @@ object SanctuaryInteractiveWorldDirector {
         val reg = sim.fieldRegistry
         val nowSim = sim.solver.simTimeSec
 
+        // 0) Check The Origin (0·1·φ·π) NW Moss Glade & 3D Cyan Dodecagram {12/5} Resonance Lattice
+        val originMsg = GroveOriginAndDodecagramSanctuary.handleWorldTapInteraction(context, sim, tapWx, tapWz)
+        if (originMsg != null) {
+            auraWorldX = GroveOriginAndDodecagramSanctuary.lastTapAuraX
+            auraWorldY = GroveOriginAndDodecagramSanctuary.lastTapAuraY
+            auraWorldZ = GroveOriginAndDodecagramSanctuary.lastTapAuraZ
+            auraLabel = GroveOriginAndDodecagramSanctuary.lastTapAuraLabel
+            auraColorArgb = GroveOriginAndDodecagramSanctuary.lastTapAuraColorArgb
+            auraUntilSimSec = nowSim + 3.8f
+            return originMsg
+        }
+
         // 1) Check Articulated Grove Animals (`sim.animalGraphs`)
         var bestAnimal: AnimalStructuralGraph? = null
         var bestAnimalDist = 1.95f

@@ -727,6 +727,21 @@ class GroveOpenGlRenderer(
                 // 5. Build Soft Volumetric Canopy Light Shafts, Luminous Filament Entities, Lightning & Rain/Snow
                 buildVolumetricLightShafts3D(reg, solar, isDay, overcast01)
                 buildLuminousFilamentEntities3D(reg, isDay, sim.solver.simTimeSec)
+                GroveOriginAndDodecagramSanctuary.emitOriginOrbTrailAndDodecagramLatticeGl(
+                    sim = sim,
+                    tSec = sim.solver.simTimeSec,
+                    setMaterial = { matId, rough, em, ns -> setMaterialPbr(matId, rough, em, ns) },
+                    emitQuad = { op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc, dx, dy, dz, cd ->
+                        pushQuadUpwardGl(op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc, dx, dy, dz, cd)
+                    },
+                    emitPrism = { op, x0, y0, z0, x1, y1, z1, r0, r1, col ->
+                        pushTaperedPrism3D(op, x0, y0, z0, x1, y1, z1, r0, r1, col)
+                    },
+                    emitEllipsoid = { op, cx, cy, cz, rx, ry, rz, col, lon, lat ->
+                        pushEllipsoid3DGl(op, cx, cy, cz, rx, ry, rz, col, lon, lat)
+                    },
+                    emitPoint = { x, y, z, col, sz -> pushPoint(x, y, z, col, sz) },
+                )
                 setMaterialPbr(5.0f, 0.25f, 1.80f, 0.0f)
                 GroveStormWindAndRainEngine.emitLightningBoltGl { x0, y0, z0, x1, y1, z1, r, col ->
                     pushTaperedPrism3D(false, x0, y0, z0, x1, y1, z1, r, r * 0.75f, col)
@@ -1205,6 +1220,26 @@ class GroveOpenGlRenderer(
             val yTop = baseGy + (tier + 1) * 0.095f
             pushRegularPrismVerticalGl(true, arch.centerX, yBot, yTop, arch.centerZ, rTier, rTier * 0.98f, 8, 0xFF8C96A4.toInt(), capTop = true)
         }
+        val prevMedMat = curMatId
+        val prevMedRough = curRoughness
+        val prevMedEm = curEmissive
+        val prevMedNs = curNormalStrength
+        GroveOriginAndDodecagramSanctuary.emitPavilionDodecagramMedallionGl(
+            centerX = arch.centerX,
+            yFloor = yFloor,
+            centerZ = arch.centerZ,
+            activeSegment = sim.activeDodecagramSegment,
+            simTimeSec = sim.solver.simTimeSec,
+            setMaterial = { matId, rough, em, ns -> setMaterialPbr(matId, rough, em, ns) },
+            emitQuad = { op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc, dx, dy, dz, cd ->
+                pushQuadUpwardGl(op, ax, ay, az, ca, bx, by, bz, cb, cx, cy, cz, cc, dx, dy, dz, cd)
+            },
+            emitEllipsoid = { op, cx, cy, cz, rx, ry, rz, col, lon, lat ->
+                pushEllipsoid3DGl(op, cx, cy, cz, rx, ry, rz, col, lon, lat)
+            },
+            emitPoint = { x, y, z, col, sz -> pushPoint(x, y, z, col, sz) },
+        )
+        setMaterialPbr(prevMedMat, prevMedRough, prevMedEm, prevMedNs)
         // Central carved octagonal Sanctuary altar + Modeled 3D Bronze Hearth Brazier & 8-Point Glyph Star!
         val tLightSec = sim.solver.simTimeSec
         val brazierBaseY = yFloor + 0.62f

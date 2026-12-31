@@ -398,6 +398,55 @@ object SenviaQuickNavAndAdbStream {
                 sim.thirdPersonRig.pitchRad = pitch
                 "grove_sw_mist=ON pitch=$pitch"
             }
+            cmd == "grove_origin" -> {
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX = 0
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ = 0
+                val xz = FloatArray(2)
+                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, xz)
+                sim.steward.hasTapTarget = false; sim.steward.vx = 0f; sim.steward.vz = 0f
+                sim.steward.x = (xz[0] + 2.3f).coerceIn(1.2f, sim.solver.worldExtentX() - 1.2f)
+                sim.steward.z = (xz[1] + 2.1f).coerceIn(1.2f, sim.solver.worldExtentZ() - 1.2f)
+                sim.steward.y = sim.fieldRegistry.terrainHeightAt(sim.steward.x, sim.steward.z)
+                sim.steward.headingRad = kotlin.math.atan2(xz[1] - sim.steward.z, xz[0] - sim.steward.x)
+                sim.thirdPersonRig.yawOffsetRad = 0f
+                sim.thirdPersonRig.pitchRad = 0.24f
+                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.triggerOriginPulse(sim)
+                "grove_origin=OK ${com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.statusSummaryJson(sim)}"
+            }
+            cmd == "grove_dodecagram" -> {
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX = 0
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ = 0
+                val xz = FloatArray(2)
+                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.dodecagramShrineWorldXZ(sim.fieldRegistry, xz)
+                sim.steward.hasTapTarget = false; sim.steward.vx = 0f; sim.steward.vz = 0f
+                sim.steward.x = (xz[0] + 1.25f).coerceIn(1.2f, sim.solver.worldExtentX() - 1.2f)
+                sim.steward.z = (xz[1] + 3.4f).coerceIn(1.2f, sim.solver.worldExtentZ() - 1.2f)
+                sim.steward.y = sim.fieldRegistry.terrainHeightAt(sim.steward.x, sim.steward.z)
+                sim.steward.headingRad = kotlin.math.atan2(xz[1] - sim.steward.z, xz[0] - sim.steward.x)
+                sim.thirdPersonRig.yawOffsetRad = 0f
+                sim.thirdPersonRig.pitchRad = 0.18f
+                val seg = (sim.activeDodecagramSegment + 1) % 12
+                sim.activeDodecagramSegment = seg
+                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.lastLabelRevealUntilSimSec = sim.solver.simTimeSec + 4.5f
+                com.senvia.workspace.grove.GroveSoundSynthesizer.triggerDodecagramTone(seg, 0.85f)
+                "grove_dodecagram=OK ${com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.statusSummaryJson(sim)}"
+            }
+            cmd == "grove_pavilion_medallion" -> {
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorX = 0
+                com.senvia.workspace.grove.SenviaNoaaBiomeAndWorldManager.sectorZ = 0
+                val sanct = sim.sanctuaryArchitecture
+                sim.steward.hasTapTarget = false; sim.steward.vx = 0f; sim.steward.vz = 0f
+                sim.steward.x = sanct.centerX
+                sim.steward.z = (sanct.centerZ + 2.85f).coerceIn(1.2f, sim.solver.worldExtentZ() - 1.2f)
+                sim.steward.y = sanct.walkableFloorElevationAt(sim.fieldRegistry, sim.steward.x, sim.steward.z)
+                sim.steward.headingRad = -kotlin.math.PI.toFloat() * 0.5f
+                sim.thirdPersonRig.yawOffsetRad = 0f
+                sim.thirdPersonRig.pitchRad = 0.42f
+                "grove_pavilion_medallion=OK ${com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.statusSummaryJson(sim)}"
+            }
+            cmd == "grove_origin_status" -> {
+                com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary.statusSummaryJson(sim)
+            }
             cmd.startsWith("enter_building:") -> {
                 val mode = cmdRaw.trim().substringAfter(':').trim().lowercase(Locale.US)
                 val fp = com.senvia.workspace.grove.SenviaEnterableBuildingInteriors.computePlacement(

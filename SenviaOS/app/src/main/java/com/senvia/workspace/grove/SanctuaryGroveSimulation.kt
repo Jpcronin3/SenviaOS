@@ -330,7 +330,6 @@ class SanctuaryGroveSimulation(
     var sigmoidFidelityValue: Float = 0.88f
         private set
     var activeDodecagramSegment: Int = 5
-        private set
     private var prevDiurnalQuarter: Int = 1
 
     // Crown Shyness & Anthropic Shyness metrics
@@ -1891,7 +1890,10 @@ class SanctuaryGroveSimulation(
         solarIrradianceNorm = (solarIrradianceWPerM2 / 720.0f).coerceIn(0.06f, 1.0f)
         val solarZenithCos = if (solarTracker.sunAboveHorizon) sin(solarTracker.solarElevationRad).coerceIn(0.15f, 0.98f) else 0.15f
         sigmoidFidelityValue = evaluateSigmoidFidelity(solarIrradianceNorm, sigmoidModel)
-        activeDodecagramSegment = ((diurnalPhase * 12.0f).toInt()) % 12
+        if (GroveOriginAndDodecagramSanctuary.latticeResonance01 <= 0.35f) {
+            activeDodecagramSegment = ((diurnalPhase * 12.0f).toInt()) % 12
+        }
+        GroveOriginAndDodecagramSanctuary.stepOriginAndDodecagramResonance(this, dtHint)
 
         val quarter = ((diurnalPhase * 4.0f).toInt()) % 4
         if (quarter != prevDiurnalQuarter) {

@@ -201,6 +201,29 @@ object SenviaFieldGuidesAndHandbooks {
                     "CANDLE",
                     "Never assume an unverified measurement. Separate:\n1) Observed Evidence (time, azimuth, substrate, sensor reading)\n2) Context & Frame (biome, season, instrument drift)\n3) Falsifiable Hypothesis\n\nOral Traditions & Written Heritage: Cross-reference historical texts (5000 Years of Glass, Aesop's Fables, Ranger Rick naturalism) alongside direct outdoor observation.",
                 ),
+                FieldGuideEntry(
+                    "sanctuary_origin_locus",
+                    "The Origin (0 • 1 • φ • π) NW Moss Glade",
+                    "Sanctuary Source Orb & Winding Rune Trail",
+                    "COMPASS",
+                    "Original Velmira Sanctuary Cartography: Positioned in the northwestern mossy bank overlooking the Reflecting Pond, linked to the Sanctuary Pavilion by a 24-node curved cyan moss-rune trail.\n\nLogarithmic Threshold: r(θ) = a · e^(b·θ). Approaching or tapping launches a harmonic C4+G4 fifth pulse along the trail into the Pavilion Dodecagram.",
+                    targetBiomeId = "PNW_FOREST",
+                ),
+                FieldGuideEntry(
+                    "sanctuary_dodecagram_lattice",
+                    "Dodecagram {12/5} & {12/4} Resonance Lattice",
+                    "12-Tone Chromatic Stewardship Star",
+                    "DODECAGRAM",
+                    "Sacred Star-Polygon Geometry: Because gcd(12, 5) = 1, stepping by 5 across 12 vertices forms a single unbroken star cycle linking Trust, Curiosity, Scent & Dew, Reverence, Canopy Breath, Memory Anchoring, Sanctuary Boundary, Seasonal Cadence, Sound Propagation, Harmonic Web, Descent Clearance, and Forgiveness & Stillness.\n\nAudio Coupling: Each vertex binds 1-to-1 to DODECAGRAM_HZ (261.63–493.88 Hz).",
+                    targetBiomeId = "PNW_FOREST",
+                ),
+                FieldGuideEntry(
+                    "droplet_crown_acoustics",
+                    "Droplet Crown & Damped Surface-Tension Ripples",
+                    "Oct 30 Fluid Acoustics Field Sheet",
+                    "COMPASS",
+                    "Wave Packet Equation: A(r,t) = A₀ · sin(ωt − k·r) · e^(−γ·r)\n\nImpact Sequence: Calm -> Impact -> Crown Bloom (6-bead radial splash crown) -> Reverberate (3 concentric damped rings) -> Rest. Toggle schematic overlay to inspect the harmonic wave profile.",
+                ),
             ),
         ),
     )
@@ -382,6 +405,23 @@ object SenviaFieldGuidesAndHandbooks {
                         fill.color = 0xFFEF4444.toInt()
                         path.reset(); path.moveTo(cx, cy - 26f * d); path.lineTo(cx - 7f * d, cy); path.lineTo(cx + 7f * d, cy); path.close()
                         canvas.drawPath(path, fill)
+                    }
+                    "DODECAGRAM" -> {
+                        val rD = 36f * d
+                        line.color = SenviaUiChrome.ACCENT_GOLD
+                        canvas.drawCircle(cx, cy, rD + 4f * d, line)
+                        line.color = SenviaUiChrome.PRIMARY_CYAN
+                        for (m in 0 until 12) {
+                            val a0 = -Math.PI / 2.0 + m * (2.0 * Math.PI / 12.0)
+                            val a1 = -Math.PI / 2.0 + ((m + 5) % 12) * (2.0 * Math.PI / 12.0)
+                            canvas.drawLine(
+                                cx + (cos(a0) * rD).toFloat(), cy + (sin(a0) * rD).toFloat(),
+                                cx + (cos(a1) * rD).toFloat(), cy + (sin(a1) * rD).toFloat(),
+                                line,
+                            )
+                        }
+                        fill.color = 0xFFFACC15.toInt()
+                        canvas.drawCircle(cx, cy, 4f * d, fill)
                     }
                     else -> {
                         fill.color = 0xFFD99B26.toInt()

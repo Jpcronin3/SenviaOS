@@ -190,6 +190,26 @@ class Node(
         c.drawCircle(cx, cy, radius * 1.12f, fill)
         fill.shader = null
 
+        // v1.8.6 instrument bezel: minute dial, diurnal Dodecagram ring, CPU/MEM arcs, Quadrivium marks
+        SenviaHomeInstrumentBezel.draw(
+            c = c,
+            cx = cx,
+            cy = cy,
+            radius = radius,
+            cpuPermille = t.cpu,
+            memPermille = t.memory,
+            primary = theme.primary,
+            accent = theme.accent,
+            secondary = theme.secondary,
+            textColor = theme.text,
+            coreReady = ready,
+            brandingVisible = !SenviaPreferences.hideHomeBrandingCached,
+            stroke = stroke,
+            fill = fill,
+            text = text,
+            fs = fs,
+        )
+
         stroke.strokeWidth = 1.4f
         stroke.color = (theme.secondary and 0x00FFFFFF) or 0x99000000.toInt()
         for (i in 0 until 6) {

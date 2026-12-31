@@ -51,6 +51,42 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
     }
 
     @Test
+    fun originAndDodecagramTopologyTrailAndVirtuesAreConsistent() {
+        val obj = com.senvia.workspace.grove.GroveOriginAndDodecagramSanctuary
+        assertTrue("Expected 12 Dodecagram vertices", obj.VERTEX_COUNT == 12)
+        assertTrue("Expected 12 virtue titles", obj.VIRTUE_TITLES.size == 12)
+        assertTrue("Expected 12 virtue subtitles", obj.VIRTUE_SUBTITLES.size == 12)
+        assertTrue("Expected 12 chromatic Hz frequencies", obj.VERTEX_HZ.size == 12)
+
+        // Verify {12/5} step visits all 12 unique vertices (gcd(12, 5) == 1)
+        val visited = HashSet<Int>()
+        var cur = 0
+        for (i in 0 until 12) {
+            visited.add(cur)
+            cur = obj.starChordTarget(cur, obj.STAR_STEP_DODECAGRAM)
+        }
+        assertTrue("Expected {12/5} star cycle to return to 0, got $cur", cur == 0)
+        assertTrue("Expected {12/5} star cycle to visit all 12 vertices, got ${visited.size}", visited.size == 12)
+
+        // Verify 24-node Origin -> Pavilion trail continuity & finite coordinates
+        val tx = FloatArray(obj.TRAIL_NODE_COUNT)
+        val tz = FloatArray(obj.TRAIL_NODE_COUNT)
+        obj.sampleOriginToPavilionTrail(3.8f, 4.2f, 10.0f, 10.0f, tx, tz)
+        for (i in 0 until obj.TRAIL_NODE_COUNT) {
+            assertTrue("Trail X finite at $i", tx[i].isFinite())
+            assertTrue("Trail Z finite at $i", tz[i].isFinite())
+            if (i > 0) {
+                val segLen = kotlin.math.hypot(tx[i] - tx[i - 1], tz[i] - tz[i - 1])
+                assertTrue("Trail segment $i discontinuous: $segLen", segLen in 0.05f..1.5f)
+            }
+        }
+        val dStart = kotlin.math.hypot(tx[0] - 3.8f, tz[0] - 4.2f)
+        val dEnd = kotlin.math.hypot(tx[tx.lastIndex] - 10.0f, tz[tz.lastIndex] - 10.0f)
+        assertTrue("Trail start should originate near Origin orb ($dStart)", dStart < 0.8f)
+        assertTrue("Trail end should meet Pavilion medallion perimeter ($dEnd)", dEnd in 1.2f..2.0f)
+    }
+
+    @Test
     fun allFieldGuideEntriesMapToBundledPhotoPlates() {
         val assetsDir = resolveAppAssetsDir()
         var totalEntries = 0
@@ -67,20 +103,25 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
                 )
             }
         }
-        assertTrue("Expected at least 35 Field Guide photographic entries, found $totalEntries", totalEntries >= 35)
+        assertTrue("Expected at least 40 Field Guide photographic entries, found $totalEntries", totalEntries >= 40)
     }
 
     @Test
     fun modifiedAndNewKotlinFilesStayUnder100Declarations() {
         val declRegex = Regex("""\b(class|interface|object|fun)\s+""")
         val checkedNames = setOf(
+            "SanctuaryGroveSimulation.kt",
             "GroveSanctuaryAndParticulateWorld.kt",
+            "GroveOpenGlSurfaceRenderer.kt",
+            "GroveFrogsLeavesAndInteractions.kt",
             "GroveEcologyAndAtmosphere.kt",
             "GroveSkinWaterShadowFogSolarEngine.kt",
             "GroveSimulationView.kt",
+            "GroveOriginAndDodecagramSanctuary.kt",
             "GroveProceduralAudioEngines.kt",
             "GroveAuthenticFaunaAudioBank.kt",
             "SenviaFieldGuidesAndHandbooks.kt",
+            "SenviaQuickNavAndAdbStream.kt",
             "SenviaUiChrome.kt",
             "EngineEarActiveBus.kt",
             "SenviaV185SanctuaryAudioGuidesBootTest.kt",
@@ -93,6 +134,6 @@ class SenviaV185SanctuaryAudioGuidesBootTest {
                 assertTrue("Kotlin file ${f.name} reached $count declarations (>= 100)!", count < 100)
             }
         }
-        assertTrue("Expected to audit at least 9 Kotlin files, checked $checked", checked >= 9)
+        assertTrue("Expected to audit at least 14 Kotlin files, checked $checked", checked >= 14)
     }
 }

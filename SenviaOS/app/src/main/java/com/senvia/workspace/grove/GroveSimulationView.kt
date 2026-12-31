@@ -1468,8 +1468,18 @@ class GroveViewportCanvasView(
             }
         }
 
-        // 7a) 3D Collision & Foraging Contact Effects (rustling bush leaves, clover petals, dust puffs & shoreline splashes!)
+        // 7a) Origin Bioluminescent Orb, Winding Moss-Rune Trail, 3D Cyan Dodecagram Lattice & Contact Effects
         GroveFrameProfiler.mark("entitiesAndObjects")
+        GroveOriginAndDodecagramSanctuary.drawOriginOrbTrailAndDodecagramLatticeSw(
+            canvas = canvas,
+            sim = sim,
+            cleanViewMode = cleanViewMode,
+            d = d,
+            projector = { wx, wy, wz, outArr -> projectWorld(wx, wy, wz, w, h, extX, extY, extZ, outArr) },
+            fillPaint = fillPaint,
+            linePaint = linePaint,
+            badgePaint = badgePaint,
+        )
         sim.floraAndCollisions.drawCollisionContactEffects(
             canvas = canvas,
             fogR = sim.fogEngine.fogColorR,
@@ -4134,14 +4144,16 @@ class GroveViewportCanvasView(
             } else if (drop.rippleAge > 0f) {
                 projectWorld(drop.impactX, surfY + 0.03f, drop.impactZ, w, h, extX, extY, extZ, projOut)
                 if (projOut[3] > 0.15f) {
-                    val ringR = GroveObjectProcessPipeline.metricWorldToScreenPx(drop.rippleAge * 0.25f, projOut[2], d).coerceIn(2.0f * d, 48f * d)
-                    val alpha = ((1.0f - (drop.rippleAge / 2.4f)).coerceIn(0f, 1f) * 165f).toInt()
-                    linePaint.color = Color.argb(alpha, 128, 222, 234)
-                    linePaint.strokeWidth = max(0.8f, 1.25f * d)
-                    canvas.drawOval(projOut[0] - ringR, projOut[1] - ringR * 0.55f, projOut[0] + ringR, projOut[1] + ringR * 0.55f, linePaint)
-                    val innerR = ringR * 0.56f * (0.86f + 0.14f * sin(drop.rippleAge * 2.0f * PI.toFloat()))
-                    linePaint.color = Color.argb((alpha * 0.62f).toInt().coerceIn(8, 130), 178, 235, 242)
-                    canvas.drawOval(projOut[0] - innerR, projOut[1] - innerR * 0.55f, projOut[0] + innerR, projOut[1] + innerR * 0.55f, linePaint)
+                    GroveOriginAndDodecagramSanctuary.drawDropletCrownImpactSw(
+                        canvas = canvas,
+                        sx = projOut[0],
+                        sy = projOut[1],
+                        rippleAge = drop.rippleAge,
+                        projScale = projOut[2],
+                        d = d,
+                        fillPaint = fillPaint,
+                        linePaint = linePaint,
+                    )
                 }
             }
         }
@@ -5163,6 +5175,35 @@ class GroveSimulationPanel(
                             }
                         })
                         add(SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "✦ Walk to The Origin (0·1·φ·π)" },
+                            accentArgb = 0xFF38F8FF.toInt(),
+                            closeOnSelect = true,
+                        ) {
+                            val xz = FloatArray(2)
+                            GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, xz)
+                            sim.steward.targetX = xz[0] + 1.15f
+                            sim.steward.targetZ = xz[1] + 1.05f
+                            sim.steward.hasTapTarget = true
+                            GroveOriginAndDodecagramSanctuary.triggerOriginPulse(sim)
+                            Toast.makeText(context, "✦ Walking to The Origin in the NW Moss Glade…", Toast.LENGTH_SHORT).show()
+                        })
+                        add(SenviaTwoLayerToolboxPopup.ToolboxItem(
+                            labelProvider = { "✡ Walk to 12-Point Dodecagram" },
+                            accentArgb = SenviaUiChrome.ACCENT_GOLD,
+                            closeOnSelect = true,
+                        ) {
+                            val xz = FloatArray(2)
+                            GroveOriginAndDodecagramSanctuary.dodecagramShrineWorldXZ(sim.fieldRegistry, xz)
+                            sim.steward.targetX = xz[0]
+                            sim.steward.targetZ = xz[1] + 1.55f
+                            sim.steward.hasTapTarget = true
+                            val seg = (sim.activeDodecagramSegment + 1) % 12
+                            sim.activeDodecagramSegment = seg
+                            GroveOriginAndDodecagramSanctuary.lastLabelRevealUntilSimSec = sim.solver.simTimeSec + 4.0f
+                            GroveSoundSynthesizer.triggerDodecagramTone(seg, 0.85f)
+                            Toast.makeText(context, "✡ Walking to 3D Dodecagram {12/5} — ${GroveOriginAndDodecagramSanctuary.virtueTitle(seg)}", Toast.LENGTH_SHORT).show()
+                        })
+                        add(SenviaTwoLayerToolboxPopup.ToolboxItem(
                             labelProvider = { "🏛 Open Stone Grove Library" },
                             accentArgb = SenviaUiChrome.PRIMARY_CYAN,
                             closeOnSelect = true,
@@ -5677,6 +5718,66 @@ fun detectStewardProximityMathTopics(sim: SanctuaryGroveSimulation): List<Stewar
                 isProximityActive = distPavilion <= 5.5f,
             ),
         )
+    }
+
+    // 5B. The Origin (0·1·φ·π) & 12-Point {12/5} Dodecagram Resonance Lattice
+    run {
+        val oXZ = FloatArray(2)
+        GroveOriginAndDodecagramSanctuary.originWorldXZ(sim.fieldRegistry, oXZ)
+        val distO = hypot(oXZ[0] - st.x, oXZ[1] - st.z)
+        if (distO <= 5.5f) {
+            val oSb = StringBuilder()
+            oSb.append("THE ORIGIN GLADE (0 • 1 • φ • π) & LOGARITHMIC SPIRAL:\n")
+            oSb.append("  • Spiral Threshold: r(θ) = a · e^(b·θ)  •  Trail Nodes: 24 cyan moss-runes\n")
+            oSb.append("  • Harmonic Source Pulse: C4 (261.6 Hz) + G4 (392.0 Hz) fifth propagation\n\n")
+            oSb.append(String.format(
+                Locale.US,
+                "  • Distance: %.2f m • Pulse Wave: %.0f%% • Resonance: %.0f%%",
+                distO,
+                GroveOriginAndDodecagramSanctuary.originPulseWave01 * 100f,
+                GroveOriginAndDodecagramSanctuary.originResonance01 * 100f,
+            ))
+            topics.add(
+                StewardProximityMathTopic(
+                    id = "ORIGIN_LOCUS",
+                    chipLabel = "✦ Origin",
+                    title = "The Origin (0·1·φ·π) Moss Glade",
+                    proximityBadge = String.format(Locale.US, "%.1fm", distO),
+                    equationsAndLiveReadings = oSb.toString(),
+                    priorityScore = (101f - distO * 10f).coerceIn(54f, 100f),
+                    isProximityActive = distO <= 5.5f,
+                ),
+            )
+        }
+        GroveOriginAndDodecagramSanctuary.dodecagramShrineWorldXZ(sim.fieldRegistry, oXZ)
+        val distD = hypot(oXZ[0] - st.x, oXZ[1] - st.z)
+        if (distD <= 5.5f) {
+            val seg = ((sim.activeDodecagramSegment % 12) + 12) % 12
+            val dSb = StringBuilder()
+            dSb.append("DODECAGRAM {12/5} + {12/4} HARMONIC RESONANCE LATTICE:\n")
+            dSb.append("  • Coprime Star Polygon: gcd(12, 5) = 1 (single 12-chord harmonic cycle)\n")
+            dSb.append("  • Chromatic Frequency Mapping: f_k = 261.63 · 2^(k/12) Hz\n\n")
+            dSb.append(String.format(
+                Locale.US,
+                "  • Active Vertex [%d/12]: %s (%s)\n  • Distance: %.2f m • Lattice Resonance: %.0f%%",
+                seg + 1,
+                GroveOriginAndDodecagramSanctuary.virtueTitle(seg),
+                GroveOriginAndDodecagramSanctuary.virtueSubtitle(seg),
+                distD,
+                GroveOriginAndDodecagramSanctuary.latticeResonance01 * 100f,
+            ))
+            topics.add(
+                StewardProximityMathTopic(
+                    id = "DODECAGRAM_LATTICE",
+                    chipLabel = "✡ Dodecagram",
+                    title = "Dodecagram {12/5} Resonance Lattice",
+                    proximityBadge = String.format(Locale.US, "%.1fm", distD),
+                    equationsAndLiveReadings = dSb.toString(),
+                    priorityScore = (101f - distD * 10f).coerceIn(54f, 100f),
+                    isProximityActive = distD <= 5.5f,
+                ),
+            )
+        }
     }
 
     // 6. Stone Grove Library Masonry & Acoustics
